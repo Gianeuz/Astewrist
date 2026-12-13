@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { FONTS, SPACING } from '../../src/theme/tokens';
+import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
 import {
   ActionButton,
   AppHeader,
   Card,
   HapticPulseBanner,
+  ScreenScrollView,
   StatusPill,
   ToastBanner,
   useAppTheme,
@@ -27,6 +28,7 @@ export default function SafetyNetScreen() {
 
   const lowBatteryTag = tags.find((t) => t.batteryPct < 20) ?? tags[tags.length - 1];
   const heartbeatLost = session.activeJob?.status === 'heartbeat_lost';
+  const allHealthy = band.connectionState === 'connected' && !heartbeatLost;
 
   const handleReconnect = async () => {
     await restoreProtection();
@@ -35,50 +37,62 @@ export default function SafetyNetScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader showBack />
+      <AppHeader title="Safety Net" showBack />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={[styles.kicker, { color: theme.colors.primary }]}>
-          SAFETY NET · DEVICE & RUN RELIABILITY
-        </Text>
-
-        {/* Wristband / Heartbeat Lapse Card (Pagising pp. 42-43) */}
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <Card
-          tone="danger"
+          tone={allHealthy ? 'default' : 'danger'}
           style={[
             styles.lapseCard,
-            { borderLeftWidth: 5, borderLeftColor: theme.colors.danger },
+            !allHealthy && { borderLeftWidth: 4, borderLeftColor: theme.colors.danger },
           ]}
         >
           <View style={styles.rowBetween}>
-            <Ionicons name="bluetooth-outline" size={28} color={theme.colors.danger} />
+            <View
+              style={[
+                styles.iconBadge,
+                {
+                  backgroundColor: allHealthy
+                    ? theme.colors.successBg
+                    : `${theme.colors.danger}22`,
+                },
+              ]}
+            >
+              <Ionicons
+                name={allHealthy ? 'shield-checkmark-outline' : 'bluetooth-outline'}
+                size={22}
+                color={allHealthy ? theme.colors.success : theme.colors.danger}
+              />
+            </View>
             <StatusPill
-              label={
-                band.connectionState === 'connected' && !heartbeatLost
-                  ? 'All links healthy'
-                  : 'Warning: protection lapse'
-              }
-              variant={band.connectionState === 'connected' && !heartbeatLost ? 'success' : 'danger'}
+              label={allHealthy ? 'All links healthy' : 'Protection lapse'}
+              variant={allHealthy ? 'success' : 'danger'}
             />
           </View>
 
-          <Text style={[styles.title, { color: theme.colors.text }]}>
-            {heartbeatLost ? 'Laptop / SSH heartbeat lost' : 'Wristband disconnected'}
+          <Text style={[TYPE.h2, { color: theme.colors.text }]}>
+            {allHealthy
+              ? 'Device & job monitoring active'
+              : heartbeatLost
+                ? 'Laptop / SSH heartbeat lost'
+                : 'Wristband disconnected'}
           </Text>
 
-          <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
+          <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
             {heartbeatLost
               ? `No heartbeat received from ${session.activeJob?.hostName ?? 'thinkpad-arch'} for >45s. Your training script or SSH tunnel may have stalled.`
-              : 'Your Pabantay Band is not currently connected, so silent wrist vibration alerts may not reach you.'}
+              : allHealthy
+                ? 'Your Pabantay Band link, battery monitors, and fallback notifications are standing by.'
+                : 'Your Pabantay Band is not currently connected, so silent wrist vibration alerts may not reach you.'}
           </Text>
 
-          <View style={{ gap: 4 }}>
+          <View style={{ gap: 6 }}>
             <Text style={[styles.bullet, { color: theme.colors.textSecondary }]}>
               • Reconnect Bluetooth or check your laptop SSH session.
             </Text>
             <Text style={[styles.bullet, { color: theme.colors.textSecondary }]}>
-              • Bring the wristband closer to your phone.
+              • Keep the wristband within BLE range of your phone.
             </Text>
             <Text style={[styles.bullet, { color: theme.colors.textSecondary }]}>
               • Phone critical fallback notifications stay armed automatically.
@@ -95,10 +109,12 @@ export default function SafetyNetScreen() {
 
         {/* Low Battery Watchdog Card */}
         <Card tone="warm" style={styles.lowBattRow}>
-          <Ionicons name="battery-dead-outline" size={24} color={theme.colors.warning} />
+          <View style={[styles.iconBadge, { backgroundColor: `${theme.colors.amber}24` }]}>
+            <Ionicons name="battery-dead-outline" size={20} color={theme.colors.amber} />
+          </View>
           <View style={{ flex: 1, gap: 3 }}>
-            <Text style={[styles.cardTitle, { color: theme.colors.text }]}>Tag battery low</Text>
-            <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
+            <Text style={[TYPE.h4, { color: theme.colors.text }]}>Tag battery low</Text>
+            <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
               {lowBatteryTag?.name ?? 'Student ID & Keys'} tag is at {lowBatteryTag?.batteryPct ?? 18}%.
               Replace or recharge soon.
             </Text>
@@ -124,7 +140,7 @@ export default function SafetyNetScreen() {
             demoToggleBandDrop();
           }}
         />
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -132,16 +148,20 @@ export default function SafetyNetScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    padding: SPACING.md,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 18,
+    paddingBottom: 32,
     gap: 16,
   },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
-  },
   lapseCard: {
-    gap: 12,
+    gap: 14,
+  },
+  iconBadge: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rowBetween: {
     flexDirection: 'row',
@@ -149,22 +169,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 19,
-  },
-  cardTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 14,
-  },
-  sub: {
-    fontFamily: FONTS.regular,
-    fontSize: 12,
-    lineHeight: 18,
-  },
   bullet: {
     fontFamily: FONTS.medium,
-    fontSize: 12,
+    fontSize: 12.5,
     lineHeight: 18,
   },
   lowBattRow: {

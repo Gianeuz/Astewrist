@@ -12,7 +12,7 @@
 ## Roadmap Progress
 - [x] **Architecture & Plan** — Approved; diagrams & specs captured in `docs/memory/`.
 - [x] **Phase 0: Monorepo, `@pabantay/core` & `@pabantay/ble`** — Domain schemas, 6 haptic patterns + 4-byte GATT encoder, EN/FIL translations, 4 state machines, `HardwareTransport` + `SimulatedBleTransport` + Phase 4 stub. (12/12 Vitest tests passing.)
-- [x] **Phase 1: Expo Mobile & Web App (`apps/mobile`)** — Onboarding (5 screens), 5-tab navigation (`Home`, `Start Session`, `My Gear`, `Activity Log`, `Settings`), detail/alert screens, Light + High-Contrast CS Dark theme, EN/FIL toggle, custom brand logos, and Pitch/Demo Control Deck.
+- [x] **Phase 1: Expo Mobile & Web App (`apps/mobile`)** — Onboarding (5 screens), 5-tab navigation (`Home`, `Start Session`, `My Gear`, `Activity Log`, `Settings`), detail/alert screens, Figma Prototyping Kit-inspired Light Mode + Midnight Navy Dark Mode (`#0A1224` / `#111C36`), quick header Light/Dark toggle, `Inter` + `JetBrains Mono`, EN/FIL toggle, custom brand logos, and Pitch/Demo Control Deck.
 - [x] **Phase 2: Supabase Backend & Realtime Sync** — 8 `pabantay_*` tables + RLS + Realtime publications, 3 Edge Functions (`pabantay-cli-pair`, `pabantay-job-events`, `pabantay-heartbeat-sweep`), mobile auth/sync/webhook integration, Vercel web deployment.
 - [ ] **Phase 3: `packages/cli` (`@pabantay/cli`) — NEXT UP** — Node/TS CLI wrapper (`pabantay pair`, `pabantay run <cmd>`, `pabantay notify`, `pabantay demo`, `pabantay status`).
 - [ ] **Phase 4: Real BLE Hardware** — Expo Dev Build + `react-native-ble-plx` ESP32/nRF52 integration in `packages/ble/src/real-ble-transport.ts`.

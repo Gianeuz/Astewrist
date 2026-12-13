@@ -1,14 +1,20 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { ProximityState, SessionMode } from '@pabantay/core';
-import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
+import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
+import { nativePressStyle, webDataSet } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
+  HairlineDivider,
   HapticPulseBanner,
+  ListRow,
+  ScreenScrollView,
+  SectionHeader,
   StatusPill,
   ToastBanner,
   formatDuration,
@@ -72,37 +78,50 @@ export default function HomeScreen() {
       <AppHeader />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={{ gap: 2 }}>
-          <Text style={[styles.kicker, { color: theme.colors.primary }]}>
+      <ScreenScrollView contentContainerStyle={styles.content}>
+        {/* Clean Greeting Header */}
+        <View style={{ gap: 4 }}>
+          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
             {tr('home.greeting')}
           </Text>
-          <Text style={[styles.headline, { color: theme.colors.text }]}>
+          <Text style={[TYPE.h1, { color: theme.colors.text }]}>
             {tr('home.headline')}
           </Text>
         </View>
 
         {lastToast ? <ToastBanner message={lastToast} /> : null}
 
-        {/* Master Protection Status Banner (Pagising signature teal card with power toggle) */}
-        <Card tone="primary" style={styles.protectionCard}>
+        {/* Signature Navy-to-Royal Hero Protection Card */}
+        <LinearGradient
+          colors={
+            isOff || isLapse
+              ? theme.mode === 'dark'
+                ? ['#3A1826', '#5E2034', '#85293E']
+                : ['#8D1E2E', '#B92536', '#ED3241']
+              : theme.colors.heroGradient
+          }
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.heroCard}
+        >
+          <View style={styles.heroAccentRing} />
           <View style={styles.protectionRow}>
             <View
               style={[
                 styles.shieldTile,
                 {
                   backgroundColor:
-                    isOff || isLapse ? theme.colors.dangerBg : 'rgba(230, 247, 239, 0.95)',
+                    isOff || isLapse ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.18)',
                 },
               ]}
             >
               <Ionicons
                 name={isOff || isLapse ? 'shield-outline' : 'shield-checkmark'}
-                size={24}
-                color={isOff || isLapse ? theme.colors.danger : theme.colors.success}
+                size={22}
+                color="#FFFFFF"
               />
             </View>
-            <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flex: 1, gap: 3 }}>
               <Text style={styles.protectionTitle}>
                 {isOff
                   ? tr('home.protectionOff')
@@ -115,19 +134,19 @@ export default function HomeScreen() {
                   ? 'Tap power or restore before starting a session.'
                   : isLapse
                     ? safetyNet.issues[0]?.title ?? 'Check Safety Net status'
-                    : `Wristband ${band.connectionState} · ${safetyNet.nearbyGuardedTags} of ${safetyNet.totalGuardedTags} tags nearby`}
+                    : `Band ${band.connectionState} · ${safetyNet.nearbyGuardedTags}/${safetyNet.totalGuardedTags} tags nearby`}
               </Text>
             </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={isOff ? 'Enable protection' : 'Pause protection'}
               onPress={toggleProtection}
-              style={styles.powerBtn}
+              style={({ pressed }) => [styles.powerBtn, nativePressStyle(pressed)]}
             >
               <Ionicons
                 name="power"
-                size={20}
-                color={isOff ? theme.colors.danger : theme.colors.primary}
+                size={19}
+                color={isOff || isLapse ? theme.colors.danger : '#0B4DC9'}
               />
             </Pressable>
           </View>
@@ -140,21 +159,23 @@ export default function HomeScreen() {
               onPress={() => void restoreProtection()}
             />
           ) : null}
-        </Card>
+        </LinearGradient>
 
-        {/* Active Session / Job Card */}
-        <Card style={{ gap: 12 }}>
+        {/* Active Session / Start Card */}
+        <Card style={{ gap: 14 }}>
           <View style={styles.rowBetween}>
-            <View style={{ flex: 1, gap: 3 }}>
-              <Text style={[styles.kicker, { color: theme.colors.primary }]}>
-                {tr('home.activeSession')}
-              </Text>
-              <Text style={[styles.cardTitle, { color: theme.colors.text }]}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <StatusPill
+                label={hasActiveSession ? 'Active Session' : 'Ready to Focus'}
+                variant={hasActiveSession ? 'primary' : 'neutral'}
+                icon={hasActiveSession ? 'pulse-outline' : 'sparkles-outline'}
+              />
+              <Text style={[TYPE.h3, { color: theme.colors.text, marginTop: 2 }]}>
                 {hasActiveSession && session.config
                   ? session.config.title
                   : tr('home.startFirstSession')}
               </Text>
-              <Text style={[styles.cardMeta, { color: theme.colors.textSecondary }]}>
+              <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
                 {hasActiveSession && session.config
                   ? session.activeJob
                     ? `${session.activeJob.progressPct}% · ${session.activeJob.hostName} · ${session.activeJob.status.replace('_', ' ')}`
@@ -162,7 +183,16 @@ export default function HomeScreen() {
                   : 'Deep Work, Lab/Exam, Hackathon Nap, or Build/ML Watch'}
               </Text>
             </View>
-            <View style={[styles.modeIconTile, { backgroundColor: theme.colors.warmSurface }]}>
+            <View
+              style={[
+                styles.modeIconTile,
+                {
+                  backgroundColor: hasActiveSession
+                    ? theme.colors.warmSurface
+                    : theme.colors.primarySoft,
+                },
+              ]}
+            >
               <Ionicons
                 name={
                   hasActiveSession && session.config
@@ -170,7 +200,7 @@ export default function HomeScreen() {
                     : 'terminal-outline'
                 }
                 size={20}
-                color={theme.colors.amber}
+                color={hasActiveSession ? theme.colors.amber : theme.colors.primary}
               />
             </View>
           </View>
@@ -186,7 +216,7 @@ export default function HomeScreen() {
                       backgroundColor:
                         session.activeJob?.status === 'crashed'
                           ? theme.colors.danger
-                          : theme.colors.amber,
+                          : theme.colors.primary,
                     },
                   ]}
                 />
@@ -199,111 +229,53 @@ export default function HomeScreen() {
           ) : (
             <ActionButton
               label={tr('action.startSession')}
-              icon="play-outline"
+              icon="play"
               onPress={() => router.push('/(tabs)/session')}
             />
           )}
         </Card>
 
-        {/* Pabantay Band Card */}
-        <Card style={{ gap: 10 }}>
-          <View style={styles.rowBetween}>
-            <View style={{ flex: 1, gap: 3 }}>
-              <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{band.name}</Text>
-              <Text style={[styles.cardMeta, { color: theme.colors.textSecondary }]}>
-                {band.connectionState === 'connected'
-                  ? `Connected · ${band.batteryPct}% battery · Synced ${formatRelativeTime(band.lastSyncedAtMs)}`
-                  : 'Disconnected · Vibration alerts paused'}
-              </Text>
-            </View>
-            <StatusPill
-              label={
-                band.connectionState === 'connected'
-                  ? tr('status.connected')
-                  : tr('status.disconnected')
-              }
-              variant={band.connectionState === 'connected' ? 'success' : 'danger'}
-            />
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/wristband-settings')}
-            style={styles.inlineLink}
+        {/* Quick Launch Horizontal Carousel (Figma Events/Vertical Cards feel) */}
+        <View style={{ gap: 12 }}>
+          <SectionHeader
+            title={tr('home.quickModes')}
+            actionLabel="Customize"
+            onAction={() => router.push('/(tabs)/session')}
+          />
+          <ScrollView
+            {...webDataSet({ scroll: 'horizontal' })}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.carouselRow}
           >
-            <Text style={[styles.inlineLinkText, { color: theme.colors.primary }]}>
-              {tr('home.wristbandSettings')}
-            </Text>
-            <Ionicons name="arrow-forward" size={16} color={theme.colors.primary} />
-          </Pressable>
-        </Card>
-
-        {/* My Gear Summary Card */}
-        <View style={{ gap: 10 }}>
-          <View style={styles.rowBetween}>
-            <Text style={[styles.sectionHeading, { color: theme.colors.text }]}>
-              {tr('home.myGear')}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/(tabs)/gear')}
-              style={styles.viewAllBtn}
-            >
-              <Text style={[styles.inlineLinkText, { color: theme.colors.primary }]}>
-                {tr('home.viewAll')}
-              </Text>
-            </Pressable>
-          </View>
-
-          <Card style={{ paddingVertical: 4 }}>
-            {tags.slice(0, 3).map((tag, idx) => (
-              <Pressable
-                key={tag.id}
-                accessibilityRole="button"
-                onPress={() => router.push(`/gear/${tag.id}` as never)}
-                style={[
-                  styles.gearRow,
-                  idx > 0 && { borderTopWidth: 1, borderTopColor: theme.colors.border },
-                ]}
-              >
-                <View style={[styles.gearIconWrap, { backgroundColor: theme.colors.primarySoft }]}>
-                  <GearIcon icon={tag.icon} size={18} color={theme.colors.primary} />
-                </View>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={[styles.gearName, { color: theme.colors.text }]}>{tag.name}</Text>
-                  <Text style={[styles.gearMeta, { color: theme.colors.textMuted }]}>
-                    {tag.batteryPct}% · {tag.guardMode === 'nap_away' ? 'Nap/Away' : 'Leave-Behind'} ·{' '}
-                    {formatRelativeTime(tag.lastSeenAtMs)}
-                  </Text>
-                </View>
-                <StatusPill
-                  label={tr(`status.${tag.proximityState}`)}
-                  variant={proximityVariant(tag.proximityState)}
-                />
-              </Pressable>
-            ))}
-          </Card>
-        </View>
-
-        {/* Quick Session Modes */}
-        <View style={{ gap: 10 }}>
-          <Text style={[styles.sectionHeading, { color: theme.colors.text }]}>
-            {tr('home.quickModes')}
-          </Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {(['deep_work', 'lab_exam', 'hackathon_overnight', 'build_ml_watch'] as const).map(
               (mode) => (
                 <Pressable
                   key={mode}
+                  {...webDataSet({ scrollItem: 'snap' })}
                   accessibilityRole="button"
                   onPress={() => handleQuickMode(mode)}
-                  style={[
-                    styles.quickModePill,
-                    { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+                  style={({ pressed }) => [
+                    styles.modeTile,
+                    {
+                      backgroundColor: theme.colors.surface,
+                      borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
+                      borderWidth: theme.mode === 'dark' ? 1 : 0,
+                    },
+                    nativePressStyle(pressed),
                   ]}
                 >
-                  <Ionicons name={getModeIconName(mode)} size={15} color={theme.colors.primary} />
-                  <Text style={[styles.quickModeText, { color: theme.colors.text }]}>
+                  <View style={[styles.modeTileIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                    <Ionicons name={getModeIconName(mode)} size={18} color={theme.colors.primary} />
+                  </View>
+                  <Text numberOfLines={1} style={[styles.modeTileTitle, { color: theme.colors.text }]}>
                     {tr(`mode.${mode}`)}
+                  </Text>
+                  <Text
+                    numberOfLines={2}
+                    style={[styles.modeTileSub, { color: theme.colors.textSecondary }]}
+                  >
+                    {tr(`mode.${mode}.desc`)}
                   </Text>
                 </Pressable>
               ),
@@ -311,112 +283,107 @@ export default function HomeScreen() {
           </ScrollView>
         </View>
 
-        {/* Core Protection Pillars (mirrors Pagising pp. 29/36/38/41) */}
+        {/* My Gear Grouped List */}
         <View style={{ gap: 10 }}>
-          <View style={{ gap: 2 }}>
-            <Text style={[styles.kicker, { color: theme.colors.primary }]}>
-              {tr('home.coreProtectionKicker')}
-            </Text>
-            <Text style={[styles.sectionHeading, { color: theme.colors.text }]}>
-              {tr('home.coreProtection')}
-            </Text>
-          </View>
-
-          <Card style={{ gap: 8 }}>
-            <View style={[styles.pillarIcon, { backgroundColor: theme.colors.warmSurface }]}>
-              <Ionicons name="alarm-outline" size={19} color={theme.colors.amber} />
-            </View>
-            <Text style={[styles.cardTitle, { color: theme.colors.text }]}>
-              Smart Session & Job Alerts
-            </Text>
-            <Text style={[styles.cardMeta, { color: theme.colors.textSecondary }]}>
-              Silent escalating vibrations for Pomodoro breaks, exams, power naps, and `pabantay run` ML jobs.
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/alerts/session-alert')}
-              style={styles.inlineLink}
-            >
-              <Text style={[styles.inlineLinkText, { color: theme.colors.primary }]}>
-                Explore Session & Job Alert
-              </Text>
-              <Ionicons name="arrow-forward" size={15} color={theme.colors.primary} />
-            </Pressable>
-          </Card>
-
-          <Card style={{ gap: 8 }}>
-            <View style={[styles.pillarIcon, { backgroundColor: theme.colors.warmSurface }]}>
-              <Ionicons name="key-outline" size={19} color={theme.colors.amber} />
-            </View>
-            <Text style={[styles.cardTitle, { color: theme.colors.text }]}>
-              Setup & Essentials Guard
-            </Text>
-            <Text style={[styles.cardMeta, { color: theme.colors.textSecondary }]}>
-              Leave-Behind desk reminders and high-sensitivity Nap / Away anti-theft buzzes for your laptop and bag.
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/alerts/gear-alert')}
-              style={styles.inlineLink}
-            >
-              <Text style={[styles.inlineLinkText, { color: theme.colors.primary }]}>
-                Explore Setup Guard Alert
-              </Text>
-              <Ionicons name="arrow-forward" size={15} color={theme.colors.primary} />
-            </Pressable>
-          </Card>
-
-          <Card style={{ gap: 8 }}>
-            <View style={[styles.pillarIcon, { backgroundColor: theme.colors.warmSurface }]}>
-              <Ionicons name="shield-checkmark-outline" size={19} color={theme.colors.amber} />
-            </View>
-            <Text style={[styles.cardTitle, { color: theme.colors.text }]}>Safety Net</Text>
-            <Text style={[styles.cardMeta, { color: theme.colors.textSecondary }]}>
-              Watches wristband links, band/tag/laptop battery, and live SSH/CLI heartbeats so nothing silently drops.
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/alerts/safety-net')}
-              style={styles.inlineLink}
-            >
-              <Text style={[styles.inlineLinkText, { color: theme.colors.primary }]}>
-                View Safety Net details
-              </Text>
-              <Ionicons name="arrow-forward" size={15} color={theme.colors.primary} />
-            </Pressable>
-          </Card>
-        </View>
-
-        {/* Quick Actions 4-tile Grid */}
-        <View style={{ gap: 10 }}>
-          <Text style={[styles.sectionHeading, { color: theme.colors.text }]}>
-            {tr('home.quickActions')}
-          </Text>
-          <View style={styles.quickGrid}>
-            {[
-              { label: 'Pair Band', icon: 'bluetooth-outline' as const, route: '/(onboarding)/pair-band' },
-              { label: 'New Session', icon: 'play-outline' as const, route: '/(tabs)/session' },
-              { label: 'Activity Log', icon: 'time-outline' as const, route: '/(tabs)/log' },
-              { label: 'Settings', icon: 'settings-outline' as const, route: '/(tabs)/settings' },
-            ].map((item) => (
-              <Pressable
-                key={item.label}
-                accessibilityRole="button"
-                onPress={() => router.push(item.route as never)}
-                style={[
-                  styles.quickTile,
-                  { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
-                ]}
-              >
-                <Ionicons name={item.icon} size={20} color={theme.colors.primary} />
-                <Text style={[styles.quickTileText, { color: theme.colors.text }]}>
-                  {item.label}
-                </Text>
-              </Pressable>
+          <SectionHeader
+            title={tr('home.myGear')}
+            actionLabel={tr('home.viewAll')}
+            onAction={() => router.push('/(tabs)/gear')}
+          />
+          <Card style={styles.groupedCard}>
+            {tags.slice(0, 3).map((tag, idx) => (
+              <React.Fragment key={tag.id}>
+                {idx > 0 ? <HairlineDivider inset={48} /> : null}
+                <ListRow
+                  title={tag.name}
+                  subtitle={`${tag.batteryPct}% · ${tag.guardMode === 'nap_away' ? 'Nap/Away' : 'Leave-Behind'} · ${formatRelativeTime(tag.lastSeenAtMs)}`}
+                  onPress={() => router.push(`/gear/${tag.id}` as never)}
+                  showChevron
+                  leading={
+                    <View style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}>
+                      <GearIcon icon={tag.icon} size={17} color={theme.colors.primary} />
+                    </View>
+                  }
+                  trailing={
+                    <StatusPill
+                      label={tr(`status.${tag.proximityState}`)}
+                      variant={proximityVariant(tag.proximityState)}
+                    />
+                  }
+                />
+              </React.Fragment>
             ))}
-          </View>
+          </Card>
         </View>
-      </ScrollView>
+
+        {/* Devices & Protection Pillars (Clean grouped Figma List Card) */}
+        <View style={{ gap: 10 }}>
+          <SectionHeader title={tr('home.coreProtection')} />
+          <Card style={styles.groupedCard}>
+            <ListRow
+              title={band.name}
+              subtitle={
+                band.connectionState === 'connected'
+                  ? `${band.batteryPct}% battery · Synced ${formatRelativeTime(band.lastSyncedAtMs)}`
+                  : 'Disconnected · Vibration alerts paused'
+              }
+              onPress={() => router.push('/wristband-settings')}
+              showChevron
+              leading={
+                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons name="watch-outline" size={18} color={theme.colors.primary} />
+                </View>
+              }
+              trailing={
+                <StatusPill
+                  label={
+                    band.connectionState === 'connected'
+                      ? tr('status.connected')
+                      : tr('status.disconnected')
+                  }
+                  variant={band.connectionState === 'connected' ? 'success' : 'danger'}
+                />
+              }
+            />
+            <HairlineDivider inset={48} />
+            <ListRow
+              title="Smart Session & Job Alerts"
+              subtitle="Silent escalating wrist pulses for timers & ML runs"
+              onPress={() => router.push('/alerts/session-alert')}
+              showChevron
+              leading={
+                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.warmSurface }]}>
+                  <Ionicons name="alarm-outline" size={18} color={theme.colors.amber} />
+                </View>
+              }
+            />
+            <HairlineDivider inset={48} />
+            <ListRow
+              title="Setup & Essentials Guard"
+              subtitle="Leave-Behind reminders & Nap / Away anti-theft buzzes"
+              onPress={() => router.push('/alerts/gear-alert')}
+              showChevron
+              leading={
+                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons name="key-outline" size={18} color={theme.colors.primary} />
+                </View>
+              }
+            />
+            <HairlineDivider inset={48} />
+            <ListRow
+              title="Safety Net"
+              subtitle="Band link, low battery, and SSH/CLI heartbeat watch"
+              onPress={() => router.push('/alerts/safety-net')}
+              showChevron
+              leading={
+                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.successBg }]}>
+                  <Ionicons name="shield-checkmark-outline" size={18} color={theme.colors.success} />
+                </View>
+              }
+            />
+          </Card>
+        </View>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -424,21 +391,27 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    padding: SPACING.md,
-    gap: 16,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 18,
     paddingBottom: 28,
+    gap: 20,
   },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
+  heroCard: {
+    borderRadius: RADII.lg,
+    padding: 18,
+    gap: 14,
+    overflow: 'hidden',
+    position: 'relative',
   },
-  headline: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 22,
-  },
-  protectionCard: {
-    gap: 12,
+  heroAccentRing: {
+    position: 'absolute',
+    top: -48,
+    right: -32,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    borderWidth: 16,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   protectionRow: {
     flexDirection: 'row',
@@ -454,13 +427,14 @@ const styles = StyleSheet.create({
   },
   protectionTitle: {
     color: '#FFFFFF',
-    fontFamily: FONTS.bold,
+    fontFamily: FONTS.extrabold,
     fontSize: 16,
   },
   protectionSub: {
-    color: 'rgba(255,255,255,0.86)',
+    color: 'rgba(255,255,255,0.85)',
     fontFamily: FONTS.regular,
     fontSize: 12,
+    lineHeight: 16,
   },
   powerBtn: {
     width: MIN_TOUCH_TARGET,
@@ -472,28 +446,19 @@ const styles = StyleSheet.create({
   },
   rowBetween: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    gap: 10,
-  },
-  cardTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 16,
-  },
-  cardMeta: {
-    fontFamily: FONTS.regular,
-    fontSize: 12,
-    lineHeight: 18,
+    gap: 12,
   },
   modeIconTile: {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   progressTrack: {
-    height: 8,
+    height: 7,
     borderRadius: 4,
     overflow: 'hidden',
   },
@@ -501,82 +466,41 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 4,
   },
-  inlineLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 36,
-  },
-  inlineLinkText: {
-    fontFamily: FONTS.bold,
-    fontSize: 13,
-  },
-  sectionHeading: {
-    fontFamily: FONTS.bold,
-    fontSize: 15,
-  },
-  viewAllBtn: {
-    minHeight: 32,
-    justifyContent: 'center',
-  },
-  gearRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  carouselRow: {
     gap: 10,
-    paddingVertical: 12,
+    paddingRight: 4,
   },
-  gearIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  gearName: {
-    fontFamily: FONTS.bold,
-    fontSize: 14,
-  },
-  gearMeta: {
-    fontFamily: FONTS.regular,
-    fontSize: 11,
-  },
-  quickModePill: {
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: 14,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  quickModeText: {
-    fontFamily: FONTS.semibold,
-    fontSize: 13,
-  },
-  pillarIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  quickGrid: {
-    flexDirection: 'row',
+  modeTile: {
+    width: 156,
+    borderRadius: RADII.card,
+    padding: 14,
     gap: 8,
   },
-  quickTile: {
-    flex: 1,
-    minHeight: 74,
-    borderRadius: 16,
-    borderWidth: 1,
+  modeTileIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 8,
-    gap: 6,
   },
-  quickTileText: {
-    fontFamily: FONTS.semibold,
-    fontSize: 11,
-    textAlign: 'center',
+  modeTileTitle: {
+    fontFamily: FONTS.bold,
+    fontSize: 13.5,
+  },
+  modeTileSub: {
+    fontFamily: FONTS.regular,
+    fontSize: 11.5,
+    lineHeight: 15.5,
+  },
+  groupedCard: {
+    paddingVertical: 4,
+    paddingHorizontal: 14,
+  },
+  rowIconTile: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

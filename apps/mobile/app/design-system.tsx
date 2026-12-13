@@ -1,42 +1,67 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { FONTS, PALETTE, SPACING } from '../src/theme/tokens';
+import { StyleSheet, Text, View } from 'react-native';
+import { FONTS, PALETTE, SPACING, TYPE } from '../src/theme/tokens';
 import {
   ActionButton,
   AppHeader,
   Card,
+  ScreenScrollView,
+  SegmentedControl,
   StatusPill,
   useAppTheme,
 } from '../src/components/ui';
+import { usePabantayStore } from '../src/store/usePabantayStore';
 
 const SWATCHES = [
-  { hex: PALETTE.oceanTeal, name: 'Teal' },
-  { hex: PALETTE.steelBlue, name: 'Steel' },
-  { hex: PALETTE.butterYellow, name: 'Glow' },
-  { hex: PALETTE.warmPeach, name: 'Peach' },
+  { hex: PALETTE.royalBlue, name: 'Royal' },
+  { hex: PALETTE.skyBlue, name: 'Sky' },
+  { hex: PALETTE.navyDeep, name: 'Navy' },
+  { hex: PALETTE.navySurface, name: 'Slate' },
   { hex: PALETTE.amberOrange, name: 'Amber' },
 ];
 
 export default function DesignSystemScreen() {
   const theme = useAppTheme();
+  const themeMode = usePabantayStore((s) => s.themeMode);
+  const setThemeMode = usePabantayStore((s) => s.setThemeMode);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader showBack />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={{ gap: 2 }}>
-          <Text style={[styles.kicker, { color: theme.colors.primary }]}>DEVELOPER-FRIENDLY</Text>
-          <Text style={[styles.title, { color: theme.colors.text }]}>
-            Accessibility & customization
+      <AppHeader title="Design System" showBack />
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
+        <View style={{ gap: 4 }}>
+          <Text style={[TYPE.h1, { color: theme.colors.text }]}>
+            Accessibility & tokens
+          </Text>
+          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+            Clean iOS-inspired flat cards in Light Mode and deep Midnight Navy in Dark Mode.
           </Text>
         </View>
 
+        <Card style={{ gap: 10 }}>
+          <Text style={[TYPE.h4, { color: theme.colors.text }]}>Live theme preview</Text>
+          <SegmentedControl
+            value={themeMode}
+            onChange={setThemeMode}
+            options={[
+              { value: 'light', label: 'Light Mode' },
+              { value: 'dark', label: 'Navy Dark Mode' },
+            ]}
+          />
+        </Card>
+
         <Card style={{ gap: 12 }}>
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Pabantay palette</Text>
+          <Text style={[TYPE.h4, { color: theme.colors.text }]}>Brand & navy palette</Text>
           <View style={styles.swatchRow}>
             {SWATCHES.map((s) => (
               <View key={s.hex} style={styles.swatchCol}>
-                <View style={[styles.swatchBox, { backgroundColor: s.hex }]} />
+                <View
+                  style={[
+                    styles.swatchBox,
+                    { backgroundColor: s.hex, borderColor: theme.colors.border },
+                  ]}
+                />
+                <Text style={[styles.swatchName, { color: theme.colors.text }]}>{s.name}</Text>
                 <Text style={[styles.swatchHex, { color: theme.colors.textMuted }]}>{s.hex}</Text>
               </View>
             ))}
@@ -44,34 +69,34 @@ export default function DesignSystemScreen() {
         </Card>
 
         <Card style={{ gap: 8 }}>
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
-            Typography hierarchy
-          </Text>
-          <Text style={[styles.typoDisplay, { color: theme.colors.text }]}>
-            Display / Work Sans 800
-          </Text>
-          <Text style={[styles.typoHeading, { color: theme.colors.text }]}>
-            Heading / Work Sans 700
-          </Text>
-          <Text style={[styles.typoBody, { color: theme.colors.textSecondary }]}>
-            Body / Work Sans 400 for crisp late-night readability across coding labs and dorm desks.
+          <Text style={[TYPE.h4, { color: theme.colors.text }]}>Typography scale</Text>
+          <Text style={[TYPE.h1, { color: theme.colors.text }]}>H1 · Inter ExtraBold 24</Text>
+          <Text style={[TYPE.h2, { color: theme.colors.text }]}>H2 · Inter ExtraBold 18</Text>
+          <Text style={[TYPE.h4, { color: theme.colors.text }]}>H4 · Inter Bold 14</Text>
+          <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
+            Body M · Inter Regular 14 for calm readability across coding labs and dorm desks.
           </Text>
           <Text style={[styles.typoMono, { color: theme.colors.primary }]}>
-            Mono / JetBrains Mono · $ pabantay run python train.py
+            Mono · JetBrains Mono · $ pabantay run python train.py
           </Text>
         </Card>
 
-        <Card style={{ gap: 10 }}>
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
-            Spacing & touch geometry
-          </Text>
-          <Text style={[styles.typoBody, { color: theme.colors.textSecondary }]}>
-            8px spacing rhythm · 15px buttons · 21px cards · minimum 44px touch targets · visible `#FE9E38` focus ring.
+        <Card style={{ gap: 12 }}>
+          <Text style={[TYPE.h4, { color: theme.colors.text }]}>Geometry & actions</Text>
+          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+            8px rhythm · 12px buttons & inputs · 16px flat cards · minimum 44px touch targets · Amber reserved for haptic & alert signals.
           </Text>
           <View style={styles.btnGrid}>
-            <ActionButton label="Default" compact style={{ flex: 1 }} onPress={() => undefined} />
+            <ActionButton label="Primary" compact style={{ flex: 1 }} onPress={() => undefined} />
             <ActionButton
-              label="Amber CTA"
+              label="Secondary"
+              variant="secondary"
+              compact
+              style={{ flex: 1 }}
+              onPress={() => undefined}
+            />
+            <ActionButton
+              label="Haptic"
               variant="amber"
               compact
               style={{ flex: 1 }}
@@ -81,23 +106,20 @@ export default function DesignSystemScreen() {
         </Card>
 
         <Card style={{ gap: 10 }}>
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
-            Accessible status semantics
-          </Text>
+          <Text style={[TYPE.h4, { color: theme.colors.text }]}>Accessible status semantics</Text>
           <View style={styles.pillWrap}>
             <StatusPill label="Near" variant="success" />
             <StatusPill label="Drifting" variant="warning" />
             <StatusPill label="Too far" variant="danger" />
             <StatusPill label="Connected" variant="success" />
             <StatusPill label="Disconnected" variant="danger" />
-            <StatusPill label="Protected" variant="success" />
-            <StatusPill label="Protection off" variant="danger" />
+            <StatusPill label="Protected" variant="primary" />
           </View>
-          <Text style={[styles.caption, { color: theme.colors.textMuted }]}>
-            Icons, dots, and explicit words always accompany color for color-vision accessibility.
+          <Text style={[TYPE.bodyS, { color: theme.colors.textMuted }]}>
+            Icons, dots, and explicit labels always pair with color for color-vision accessibility.
           </Text>
         </Card>
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -105,22 +127,10 @@ export default function DesignSystemScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    padding: SPACING.md,
-    gap: 14,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 18,
     paddingBottom: 32,
-  },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
-  },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 22,
-  },
-  sectionTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 14,
+    gap: 16,
   },
   swatchRow: {
     flexDirection: 'row',
@@ -129,29 +139,21 @@ const styles = StyleSheet.create({
   swatchCol: {
     flex: 1,
     alignItems: 'center',
-    gap: 5,
+    gap: 4,
   },
   swatchBox: {
     width: '100%',
-    height: 36,
+    height: 40,
     borderRadius: 10,
+    borderWidth: 1,
+  },
+  swatchName: {
+    fontFamily: FONTS.semibold,
+    fontSize: 10.5,
   },
   swatchHex: {
     fontFamily: FONTS.mono,
     fontSize: 9,
-  },
-  typoDisplay: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 22,
-  },
-  typoHeading: {
-    fontFamily: FONTS.bold,
-    fontSize: 16,
-  },
-  typoBody: {
-    fontFamily: FONTS.regular,
-    fontSize: 13,
-    lineHeight: 19,
   },
   typoMono: {
     fontFamily: FONTS.mono,
@@ -159,15 +161,11 @@ const styles = StyleSheet.create({
   },
   btnGrid: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
   },
   pillWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-  },
-  caption: {
-    fontFamily: FONTS.regular,
-    fontSize: 11,
   },
 });

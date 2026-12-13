@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ORDERED_HAPTIC_PATTERNS, type HapticPatternId } from '@pabantay/core';
-import { FONTS, SPACING } from '../../src/theme/tokens';
+import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
 import {
   ActionButton,
   AppHeader,
   Card,
+  HairlineDivider,
   HapticPulseBanner,
+  ScreenScrollView,
   ToastBanner,
   useAppTheme,
   useT,
@@ -35,48 +37,46 @@ export default function BuzzPatternsScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader showBack hideBell />
+      <AppHeader title="Step 4 of 4" showBack hideBell />
+      <View style={[styles.stepTrack, { backgroundColor: theme.colors.surfaceMuted }]}>
+        <View style={[styles.stepFill, { width: '100%', backgroundColor: theme.colors.primary }]} />
+      </View>
       <HapticPulseBanner />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <View style={{ gap: 6 }}>
-          <Text style={[styles.kicker, { color: theme.colors.primary }]}>
-            {tr('patterns.kicker')}
-          </Text>
-          <Text style={[styles.title, { color: theme.colors.text }]}>
+          <Text style={[TYPE.h1, { color: theme.colors.text }]}>
             {tr('patterns.title')}
           </Text>
-          <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
+          <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
             {tr('patterns.subtitle')}
           </Text>
         </View>
 
-        <Card style={{ paddingVertical: 6 }}>
+        <Card style={styles.groupedCard}>
           {ORDERED_HAPTIC_PATTERNS.map((pattern, idx) => (
-            <View
-              key={pattern.id}
-              style={[
-                styles.row,
-                idx > 0 && { borderTopWidth: 1, borderTopColor: theme.colors.border },
-              ]}
-            >
-              <View style={{ flex: 1, gap: 3 }}>
-                <Text style={[styles.rowTitle, { color: theme.colors.text }]}>
-                  {tr(pattern.titleKey)}
-                </Text>
-                <Text style={[styles.glyph, { color: theme.colors.amber }]}>
-                  {pattern.glyph}
-                </Text>
-                <Text style={[styles.rowDesc, { color: theme.colors.textSecondary }]}>
-                  {tr(pattern.descriptionKey)}
-                </Text>
+            <React.Fragment key={pattern.id}>
+              {idx > 0 ? <HairlineDivider /> : null}
+              <View style={styles.row}>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+                    {tr(pattern.titleKey)}
+                  </Text>
+                  <Text style={[styles.glyph, { color: theme.colors.amber }]}>
+                    {pattern.glyph}
+                  </Text>
+                  <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                    {tr(pattern.descriptionKey)}
+                  </Text>
+                </View>
+                <ActionButton
+                  label={tr('patterns.preview')}
+                  variant="secondary"
+                  compact
+                  onPress={() => void handlePreview(pattern.id, pattern.previewToastKey)}
+                />
               </View>
-              <ActionButton
-                label={tr('patterns.preview')}
-                variant="secondary"
-                compact
-                onPress={() => void handlePreview(pattern.id, pattern.previewToastKey)}
-              />
-            </View>
+            </React.Fragment>
           ))}
         </Card>
 
@@ -87,49 +87,39 @@ export default function BuzzPatternsScreen() {
           icon="checkmark-circle-outline"
           onPress={handleFinish}
         />
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  stepTrack: {
+    height: 4,
+    width: '100%',
+  },
+  stepFill: {
+    height: '100%',
+    borderRadius: 2,
+  },
   content: {
     padding: SPACING.lg,
-    gap: 16,
+    gap: 18,
     paddingBottom: 32,
   },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
-  },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 22,
-  },
-  sub: {
-    fontFamily: FONTS.regular,
-    fontSize: 13,
+  groupedCard: {
+    paddingVertical: 4,
+    paddingHorizontal: 14,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 12,
-  },
-  rowTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 14,
+    paddingVertical: 13,
   },
   glyph: {
     fontFamily: FONTS.mono,
-    fontSize: 13,
-    letterSpacing: 1.5,
-  },
-  rowDesc: {
-    fontFamily: FONTS.regular,
-    fontSize: 12,
-    lineHeight: 17,
+    fontSize: 12.5,
+    letterSpacing: 1.4,
   },
 });

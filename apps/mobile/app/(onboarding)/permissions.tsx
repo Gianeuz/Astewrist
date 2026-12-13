@@ -1,9 +1,18 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
-import { ActionButton, AppHeader, Card, useAppTheme, useT } from '../../src/components/ui';
+import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
+import { nativePressStyle } from '../../src/theme/responsive';
+import {
+  ActionButton,
+  AppHeader,
+  Card,
+  HairlineDivider,
+  ScreenScrollView,
+  useAppTheme,
+  useT,
+} from '../../src/components/ui';
 import { usePabantayStore, type PermissionsState } from '../../src/store/usePabantayStore';
 
 const PERM_ITEMS: Array<{
@@ -40,137 +49,140 @@ export default function OnboardingPermissionsScreen() {
   const grantPermission = usePabantayStore((s) => s.grantPermission);
 
   const completedCount = Object.values(permissions).filter(Boolean).length;
-  const progressPct = (completedCount / PERM_ITEMS.length) * 100;
+  const progressPct = Math.max(25, (completedCount / PERM_ITEMS.length) * 100);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader showBack hideBell />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <AppHeader title="Step 1 of 4" showBack hideBell />
+
+      {/* Figma Thin Step Progress Bar */}
+      <View style={[styles.stepTrack, { backgroundColor: theme.colors.surfaceMuted }]}>
+        <View
+          style={[
+            styles.stepFill,
+            { width: `${progressPct}%`, backgroundColor: theme.colors.primary },
+          ]}
+        />
+      </View>
+
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <View style={styles.headerBlock}>
-          <Text style={[styles.kicker, { color: theme.colors.primary }]}>
-            {tr('permissions.kicker')}
-          </Text>
-          <Text style={[styles.title, { color: theme.colors.text }]}>
+          <Text style={[TYPE.h1, { color: theme.colors.text }]}>
             {tr('permissions.title')}
           </Text>
-          <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
+          <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
             {tr('permissions.subtitle')}
           </Text>
-
-          <View style={[styles.progressTrack, { backgroundColor: theme.colors.surfaceMuted }]}>
-            <View
-              style={[
-                styles.progressFill,
-                { width: `${progressPct}%`, backgroundColor: theme.colors.amber },
-              ]}
-            />
-          </View>
-          <Text style={[styles.caption, { color: theme.colors.textMuted }]}>
-            {completedCount} of {PERM_ITEMS.length} {tr('permissions.completed')}
+          <Text style={[TYPE.caption, { color: theme.colors.primary, marginTop: 4 }]}>
+            {completedCount} OF {PERM_ITEMS.length} {tr('permissions.completed').toUpperCase()}
           </Text>
         </View>
 
-        <View style={{ gap: 12 }}>
-          {PERM_ITEMS.map((item) => {
+        <Card style={styles.listCard}>
+          {PERM_ITEMS.map((item, idx) => {
             const granted = permissions[item.key];
             return (
-              <Card key={item.key} style={styles.permCard}>
-                <View style={[styles.permIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name={item.icon} size={20} color={theme.colors.primary} />
-                </View>
-                <View style={{ flex: 1, gap: 3 }}>
-                  <Text style={[styles.permTitle, { color: theme.colors.text }]}>
-                    {tr(item.titleKey)}
-                  </Text>
-                  <Text style={[styles.permBody, { color: theme.colors.textSecondary }]}>
-                    {tr(item.bodyKey)}
-                  </Text>
-                </View>
-                {granted ? (
+              <React.Fragment key={item.key}>
+                {idx > 0 ? <HairlineDivider inset={52} /> : null}
+                <View style={styles.permRow}>
                   <View
-                    accessibilityLabel={`${tr(item.titleKey)} allowed`}
-                    style={[styles.checkBox, { backgroundColor: theme.colors.successBg }]}
+                    style={[
+                      styles.permIcon,
+                      {
+                        backgroundColor: granted
+                          ? theme.colors.successBg
+                          : theme.colors.primarySoft,
+                      },
+                    ]}
                   >
-                    <Ionicons name="checkmark" size={20} color={theme.colors.success} />
+                    <Ionicons
+                      name={item.icon}
+                      size={19}
+                      color={granted ? theme.colors.success : theme.colors.primary}
+                    />
                   </View>
-                ) : (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Allow ${tr(item.titleKey)}`}
-                    onPress={() => grantPermission(item.key)}
-                    style={[styles.allowBtn, { backgroundColor: theme.colors.primary }]}
-                  >
-                    <Text style={styles.allowText}>{tr('permissions.allow')}</Text>
-                  </Pressable>
-                )}
-              </Card>
+                  <View style={{ flex: 1, gap: 3 }}>
+                    <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+                      {tr(item.titleKey)}
+                    </Text>
+                    <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                      {tr(item.bodyKey)}
+                    </Text>
+                  </View>
+                  {granted ? (
+                    <View
+                      accessibilityLabel={`${tr(item.titleKey)} allowed`}
+                      style={[styles.checkBox, { backgroundColor: theme.colors.successBg }]}
+                    >
+                      <Ionicons name="checkmark" size={18} color={theme.colors.success} />
+                    </View>
+                  ) : (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Allow ${tr(item.titleKey)}`}
+                      onPress={() => grantPermission(item.key)}
+                      style={({ pressed }) => [
+                        styles.allowBtn,
+                        { backgroundColor: theme.colors.primary },
+                        nativePressStyle(pressed),
+                      ]}
+                    >
+                      <Text style={styles.allowText}>{tr('permissions.allow')}</Text>
+                    </Pressable>
+                  )}
+                </View>
+              </React.Fragment>
             );
           })}
-        </View>
+        </Card>
 
         <View style={styles.actions}>
-          {completedCount === PERM_ITEMS.length ? (
-            <ActionButton
-              label={tr('onboarding.continue')}
-              icon="arrow-forward"
-              onPress={() => router.push('/(onboarding)/pair-band')}
-            />
-          ) : null}
-
-          <Pressable
-            accessibilityRole="button"
+          <ActionButton
+            label={tr('onboarding.continue')}
+            icon="arrow-forward"
             onPress={() => router.push('/(onboarding)/pair-band')}
-            style={styles.textLinkBtn}
-          >
-            <Text style={[styles.textLink, { color: theme.colors.primary }]}>
-              {tr('permissions.notNow')}
-            </Text>
-          </Pressable>
+          />
+          {completedCount < PERM_ITEMS.length ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/(onboarding)/pair-band')}
+              style={styles.textLinkBtn}
+            >
+              <Text style={[styles.textLink, { color: theme.colors.textSecondary }]}>
+                {tr('permissions.notNow')}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  stepTrack: {
+    height: 4,
+    width: '100%',
+  },
+  stepFill: {
+    height: '100%',
+    borderRadius: 2,
+  },
   content: {
     padding: SPACING.lg,
-    gap: 20,
+    gap: 22,
   },
-  headerBlock: { gap: 6 },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
+  headerBlock: { gap: 8 },
+  listCard: {
+    paddingVertical: 6,
+    paddingHorizontal: 14,
   },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 22,
-  },
-  sub: {
-    fontFamily: FONTS.regular,
-    fontSize: 13,
-    lineHeight: 19,
-  },
-  progressTrack: {
-    height: 7,
-    borderRadius: 4,
-    overflow: 'hidden',
-    marginTop: 8,
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: 4,
-  },
-  caption: {
-    fontFamily: FONTS.medium,
-    fontSize: 12,
-  },
-  permCard: {
+  permRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    paddingVertical: 14,
   },
   permIcon: {
     width: 40,
@@ -179,18 +191,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  permTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 14,
-  },
-  permBody: {
-    fontFamily: FONTS.regular,
-    fontSize: 12,
-    lineHeight: 17,
-  },
   allowBtn: {
-    minHeight: MIN_TOUCH_TARGET,
-    minWidth: 72,
+    minHeight: 38,
+    minWidth: 68,
     paddingHorizontal: 14,
     borderRadius: RADII.button,
     alignItems: 'center',
@@ -198,18 +201,18 @@ const styles = StyleSheet.create({
   },
   allowText: {
     color: '#FFFFFF',
-    fontFamily: FONTS.bold,
-    fontSize: 13,
+    fontFamily: FONTS.semibold,
+    fontSize: 12.5,
   },
   checkBox: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
-    borderRadius: 14,
+    width: 38,
+    height: 38,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
   actions: {
-    gap: 10,
+    gap: 8,
     marginTop: 4,
   },
   textLinkBtn: {
@@ -218,7 +221,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   textLink: {
-    fontFamily: FONTS.bold,
+    fontFamily: FONTS.semibold,
     fontSize: 13,
   },
 });

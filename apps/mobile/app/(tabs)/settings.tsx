@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Pressable,
-  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -10,12 +9,18 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { FONTS, RADII, SPACING } from '../../src/theme/tokens';
+import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
+import { nativePressStyle } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
+  HairlineDivider,
   HapticPulseBanner,
+  ListRow,
+  ScreenScrollView,
+  SectionHeader,
+  SegmentedControl,
   StatusPill,
   ToastBanner,
   useAppTheme,
@@ -44,7 +49,6 @@ export default function SettingsTab() {
   const setDemoDrawerOpen = usePabantayStore((s) => s.setDemoDrawerOpen);
   const resetOnboarding = usePabantayStore((s) => s.resetOnboarding);
 
-  // Supabase Cloud Auth & Realtime state
   const cloudStatus = usePabantayStore((s) => s.cloudStatus);
   const cloudEmail = usePabantayStore((s) => s.cloudEmail);
   const cloudError = usePabantayStore((s) => s.cloudError);
@@ -76,33 +80,42 @@ export default function SettingsTab() {
       <AppHeader />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={{ gap: 2 }}>
-          <Text style={[styles.kicker, { color: theme.colors.primary }]}>
-            {tr('settings.kicker')}
-          </Text>
-          <Text style={[styles.title, { color: theme.colors.text }]}>
-            {tr('settings.title')}
-          </Text>
-        </View>
-
+      <ScreenScrollView contentContainerStyle={styles.content}>
         {lastToast ? <ToastBanner message={lastToast} /> : null}
         {cloudError ? <ToastBanner message={cloudError} tone="warning" /> : null}
 
-        {/* Student Profile + Supabase Cloud Sync */}
-        <Card style={{ gap: 12 }}>
-          <View style={styles.rowCard}>
+        {/* Centered Profile Hero (Figma Settings 272:9101 pattern) */}
+        <View style={styles.profileHero}>
+          <View style={styles.avatarOuter}>
             <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
               <Text style={[styles.avatarText, { color: theme.colors.primary }]}>
                 {profileName.slice(0, 2).toUpperCase()}
               </Text>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.rowTitle, { color: theme.colors.text }]}>{profileName}</Text>
-              <Text style={[styles.rowSub, { color: theme.colors.textSecondary }]}>
-                {cloudEmail ?? studentCourse}
-              </Text>
+            <View
+              style={[
+                styles.avatarBadge,
+                {
+                  backgroundColor:
+                    cloudStatus === 'connected' ? theme.colors.success : theme.colors.primary,
+                  borderColor: theme.colors.canvas,
+                },
+              ]}
+            >
+              <Ionicons
+                name={cloudStatus === 'connected' ? 'cloud-done' : 'person'}
+                size={12}
+                color="#FFFFFF"
+              />
             </View>
+          </View>
+
+          <Text style={[TYPE.h2, { color: theme.colors.text }]}>{profileName}</Text>
+          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+            {cloudEmail ?? studentCourse}
+          </Text>
+
+          <View style={styles.profilePillRow}>
             <StatusPill
               label={
                 cloudStatus === 'connected'
@@ -124,7 +137,7 @@ export default function SettingsTab() {
           </View>
 
           {cloudStatus === 'connected' ? (
-            <View style={styles.rowWrap}>
+            <View style={styles.profileActionRow}>
               <ActionButton
                 label="Test Cloud Webhook"
                 icon="cloud-upload-outline"
@@ -142,7 +155,7 @@ export default function SettingsTab() {
               />
             </View>
           ) : (
-            <>
+            <View style={{ width: '100%', gap: 12, marginTop: 4 }}>
               <ActionButton
                 label={authExpanded ? 'Hide Cloud Sign-In' : 'Sign in for Supabase Cloud Sync'}
                 icon="cloud-outline"
@@ -150,53 +163,17 @@ export default function SettingsTab() {
                 compact
                 onPress={() => setAuthExpanded((v) => !v)}
               />
-              {authExpanded ? (
-                <View style={{ gap: 10 }}>
-                  <View style={styles.rowWrap}>
-                    <Pressable
-                      onPress={() => setAuthMode('signin')}
-                      style={[
-                        styles.modeToggleBtn,
-                        {
-                          backgroundColor:
-                            authMode === 'signin'
-                              ? theme.colors.primary
-                              : theme.colors.surfaceMuted,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.langText,
-                          { color: authMode === 'signin' ? '#FFFFFF' : theme.colors.textSecondary },
-                        ]}
-                      >
-                        Sign In
-                      </Text>
-                    </Pressable>
-                    <Pressable
-                      onPress={() => setAuthMode('signup')}
-                      style={[
-                        styles.modeToggleBtn,
-                        {
-                          backgroundColor:
-                            authMode === 'signup'
-                              ? theme.colors.primary
-                              : theme.colors.surfaceMuted,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.langText,
-                          { color: authMode === 'signup' ? '#FFFFFF' : theme.colors.textSecondary },
-                        ]}
-                      >
-                        Create Account
-                      </Text>
-                    </Pressable>
-                  </View>
 
+              {authExpanded ? (
+                <Card outlined style={{ gap: 12 }}>
+                  <SegmentedControl
+                    value={authMode}
+                    onChange={setAuthMode}
+                    options={[
+                      { value: 'signin', label: 'Sign In' },
+                      { value: 'signup', label: 'Create Account' },
+                    ]}
+                  />
                   <TextInput
                     value={email}
                     onChangeText={setEmail}
@@ -208,7 +185,8 @@ export default function SettingsTab() {
                       styles.input,
                       {
                         color: theme.colors.text,
-                        backgroundColor: theme.colors.surfaceMuted,
+                        backgroundColor:
+                          theme.mode === 'dark' ? theme.colors.surface : theme.colors.canvas,
                         borderColor: theme.colors.borderStrong,
                       },
                     ]}
@@ -223,220 +201,238 @@ export default function SettingsTab() {
                       styles.input,
                       {
                         color: theme.colors.text,
-                        backgroundColor: theme.colors.surfaceMuted,
+                        backgroundColor:
+                          theme.mode === 'dark' ? theme.colors.surface : theme.colors.canvas,
                         borderColor: theme.colors.borderStrong,
                       },
                     ]}
                   />
                   <ActionButton
                     label={authMode === 'signup' ? 'Create Pabantay Account' : 'Connect Cloud Sync'}
-                    icon="checkmark-circle-outline"
+                    icon="checkmark"
                     disabled={!email.trim() || password.length < 6 || cloudStatus === 'connecting'}
                     onPress={() => void handleAuthSubmit()}
                   />
-                </View>
+                </Card>
               ) : null}
-            </>
+            </View>
           )}
-        </Card>
+        </View>
 
-        {/* Alert Preference */}
-        <Card style={styles.rowCard}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[styles.rowTitle, { color: theme.colors.text }]}>
-              {tr('settings.alertPref')}
-            </Text>
-            <Text style={[styles.rowSub, { color: theme.colors.textSecondary }]}>
-              {tr('settings.alertPrefSub')}
-            </Text>
-          </View>
-          <Switch
-            value={phoneFallbackEnabled}
-            onValueChange={setPhoneFallbackEnabled}
-            trackColor={{ false: theme.colors.borderStrong, true: theme.colors.primary }}
-            thumbColor="#FFFFFF"
-          />
-        </Card>
-
-        {/* High-Contrast Dark Mode */}
-        <Card style={styles.rowCard}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[styles.rowTitle, { color: theme.colors.text }]}>
-              {tr('settings.darkMode')}
-            </Text>
-            <Text style={[styles.rowSub, { color: theme.colors.textSecondary }]}>
-              {tr('settings.darkModeSub')}
-            </Text>
-          </View>
-          <Switch
-            value={themeMode === 'dark'}
-            onValueChange={(val) => setThemeMode(val ? 'dark' : 'light')}
-            trackColor={{ false: theme.colors.borderStrong, true: theme.colors.primary }}
-            thumbColor="#FFFFFF"
-          />
-        </Card>
-
-        {/* Language Toggle EN / FIL */}
-        <Card style={styles.rowCard}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[styles.rowTitle, { color: theme.colors.text }]}>
-              {tr('settings.language')}
-            </Text>
-            <Text style={[styles.rowSub, { color: theme.colors.textSecondary }]}>
-              {locale === 'en' ? 'English' : 'Filipino'}
-            </Text>
-          </View>
-          <View style={styles.langRow}>
-            {(['en', 'fil'] as const).map((code) => {
-              const active = locale === code;
-              return (
-                <Pressable
-                  key={code}
-                  accessibilityRole="button"
-                  onPress={() => setLocale(code)}
-                  style={[
-                    styles.langPill,
-                    {
-                      backgroundColor: active ? theme.colors.primary : theme.colors.surfaceMuted,
-                      borderColor: active ? theme.colors.primary : theme.colors.border,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.langText,
-                      { color: active ? '#FFFFFF' : theme.colors.textSecondary },
-                    ]}
-                  >
-                    {code.toUpperCase()}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </Card>
-
-        {/* Connect Laptop CLI (Wired to pabantay-cli-pair Edge Function!) */}
-        <Card style={{ gap: 10 }}>
-          <View style={styles.rowBetween}>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.rowTitle, { color: theme.colors.text }]}>
-                {tr('settings.cliPairing')}
-              </Text>
-              <Text style={[styles.rowSub, { color: theme.colors.textSecondary }]}>
-                {cliCodeIsLive
-                  ? 'Live 10-min code backed by Supabase Edge Function'
-                  : 'Sign in above for a live code (demo code shown)'}
-              </Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Generate new pairing code"
-              onPress={() => void regenerateCliPairingCode()}
-              style={[styles.refreshBtn, { backgroundColor: theme.colors.surfaceMuted }]}
-            >
-              <Ionicons name="refresh" size={16} color={theme.colors.primary} />
-            </Pressable>
-          </View>
-
-          <View
-            style={[
-              styles.codeDisplay,
-              { backgroundColor: theme.colors.surfaceMuted, borderColor: theme.colors.border },
-            ]}
-          >
-            <View style={styles.rowBetween}>
-              <Text style={[styles.pairCode, { color: theme.colors.primary }]}>
-                {cliPairingCode.slice(0, 3)} {cliPairingCode.slice(3)}
-              </Text>
-              <StatusPill
-                label={cliCodeIsLive ? 'Live' : 'Demo'}
-                variant={cliCodeIsLive ? 'success' : 'neutral'}
-              />
-            </View>
-            <Text style={[styles.cliCmd, { color: theme.colors.textSecondary }]}>
-              $ pabantay pair {cliPairingCode} && pabantay run python train.py
-            </Text>
-          </View>
-
-          {pairedCliHosts.length > 0 ? (
-            <View style={{ gap: 8 }}>
-              <Text style={[styles.kicker, { color: theme.colors.textMuted }]}>
-                PAIRED LAPTOPS / SERVERS ({pairedCliHosts.length})
-              </Text>
-              {pairedCliHosts.map((host) => (
-                <View
-                  key={host.id}
-                  style={[styles.hostRow, { borderTopColor: theme.colors.border }]}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.rowTitle, { color: theme.colors.text }]}>
-                      {host.label}
-                    </Text>
-                    <Text style={[styles.cliCmd, { color: theme.colors.textMuted }]}>
-                      {host.tokenPrefix}...
-                    </Text>
-                  </View>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => void revokeCliHost(host.id)}
-                    style={[styles.revokeBtn, { backgroundColor: theme.colors.dangerBg }]}
-                  >
-                    <Text style={[styles.revokeText, { color: theme.colors.dangerText }]}>
-                      Revoke
-                    </Text>
-                  </Pressable>
+        {/* Appearance & Alerts Grouped Section */}
+        <View style={{ gap: 8 }}>
+          <SectionHeader title="Preferences" />
+          <Card style={styles.groupedCard}>
+            <ListRow
+              title="Navy Dark Mode"
+              subtitle="Deep midnight navy theme for late-night coding"
+              leading={
+                <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons name="moon-outline" size={17} color={theme.colors.primary} />
                 </View>
-              ))}
+              }
+              trailing={
+                <Switch
+                  value={themeMode === 'dark'}
+                  onValueChange={(val) => setThemeMode(val ? 'dark' : 'light')}
+                  trackColor={{ false: theme.colors.borderStrong, true: theme.colors.primary }}
+                  thumbColor="#FFFFFF"
+                />
+              }
+            />
+            <HairlineDivider inset={48} />
+            <ListRow
+              title={tr('settings.language')}
+              subtitle={locale === 'en' ? 'English' : 'Filipino'}
+              leading={
+                <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons name="language-outline" size={17} color={theme.colors.primary} />
+                </View>
+              }
+              trailing={
+                <View style={{ width: 108 }}>
+                  <SegmentedControl
+                    value={locale}
+                    onChange={setLocale}
+                    options={[
+                      { value: 'en', label: 'EN' },
+                      { value: 'fil', label: 'FIL' },
+                    ]}
+                  />
+                </View>
+              }
+            />
+            <HairlineDivider inset={48} />
+            <ListRow
+              title={tr('settings.alertPref')}
+              subtitle={tr('settings.alertPrefSub')}
+              leading={
+                <View style={[styles.rowIcon, { backgroundColor: theme.colors.warmSurface }]}>
+                  <Ionicons name="notifications-outline" size={17} color={theme.colors.amber} />
+                </View>
+              }
+              trailing={
+                <Switch
+                  value={phoneFallbackEnabled}
+                  onValueChange={setPhoneFallbackEnabled}
+                  trackColor={{ false: theme.colors.borderStrong, true: theme.colors.primary }}
+                  thumbColor="#FFFFFF"
+                />
+              }
+            />
+          </Card>
+        </View>
+
+        {/* Laptop CLI Pairing Card */}
+        <View style={{ gap: 8 }}>
+          <SectionHeader title={tr('settings.cliPairing')} />
+          <Card style={{ gap: 12 }}>
+            <View style={styles.rowBetween}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                  {cliCodeIsLive
+                    ? 'Live 10-min pairing code backed by Supabase Edge Function'
+                    : 'Sign in above for a live code (demo code shown)'}
+                </Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Generate new pairing code"
+                hitSlop={4}
+                onPress={() => void regenerateCliPairingCode()}
+                style={({ pressed }) => [
+                  styles.refreshBtn,
+                  { backgroundColor: theme.colors.primarySoft },
+                  nativePressStyle(pressed),
+                ]}
+              >
+                <Ionicons name="refresh" size={16} color={theme.colors.primary} />
+              </Pressable>
             </View>
-          ) : null}
-        </Card>
 
-        {/* Privacy */}
-        <Card style={styles.rowCard}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[styles.rowTitle, { color: theme.colors.text }]}>
-              {tr('settings.privacy')}
-            </Text>
-            <Text style={[styles.rowSub, { color: theme.colors.textSecondary }]}>
-              {tr('settings.privacySub')}
-            </Text>
-          </View>
-          <Ionicons name="lock-closed-outline" size={20} color={theme.colors.textMuted} />
-        </Card>
+            <View
+              style={[
+                styles.codeDisplay,
+                {
+                  backgroundColor: theme.mode === 'dark' ? '#080F1E' : '#0F1A33',
+                  borderColor: theme.colors.border,
+                },
+              ]}
+            >
+              <View style={styles.rowBetween}>
+                <Text style={styles.pairCode}>
+                  {cliPairingCode.slice(0, 3)} {cliPairingCode.slice(3)}
+                </Text>
+                <StatusPill
+                  label={cliCodeIsLive ? 'Live' : 'Demo'}
+                  variant={cliCodeIsLive ? 'success' : 'neutral'}
+                />
+              </View>
+              <Text style={styles.cliCmd}>
+                $ pabantay pair {cliPairingCode} && pabantay run python train.py
+              </Text>
+            </View>
 
-        {/* Sub-screen shortcuts */}
-        <ActionButton
-          label={tr('home.wristbandSettings')}
-          icon="watch-outline"
-          variant="secondary"
-          onPress={() => router.push('/wristband-settings')}
-        />
-        <ActionButton
-          label={tr('settings.accessibility')}
-          icon="accessibility-outline"
-          variant="secondary"
-          onPress={() => router.push('/design-system')}
-        />
-        <ActionButton
-          label="Replay Onboarding Walkthrough"
-          icon="sparkles-outline"
-          variant="secondary"
-          onPress={() => {
-            resetOnboarding();
-            router.replace('/(onboarding)/intro');
-          }}
-        />
+            {pairedCliHosts.length > 0 ? (
+              <View style={{ gap: 6 }}>
+                <Text style={[TYPE.caption, { color: theme.colors.textMuted }]}>
+                  PAIRED LAPTOPS / SERVERS ({pairedCliHosts.length})
+                </Text>
+                {pairedCliHosts.map((host, idx) => (
+                  <React.Fragment key={host.id}>
+                    {idx > 0 ? <HairlineDivider /> : null}
+                    <View style={styles.hostRow}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={[TYPE.h4, { color: theme.colors.text }]}>{host.label}</Text>
+                        <Text style={[styles.hostPrefix, { color: theme.colors.textMuted }]}>
+                          {host.tokenPrefix}...
+                        </Text>
+                      </View>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => void revokeCliHost(host.id)}
+                        style={({ pressed }) => [
+                          styles.revokeBtn,
+                          { backgroundColor: theme.colors.dangerBg },
+                          nativePressStyle(pressed),
+                        ]}
+                      >
+                        <Text style={[styles.revokeText, { color: theme.colors.dangerText }]}>
+                          Revoke
+                        </Text>
+                      </Pressable>
+                    </View>
+                  </React.Fragment>
+                ))}
+              </View>
+            ) : null}
+          </Card>
+        </View>
 
-        {/* Pitch / Capstone Demo Mode Card */}
+        {/* Devices & System Hairline List (Figma Settings List) */}
+        <View style={{ gap: 8 }}>
+          <SectionHeader title="Devices & System" />
+          <Card style={styles.groupedCard}>
+            <ListRow
+              title={tr('home.wristbandSettings')}
+              subtitle="Vibration strength, 6 haptic patterns, and Find My Band"
+              onPress={() => router.push('/wristband-settings')}
+              showChevron
+              leading={
+                <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons name="watch-outline" size={17} color={theme.colors.primary} />
+                </View>
+              }
+            />
+            <HairlineDivider inset={48} />
+            <ListRow
+              title={tr('settings.accessibility')}
+              subtitle="Color tokens, Inter typography, and status semantics"
+              onPress={() => router.push('/design-system')}
+              showChevron
+              leading={
+                <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons name="color-palette-outline" size={17} color={theme.colors.primary} />
+                </View>
+              }
+            />
+            <HairlineDivider inset={48} />
+            <ListRow
+              title="Replay Onboarding Walkthrough"
+              subtitle="Re-visit setup slides, permissions, and tag pairing"
+              onPress={() => {
+                resetOnboarding();
+                router.replace('/(onboarding)/intro');
+              }}
+              showChevron
+              leading={
+                <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons name="sparkles-outline" size={17} color={theme.colors.primary} />
+                </View>
+              }
+            />
+            <HairlineDivider inset={48} />
+            <ListRow
+              title={tr('settings.privacy')}
+              subtitle={tr('settings.privacySub')}
+              leading={
+                <View style={[styles.rowIcon, { backgroundColor: theme.colors.surfaceMuted }]}>
+                  <Ionicons name="lock-closed-outline" size={17} color={theme.colors.textSecondary} />
+                </View>
+              }
+            />
+          </Card>
+        </View>
+
+        {/* Pitch / Capstone Demo Deck Card */}
         <Card tone="warm" style={{ gap: 10 }}>
-          <Text style={[styles.kicker, { color: theme.colors.amber }]}>
+          <Text style={[TYPE.caption, { color: theme.colors.amber }]}>
             {tr('settings.demoKicker')}
           </Text>
-          <Text style={[styles.rowTitle, { color: theme.colors.text }]}>
+          <Text style={[TYPE.h4, { color: theme.colors.text }]}>
             {tr('settings.demoTitle')}
           </Text>
-          <Text style={[styles.rowSub, { color: theme.colors.textSecondary }]}>
+          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
             {tr('settings.demoBody')}
           </Text>
           <ActionButton
@@ -446,7 +442,7 @@ export default function SettingsTab() {
             onPress={() => setDemoDrawerOpen(true)}
           />
         </Card>
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -454,86 +450,75 @@ export default function SettingsTab() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    padding: SPACING.md,
-    gap: 12,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 18,
     paddingBottom: 32,
+    gap: 20,
   },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
-  },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 22,
-    marginBottom: 4,
-  },
-  rowCard: {
-    flexDirection: 'row',
+  profileHero: {
     alignItems: 'center',
-    gap: 12,
+    gap: 6,
+    paddingVertical: 6,
+  },
+  avatarOuter: {
+    position: 'relative',
+    marginBottom: 6,
+  },
+  avatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    fontFamily: FONTS.extrabold,
+    fontSize: 26,
+  },
+  avatarBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 2.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profilePillRow: {
+    marginTop: 2,
+  },
+  profileActionRow: {
+    flexDirection: 'row',
+    gap: 8,
+    width: '100%',
+    marginTop: 8,
+  },
+  input: {
+    minHeight: 48,
+    borderRadius: RADII.button,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    fontFamily: FONTS.medium,
+    fontSize: 16,
+  },
+  groupedCard: {
+    paddingVertical: 4,
+    paddingHorizontal: 14,
+  },
+  rowIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rowBetween: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-  },
-  rowWrap: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 14,
-  },
-  rowTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 14,
-  },
-  rowSub: {
-    fontFamily: FONTS.regular,
-    fontSize: 12,
-    lineHeight: 17,
-  },
-  modeToggleBtn: {
-    flex: 1,
-    minHeight: 38,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  input: {
-    minHeight: 46,
-    borderRadius: RADII.button,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    fontFamily: FONTS.medium,
-    fontSize: 14,
-  },
-  langRow: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  langPill: {
-    minWidth: 44,
-    minHeight: 36,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 10,
-  },
-  langText: {
-    fontFamily: FONTS.bold,
-    fontSize: 12,
   },
   refreshBtn: {
     width: 38,
@@ -543,26 +528,32 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   codeDisplay: {
-    borderRadius: 14,
+    borderRadius: RADII.button,
     borderWidth: 1,
-    padding: 12,
-    gap: 6,
+    padding: 14,
+    gap: 8,
   },
   pairCode: {
+    color: '#6FBAFF',
     fontFamily: FONTS.mono,
-    fontSize: 20,
-    letterSpacing: 2,
+    fontSize: 22,
+    letterSpacing: 3,
   },
   cliCmd: {
+    color: '#A8B9DC',
     fontFamily: FONTS.mono,
     fontSize: 11,
+    lineHeight: 16,
   },
   hostRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingTop: 8,
-    borderTopWidth: 1,
+    paddingVertical: 8,
+  },
+  hostPrefix: {
+    fontFamily: FONTS.mono,
+    fontSize: 11,
   },
   revokeBtn: {
     minHeight: 34,

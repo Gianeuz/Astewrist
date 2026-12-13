@@ -1,20 +1,20 @@
 import React, { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, useWindowDimensions, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   useFonts,
-  WorkSans_400Regular,
-  WorkSans_500Medium,
-  WorkSans_600SemiBold,
-  WorkSans_700Bold,
-  WorkSans_800ExtraBold,
-} from '@expo-google-fonts/work-sans';
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+} from '@expo-google-fonts/inter';
 import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono';
 import { usePabantayStore } from '../src/store/usePabantayStore';
 import { getTheme } from '../src/theme/tokens';
-import { MobileFrame } from '../src/components/MobileFrame';
+import { isDesktopChassisViewport, MobileFrame } from '../src/components/MobileFrame';
 import { DemoControlDeck } from '../src/components/DemoControlDeck';
 
 export default function RootLayout() {
@@ -22,14 +22,15 @@ export default function RootLayout() {
   const initializeTransportListeners = usePabantayStore((s) => s.initializeTransportListeners);
   const initCloudAuth = usePabantayStore((s) => s.initCloudAuth);
   const tick = usePabantayStore((s) => s.tick);
+  const { width, height } = useWindowDimensions();
   const theme = getTheme(themeMode);
 
   const [fontsLoaded] = useFonts({
-    WorkSans_400Regular,
-    WorkSans_500Medium,
-    WorkSans_600SemiBold,
-    WorkSans_700Bold,
-    WorkSans_800ExtraBold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
     JetBrainsMono_500Medium,
   });
 
@@ -45,6 +46,37 @@ export default function RootLayout() {
       clearInterval(interval);
     };
   }, [initializeTransportListeners, initCloudAuth, tick]);
+
+  // Sync browser status bar (theme-color), color-scheme, and document background with in-app theme toggle
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const isDesktopChassis = isDesktopChassisViewport(width, height);
+    const chromeColor = isDesktopChassis ? theme.colors.webBackdrop : theme.colors.canvas;
+    const docBg = isDesktopChassis ? theme.colors.webBackdrop : theme.colors.canvas;
+
+    document.documentElement.style.colorScheme = themeMode;
+    document.documentElement.style.backgroundColor = docBg;
+    document.body.style.backgroundColor = docBg;
+
+    const themeMetas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+    if (themeMetas.length > 0) {
+      themeMetas.forEach((meta) => {
+        meta.setAttribute('content', chromeColor);
+      });
+    } else {
+      const meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      meta.content = chromeColor;
+      document.head.appendChild(meta);
+    }
+
+    const appleStatus = document.querySelector<HTMLMetaElement>(
+      'meta[name="apple-mobile-web-app-status-bar-style"]',
+    );
+    if (appleStatus) {
+      appleStatus.setAttribute('content', themeMode === 'dark' ? 'black-translucent' : 'default');
+    }
+  }, [themeMode, theme.colors.canvas, theme.colors.webBackdrop, width, height]);
 
   if (!fontsLoaded) {
     return (
@@ -62,7 +94,7 @@ export default function RootLayout() {
   }
 
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
       <MobileFrame>
         <Stack

@@ -4,6 +4,12 @@
 
 ---
 
+## 2026-12-14 — Full UI Optimization & Midnight Navy Dark Mode Redesign
+- **Inspiration & Direction:** Inspected the Figma *Mobile Apps – Prototyping Kit* via the Figma plugin (`Styles`, `Templates`, `About`) and locked in user preferences: Royal/Navy Blue accents with Pabantay Amber reserved for haptic/alert highlights, deep Midnight Navy Dark Mode (`#0A1224` canvas / `#111C36` surfaces), Light Mode default + quick header & Settings toggle, and `Inter` + `JetBrains Mono` typography.
+- **Design System & Shared Kit:** Installed `@expo-google-fonts/inter`, upgraded `apps/mobile/src/theme/tokens.ts` (`LIGHT_THEME` + Navy `DARK_THEME`, `RADII` 12px buttons / 16px flat cards, Figma `TYPE` scale), synced `apps/mobile/public/index.html` & `app/_layout.tsx` web/PWA chrome, and rebuilt `apps/mobile/src/components/ui.tsx` with `SectionHeader`, `ListRow`, `HairlineDivider`, `OptionCard`, `SegmentedControl`, and header Light/Dark toggle.
+- **Full-App Screen Redesign:** Refactored all 5 tabs (`Home`, `Start Session`, `My Gear`, `Activity Log`, `Settings`), all 5 onboarding screens (full-bleed hero + pagination dots + step progress bars), Active Session, Gear Detail, Wristband Settings, Design System showcase, 3 Alert screens, and `DemoControlDeck`.
+- **Verification:** `npm test` (12/12 passing), `npm run typecheck` (0 errors across all workspaces), and `npm run build:web` (24 bundles + 74 assets including `Inter` fonts) all passed. Changes left uncommitted per manual-commit guardrail.
+
 ## 2026-12-14 — User Preference: Manual Git Commits Only
 - **Rule Added:** User instructed the agent to **never auto-commit or auto-push** — always let the user commit and push changes themselves (provide Git CLI commands when ready).
 - **Synced:** Merged PR #2 (`docs/agent-memory-bank` → `main`, `27db63c`) and fast-forwarded local `main`.

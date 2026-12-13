@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ORDERED_HAPTIC_PATTERNS, type HapticPatternId } from '@pabantay/core';
-import { FONTS, SPACING } from '../src/theme/tokens';
+import { FONTS, SPACING, TYPE } from '../src/theme/tokens';
 import {
   ActionButton,
   AppHeader,
   Card,
-  ChipButton,
+  HairlineDivider,
   HapticPulseBanner,
+  ScreenScrollView,
+  SectionHeader,
+  SegmentedControl,
   StatusPill,
   ToastBanner,
   formatRelativeTime,
@@ -43,26 +46,25 @@ export default function WristbandSettingsScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader showBack />
+      <AppHeader title="Wristband" showBack />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={{ gap: 2 }}>
-          <Text style={[styles.kicker, { color: theme.colors.primary }]}>WRISTBAND SETTINGS</Text>
-          <Text style={[styles.title, { color: theme.colors.text }]}>{band.name}</Text>
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
+        <View style={{ gap: 4 }}>
+          <Text style={[TYPE.h1, { color: theme.colors.text }]}>{band.name}</Text>
+          <Text style={[styles.mono, { color: theme.colors.textMuted }]}>
+            Firmware {band.firmwareVersion} · BLE GATT 6e400001
+          </Text>
         </View>
 
-        <Card style={{ gap: 12 }}>
+        <Card style={{ gap: 14 }}>
           <View style={styles.rowBetween}>
             <View style={{ flex: 1, gap: 3 }}>
-              <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+              <Text style={[TYPE.h4, { color: theme.colors.text }]}>
                 {isConnected ? tr('status.connected') : tr('status.disconnected')}
               </Text>
-              <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
+              <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
                 {band.batteryPct}% battery · Last synced {formatRelativeTime(band.lastSyncedAtMs)}
-              </Text>
-              <Text style={[styles.mono, { color: theme.colors.textMuted }]}>
-                Firmware {band.firmwareVersion} · BLE GATT 6e400001
               </Text>
             </View>
             <StatusPill
@@ -81,56 +83,48 @@ export default function WristbandSettingsScreen() {
 
         <Card style={{ gap: 12 }}>
           <View style={styles.rowBetween}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
-              Vibration strength
-            </Text>
+            <Text style={[TYPE.h4, { color: theme.colors.text }]}>Vibration strength</Text>
             <Text style={[styles.mono, { color: theme.colors.primary }]}>
               {vibrationStrengthPct}%
             </Text>
           </View>
-          <View style={styles.chipRow}>
-            {[
-              { label: 'Soft (45%)', val: 45 },
-              { label: 'Balanced (75%)', val: 75 },
-              { label: 'Strong (100%)', val: 100 },
-            ].map((lvl) => (
-              <ChipButton
-                key={lvl.val}
-                label={lvl.label}
-                active={vibrationStrengthPct === lvl.val}
-                onPress={() => setVibrationStrength(lvl.val)}
-              />
-            ))}
-          </View>
+          <SegmentedControl
+            value={String(vibrationStrengthPct)}
+            onChange={(val) => setVibrationStrength(Number(val))}
+            options={[
+              { value: '45', label: 'Soft (45%)' },
+              { value: '75', label: 'Balanced (75%)' },
+              { value: '100', label: 'Strong (100%)' },
+            ]}
+          />
         </Card>
 
-        <Card style={{ paddingVertical: 6 }}>
-          <Text style={[styles.sectionTitle, { color: theme.colors.text, marginBottom: 6 }]}>
-            Preview patterns
-          </Text>
-          {ORDERED_HAPTIC_PATTERNS.map((pattern, idx) => (
-            <View
-              key={pattern.id}
-              style={[
-                styles.patternRow,
-                idx > 0 && { borderTopWidth: 1, borderTopColor: theme.colors.border },
-              ]}
-            >
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={[styles.patternTitle, { color: theme.colors.text }]}>
-                  {tr(pattern.titleKey)}
-                </Text>
-                <Text style={[styles.glyph, { color: theme.colors.amber }]}>{pattern.glyph}</Text>
-              </View>
-              <ActionButton
-                label={tr('patterns.preview')}
-                variant="secondary"
-                compact
-                onPress={() => void handlePreview(pattern.id, pattern.previewToastKey)}
-              />
-            </View>
-          ))}
-        </Card>
+        <View style={{ gap: 10 }}>
+          <SectionHeader title="Preview patterns" />
+          <Card style={styles.groupedCard}>
+            {ORDERED_HAPTIC_PATTERNS.map((pattern, idx) => (
+              <React.Fragment key={pattern.id}>
+                {idx > 0 ? <HairlineDivider /> : null}
+                <View style={styles.patternRow}>
+                  <View style={{ flex: 1, gap: 3 }}>
+                    <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+                      {tr(pattern.titleKey)}
+                    </Text>
+                    <Text style={[styles.glyph, { color: theme.colors.amber }]}>
+                      {pattern.glyph}
+                    </Text>
+                  </View>
+                  <ActionButton
+                    label={tr('patterns.preview')}
+                    variant="secondary"
+                    compact
+                    onPress={() => void handlePreview(pattern.id, pattern.previewToastKey)}
+                  />
+                </View>
+              </React.Fragment>
+            ))}
+          </Card>
+        </View>
 
         <ActionButton
           label={tr('action.findMyBand')}
@@ -140,7 +134,7 @@ export default function WristbandSettingsScreen() {
         />
 
         {toast ? <ToastBanner message={toast} /> : null}
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -148,18 +142,10 @@ export default function WristbandSettingsScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    padding: SPACING.md,
-    gap: 16,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 18,
     paddingBottom: 32,
-  },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
-  },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 22,
+    gap: 18,
   },
   rowBetween: {
     flexDirection: 'row',
@@ -167,32 +153,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
   },
-  sectionTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 15,
-  },
-  sub: {
-    fontFamily: FONTS.regular,
-    fontSize: 12,
-  },
   mono: {
     fontFamily: FONTS.mono,
-    fontSize: 11,
+    fontSize: 11.5,
   },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
+  groupedCard: {
+    paddingVertical: 4,
+    paddingHorizontal: 14,
   },
   patternRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 11,
-  },
-  patternTitle: {
-    fontFamily: FONTS.semibold,
-    fontSize: 13,
+    paddingVertical: 12,
   },
   glyph: {
     fontFamily: FONTS.mono,

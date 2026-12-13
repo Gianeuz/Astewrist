@@ -1,15 +1,19 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { ProximityState } from '@pabantay/core';
-import { FONTS, RADII, SPACING } from '../../src/theme/tokens';
+import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import {
   ActionButton,
   AppHeader,
   Card,
+  HairlineDivider,
   HapticPulseBanner,
+  ListRow,
+  ScreenScrollView,
+  SectionHeader,
   StatusPill,
   ToastBanner,
   formatDuration,
@@ -71,16 +75,16 @@ export default function ActiveSessionScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader showBack />
+      <AppHeader title="Active Session" showBack />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <View style={styles.rowBetween}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[styles.kicker, { color: theme.colors.primary }]}>
-              ACTIVE SESSION · {(config?.mode ?? 'deep_work').replace('_', ' ').toUpperCase()}
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={[TYPE.caption, { color: theme.colors.primary }]}>
+              {(config?.mode ?? 'deep_work').replace('_', ' ').toUpperCase()}
             </Text>
-            <Text style={[styles.title, { color: theme.colors.text }]}>
+            <Text style={[TYPE.h1, { color: theme.colors.text }]}>
               {config?.title ?? 'No Active Session'}
             </Text>
           </View>
@@ -90,22 +94,23 @@ export default function ActiveSessionScreen() {
           />
         </View>
 
-        {/* Live Telemetry Visual Card */}
+        {/* Live Telemetry Hero Card */}
         <LinearGradient
           colors={theme.colors.heroGradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.telemetryHero}
         >
+          <View style={styles.heroRing} />
           {activeJob ? (
-            <View style={{ gap: 10 }}>
+            <View style={{ gap: 12 }}>
               <View style={styles.rowBetween}>
                 <View style={styles.cliBadge}>
-                  <Ionicons name="terminal" size={14} color="#FFFFFF" />
+                  <Ionicons name="terminal" size={13} color="#FFFFFF" />
                   <Text style={styles.cliBadgeText}>{activeJob.hostName}</Text>
                 </View>
                 <View style={styles.cliBadge}>
-                  <Ionicons name="battery-half-outline" size={14} color="#FFFFFF" />
+                  <Ionicons name="battery-half-outline" size={13} color="#FFFFFF" />
                   <Text style={styles.cliBadgeText}>
                     Laptop {activeJob.laptopBatteryPct ?? 62}%
                   </Text>
@@ -116,7 +121,7 @@ export default function ActiveSessionScreen() {
               </Text>
               <View style={styles.rowBetween}>
                 <Text style={styles.heroBigStat}>{activeJob.progressPct}%</Text>
-                <View style={{ alignItems: 'flex-end' }}>
+                <View style={{ alignItems: 'flex-end', gap: 2 }}>
                   <Text style={styles.heroSubStat}>
                     Status: {activeJob.status.replace('_', ' ')}
                   </Text>
@@ -137,17 +142,17 @@ export default function ActiveSessionScreen() {
           )}
         </LinearGradient>
 
-        {/* Progress Card */}
-        <Card style={{ gap: 10 }}>
+        {/* Progress & Session Controls Card */}
+        <Card style={{ gap: 14 }}>
           <View style={styles.rowBetween}>
-            <View>
-              <Text style={[styles.kicker, { color: theme.colors.textMuted }]}>REMAINING</Text>
+            <View style={{ gap: 2 }}>
+              <Text style={[TYPE.caption, { color: theme.colors.textMuted }]}>REMAINING</Text>
               <Text style={[styles.metricValue, { color: theme.colors.text }]}>
                 {formatDuration(session.remainingSec)}
               </Text>
             </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <Text style={[styles.kicker, { color: theme.colors.textMuted }]}>PROGRESS</Text>
+            <View style={{ alignItems: 'flex-end', gap: 2 }}>
+              <Text style={[TYPE.caption, { color: theme.colors.textMuted }]}>PROGRESS</Text>
               <Text style={[styles.metricValue, { color: theme.colors.text }]}>{progressPct}%</Text>
             </View>
           </View>
@@ -159,7 +164,7 @@ export default function ActiveSessionScreen() {
                 {
                   width: `${Math.max(8, progressPct)}%`,
                   backgroundColor:
-                    activeJob?.status === 'crashed' ? theme.colors.danger : theme.colors.amber,
+                    activeJob?.status === 'crashed' ? theme.colors.danger : theme.colors.primary,
                 },
               ]}
             />
@@ -185,7 +190,7 @@ export default function ActiveSessionScreen() {
               />
             ) : (
               <ActionButton
-                label="Advance Alert Stage"
+                label="Advance Alert"
                 icon="pulse-outline"
                 variant="secondary"
                 compact
@@ -196,57 +201,59 @@ export default function ActiveSessionScreen() {
           </View>
         </Card>
 
-        {/* Alert Stages Escalation Card (Pagising pp. 31-32 faithful design) */}
+        {/* Alert Stages Escalation Card (Amber Haptic Highlight) */}
         <Card tone="warm" style={{ gap: 12 }}>
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Alert stages</Text>
+          <Text style={[TYPE.h3, { color: theme.colors.text }]}>Escalating wrist alerts</Text>
 
-          {[
-            {
-              stage: 1 as const,
-              label: `${config?.leadStage1Min ?? 10} min · Gentle pulse`,
-            },
-            {
-              stage: 2 as const,
-              label: `${config?.leadStage2Min ?? 5} min · Stronger pulse`,
-            },
-            {
-              stage: 3 as const,
-              label: `${config?.leadStage3Min ?? 1} min · Strong continuous vibration`,
-            },
-          ].map((row, idx) => {
-            const isCurrent = currentStage === row.stage;
-            const isPassed = currentStage > row.stage;
-            return (
-              <View
-                key={row.stage}
-                style={[
-                  styles.stageRow,
-                  idx > 0 && { borderTopWidth: 1, borderTopColor: theme.colors.warmBorder },
-                ]}
-              >
-                <Text
+          <View>
+            {[
+              {
+                stage: 1 as const,
+                label: `${config?.leadStage1Min ?? 10} min · Gentle pulse`,
+              },
+              {
+                stage: 2 as const,
+                label: `${config?.leadStage2Min ?? 5} min · Stronger pulse`,
+              },
+              {
+                stage: 3 as const,
+                label: `${config?.leadStage3Min ?? 1} min · Strong continuous vibration`,
+              },
+            ].map((row, idx) => {
+              const isCurrent = currentStage === row.stage;
+              const isPassed = currentStage > row.stage;
+              return (
+                <View
+                  key={row.stage}
                   style={[
-                    styles.stageText,
-                    {
-                      color: theme.colors.text,
-                      fontFamily: isCurrent ? FONTS.bold : FONTS.medium,
-                    },
+                    styles.stageRow,
+                    idx > 0 && { borderTopWidth: 1, borderTopColor: theme.colors.warmBorder },
                   ]}
                 >
-                  {row.label}
-                </Text>
-                {isCurrent ? (
-                  <StatusPill label="Current" variant="success" />
-                ) : (
-                  <Text style={[styles.upcomingText, { color: theme.colors.textMuted }]}>
-                    {isPassed ? 'Passed' : 'Upcoming'}
+                  <Text
+                    style={[
+                      styles.stageText,
+                      {
+                        color: theme.colors.text,
+                        fontFamily: isCurrent ? FONTS.bold : FONTS.medium,
+                      },
+                    ]}
+                  >
+                    {row.label}
                   </Text>
-                )}
-              </View>
-            );
-          })}
+                  {isCurrent ? (
+                    <StatusPill label="Current" variant="success" />
+                  ) : (
+                    <Text style={[styles.upcomingText, { color: theme.colors.textMuted }]}>
+                      {isPassed ? 'Passed' : 'Upcoming'}
+                    </Text>
+                  )}
+                </View>
+              );
+            })}
+          </View>
 
-          <Text style={[styles.helper, { color: theme.colors.textSecondary }]}>
+          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
             You can also tap your Pabantay Band to confirm hands-free.
           </Text>
 
@@ -272,39 +279,37 @@ export default function ActiveSessionScreen() {
           ) : null}
         </Card>
 
-        {/* Setup & Essentials Guard Mini Card */}
-        <Card style={{ gap: 10 }}>
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
-            Setup & Essentials Guard
-          </Text>
-          {tags.slice(0, 3).map((tag, idx) => (
-            <Pressable
-              key={tag.id}
-              onPress={() => router.push(`/gear/${tag.id}` as never)}
-              style={[
-                styles.gearRow,
-                idx > 0 && { borderTopWidth: 1, borderTopColor: theme.colors.border },
-              ]}
-            >
-              <GearIcon icon={tag.icon} size={17} color={theme.colors.primary} />
-              <Text style={[styles.gearName, { color: theme.colors.text }]}>{tag.name}</Text>
-              <StatusPill
-                label={tr(`status.${tag.proximityState}`)}
-                variant={proximityVariant(tag.proximityState)}
-              />
-            </Pressable>
-          ))}
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/alerts/session-alert')}
-            style={styles.inlineLink}
-          >
-            <Text style={[styles.inlineLinkText, { color: theme.colors.primary }]}>
-              Open alert details
-            </Text>
-            <Ionicons name="arrow-forward" size={15} color={theme.colors.primary} />
-          </Pressable>
-        </Card>
+        {/* Setup & Essentials Guard Mini List */}
+        <View style={{ gap: 10 }}>
+          <SectionHeader
+            title="Setup & Essentials Guard"
+            actionLabel="Alert details"
+            onAction={() => router.push('/alerts/session-alert')}
+          />
+          <Card style={styles.groupedCard}>
+            {tags.slice(0, 3).map((tag, idx) => (
+              <React.Fragment key={tag.id}>
+                {idx > 0 ? <HairlineDivider inset={48} /> : null}
+                <ListRow
+                  title={tag.name}
+                  onPress={() => router.push(`/gear/${tag.id}` as never)}
+                  showChevron
+                  leading={
+                    <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                      <GearIcon icon={tag.icon} size={17} color={theme.colors.primary} />
+                    </View>
+                  }
+                  trailing={
+                    <StatusPill
+                      label={tr(`status.${tag.proximityState}`)}
+                      variant={proximityVariant(tag.proximityState)}
+                    />
+                  }
+                />
+              </React.Fragment>
+            ))}
+          </Card>
+        </View>
 
         <ActionButton
           label={tr('action.endSession')}
@@ -312,7 +317,7 @@ export default function ActiveSessionScreen() {
           icon="stop-circle-outline"
           onPress={handleEndSession}
         />
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -320,9 +325,10 @@ export default function ActiveSessionScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    padding: SPACING.md,
-    gap: 16,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 18,
     paddingBottom: 32,
+    gap: 18,
   },
   rowBetween: {
     flexDirection: 'row',
@@ -334,24 +340,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
-  },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 20,
-  },
   telemetryHero: {
-    borderRadius: 22,
-    padding: 18,
+    borderRadius: RADII.lg,
+    padding: 20,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  heroRing: {
+    position: 'absolute',
+    top: -48,
+    right: -32,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    borderWidth: 16,
+    borderColor: 'rgba(255, 255, 255, 0.09)',
   },
   cliBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(8, 20, 27, 0.36)',
+    backgroundColor: 'rgba(10, 18, 36, 0.42)',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: RADII.pill,
@@ -383,23 +392,22 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   heroTimerLabel: {
-    color: 'rgba(255,255,255,0.8)',
-    fontFamily: FONTS.bold,
+    color: 'rgba(255,255,255,0.78)',
+    fontFamily: FONTS.semibold,
     fontSize: 11,
     letterSpacing: 1,
   },
   heroTimerValue: {
     color: '#FFFFFF',
     fontFamily: FONTS.mono,
-    fontSize: 38,
+    fontSize: 40,
   },
   metricValue: {
     fontFamily: FONTS.bold,
     fontSize: 18,
-    marginTop: 2,
   },
   progressTrack: {
-    height: 8,
+    height: 7,
     borderRadius: 4,
     overflow: 'hidden',
   },
@@ -407,15 +415,11 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 4,
   },
-  sectionTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 15,
-  },
   stageRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 10,
+    paddingVertical: 11,
     gap: 8,
   },
   stageText: {
@@ -426,30 +430,15 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.medium,
     fontSize: 12,
   },
-  helper: {
-    fontFamily: FONTS.regular,
-    fontSize: 12,
+  groupedCard: {
+    paddingVertical: 4,
+    paddingHorizontal: 14,
   },
-  gearRow: {
-    flexDirection: 'row',
+  rowIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
     alignItems: 'center',
-    gap: 10,
-    paddingTop: 10,
-  },
-  gearName: {
-    fontFamily: FONTS.semibold,
-    fontSize: 14,
-    flex: 1,
-  },
-  inlineLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 36,
-    marginTop: 2,
-  },
-  inlineLinkText: {
-    fontFamily: FONTS.bold,
-    fontSize: 13,
+    justifyContent: 'center',
   },
 });

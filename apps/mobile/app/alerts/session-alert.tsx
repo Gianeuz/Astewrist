@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { HAPTIC_PATTERNS } from '@pabantay/core';
-import { FONTS, SPACING } from '../../src/theme/tokens';
+import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import {
   ActionButton,
   AppHeader,
   Card,
   HapticPulseBanner,
+  ScreenScrollView,
   StatusPill,
   ToastBanner,
   useAppTheme,
@@ -46,53 +47,70 @@ export default function SessionAlertScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader showBack />
+      <AppHeader title="Session Alert" showBack />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={[styles.kicker, { color: theme.colors.primary }]}>
-          SMART SESSION & JOB ALERT · LIVE SAMPLE
-        </Text>
-
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <Card
           tone={isCrash ? 'danger' : 'warm'}
           style={[
             styles.alertCard,
             {
-              borderLeftWidth: 5,
+              borderLeftWidth: 4,
               borderLeftColor: isCrash ? theme.colors.danger : theme.colors.amber,
             },
           ]}
         >
           <View style={styles.rowBetween}>
-            <Ionicons
-              name={isCrash ? 'warning-outline' : 'notifications-outline'}
-              size={30}
-              color={isCrash ? theme.colors.danger : theme.colors.amber}
-            />
+            <View
+              style={[
+                styles.alertIconBadge,
+                {
+                  backgroundColor: isCrash
+                    ? `${theme.colors.danger}22`
+                    : `${theme.colors.amber}24`,
+                },
+              ]}
+            >
+              <Ionicons
+                name={isCrash ? 'warning-outline' : 'notifications-outline'}
+                size={24}
+                color={isCrash ? theme.colors.danger : theme.colors.amber}
+              />
+            </View>
             <StatusPill
               label={isCrash ? 'Exit code 137 · OOM' : `Stage ${stage} of 3`}
               variant={isCrash ? 'danger' : 'warning'}
             />
           </View>
 
-          <Text style={[styles.title, { color: theme.colors.text }]}>
+          <Text style={[TYPE.h2, { color: theme.colors.text }]}>
             {topAlert?.title ??
               (session.activeJob
                 ? `${session.activeJob.label} is almost done`
                 : 'Your coding checkpoint / wake-up is here')}
           </Text>
 
-          <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
+          <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
             {topAlert?.subtitle ??
               'Alert stage: Strong continuous vibration. Escalating wristband pulses have reached their final stage.'}
           </Text>
 
-          <Text style={[styles.glyph, { color: isCrash ? theme.colors.danger : theme.colors.amber }]}>
-            {pattern.glyph} · {tr(pattern.descriptionKey)}
-          </Text>
+          <View
+            style={[
+              styles.glyphPill,
+              {
+                backgroundColor:
+                  theme.mode === 'dark' ? 'rgba(10, 18, 36, 0.5)' : 'rgba(255, 255, 255, 0.72)',
+              },
+            ]}
+          >
+            <Text style={[styles.glyph, { color: isCrash ? theme.colors.danger : theme.colors.amber }]}>
+              {pattern.glyph} · {tr(pattern.descriptionKey)}
+            </Text>
+          </View>
 
-          <Text style={[styles.helper, { color: theme.colors.textMuted }]}>
+          <Text style={[TYPE.bodyS, { color: theme.colors.textMuted }]}>
             Tap your Pabantay Band or confirm below.
           </Text>
 
@@ -116,10 +134,8 @@ export default function SessionAlertScreen() {
           {confirmBanner ? <ToastBanner message={confirmBanner} /> : null}
         </Card>
 
-        <Card style={{ gap: 10 }}>
-          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
-            Try another alert scenario
-          </Text>
+        <Card style={{ gap: 12 }}>
+          <Text style={[TYPE.h4, { color: theme.colors.text }]}>Try another alert scenario</Text>
           <View style={styles.rowWrap}>
             <ActionButton
               label="Escalate Wake-Up"
@@ -143,7 +159,7 @@ export default function SessionAlertScreen() {
             />
           </View>
         </Card>
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -151,46 +167,37 @@ export default function SessionAlertScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    padding: SPACING.md,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 18,
+    paddingBottom: 32,
     gap: 16,
   },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
-  },
   alertCard: {
-    gap: 12,
+    gap: 14,
+  },
+  alertIconBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rowBetween: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 20,
-    lineHeight: 26,
-  },
-  sub: {
-    fontFamily: FONTS.regular,
-    fontSize: 13,
-    lineHeight: 19,
+  glyphPill: {
+    borderRadius: RADII.button,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   glyph: {
     fontFamily: FONTS.mono,
     fontSize: 12,
   },
-  helper: {
-    fontFamily: FONTS.medium,
-    fontSize: 12,
-  },
   rowWrap: {
     flexDirection: 'row',
     gap: 8,
-  },
-  sectionTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 14,
   },
 });

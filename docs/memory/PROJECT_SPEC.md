@@ -36,11 +36,14 @@
 | `LOW_BATTERY` | Band, tag, or laptop low battery | Two short buzzes |
 | `CONNECTION_LOST` | Band disconnect or laptop heartbeat lost | One long buzz |
 
-## UX & Design System (Evolved from `pagising.pdf`)
-- **Palette (`apps/mobile/src/theme/tokens.ts`):** Ocean Teal `#1C6387` (primary), Ocean Teal Dark `#144B67`, Steel Blue `#6F9DB4`, Butter Yellow `#FEEE95`, Warm Peach `#F9C397`, Amber Orange `#FE9E38`.
-- **Modes:** Light Mode + High-Contrast CS Dark Mode (late-night coding friendly).
+## UX & Design System (Figma Mobile Prototyping Kit + Midnight Navy Dark Mode)
+- **Palette (`apps/mobile/src/theme/tokens.ts`):**
+  - **Light Mode (default):** Crisp `#FFFFFF` canvas, flat `#F8F9FE` neutral cards, `#EAF2FF` active/selected tints, `#E8E9F1`/`#D4D6DD` hairline dividers, Royal Blue `#006FFD` primary accent.
+  - **Navy Dark Mode:** Deep Midnight Navy `#0A1224` canvas, `#111C36` surfaces, `#172647` muted fills, `#1F3259` hairline borders, Luminous Sky Blue `#3B8BFF` primary accent.
+  - **Haptic / Alert Accent:** Pabantay Amber `#FE9E38` (light) / `#FFA94D` (dark) reserved strictly for haptic pulses, alert escalation highlights, Find/Wake CTAs, and Demo Mode pill.
+- **Theme Switching:** Light Mode default + quick Light/Navy Dark toggle button in `AppHeader` and `Settings`.
 - **Languages:** EN / FIL runtime toggle (`packages/core/src/i18n/translations.ts`).
-- **Typography & Spacing:** `Work Sans` (400/600/700/800) + `JetBrains Mono` (code/GATT/CLI), 8px spacing rhythm, 15px button radius, 21px card radius, ≥44px touch targets.
-- **Accessibility:** Status pills always pair **icon + label + color** (never color alone).
-- **Navigation:** 5-screen Onboarding → 5-Tab Bar (`Home` | `Start Session` | `My Gear` | `Activity Log` | `Settings`).
+- **Typography & Spacing:** `Inter` (400/500/600/700/800) + `JetBrains Mono` (code/GATT/CLI), Figma type scale (`H1 24`, `H2 18`, `H3 16`, `H4 14`, `Body M 14`, `Body S 12`), 8px spacing rhythm, 12px button/input radius, 16px flat card radius, ≥44px touch targets.
+- **Accessibility:** Status pills always pair **icon/dot + label + color** (never color alone); 16px input font size prevents iOS Safari auto-zoom.
+- **Navigation:** 5-screen Onboarding (full-bleed hero + pagination dots + step progress bar) → 5-Tab Bar (`Home` | `Start Session` | `My Gear` | `Activity Log` | `Settings`).
 - **Pitch / Demo Mode:** Built-in **Demo Control Deck** (`DemoControlDeck.tsx`) triggers wristband taps, escalating alerts, tag drift/motion, disconnects, and simulated CLI job events without physical hardware.
