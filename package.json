@@ -1,0 +1,23 @@
+{
+  "name": "pabantay-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Pabantay — Digital seatmate for CS students (Mobile App + BLE Haptic Band/Tag Companion + CLI)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:mobile": "npm run start --workspace=@pabantay/mobile",
+    "dev:web": "npm run web --workspace=@pabantay/mobile",
+    "build:web": "npm run export:web --workspace=@pabantay/mobile",
+    "test": "vitest run",
+    "test:core": "npm test --workspace=@pabantay/core",
+    "test:ble": "npm test --workspace=@pabantay/ble",
+    "typecheck": "npm run typecheck --workspace=@pabantay/core && npm run typecheck --workspace=@pabantay/ble && npm run typecheck --workspace=@pabantay/mobile"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.0"
+  }
+}
