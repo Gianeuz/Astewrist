@@ -163,9 +163,9 @@ export default function OnboardingIntroScreen() {
               style={[
                 styles.emblemShell,
                 {
-                  backgroundColor: theme.mode === 'dark' ? '#0B162C' : '#FFFFFF',
+                  backgroundColor: theme.mode === 'dark' ? '#0A1224' : '#FFFFFF',
                   borderColor:
-                    theme.mode === 'dark' ? 'rgba(111, 186, 255, 0.2)' : 'rgba(0, 111, 253, 0.1)',
+                    theme.mode === 'dark' ? 'rgba(111, 186, 255, 0.22)' : 'rgba(0, 111, 253, 0.1)',
                 },
               ]}
             >
@@ -211,8 +211,8 @@ export default function OnboardingIntroScreen() {
           ]}
         >
           <View style={styles.copyBlock}>
-            {/* Figma Left-Aligned Pagination Dots */}
-            <View style={styles.dotsRow}>
+            {/* Clean Segmented Progress Bars */}
+            <View style={styles.barsRow}>
               {SLIDES.map((_, idx) => {
                 const active = idx === slideIdx;
                 return (
@@ -222,13 +222,13 @@ export default function OnboardingIntroScreen() {
                     accessibilityLabel={`Slide ${idx + 1}`}
                     hitSlop={10}
                     onPress={() => setSlideIdx(idx)}
-                    style={styles.dotHitbox}
+                    style={styles.barHitbox}
                   >
                     <View
                       style={[
-                        styles.dot,
+                        styles.progressBar,
                         {
-                          width: active ? 22 : 8,
+                          width: active ? 28 : 14,
                           backgroundColor: active
                             ? theme.colors.primary
                             : theme.mode === 'dark'
@@ -388,22 +388,22 @@ const styles = StyleSheet.create({
   copyBlock: {
     gap: 12,
   },
-  dotsRow: {
+  barsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
     marginBottom: 4,
   },
-  dotHitbox: {
+  barHitbox: {
     minHeight: MIN_TOUCH_TARGET,
-    minWidth: 26,
+    minWidth: 28,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,
   },
-  dot: {
-    height: 8,
-    borderRadius: 4,
+  progressBar: {
+    height: 4,
+    borderRadius: 2,
   },
   brandQuote: {
     fontFamily: FONTS.semibold,

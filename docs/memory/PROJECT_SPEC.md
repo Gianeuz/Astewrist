@@ -44,6 +44,6 @@
 - **Theme Switching:** Light Mode default + quick Light/Navy Dark toggle button in `AppHeader` and `Settings`.
 - **Languages:** EN / FIL runtime toggle (`packages/core/src/i18n/translations.ts`).
 - **Typography & Spacing:** `Inter` (400/500/600/700/800) + `JetBrains Mono` (code/GATT/CLI), Figma type scale (`H1 24`, `H2 18`, `H3 16`, `H4 14`, `Body M 14`, `Body S 12`), 8px spacing rhythm, 12px button/input radius, 16px flat card radius, ≥44px touch targets.
-- **Accessibility:** Status pills always pair **icon/dot + label + color** (never color alone); 16px input font size prevents iOS Safari auto-zoom.
-- **Navigation:** 5-screen Onboarding (full-bleed hero + pagination dots + step progress bar) → 5-Tab Bar (`Home` | `Start Session` | `My Gear` | `Activity Log` | `Settings`).
+- **Accessibility:** Status pills pair **tinted badge + label (+ optional icon)** with zero circular dots; 16px input font size prevents iOS Safari auto-zoom.
+- **Navigation:** 5-screen Onboarding (full-bleed hero + thin segmented progress bar + step bar) → 5-Tab Bar (`Home` | `Start Session` | `My Gear` | `Activity Log` | `Settings`).
 - **Pitch / Demo Mode:** Built-in **Demo Control Deck** (`DemoControlDeck.tsx`) triggers wristband taps, escalating alerts, tag drift/motion, disconnects, and simulated CLI job events without physical hardware.

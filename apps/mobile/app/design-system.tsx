@@ -123,7 +123,7 @@ export default function DesignSystemScreen() {
             <StatusPill label="Protected" variant="primary" />
           </View>
           <Text style={[TYPE.bodyS, { color: theme.colors.textMuted }]}>
-            Icons, dots, and explicit labels always pair with color for color-vision accessibility.
+            Icons, tinted badges, and explicit labels always pair with color for color-vision accessibility.
           </Text>
         </Card>
       </ScreenScrollView>

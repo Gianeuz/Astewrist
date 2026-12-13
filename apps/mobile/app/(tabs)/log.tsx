@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { ActivityLogCategory } from '@pabantay/core';
-import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
+import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
 import { webDataSet } from '../../src/theme/responsive';
 import {
   AppHeader,
   Card,
   ChipButton,
+  HairlineDivider,
   HapticPulseBanner,
   ScreenScrollView,
   formatRelativeTime,
@@ -34,16 +35,34 @@ export default function ActivityLogTab() {
 
   const filtered = filter === 'all' ? logs : logs.filter((item) => item.category === filter);
 
-  const dotColor = (severity: 'info' | 'success' | 'warning' | 'critical') => {
+  const severityMeta = (
+    severity: 'info' | 'success' | 'warning' | 'critical',
+  ): { bg: string; fg: string; icon: keyof typeof Ionicons.glyphMap } => {
     switch (severity) {
       case 'success':
-        return theme.colors.success;
+        return {
+          bg: theme.colors.successBg,
+          fg: theme.colors.success,
+          icon: 'checkmark-circle-outline',
+        };
       case 'warning':
-        return theme.colors.amber;
+        return {
+          bg: theme.colors.warmSurface,
+          fg: theme.colors.amber,
+          icon: 'alert-circle-outline',
+        };
       case 'critical':
-        return theme.colors.danger;
+        return {
+          bg: theme.colors.dangerBg,
+          fg: theme.colors.danger,
+          icon: 'warning-outline',
+        };
       default:
-        return theme.colors.primary;
+        return {
+          bg: theme.colors.primarySoft,
+          fg: theme.colors.primary,
+          icon: 'pulse-outline',
+        };
     }
   };
 
@@ -80,7 +99,6 @@ export default function ActivityLogTab() {
         </ScrollView>
 
         {filtered.length === 0 ? (
-          /* Figma Empty State pattern */
           <View style={styles.emptyWrap}>
             <View style={[styles.emptyIconTile, { backgroundColor: theme.colors.primarySoft }]}>
               <Ionicons name="albums-outline" size={30} color={theme.colors.primary} />
@@ -98,47 +116,36 @@ export default function ActivityLogTab() {
             </Text>
           </View>
         ) : (
-          <Card style={styles.timelineCard}>
-            {filtered.map((item, idx) => (
-              <View key={item.id} style={styles.timelineRow}>
-                <View style={styles.railCol}>
-                  <View
-                    style={[
-                      styles.dotRing,
-                      { backgroundColor: `${dotColor(item.severity)}24` },
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.dot,
-                        { backgroundColor: dotColor(item.severity) },
-                      ]}
-                    />
+          <Card style={styles.listCard}>
+            {filtered.map((item, idx) => {
+              const meta = severityMeta(item.severity);
+              return (
+                <React.Fragment key={item.id}>
+                  {idx > 0 ? <HairlineDivider inset={46} /> : null}
+                  <View style={styles.entryRow}>
+                    <View style={[styles.entryIconTile, { backgroundColor: meta.bg }]}>
+                      <Ionicons name={meta.icon} size={17} color={meta.fg} />
+                    </View>
+                    <View style={styles.entryBody}>
+                      <View style={styles.entryTopRow}>
+                        <Text selectable style={[styles.entryTitle, { color: theme.colors.text }]}>
+                          {item.title}
+                        </Text>
+                        <Text style={[styles.entryTime, { color: theme.colors.textMuted }]}>
+                          {formatRelativeTime(item.createdAtMs)}
+                        </Text>
+                      </View>
+                      <Text
+                        selectable
+                        style={[styles.entrySub, { color: theme.colors.textSecondary }]}
+                      >
+                        {item.subtitle}
+                      </Text>
+                    </View>
                   </View>
-                  {idx < filtered.length - 1 ? (
-                    <View style={[styles.railLine, { backgroundColor: theme.colors.border }]} />
-                  ) : null}
-                </View>
-                <View
-                  style={[
-                    styles.entryBody,
-                    idx < filtered.length - 1 && styles.entryBodySpacing,
-                  ]}
-                >
-                  <View style={styles.entryTopRow}>
-                    <Text selectable style={[styles.entryTitle, { color: theme.colors.text }]}>
-                      {item.title}
-                    </Text>
-                    <Text style={[styles.entryTime, { color: theme.colors.textMuted }]}>
-                      {formatRelativeTime(item.createdAtMs)}
-                    </Text>
-                  </View>
-                  <Text selectable style={[styles.entrySub, { color: theme.colors.textSecondary }]}>
-                    {item.subtitle}
-                  </Text>
-                </View>
-              </View>
-            ))}
+                </React.Fragment>
+              );
+            })}
           </Card>
         )}
       </ScreenScrollView>
@@ -168,44 +175,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  timelineCard: {
-    paddingVertical: 16,
+  listCard: {
+    paddingVertical: 4,
     paddingHorizontal: 14,
   },
-  timelineRow: {
+  entryRow: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: 12,
+    paddingVertical: 13,
   },
-  railCol: {
-    width: 18,
-    alignItems: 'center',
-  },
-  dotRing: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+  entryIconTile: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 2,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  railLine: {
-    width: 1.5,
-    flex: 1,
-    minHeight: 28,
-    marginVertical: 4,
+    flexShrink: 0,
+    marginTop: 1,
   },
   entryBody: {
     flex: 1,
     gap: 3,
     minWidth: 0,
-  },
-  entryBodySpacing: {
-    paddingBottom: 18,
   },
   entryTopRow: {
     flexDirection: 'row',
