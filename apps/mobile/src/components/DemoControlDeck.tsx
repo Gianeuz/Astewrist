@@ -1,0 +1,326 @@
+import React from 'react';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING } from '../theme/tokens';
+import { selectTopAlert, usePabantayStore } from '../store/usePabantayStore';
+import { ActionButton, StatusPill, useAppTheme } from './ui';
+
+export function DemoControlDeck() {
+  const theme = useAppTheme();
+  const router = useRouter();
+  const open = usePabantayStore((s) => s.demoDrawerOpen);
+  const setOpen = usePabantayStore((s) => s.setDemoDrawerOpen);
+  const band = usePabantayStore((s) => s.band);
+  const topAlert = usePabantayStore(selectTopAlert);
+
+  const simulateWristbandTap = usePabantayStore((s) => s.simulateWristbandTap);
+  const demoAdvanceEscalation = usePabantayStore((s) => s.demoAdvanceEscalation);
+  const demoTriggerWellnessNudge = usePabantayStore((s) => s.demoTriggerWellnessNudge);
+  const demoTriggerJobScenario = usePabantayStore((s) => s.demoTriggerJobScenario);
+  const demoSetTagProximity = usePabantayStore((s) => s.demoSetTagProximity);
+  const demoTriggerTagMotionSpike = usePabantayStore((s) => s.demoTriggerTagMotionSpike);
+  const demoToggleBandDrop = usePabantayStore((s) => s.demoToggleBandDrop);
+  const demoDrainBandBattery = usePabantayStore((s) => s.demoDrainBandBattery);
+  const tags = usePabantayStore((s) => s.tags);
+
+  const laptopTag = tags.find((t) => t.preset === 'laptop') ?? tags[0];
+  const ssdTag = tags.find((t) => t.preset === 'usb_ssd') ?? tags[1] ?? tags[0];
+
+  const runAndOpen = (fn: () => void, route?: string) => {
+    fn();
+    setOpen(false);
+    if (route) {
+      router.push(route as never);
+    }
+  };
+
+  return (
+    <Modal
+      visible={open}
+      transparent
+      animationType="slide"
+      onRequestClose={() => setOpen(false)}
+    >
+      <View style={styles.backdrop}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
+        <View
+          style={[
+            styles.sheet,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor: theme.colors.borderStrong,
+            },
+          ]}
+        >
+          <View style={styles.sheetHeader}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.kicker, { color: theme.colors.amber }]}>
+                PITCH & CAPSTONE SIMULATOR
+              </Text>
+              <Text style={[styles.title, { color: theme.colors.text }]}>
+                Hardware & CLI Demo Deck
+              </Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close Demo Deck"
+              onPress={() => setOpen(false)}
+              style={[styles.closeBtn, { backgroundColor: theme.colors.surfaceMuted }]}
+            >
+              <Ionicons name="close" size={20} color={theme.colors.text} />
+            </Pressable>
+          </View>
+
+          <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+            {/* Section 1: Wristband */}
+            <View style={[styles.section, { borderColor: theme.colors.border }]}>
+              <View style={styles.sectionHeader}>
+                <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+                  1. Pabantay Band (BLE Wearable)
+                </Text>
+                <StatusPill
+                  label={band.connectionState === 'connected' ? `${band.batteryPct}%` : 'Disconnected'}
+                  variant={band.connectionState === 'connected' ? 'success' : 'danger'}
+                />
+              </View>
+              <View style={styles.rowWrap}>
+                <ActionButton
+                  label="Simulate Wristband Tap"
+                  icon="hand-left-outline"
+                  variant="amber"
+                  compact
+                  style={styles.flexBtn}
+                  onPress={() => runAndOpen(simulateWristbandTap)}
+                />
+                <ActionButton
+                  label={band.connectionState === 'connected' ? 'Drop Band Link' : 'Reconnect Band'}
+                  icon="bluetooth-outline"
+                  variant="secondary"
+                  compact
+                  style={styles.flexBtn}
+                  onPress={() =>
+                    runAndOpen(
+                      demoToggleBandDrop,
+                      band.connectionState === 'connected' ? '/alerts/safety-net' : undefined,
+                    )
+                  }
+                />
+              </View>
+              <ActionButton
+                label={
+                  band.batteryPct < 20
+                    ? 'Restore Band Battery (84%)'
+                    : 'Drain Band Battery to 15% (Low Batt Buzz)'
+                }
+                icon="battery-dead-outline"
+                variant="secondary"
+                compact
+                onPress={() => runAndOpen(demoDrainBandBattery)}
+              />
+            </View>
+
+            {/* Section 2: Smart Sessions & Escalation */}
+            <View style={[styles.section, { borderColor: theme.colors.border }]}>
+              <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+                2. Smart Session & Escalating Alerts
+              </Text>
+              <View style={styles.rowWrap}>
+                <ActionButton
+                  label={
+                    topAlert?.patternId === 'TIMER_JOB_WAKEUP'
+                      ? `Escalate -> Stage ${Math.min(3, topAlert.stage + 1)}`
+                      : 'Trigger Wake-Up Stage 1'
+                  }
+                  icon="pulse-outline"
+                  variant="primary"
+                  compact
+                  style={styles.flexBtn}
+                  onPress={() => runAndOpen(demoAdvanceEscalation, '/alerts/session-alert')}
+                />
+                <ActionButton
+                  label="20-20-20 Eye Break"
+                  icon="eye-outline"
+                  variant="secondary"
+                  compact
+                  style={styles.flexBtn}
+                  onPress={() => runAndOpen(demoTriggerWellnessNudge, '/alerts/session-alert')}
+                />
+              </View>
+            </View>
+
+            {/* Section 3: Build / ML Watch CLI Events */}
+            <View style={[styles.section, { borderColor: theme.colors.border }]}>
+              <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+                3. Build / ML Watch (`pabantay run`)
+              </Text>
+              <View style={styles.rowWrap}>
+                <ActionButton
+                  label="Job Finishing (94%)"
+                  icon="hourglass-outline"
+                  variant="secondary"
+                  compact
+                  style={styles.flexBtn}
+                  onPress={() =>
+                    runAndOpen(() => demoTriggerJobScenario('finishing'), '/alerts/session-alert')
+                  }
+                />
+                <ActionButton
+                  label="CUDA OOM Crash"
+                  icon="warning-outline"
+                  variant="danger"
+                  compact
+                  style={styles.flexBtn}
+                  onPress={() =>
+                    runAndOpen(() => demoTriggerJobScenario('oom'), '/alerts/session-alert')
+                  }
+                />
+              </View>
+              <View style={styles.rowWrap}>
+                <ActionButton
+                  label="Job Completed (0)"
+                  icon="checkmark-done-outline"
+                  variant="primary"
+                  compact
+                  style={styles.flexBtn}
+                  onPress={() =>
+                    runAndOpen(() => demoTriggerJobScenario('completed'), '/alerts/session-alert')
+                  }
+                />
+                <ActionButton
+                  label="SSH Heartbeat Lost"
+                  icon="cloud-offline-outline"
+                  variant="secondary"
+                  compact
+                  style={styles.flexBtn}
+                  onPress={() =>
+                    runAndOpen(() => demoTriggerJobScenario('heartbeat_lost'), '/alerts/safety-net')
+                  }
+                />
+              </View>
+            </View>
+
+            {/* Section 4: Setup & Essentials Guard */}
+            <View style={[styles.section, { borderColor: theme.colors.border }]}>
+              <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+                4. Setup & Essentials Guard (BLE Tags)
+              </Text>
+              {laptopTag ? (
+                <ActionButton
+                  label={`Nap / Away: Move ${laptopTag.name} (Anti-Theft Buzz)`}
+                  icon="shield-outline"
+                  variant="danger"
+                  compact
+                  onPress={() =>
+                    runAndOpen(() => demoTriggerTagMotionSpike(laptopTag.id), '/alerts/gear-alert')
+                  }
+                />
+              ) : null}
+              {ssdTag ? (
+                <ActionButton
+                  label={`Leave-Behind: Walk away from ${ssdTag.name}`}
+                  icon="walk-outline"
+                  variant="amber"
+                  compact
+                  onPress={() =>
+                    runAndOpen(
+                      () => demoSetTagProximity(ssdTag.id, 'too_far'),
+                      '/alerts/gear-alert',
+                    )
+                  }
+                />
+              ) : null}
+              <ActionButton
+                label="Reset All Gear Tags to Near"
+                icon="refresh-outline"
+                variant="secondary"
+                compact
+                onPress={() => {
+                  tags.forEach((tag) => demoSetTagProximity(tag.id, 'near'));
+                  setOpen(false);
+                }}
+              />
+            </View>
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(6, 18, 26, 0.62)',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  sheet: {
+    width: '100%',
+    maxWidth: 460,
+    maxHeight: '86%',
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    borderWidth: 1,
+    paddingTop: SPACING.md,
+    paddingHorizontal: SPACING.md,
+    paddingBottom: SPACING.lg,
+  },
+  sheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+    gap: 12,
+  },
+  kicker: {
+    fontFamily: FONTS.extrabold,
+    fontSize: 11,
+    letterSpacing: 0.8,
+  },
+  title: {
+    fontFamily: FONTS.extrabold,
+    fontSize: 20,
+    marginTop: 2,
+  },
+  closeBtn: {
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  body: {
+    gap: 12,
+    paddingBottom: 16,
+  },
+  section: {
+    borderWidth: 1,
+    borderRadius: RADII.card,
+    padding: 14,
+    gap: 10,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  sectionTitle: {
+    fontFamily: FONTS.bold,
+    fontSize: 14,
+  },
+  rowWrap: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  flexBtn: {
+    flex: 1,
+  },
+});
