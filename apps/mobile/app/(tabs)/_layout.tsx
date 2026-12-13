@@ -1,12 +1,20 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FONTS } from '../../src/theme/tokens';
 import { useAppTheme, useT } from '../../src/components/ui';
+import { useResponsiveLayout } from '../../src/components/MobileFrame';
 
 export default function TabsLayout() {
   const theme = useAppTheme();
   const tr = useT();
+  const insets = useSafeAreaInsets();
+  const { isCompactWidth, isUltraNarrow } = useResponsiveLayout();
+
+  const nativeBottomInset = Platform.OS === 'web' ? 8 : Math.max(8, insets.bottom);
+  const tabBarHeight = Platform.OS === 'web' ? 64 : 56 + nativeBottomInset;
 
   return (
     <Tabs
@@ -14,17 +22,23 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.textMuted,
+        tabBarHideOnKeyboard: true,
         tabBarStyle: {
           backgroundColor: theme.colors.tabBarBg,
           borderTopColor: theme.colors.tabBarBorder,
           borderTopWidth: 1,
-          height: 66,
-          paddingBottom: 8,
+          height: tabBarHeight,
+          paddingBottom: nativeBottomInset,
           paddingTop: 6,
+        },
+        tabBarItemStyle: {
+          paddingHorizontal: 2,
+          minHeight: 48,
         },
         tabBarLabelStyle: {
           fontFamily: FONTS.semibold,
-          fontSize: 10,
+          fontSize: isUltraNarrow ? 9 : isCompactWidth ? 9.5 : 10.5,
+          lineHeight: 13,
         },
       }}
     >

@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { FONTS, MIN_TOUCH_TARGET, SPACING } from '../../src/theme/tokens';
+import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
   HapticPulseBanner,
+  ScreenScrollView,
   StatusPill,
   ToastBanner,
   useAppTheme,
@@ -20,6 +22,7 @@ export default function PairBandScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const { isCompactWidth, isShortHeight } = useResponsiveLayout();
   const band = usePabantayStore((s) => s.band);
   const bandFoundNearby = usePabantayStore((s) => s.bandFoundNearby);
   const scanForBand = usePabantayStore((s) => s.scanForBand);
@@ -40,7 +43,10 @@ export default function PairBandScreen() {
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
       <AppHeader showBack hideBell />
       <HapticPulseBanner />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView
+        bottomSafeArea
+        contentContainerStyle={[styles.content, isCompactWidth && styles.contentCompact]}
+      >
         <View style={{ gap: 6 }}>
           <Text style={[styles.kicker, { color: theme.colors.primary }]}>
             {tr('pairBand.kicker')}
@@ -57,7 +63,7 @@ export default function PairBandScreen() {
           colors={theme.colors.heroGradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={styles.heroCard}
+          style={[styles.heroCard, isShortHeight && styles.heroCardShort]}
         >
           <View style={styles.heroRing} />
           <View style={styles.watchBadge}>
@@ -69,7 +75,7 @@ export default function PairBandScreen() {
         </LinearGradient>
 
         <Card style={styles.bandRow}>
-          <View style={{ flex: 1, gap: 4 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
             <Text style={[styles.bandName, { color: theme.colors.text }]}>{band.name}</Text>
             <Text style={[styles.bandMeta, { color: theme.colors.textSecondary }]}>
               {isConnected
@@ -124,13 +130,13 @@ export default function PairBandScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/(onboarding)/pair-tags')}
-          style={styles.skipBtn}
+          style={({ pressed }) => [styles.skipBtn, { opacity: pressed ? 0.7 : 1 }]}
         >
           <Text style={[styles.skipText, { color: theme.colors.primary }]}>
             {tr('pairBand.skip')}
           </Text>
         </Pressable>
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -140,6 +146,10 @@ const styles = StyleSheet.create({
   content: {
     padding: SPACING.lg,
     gap: 16,
+    paddingBottom: 28,
+  },
+  contentCompact: {
+    padding: SPACING.md,
   },
   kicker: {
     fontFamily: FONTS.extrabold,
@@ -155,12 +165,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   heroCard: {
-    height: 170,
+    minHeight: 168,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
     gap: 10,
+    padding: 16,
+  },
+  heroCardShort: {
+    minHeight: 136,
   },
   heroRing: {
     position: 'absolute',
@@ -187,6 +201,7 @@ const styles = StyleSheet.create({
   },
   bandRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 12,
   },

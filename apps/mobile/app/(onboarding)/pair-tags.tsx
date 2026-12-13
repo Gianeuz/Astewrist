@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { GearPreset } from '@pabantay/core';
 import { FONTS, RADII, SPACING } from '../../src/theme/tokens';
+import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
   ChipButton,
+  ScreenScrollView,
   StatusPill,
   ToastBanner,
   useAppTheme,
@@ -25,6 +27,7 @@ export default function PairTagsScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const { isCompactWidth } = useResponsiveLayout();
   const tags = usePabantayStore((s) => s.tags);
   const addGearTag = usePabantayStore((s) => s.addGearTag);
 
@@ -46,9 +49,15 @@ export default function PairTagsScreen() {
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
+    <KeyboardAvoidingView
+      style={[styles.root, { backgroundColor: theme.colors.canvas }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <AppHeader showBack hideBell />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView
+        bottomSafeArea
+        contentContainerStyle={[styles.content, isCompactWidth && styles.contentCompact]}
+      >
         <View style={{ gap: 6 }}>
           <Text style={[styles.kicker, { color: theme.colors.primary }]}>
             {tr('pairTags.kicker')}
@@ -83,6 +92,7 @@ export default function PairTagsScreen() {
               onChangeText={setTagName}
               placeholder="e.g. Tumbler, HDMI Dongle, Arduino Kit"
               placeholderTextColor={theme.colors.textMuted}
+              returnKeyType="done"
               style={[
                 styles.input,
                 {
@@ -131,8 +141,10 @@ export default function PairTagsScreen() {
               <View style={[styles.tagIconWrap, { backgroundColor: theme.colors.primarySoft }]}>
                 <GearIcon icon={tag.icon} size={17} color={theme.colors.primary} />
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.tagName, { color: theme.colors.text }]}>{tag.name}</Text>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text numberOfLines={1} style={[styles.tagName, { color: theme.colors.text }]}>
+                  {tag.name}
+                </Text>
                 <Text style={[styles.tagSub, { color: theme.colors.textMuted }]}>
                   {tag.guardMode === 'nap_away' ? tr('status.nap_away') : tr('status.leave_behind')}
                 </Text>
@@ -147,8 +159,8 @@ export default function PairTagsScreen() {
           icon="arrow-forward"
           onPress={() => router.push('/(onboarding)/buzz-patterns')}
         />
-      </ScrollView>
-    </View>
+      </ScreenScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -158,6 +170,9 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     gap: 16,
     paddingBottom: 32,
+  },
+  contentCompact: {
+    padding: SPACING.md,
   },
   kicker: {
     fontFamily: FONTS.extrabold,
@@ -187,7 +202,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 14,
     fontFamily: FONTS.medium,
-    fontSize: 14,
+    fontSize: 16,
   },
   tagRow: {
     flexDirection: 'row',

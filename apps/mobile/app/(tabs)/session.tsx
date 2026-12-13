@@ -1,15 +1,25 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { GuardMode, SessionMode } from '@pabantay/core';
 import { FONTS, RADII, SPACING } from '../../src/theme/tokens';
+import { nativePressStyle, useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
   ChipButton,
   HapticPulseBanner,
+  ScreenScrollView,
   useAppTheme,
   useT,
 } from '../../src/components/ui';
@@ -36,6 +46,7 @@ export default function StartSessionTab() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const { isUltraNarrow } = useResponsiveLayout();
   const startSession = usePabantayStore((s) => s.startSession);
 
   const [mode, setMode] = useState<SessionMode>('deep_work');
@@ -84,11 +95,14 @@ export default function StartSessionTab() {
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
+    <KeyboardAvoidingView
+      style={[styles.root, { backgroundColor: theme.colors.canvas }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <AppHeader />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView contentContainerStyle={styles.content}>
         <View style={{ gap: 4 }}>
           <Text style={[styles.kicker, { color: theme.colors.primary }]}>START SESSION</Text>
           <Text style={[styles.title, { color: theme.colors.text }]}>
@@ -101,6 +115,7 @@ export default function StartSessionTab() {
           onChangeText={setTitle}
           placeholder="Session or project name"
           placeholderTextColor={theme.colors.textMuted}
+          returnKeyType="done"
           style={[
             styles.searchInput,
             {
@@ -126,12 +141,20 @@ export default function StartSessionTab() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
                   onPress={() => handleModeChange(m)}
-                  style={[
+                  style={({ pressed }) => [
                     styles.modeCard,
+                    isUltraNarrow && styles.modeCardFull,
                     {
-                      backgroundColor: active ? theme.colors.primary : theme.colors.surface,
+                      backgroundColor: active
+                        ? pressed
+                          ? theme.colors.primaryPressed
+                          : theme.colors.primary
+                        : pressed
+                          ? theme.colors.surfaceMuted
+                          : theme.colors.surface,
                       borderColor: active ? theme.colors.primary : theme.colors.border,
                     },
+                    nativePressStyle(pressed),
                   ]}
                 >
                   <Ionicons
@@ -173,10 +196,17 @@ export default function StartSessionTab() {
                 { backgroundColor: theme.colors.surfaceMuted, borderColor: theme.colors.border },
               ]}
             >
-              <Text style={[styles.codePrefix, { color: theme.colors.amber }]}>$ pabantay run </Text>
+              <Text style={[styles.codePrefix, { color: theme.colors.amber }]}>
+                $ pabantay run
+              </Text>
               <TextInput
                 value={watchedCmd}
                 onChangeText={setWatchedCmd}
+                autoCapitalize="none"
+                autoCorrect={false}
+                returnKeyType="done"
+                placeholder="python train.py --epochs 50"
+                placeholderTextColor={theme.colors.textMuted}
                 style={[styles.codeInput, { color: theme.colors.text }]}
               />
             </View>
@@ -260,8 +290,8 @@ export default function StartSessionTab() {
           icon="play"
           onPress={handleStart}
         />
-      </ScrollView>
-    </View>
+      </ScreenScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -287,7 +317,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 16,
     fontFamily: FONTS.medium,
-    fontSize: 15,
+    fontSize: 16,
   },
   sectionLabel: {
     fontFamily: FONTS.bold,
@@ -304,12 +334,17 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   modeCard: {
-    width: '48%',
+    flexBasis: '47%',
+    minWidth: 138,
     flexGrow: 1,
     borderRadius: 18,
     borderWidth: 1,
     padding: 14,
     gap: 6,
+  },
+  modeCardFull: {
+    flexBasis: '100%',
+    minWidth: 0,
   },
   modeTitle: {
     fontFamily: FONTS.bold,
@@ -321,22 +356,22 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   codeBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
     borderRadius: 12,
     borderWidth: 1,
     paddingHorizontal: 12,
-    minHeight: 46,
+    paddingVertical: 10,
+    gap: 4,
   },
   codePrefix: {
     fontFamily: FONTS.mono,
     fontSize: 12,
   },
   codeInput: {
-    flex: 1,
+    width: '100%',
     fontFamily: FONTS.mono,
-    fontSize: 12,
-    minHeight: 42,
+    fontSize: 16,
+    minHeight: 40,
+    paddingVertical: 4,
   },
   chipRow: {
     flexDirection: 'row',

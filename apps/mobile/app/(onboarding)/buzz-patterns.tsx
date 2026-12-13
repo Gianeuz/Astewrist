@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ORDERED_HAPTIC_PATTERNS, type HapticPatternId } from '@pabantay/core';
 import { FONTS, SPACING } from '../../src/theme/tokens';
+import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
   HapticPulseBanner,
+  ScreenScrollView,
   ToastBanner,
   useAppTheme,
   useT,
@@ -18,6 +20,7 @@ export default function BuzzPatternsScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const { isCompactWidth } = useResponsiveLayout();
   const previewPattern = usePabantayStore((s) => s.previewPattern);
   const completeOnboarding = usePabantayStore((s) => s.completeOnboarding);
   const [previewToast, setPreviewToast] = useState<string | null>(null);
@@ -37,7 +40,10 @@ export default function BuzzPatternsScreen() {
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
       <AppHeader showBack hideBell />
       <HapticPulseBanner />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView
+        bottomSafeArea
+        contentContainerStyle={[styles.content, isCompactWidth && styles.contentCompact]}
+      >
         <View style={{ gap: 6 }}>
           <Text style={[styles.kicker, { color: theme.colors.primary }]}>
             {tr('patterns.kicker')}
@@ -59,7 +65,7 @@ export default function BuzzPatternsScreen() {
                 idx > 0 && { borderTopWidth: 1, borderTopColor: theme.colors.border },
               ]}
             >
-              <View style={{ flex: 1, gap: 3 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                 <Text style={[styles.rowTitle, { color: theme.colors.text }]}>
                   {tr(pattern.titleKey)}
                 </Text>
@@ -87,7 +93,7 @@ export default function BuzzPatternsScreen() {
           icon="checkmark-circle-outline"
           onPress={handleFinish}
         />
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -98,6 +104,9 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     gap: 16,
     paddingBottom: 32,
+  },
+  contentCompact: {
+    padding: SPACING.md,
   },
   kicker: {
     fontFamily: FONTS.extrabold,

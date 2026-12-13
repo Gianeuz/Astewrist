@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -10,12 +11,14 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { FONTS, RADII, SPACING } from '../../src/theme/tokens';
+import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
+import { nativePressStyle } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
   HapticPulseBanner,
+  ScreenScrollView,
   StatusPill,
   ToastBanner,
   useAppTheme,
@@ -59,6 +62,7 @@ export default function SettingsTab() {
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const passwordInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const handleAuthSubmit = async () => {
     if (!email.trim() || password.length < 6) return;
@@ -72,11 +76,14 @@ export default function SettingsTab() {
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
+    <KeyboardAvoidingView
+      style={[styles.root, { backgroundColor: theme.colors.canvas }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <AppHeader />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView contentContainerStyle={styles.content}>
         <View style={{ gap: 2 }}>
           <Text style={[styles.kicker, { color: theme.colors.primary }]}>
             {tr('settings.kicker')}
@@ -91,15 +98,21 @@ export default function SettingsTab() {
 
         {/* Student Profile + Supabase Cloud Sync */}
         <Card style={{ gap: 12 }}>
-          <View style={styles.rowCard}>
+          <View style={styles.profileRow}>
             <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
               <Text style={[styles.avatarText, { color: theme.colors.primary }]}>
                 {profileName.slice(0, 2).toUpperCase()}
               </Text>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.rowTitle, { color: theme.colors.text }]}>{profileName}</Text>
-              <Text style={[styles.rowSub, { color: theme.colors.textSecondary }]}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text numberOfLines={1} style={[styles.rowTitle, { color: theme.colors.text }]}>
+                {profileName}
+              </Text>
+              <Text
+                numberOfLines={1}
+                ellipsizeMode="middle"
+                style={[styles.rowSub, { color: theme.colors.textSecondary }]}
+              >
                 {cloudEmail ?? studentCourse}
               </Text>
             </View>
@@ -130,7 +143,7 @@ export default function SettingsTab() {
                 icon="cloud-upload-outline"
                 variant="primary"
                 compact
-                style={{ flex: 1 }}
+                style={styles.flexActionBtn}
                 onPress={() => void testCloudJobRoundtrip()}
               />
               <ActionButton
@@ -154,15 +167,19 @@ export default function SettingsTab() {
                 <View style={{ gap: 10 }}>
                   <View style={styles.rowWrap}>
                     <Pressable
+                      accessibilityRole="button"
                       onPress={() => setAuthMode('signin')}
-                      style={[
+                      style={({ pressed }) => [
                         styles.modeToggleBtn,
                         {
                           backgroundColor:
                             authMode === 'signin'
                               ? theme.colors.primary
-                              : theme.colors.surfaceMuted,
+                              : pressed
+                                ? theme.colors.border
+                                : theme.colors.surfaceMuted,
                         },
+                        nativePressStyle(pressed),
                       ]}
                     >
                       <Text
@@ -175,15 +192,19 @@ export default function SettingsTab() {
                       </Text>
                     </Pressable>
                     <Pressable
+                      accessibilityRole="button"
                       onPress={() => setAuthMode('signup')}
-                      style={[
+                      style={({ pressed }) => [
                         styles.modeToggleBtn,
                         {
                           backgroundColor:
                             authMode === 'signup'
                               ? theme.colors.primary
-                              : theme.colors.surfaceMuted,
+                              : pressed
+                                ? theme.colors.border
+                                : theme.colors.surfaceMuted,
                         },
+                        nativePressStyle(pressed),
                       ]}
                     >
                       <Text
@@ -201,7 +222,12 @@ export default function SettingsTab() {
                     value={email}
                     onChangeText={setEmail}
                     autoCapitalize="none"
+                    autoCorrect={false}
+                    autoComplete="email"
+                    textContentType="emailAddress"
                     keyboardType="email-address"
+                    returnKeyType="next"
+                    onSubmitEditing={() => passwordInputRef.current?.focus()}
                     placeholder="student@university.edu"
                     placeholderTextColor={theme.colors.textMuted}
                     style={[
@@ -214,9 +240,16 @@ export default function SettingsTab() {
                     ]}
                   />
                   <TextInput
+                    ref={passwordInputRef}
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
+                    textContentType={authMode === 'signup' ? 'newPassword' : 'password'}
+                    returnKeyType="done"
+                    onSubmitEditing={() => void handleAuthSubmit()}
                     placeholder="Password (min 6 characters)"
                     placeholderTextColor={theme.colors.textMuted}
                     style={[
@@ -294,12 +327,17 @@ export default function SettingsTab() {
                   key={code}
                   accessibilityRole="button"
                   onPress={() => setLocale(code)}
-                  style={[
+                  style={({ pressed }) => [
                     styles.langPill,
                     {
-                      backgroundColor: active ? theme.colors.primary : theme.colors.surfaceMuted,
+                      backgroundColor: active
+                        ? theme.colors.primary
+                        : pressed
+                          ? theme.colors.border
+                          : theme.colors.surfaceMuted,
                       borderColor: active ? theme.colors.primary : theme.colors.border,
                     },
+                    nativePressStyle(pressed),
                   ]}
                 >
                   <Text
@@ -319,7 +357,7 @@ export default function SettingsTab() {
         {/* Connect Laptop CLI (Wired to pabantay-cli-pair Edge Function!) */}
         <Card style={{ gap: 10 }}>
           <View style={styles.rowBetween}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[styles.rowTitle, { color: theme.colors.text }]}>
                 {tr('settings.cliPairing')}
               </Text>
@@ -333,7 +371,13 @@ export default function SettingsTab() {
               accessibilityRole="button"
               accessibilityLabel="Generate new pairing code"
               onPress={() => void regenerateCliPairingCode()}
-              style={[styles.refreshBtn, { backgroundColor: theme.colors.surfaceMuted }]}
+              style={({ pressed }) => [
+                styles.refreshBtn,
+                {
+                  backgroundColor: pressed ? theme.colors.border : theme.colors.surfaceMuted,
+                },
+                nativePressStyle(pressed),
+              ]}
             >
               <Ionicons name="refresh" size={16} color={theme.colors.primary} />
             </Pressable>
@@ -346,7 +390,7 @@ export default function SettingsTab() {
             ]}
           >
             <View style={styles.rowBetween}>
-              <Text style={[styles.pairCode, { color: theme.colors.primary }]}>
+              <Text selectable style={[styles.pairCode, { color: theme.colors.primary }]}>
                 {cliPairingCode.slice(0, 3)} {cliPairingCode.slice(3)}
               </Text>
               <StatusPill
@@ -354,7 +398,7 @@ export default function SettingsTab() {
                 variant={cliCodeIsLive ? 'success' : 'neutral'}
               />
             </View>
-            <Text style={[styles.cliCmd, { color: theme.colors.textSecondary }]}>
+            <Text selectable style={[styles.cliCmd, { color: theme.colors.textSecondary }]}>
               $ pabantay pair {cliPairingCode} && pabantay run python train.py
             </Text>
           </View>
@@ -369,18 +413,25 @@ export default function SettingsTab() {
                   key={host.id}
                   style={[styles.hostRow, { borderTopColor: theme.colors.border }]}
                 >
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.rowTitle, { color: theme.colors.text }]}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text numberOfLines={1} style={[styles.rowTitle, { color: theme.colors.text }]}>
                       {host.label}
                     </Text>
-                    <Text style={[styles.cliCmd, { color: theme.colors.textMuted }]}>
+                    <Text selectable style={[styles.cliCmd, { color: theme.colors.textMuted }]}>
                       {host.tokenPrefix}...
                     </Text>
                   </View>
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => void revokeCliHost(host.id)}
-                    style={[styles.revokeBtn, { backgroundColor: theme.colors.dangerBg }]}
+                    style={({ pressed }) => [
+                      styles.revokeBtn,
+                      {
+                        backgroundColor: theme.colors.dangerBg,
+                        opacity: pressed ? 0.78 : 1,
+                      },
+                      nativePressStyle(pressed),
+                    ]}
                   >
                     <Text style={[styles.revokeText, { color: theme.colors.dangerText }]}>
                       Revoke
@@ -446,8 +497,8 @@ export default function SettingsTab() {
             onPress={() => setDemoDrawerOpen(true)}
           />
         </Card>
-      </ScrollView>
-    </View>
+      </ScreenScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -468,6 +519,12 @@ const styles = StyleSheet.create({
     fontSize: 22,
     marginBottom: 4,
   },
+  profileRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 12,
+  },
   rowCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -481,7 +538,12 @@ const styles = StyleSheet.create({
   },
   rowWrap: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
+  },
+  flexActionBtn: {
+    flexGrow: 1,
+    minWidth: 160,
   },
   avatar: {
     width: 42,
@@ -489,6 +551,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   avatarText: {
     fontFamily: FONTS.extrabold,
@@ -505,42 +568,45 @@ const styles = StyleSheet.create({
   },
   modeToggleBtn: {
     flex: 1,
-    minHeight: 38,
+    minWidth: 120,
+    minHeight: MIN_TOUCH_TARGET,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 10,
   },
   input: {
-    minHeight: 46,
+    minHeight: 48,
     borderRadius: RADII.button,
     borderWidth: 1,
     paddingHorizontal: 14,
     fontFamily: FONTS.medium,
-    fontSize: 14,
+    fontSize: 16,
   },
   langRow: {
     flexDirection: 'row',
     gap: 6,
   },
   langPill: {
-    minWidth: 44,
-    minHeight: 36,
+    minWidth: MIN_TOUCH_TARGET,
+    minHeight: MIN_TOUCH_TARGET,
     borderRadius: RADII.pill,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
   },
   langText: {
     fontFamily: FONTS.bold,
     fontSize: 12,
   },
   refreshBtn: {
-    width: 38,
-    height: 38,
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   codeDisplay: {
     borderRadius: 14,
@@ -555,7 +621,8 @@ const styles = StyleSheet.create({
   },
   cliCmd: {
     fontFamily: FONTS.mono,
-    fontSize: 11,
+    fontSize: 12,
+    lineHeight: 18,
   },
   hostRow: {
     flexDirection: 'row',
@@ -565,11 +632,12 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   revokeBtn: {
-    minHeight: 34,
-    paddingHorizontal: 12,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: 14,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   revokeText: {
     fontFamily: FONTS.bold,

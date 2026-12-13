@@ -1,10 +1,11 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { FONTS, PALETTE, SPACING } from '../src/theme/tokens';
 import {
   ActionButton,
   AppHeader,
   Card,
+  ScreenScrollView,
   StatusPill,
   useAppTheme,
 } from '../src/components/ui';
@@ -23,7 +24,7 @@ export default function DesignSystemScreen() {
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
       <AppHeader showBack />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <View style={{ gap: 2 }}>
           <Text style={[styles.kicker, { color: theme.colors.primary }]}>DEVELOPER-FRIENDLY</Text>
           <Text style={[styles.title, { color: theme.colors.text }]}>
@@ -37,7 +38,14 @@ export default function DesignSystemScreen() {
             {SWATCHES.map((s) => (
               <View key={s.hex} style={styles.swatchCol}>
                 <View style={[styles.swatchBox, { backgroundColor: s.hex }]} />
-                <Text style={[styles.swatchHex, { color: theme.colors.textMuted }]}>{s.hex}</Text>
+                <Text
+                  selectable
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={[styles.swatchHex, { color: theme.colors.textMuted }]}
+                >
+                  {s.hex}
+                </Text>
               </View>
             ))}
           </View>
@@ -69,12 +77,12 @@ export default function DesignSystemScreen() {
             8px spacing rhythm · 15px buttons · 21px cards · minimum 44px touch targets · visible `#FE9E38` focus ring.
           </Text>
           <View style={styles.btnGrid}>
-            <ActionButton label="Default" compact style={{ flex: 1 }} onPress={() => undefined} />
+            <ActionButton label="Default" compact style={styles.flexBtn} onPress={() => undefined} />
             <ActionButton
               label="Amber CTA"
               variant="amber"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => undefined}
             />
           </View>
@@ -97,7 +105,7 @@ export default function DesignSystemScreen() {
             Icons, dots, and explicit words always accompany color for color-vision accessibility.
           </Text>
         </Card>
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -124,10 +132,13 @@ const styles = StyleSheet.create({
   },
   swatchRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
   },
   swatchCol: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '17%',
+    minWidth: 52,
     alignItems: 'center',
     gap: 5,
   },
@@ -159,7 +170,13 @@ const styles = StyleSheet.create({
   },
   btnGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 10,
+  },
+  flexBtn: {
+    flexGrow: 1,
+    flexBasis: '46%',
+    minWidth: 132,
   },
   pillWrap: {
     flexDirection: 'row',

@@ -4,11 +4,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { ProximityState, SessionMode } from '@pabantay/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
+import { nativePressStyle, useResponsiveLayout, webDataSet } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
   HapticPulseBanner,
+  ScreenScrollView,
   StatusPill,
   ToastBanner,
   formatDuration,
@@ -36,6 +38,7 @@ export default function HomeScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const { isCompactWidth } = useResponsiveLayout();
 
   const protectionEnabled = usePabantayStore((s) => s.protectionEnabled);
   const toggleProtection = usePabantayStore((s) => s.toggleProtection);
@@ -72,7 +75,7 @@ export default function HomeScreen() {
       <AppHeader />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView contentContainerStyle={styles.content}>
         <View style={{ gap: 2 }}>
           <Text style={[styles.kicker, { color: theme.colors.primary }]}>
             {tr('home.greeting')}
@@ -102,7 +105,7 @@ export default function HomeScreen() {
                 color={isOff || isLapse ? theme.colors.danger : theme.colors.success}
               />
             </View>
-            <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={styles.protectionTitle}>
                 {isOff
                   ? tr('home.protectionOff')
@@ -122,7 +125,11 @@ export default function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel={isOff ? 'Enable protection' : 'Pause protection'}
               onPress={toggleProtection}
-              style={styles.powerBtn}
+              style={({ pressed }) => [
+                styles.powerBtn,
+                { opacity: pressed ? 0.85 : 1 },
+                nativePressStyle(pressed),
+              ]}
             >
               <Ionicons
                 name="power"
@@ -208,7 +215,7 @@ export default function HomeScreen() {
         {/* Pabantay Band Card */}
         <Card style={{ gap: 10 }}>
           <View style={styles.rowBetween}>
-            <View style={{ flex: 1, gap: 3 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
               <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{band.name}</Text>
               <Text style={[styles.cardMeta, { color: theme.colors.textSecondary }]}>
                 {band.connectionState === 'connected'
@@ -228,7 +235,7 @@ export default function HomeScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/wristband-settings')}
-            style={styles.inlineLink}
+            style={({ pressed }) => [styles.inlineLink, { opacity: pressed ? 0.7 : 1 }]}
           >
             <Text style={[styles.inlineLinkText, { color: theme.colors.primary }]}>
               {tr('home.wristbandSettings')}
@@ -246,7 +253,7 @@ export default function HomeScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push('/(tabs)/gear')}
-              style={styles.viewAllBtn}
+              style={({ pressed }) => [styles.viewAllBtn, { opacity: pressed ? 0.7 : 1 }]}
             >
               <Text style={[styles.inlineLinkText, { color: theme.colors.primary }]}>
                 {tr('home.viewAll')}
@@ -260,17 +267,26 @@ export default function HomeScreen() {
                 key={tag.id}
                 accessibilityRole="button"
                 onPress={() => router.push(`/gear/${tag.id}` as never)}
-                style={[
+                style={({ pressed }) => [
                   styles.gearRow,
                   idx > 0 && { borderTopWidth: 1, borderTopColor: theme.colors.border },
+                  { opacity: pressed ? 0.75 : 1 },
                 ]}
               >
                 <View style={[styles.gearIconWrap, { backgroundColor: theme.colors.primarySoft }]}>
                   <GearIcon icon={tag.icon} size={18} color={theme.colors.primary} />
                 </View>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={[styles.gearName, { color: theme.colors.text }]}>{tag.name}</Text>
-                  <Text style={[styles.gearMeta, { color: theme.colors.textMuted }]}>
+                <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.gearName, { color: theme.colors.text }]}
+                  >
+                    {tag.name}
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.gearMeta, { color: theme.colors.textMuted }]}
+                  >
                     {tag.batteryPct}% · {tag.guardMode === 'nap_away' ? 'Nap/Away' : 'Leave-Behind'} ·{' '}
                     {formatRelativeTime(tag.lastSeenAtMs)}
                   </Text>
@@ -289,16 +305,26 @@ export default function HomeScreen() {
           <Text style={[styles.sectionHeading, { color: theme.colors.text }]}>
             {tr('home.quickModes')}
           </Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          <ScrollView
+            {...webDataSet({ scroll: 'horizontal' })}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 8, paddingRight: 4 }}
+          >
             {(['deep_work', 'lab_exam', 'hackathon_overnight', 'build_ml_watch'] as const).map(
               (mode) => (
                 <Pressable
                   key={mode}
+                  {...webDataSet({ scrollItem: 'snap' })}
                   accessibilityRole="button"
                   onPress={() => handleQuickMode(mode)}
-                  style={[
+                  style={({ pressed }) => [
                     styles.quickModePill,
-                    { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+                    {
+                      backgroundColor: pressed ? theme.colors.surfaceMuted : theme.colors.surface,
+                      borderColor: theme.colors.border,
+                    },
+                    nativePressStyle(pressed),
                   ]}
                 >
                   <Ionicons name={getModeIconName(mode)} size={15} color={theme.colors.primary} />
@@ -335,7 +361,7 @@ export default function HomeScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push('/alerts/session-alert')}
-              style={styles.inlineLink}
+              style={({ pressed }) => [styles.inlineLink, { opacity: pressed ? 0.7 : 1 }]}
             >
               <Text style={[styles.inlineLinkText, { color: theme.colors.primary }]}>
                 Explore Session & Job Alert
@@ -357,7 +383,7 @@ export default function HomeScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push('/alerts/gear-alert')}
-              style={styles.inlineLink}
+              style={({ pressed }) => [styles.inlineLink, { opacity: pressed ? 0.7 : 1 }]}
             >
               <Text style={[styles.inlineLinkText, { color: theme.colors.primary }]}>
                 Explore Setup Guard Alert
@@ -377,7 +403,7 @@ export default function HomeScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push('/alerts/safety-net')}
-              style={styles.inlineLink}
+              style={({ pressed }) => [styles.inlineLink, { opacity: pressed ? 0.7 : 1 }]}
             >
               <Text style={[styles.inlineLinkText, { color: theme.colors.primary }]}>
                 View Safety Net details
@@ -387,12 +413,12 @@ export default function HomeScreen() {
           </Card>
         </View>
 
-        {/* Quick Actions 4-tile Grid */}
+        {/* Quick Actions 4-tile Grid (2x2 on narrow phones, 4-across on wider widths) */}
         <View style={{ gap: 10 }}>
           <Text style={[styles.sectionHeading, { color: theme.colors.text }]}>
             {tr('home.quickActions')}
           </Text>
-          <View style={styles.quickGrid}>
+          <View style={[styles.quickGrid, isCompactWidth && styles.quickGridCompact]}>
             {[
               { label: 'Pair Band', icon: 'bluetooth-outline' as const, route: '/(onboarding)/pair-band' },
               { label: 'New Session', icon: 'play-outline' as const, route: '/(tabs)/session' },
@@ -403,20 +429,25 @@ export default function HomeScreen() {
                 key={item.label}
                 accessibilityRole="button"
                 onPress={() => router.push(item.route as never)}
-                style={[
+                style={({ pressed }) => [
                   styles.quickTile,
-                  { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+                  isCompactWidth && styles.quickTileCompact,
+                  {
+                    backgroundColor: pressed ? theme.colors.surfaceMuted : theme.colors.surface,
+                    borderColor: theme.colors.border,
+                  },
+                  nativePressStyle(pressed),
                 ]}
               >
                 <Ionicons name={item.icon} size={20} color={theme.colors.primary} />
-                <Text style={[styles.quickTileText, { color: theme.colors.text }]}>
+                <Text numberOfLines={1} style={[styles.quickTileText, { color: theme.colors.text }]}>
                   {item.label}
                 </Text>
               </Pressable>
             ))}
           </View>
         </View>
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -505,7 +536,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    minHeight: 36,
+    minHeight: MIN_TOUCH_TARGET,
   },
   inlineLinkText: {
     fontFamily: FONTS.bold,
@@ -516,7 +547,8 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   viewAllBtn: {
-    minHeight: 32,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: 4,
     justifyContent: 'center',
   },
   gearRow: {
@@ -564,6 +596,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
+  quickGridCompact: {
+    flexWrap: 'wrap',
+  },
   quickTile: {
     flex: 1,
     minHeight: 74,
@@ -571,12 +606,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 8,
+    padding: 10,
     gap: 6,
+  },
+  quickTileCompact: {
+    flexGrow: 1,
+    flexBasis: '47%',
+    minWidth: 130,
   },
   quickTileText: {
     fontFamily: FONTS.semibold,
-    fontSize: 11,
+    fontSize: 12,
     textAlign: 'center',
   },
 });

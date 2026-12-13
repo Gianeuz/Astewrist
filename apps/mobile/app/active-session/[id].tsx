@@ -1,15 +1,17 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { ProximityState } from '@pabantay/core';
-import { FONTS, RADII, SPACING } from '../../src/theme/tokens';
+import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
+import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
   HapticPulseBanner,
+  ScreenScrollView,
   StatusPill,
   ToastBanner,
   formatDuration,
@@ -35,6 +37,7 @@ export default function ActiveSessionScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const { isCompactWidth } = useResponsiveLayout();
 
   const session = usePabantayStore((s) => s.session);
   const tags = usePabantayStore((s) => s.tags);
@@ -74,9 +77,9 @@ export default function ActiveSessionScreen() {
       <AppHeader showBack />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <View style={styles.rowBetween}>
-          <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <Text style={[styles.kicker, { color: theme.colors.primary }]}>
               ACTIVE SESSION · {(config?.mode ?? 'deep_work').replace('_', ' ').toUpperCase()}
             </Text>
@@ -99,10 +102,12 @@ export default function ActiveSessionScreen() {
         >
           {activeJob ? (
             <View style={{ gap: 10 }}>
-              <View style={styles.rowBetween}>
+              <View style={styles.cliBadgeRow}>
                 <View style={styles.cliBadge}>
                   <Ionicons name="terminal" size={14} color="#FFFFFF" />
-                  <Text style={styles.cliBadgeText}>{activeJob.hostName}</Text>
+                  <Text numberOfLines={1} style={styles.cliBadgeText}>
+                    {activeJob.hostName}
+                  </Text>
                 </View>
                 <View style={styles.cliBadge}>
                   <Ionicons name="battery-half-outline" size={14} color="#FFFFFF" />
@@ -111,16 +116,20 @@ export default function ActiveSessionScreen() {
                   </Text>
                 </View>
               </View>
-              <Text style={styles.heroCmd} numberOfLines={2}>
+              <Text selectable style={styles.heroCmd} numberOfLines={3}>
                 $ {activeJob.command}
               </Text>
               <View style={styles.rowBetween}>
                 <Text style={styles.heroBigStat}>{activeJob.progressPct}%</Text>
-                <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={styles.heroSubStat}>
+                <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-end' }}>
+                  <Text numberOfLines={1} style={styles.heroSubStat}>
                     Status: {activeJob.status.replace('_', ' ')}
                   </Text>
-                  <Text style={styles.heroSubStat}>
+                  <Text
+                    selectable
+                    numberOfLines={2}
+                    style={[styles.heroSubStat, { textAlign: 'right' }]}
+                  >
                     {activeJob.errorSummary ?? 'Heartbeat healthy (15s)'}
                   </Text>
                 </View>
@@ -129,8 +138,12 @@ export default function ActiveSessionScreen() {
           ) : (
             <View style={styles.timerHeroBody}>
               <Text style={styles.heroTimerLabel}>TIME REMAINING</Text>
-              <Text style={styles.heroTimerValue}>{formatDuration(session.remainingSec)}</Text>
-              <Text style={styles.heroSubStat}>
+              <Text
+                style={[styles.heroTimerValue, isCompactWidth && styles.heroTimerValueCompact]}
+              >
+                {formatDuration(session.remainingSec)}
+              </Text>
+              <Text style={[styles.heroSubStat, { textAlign: 'center' }]}>
                 {config?.silentOnly ? '100% silent haptics · Wristband active' : 'Escalating wake-up active'}
               </Text>
             </View>
@@ -171,7 +184,7 @@ export default function ActiveSessionScreen() {
               icon={session.status === 'paused' ? 'play-outline' : 'pause-outline'}
               variant="secondary"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={pauseOrResume}
             />
             {activeJob ? (
@@ -180,7 +193,7 @@ export default function ActiveSessionScreen() {
                 icon="bug-outline"
                 variant="danger"
                 compact
-                style={{ flex: 1 }}
+                style={styles.flexBtn}
                 onPress={() => demoTriggerJobScenario('oom')}
               />
             ) : (
@@ -189,7 +202,7 @@ export default function ActiveSessionScreen() {
                 icon="pulse-outline"
                 variant="secondary"
                 compact
-                style={{ flex: 1 }}
+                style={styles.flexBtn}
                 onPress={demoAdvanceEscalation}
               />
             )}
@@ -255,14 +268,14 @@ export default function ActiveSessionScreen() {
               label={confirmText}
               variant="amber"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => confirmTopAlert('phone_ui')}
             />
             <ActionButton
               label={tr('action.simulateTap')}
               variant="secondary"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={simulateWristbandTap}
             />
           </View>
@@ -280,14 +293,18 @@ export default function ActiveSessionScreen() {
           {tags.slice(0, 3).map((tag, idx) => (
             <Pressable
               key={tag.id}
+              accessibilityRole="button"
               onPress={() => router.push(`/gear/${tag.id}` as never)}
-              style={[
+              style={({ pressed }) => [
                 styles.gearRow,
                 idx > 0 && { borderTopWidth: 1, borderTopColor: theme.colors.border },
+                { opacity: pressed ? 0.75 : 1 },
               ]}
             >
               <GearIcon icon={tag.icon} size={17} color={theme.colors.primary} />
-              <Text style={[styles.gearName, { color: theme.colors.text }]}>{tag.name}</Text>
+              <Text numberOfLines={1} style={[styles.gearName, { color: theme.colors.text }]}>
+                {tag.name}
+              </Text>
               <StatusPill
                 label={tr(`status.${tag.proximityState}`)}
                 variant={proximityVariant(tag.proximityState)}
@@ -297,7 +314,7 @@ export default function ActiveSessionScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/alerts/session-alert')}
-            style={styles.inlineLink}
+            style={({ pressed }) => [styles.inlineLink, { opacity: pressed ? 0.7 : 1 }]}
           >
             <Text style={[styles.inlineLinkText, { color: theme.colors.primary }]}>
               Open alert details
@@ -312,7 +329,7 @@ export default function ActiveSessionScreen() {
           icon="stop-circle-outline"
           onPress={handleEndSession}
         />
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -332,6 +349,19 @@ const styles = StyleSheet.create({
   },
   rowWrap: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  flexBtn: {
+    flexGrow: 1,
+    flexBasis: '46%',
+    minWidth: 136,
+  },
+  cliBadgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
   },
   kicker: {
@@ -393,6 +423,9 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.mono,
     fontSize: 38,
   },
+  heroTimerValueCompact: {
+    fontSize: 32,
+  },
   metricValue: {
     fontFamily: FONTS.bold,
     fontSize: 18,
@@ -434,18 +467,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    minHeight: MIN_TOUCH_TARGET,
     paddingTop: 10,
   },
   gearName: {
     fontFamily: FONTS.semibold,
     fontSize: 14,
     flex: 1,
+    minWidth: 0,
   },
   inlineLink: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    minHeight: 36,
+    minHeight: MIN_TOUCH_TARGET,
     marginTop: 2,
   },
   inlineLinkText: {

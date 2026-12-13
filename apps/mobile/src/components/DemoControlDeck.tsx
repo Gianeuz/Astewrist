@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,13 +10,16 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING } from '../theme/tokens';
+import { nativePressStyle, webDataSet } from '../theme/responsive';
 import { selectTopAlert, usePabantayStore } from '../store/usePabantayStore';
 import { ActionButton, StatusPill, useAppTheme } from './ui';
 
 export function DemoControlDeck() {
   const theme = useAppTheme();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const open = usePabantayStore((s) => s.demoDrawerOpen);
   const setOpen = usePabantayStore((s) => s.setDemoDrawerOpen);
   const band = usePabantayStore((s) => s.band);
@@ -50,18 +54,26 @@ export function DemoControlDeck() {
       onRequestClose={() => setOpen(false)}
     >
       <View style={styles.backdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
+        <Pressable
+          {...webDataSet({ noScale: 'true' })}
+          style={StyleSheet.absoluteFill}
+          onPress={() => setOpen(false)}
+        />
         <View
+          {...webDataSet({ safeArea: 'sheet' })}
           style={[
             styles.sheet,
             {
               backgroundColor: theme.colors.surface,
               borderColor: theme.colors.borderStrong,
+              paddingBottom:
+                Platform.OS === 'web' ? SPACING.lg : Math.max(SPACING.lg, insets.bottom + 12),
             },
           ]}
         >
+          <View style={[styles.grabHandle, { backgroundColor: theme.colors.borderStrong }]} />
           <View style={styles.sheetHeader}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[styles.kicker, { color: theme.colors.amber }]}>
                 PITCH & CAPSTONE SIMULATOR
               </Text>
@@ -73,13 +85,23 @@ export function DemoControlDeck() {
               accessibilityRole="button"
               accessibilityLabel="Close Demo Deck"
               onPress={() => setOpen(false)}
-              style={[styles.closeBtn, { backgroundColor: theme.colors.surfaceMuted }]}
+              style={({ pressed }) => [
+                styles.closeBtn,
+                {
+                  backgroundColor: pressed ? theme.colors.border : theme.colors.surfaceMuted,
+                },
+                nativePressStyle(pressed),
+              ]}
             >
               <Ionicons name="close" size={20} color={theme.colors.text} />
             </Pressable>
           </View>
 
-          <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            {...webDataSet({ scroll: 'vertical' })}
+            contentContainerStyle={styles.body}
+            showsVerticalScrollIndicator={false}
+          >
             {/* Section 1: Wristband */}
             <View style={[styles.section, { borderColor: theme.colors.border }]}>
               <View style={styles.sectionHeader}>
@@ -265,13 +287,20 @@ const styles = StyleSheet.create({
   sheet: {
     width: '100%',
     maxWidth: 460,
-    maxHeight: '86%',
+    maxHeight: '88%',
     borderTopLeftRadius: 26,
     borderTopRightRadius: 26,
     borderWidth: 1,
-    paddingTop: SPACING.md,
+    paddingTop: 10,
     paddingHorizontal: SPACING.md,
     paddingBottom: SPACING.lg,
+  },
+  grabHandle: {
+    width: 38,
+    height: 4,
+    borderRadius: 2,
+    alignSelf: 'center',
+    marginBottom: 10,
   },
   sheetHeader: {
     flexDirection: 'row',
@@ -308,6 +337,7 @@ const styles = StyleSheet.create({
   },
   sectionHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
@@ -315,12 +345,16 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: FONTS.bold,
     fontSize: 14,
+    flexShrink: 1,
   },
   rowWrap: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
   },
   flexBtn: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '46%',
+    minWidth: 144,
   },
 });
