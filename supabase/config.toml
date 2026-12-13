@@ -1,0 +1,10 @@
+project_id = "ginpooevqszyhvwvnqct"
+
+[functions.pabantay-cli-pair]
+verify_jwt = false
+
+[functions.pabantay-job-events]
+verify_jwt = false
+
+[functions.pabantay-heartbeat-sweep]
+verify_jwt = true
