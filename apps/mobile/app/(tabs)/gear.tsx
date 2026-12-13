@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { GearPreset, GuardMode, ProximityState } from '@pabantay/core';
@@ -63,13 +71,16 @@ export default function MyGearTab() {
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
+    <KeyboardAvoidingView
+      style={[styles.root, { backgroundColor: theme.colors.canvas }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <AppHeader />
       <HapticPulseBanner />
 
       <ScreenScrollView contentContainerStyle={styles.content}>
         <View style={styles.headerRow}>
-          <View style={{ flex: 1, gap: 4 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
             <Text style={[TYPE.h1, { color: theme.colors.text }]}>My Gear</Text>
             <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
               {guardedCount} guarded · {nearCount} nearby
@@ -115,6 +126,7 @@ export default function MyGearTab() {
                 onChangeText={setName}
                 placeholder="e.g. HDMI Dongle, Arduino Kit"
                 placeholderTextColor={theme.colors.textMuted}
+                returnKeyType="done"
                 style={[
                   styles.input,
                   {
@@ -227,7 +239,7 @@ export default function MyGearTab() {
           ))}
         </View>
       </ScreenScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -241,7 +253,9 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 12,
   },
   chipWrap: {
@@ -279,9 +293,10 @@ const styles = StyleSheet.create({
   },
   nameRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: 6,
   },
   cardTitle: {
     fontFamily: FONTS.bold,

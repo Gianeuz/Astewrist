@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
-import { nativePressStyle } from '../../src/theme/responsive';
+import { nativePressStyle, useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
@@ -45,6 +45,7 @@ export default function OnboardingPermissionsScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const { isCompactWidth } = useResponsiveLayout();
   const permissions = usePabantayStore((s) => s.permissions);
   const grantPermission = usePabantayStore((s) => s.grantPermission);
 
@@ -65,7 +66,10 @@ export default function OnboardingPermissionsScreen() {
         />
       </View>
 
-      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
+      <ScreenScrollView
+        bottomSafeArea
+        contentContainerStyle={[styles.content, isCompactWidth && styles.contentCompact]}
+      >
         <View style={styles.headerBlock}>
           <Text style={[TYPE.h1, { color: theme.colors.text }]}>
             {tr('permissions.title')}
@@ -101,7 +105,7 @@ export default function OnboardingPermissionsScreen() {
                       color={granted ? theme.colors.success : theme.colors.primary}
                     />
                   </View>
-                  <View style={{ flex: 1, gap: 3 }}>
+                  <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                     <Text style={[TYPE.h4, { color: theme.colors.text }]}>
                       {tr(item.titleKey)}
                     </Text>
@@ -172,6 +176,10 @@ const styles = StyleSheet.create({
   content: {
     padding: SPACING.lg,
     gap: 22,
+    paddingBottom: 28,
+  },
+  contentCompact: {
+    padding: SPACING.md,
   },
   headerBlock: { gap: 8 },
   listCard: {
@@ -192,8 +200,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   allowBtn: {
-    minHeight: 38,
-    minWidth: 68,
+    minHeight: MIN_TOUCH_TARGET,
+    minWidth: 72,
     paddingHorizontal: 14,
     borderRadius: RADII.button,
     alignItems: 'center',
@@ -205,8 +213,8 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
   },
   checkBox: {
-    width: 38,
-    height: 38,
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',

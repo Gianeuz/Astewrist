@@ -52,14 +52,14 @@ export default function WristbandSettingsScreen() {
       <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <View style={{ gap: 4 }}>
           <Text style={[TYPE.h1, { color: theme.colors.text }]}>{band.name}</Text>
-          <Text style={[styles.mono, { color: theme.colors.textMuted }]}>
+          <Text selectable style={[styles.mono, { color: theme.colors.textMuted }]}>
             Firmware {band.firmwareVersion} · BLE GATT 6e400001
           </Text>
         </View>
 
         <Card style={{ gap: 14 }}>
           <View style={styles.rowBetween}>
-            <View style={{ flex: 1, gap: 3 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
               <Text style={[TYPE.h4, { color: theme.colors.text }]}>
                 {isConnected ? tr('status.connected') : tr('status.disconnected')}
               </Text>
@@ -106,7 +106,7 @@ export default function WristbandSettingsScreen() {
               <React.Fragment key={pattern.id}>
                 {idx > 0 ? <HairlineDivider /> : null}
                 <View style={styles.patternRow}>
-                  <View style={{ flex: 1, gap: 3 }}>
+                  <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                     <Text style={[TYPE.h4, { color: theme.colors.text }]}>
                       {tr(pattern.titleKey)}
                     </Text>

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { GearPreset } from '@pabantay/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
+import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
@@ -29,6 +30,7 @@ export default function PairTagsScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const { isCompactWidth } = useResponsiveLayout();
   const tags = usePabantayStore((s) => s.tags);
   const addGearTag = usePabantayStore((s) => s.addGearTag);
 
@@ -50,13 +52,19 @@ export default function PairTagsScreen() {
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
+    <KeyboardAvoidingView
+      style={[styles.root, { backgroundColor: theme.colors.canvas }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <AppHeader title="Step 3 of 4" showBack hideBell />
       <View style={[styles.stepTrack, { backgroundColor: theme.colors.surfaceMuted }]}>
         <View style={[styles.stepFill, { width: '75%', backgroundColor: theme.colors.primary }]} />
       </View>
 
-      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
+      <ScreenScrollView
+        bottomSafeArea
+        contentContainerStyle={[styles.content, isCompactWidth && styles.contentCompact]}
+      >
         <View style={{ gap: 6 }}>
           <Text style={[TYPE.h1, { color: theme.colors.text }]}>
             {tr('pairTags.title')}
@@ -91,6 +99,7 @@ export default function PairTagsScreen() {
               onChangeText={setTagName}
               placeholder="e.g. Tumbler, HDMI Dongle, Arduino Kit"
               placeholderTextColor={theme.colors.textMuted}
+              returnKeyType="done"
               style={[
                 styles.input,
                 {
@@ -160,7 +169,7 @@ export default function PairTagsScreen() {
           onPress={() => router.push('/(onboarding)/buzz-patterns')}
         />
       </ScreenScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -178,6 +187,9 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     gap: 18,
     paddingBottom: 32,
+  },
+  contentCompact: {
+    padding: SPACING.md,
   },
   chipWrap: {
     flexDirection: 'row',

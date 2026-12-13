@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { ProximityState } from '@pabantay/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
+import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
@@ -39,6 +40,7 @@ export default function ActiveSessionScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const { isCompactWidth } = useResponsiveLayout();
 
   const session = usePabantayStore((s) => s.session);
   const tags = usePabantayStore((s) => s.tags);
@@ -80,7 +82,7 @@ export default function ActiveSessionScreen() {
 
       <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <View style={styles.rowBetween}>
-          <View style={{ flex: 1, gap: 3 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
             <Text style={[TYPE.caption, { color: theme.colors.primary }]}>
               {(config?.mode ?? 'deep_work').replace('_', ' ').toUpperCase()}
             </Text>
@@ -104,10 +106,12 @@ export default function ActiveSessionScreen() {
           <View style={styles.heroRing} />
           {activeJob ? (
             <View style={{ gap: 12 }}>
-              <View style={styles.rowBetween}>
+              <View style={styles.cliBadgeRow}>
                 <View style={styles.cliBadge}>
                   <Ionicons name="terminal" size={13} color="#FFFFFF" />
-                  <Text style={styles.cliBadgeText}>{activeJob.hostName}</Text>
+                  <Text numberOfLines={1} style={styles.cliBadgeText}>
+                    {activeJob.hostName}
+                  </Text>
                 </View>
                 <View style={styles.cliBadge}>
                   <Ionicons name="battery-half-outline" size={13} color="#FFFFFF" />
@@ -116,16 +120,20 @@ export default function ActiveSessionScreen() {
                   </Text>
                 </View>
               </View>
-              <Text style={styles.heroCmd} numberOfLines={2}>
+              <Text selectable style={styles.heroCmd} numberOfLines={3}>
                 $ {activeJob.command}
               </Text>
               <View style={styles.rowBetween}>
                 <Text style={styles.heroBigStat}>{activeJob.progressPct}%</Text>
-                <View style={{ alignItems: 'flex-end', gap: 2 }}>
-                  <Text style={styles.heroSubStat}>
+                <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-end', gap: 2 }}>
+                  <Text numberOfLines={1} style={styles.heroSubStat}>
                     Status: {activeJob.status.replace('_', ' ')}
                   </Text>
-                  <Text style={styles.heroSubStat}>
+                  <Text
+                    selectable
+                    numberOfLines={2}
+                    style={[styles.heroSubStat, { textAlign: 'right' }]}
+                  >
                     {activeJob.errorSummary ?? 'Heartbeat healthy (15s)'}
                   </Text>
                 </View>
@@ -134,8 +142,12 @@ export default function ActiveSessionScreen() {
           ) : (
             <View style={styles.timerHeroBody}>
               <Text style={styles.heroTimerLabel}>TIME REMAINING</Text>
-              <Text style={styles.heroTimerValue}>{formatDuration(session.remainingSec)}</Text>
-              <Text style={styles.heroSubStat}>
+              <Text
+                style={[styles.heroTimerValue, isCompactWidth && styles.heroTimerValueCompact]}
+              >
+                {formatDuration(session.remainingSec)}
+              </Text>
+              <Text style={[styles.heroSubStat, { textAlign: 'center' }]}>
                 {config?.silentOnly ? '100% silent haptics · Wristband active' : 'Escalating wake-up active'}
               </Text>
             </View>
@@ -176,7 +188,7 @@ export default function ActiveSessionScreen() {
               icon={session.status === 'paused' ? 'play-outline' : 'pause-outline'}
               variant="secondary"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={pauseOrResume}
             />
             {activeJob ? (
@@ -185,7 +197,7 @@ export default function ActiveSessionScreen() {
                 icon="bug-outline"
                 variant="danger"
                 compact
-                style={{ flex: 1 }}
+                style={styles.flexBtn}
                 onPress={() => demoTriggerJobScenario('oom')}
               />
             ) : (
@@ -194,7 +206,7 @@ export default function ActiveSessionScreen() {
                 icon="pulse-outline"
                 variant="secondary"
                 compact
-                style={{ flex: 1 }}
+                style={styles.flexBtn}
                 onPress={demoAdvanceEscalation}
               />
             )}
@@ -262,14 +274,14 @@ export default function ActiveSessionScreen() {
               label={confirmText}
               variant="amber"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => confirmTopAlert('phone_ui')}
             />
             <ActionButton
               label={tr('action.simulateTap')}
               variant="secondary"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={simulateWristbandTap}
             />
           </View>
@@ -338,6 +350,19 @@ const styles = StyleSheet.create({
   },
   rowWrap: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  flexBtn: {
+    flexGrow: 1,
+    flexBasis: '46%',
+    minWidth: 136,
+  },
+  cliBadgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
   },
   telemetryHero: {
@@ -401,6 +426,9 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontFamily: FONTS.mono,
     fontSize: 40,
+  },
+  heroTimerValueCompact: {
+    fontSize: 32,
   },
   metricValue: {
     fontFamily: FONTS.bold,

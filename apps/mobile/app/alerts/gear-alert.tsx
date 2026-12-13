@@ -106,14 +106,14 @@ export default function GearAlertScreen() {
               label={tr('action.iHaveIt')}
               variant="primary"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={handleIHaveIt}
             />
             <ActionButton
               label={tr('action.findIt')}
               variant="amber"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => void handleFindIt()}
             />
           </View>
@@ -172,6 +172,12 @@ const styles = StyleSheet.create({
   },
   rowWrap: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
+  },
+  flexBtn: {
+    flexGrow: 1,
+    flexBasis: '46%',
+    minWidth: 136,
   },
 });

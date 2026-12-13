@@ -62,7 +62,14 @@ export default function DesignSystemScreen() {
                   ]}
                 />
                 <Text style={[styles.swatchName, { color: theme.colors.text }]}>{s.name}</Text>
-                <Text style={[styles.swatchHex, { color: theme.colors.textMuted }]}>{s.hex}</Text>
+                <Text
+                  selectable
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={[styles.swatchHex, { color: theme.colors.textMuted }]}
+                >
+                  {s.hex}
+                </Text>
               </View>
             ))}
           </View>
@@ -87,19 +94,19 @@ export default function DesignSystemScreen() {
             8px rhythm · 12px buttons & inputs · 16px flat cards · minimum 44px touch targets · Amber reserved for haptic & alert signals.
           </Text>
           <View style={styles.btnGrid}>
-            <ActionButton label="Primary" compact style={{ flex: 1 }} onPress={() => undefined} />
+            <ActionButton label="Primary" compact style={styles.flexBtn} onPress={() => undefined} />
             <ActionButton
               label="Secondary"
               variant="secondary"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => undefined}
             />
             <ActionButton
               label="Haptic"
               variant="amber"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => undefined}
             />
           </View>
@@ -134,10 +141,13 @@ const styles = StyleSheet.create({
   },
   swatchRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
   },
   swatchCol: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '17%',
+    minWidth: 52,
     alignItems: 'center',
     gap: 4,
   },
@@ -161,7 +171,13 @@ const styles = StyleSheet.create({
   },
   btnGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
+  },
+  flexBtn: {
+    flexGrow: 1,
+    flexBasis: '30%',
+    minWidth: 96,
   },
   pillWrap: {
     flexDirection: 'row',

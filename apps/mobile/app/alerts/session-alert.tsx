@@ -119,14 +119,14 @@ export default function SessionAlertScreen() {
               label={topAlert?.confirmLabel ?? tr('action.imAwake')}
               variant="amber"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => handleConfirm('phone_ui')}
             />
             <ActionButton
               label={tr('action.simulateTap')}
               variant="secondary"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => handleConfirm('wristband_tap')}
             />
           </View>
@@ -141,7 +141,7 @@ export default function SessionAlertScreen() {
               label="Escalate Wake-Up"
               variant="primary"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => {
                 setConfirmBanner(null);
                 demoAdvanceEscalation();
@@ -151,7 +151,7 @@ export default function SessionAlertScreen() {
               label="Trigger CUDA OOM"
               variant="danger"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => {
                 setConfirmBanner(null);
                 demoTriggerJobScenario('oom');
@@ -198,6 +198,12 @@ const styles = StyleSheet.create({
   },
   rowWrap: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
+  },
+  flexBtn: {
+    flexGrow: 1,
+    flexBasis: '46%',
+    minWidth: 136,
   },
 });

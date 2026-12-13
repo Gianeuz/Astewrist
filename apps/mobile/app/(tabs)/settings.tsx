@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   StyleSheet,
   Switch,
@@ -9,7 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
+import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle } from '../../src/theme/responsive';
 import {
   ActionButton,
@@ -63,6 +65,7 @@ export default function SettingsTab() {
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const passwordInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const handleAuthSubmit = async () => {
     if (!email.trim() || password.length < 6) return;
@@ -76,7 +79,10 @@ export default function SettingsTab() {
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
+    <KeyboardAvoidingView
+      style={[styles.root, { backgroundColor: theme.colors.canvas }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <AppHeader />
       <HapticPulseBanner />
 
@@ -143,7 +149,7 @@ export default function SettingsTab() {
                 icon="cloud-upload-outline"
                 variant="primary"
                 compact
-                style={{ flex: 1 }}
+                style={styles.flexActionBtn}
                 onPress={() => void testCloudJobRoundtrip()}
               />
               <ActionButton
@@ -178,7 +184,12 @@ export default function SettingsTab() {
                     value={email}
                     onChangeText={setEmail}
                     autoCapitalize="none"
+                    autoCorrect={false}
+                    autoComplete="email"
+                    textContentType="emailAddress"
                     keyboardType="email-address"
+                    returnKeyType="next"
+                    onSubmitEditing={() => passwordInputRef.current?.focus()}
                     placeholder="student@university.edu"
                     placeholderTextColor={theme.colors.textMuted}
                     style={[
@@ -192,9 +203,16 @@ export default function SettingsTab() {
                     ]}
                   />
                   <TextInput
+                    ref={passwordInputRef}
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
+                    textContentType={authMode === 'signup' ? 'newPassword' : 'password'}
+                    returnKeyType="done"
+                    onSubmitEditing={() => void handleAuthSubmit()}
                     placeholder="Password (min 6 characters)"
                     placeholderTextColor={theme.colors.textMuted}
                     style={[
@@ -320,7 +338,7 @@ export default function SettingsTab() {
               ]}
             >
               <View style={styles.rowBetween}>
-                <Text style={styles.pairCode}>
+                <Text selectable style={styles.pairCode}>
                   {cliPairingCode.slice(0, 3)} {cliPairingCode.slice(3)}
                 </Text>
                 <StatusPill
@@ -328,7 +346,7 @@ export default function SettingsTab() {
                   variant={cliCodeIsLive ? 'success' : 'neutral'}
                 />
               </View>
-              <Text style={styles.cliCmd}>
+              <Text selectable style={styles.cliCmd}>
                 $ pabantay pair {cliPairingCode} && pabantay run python train.py
               </Text>
             </View>
@@ -342,9 +360,11 @@ export default function SettingsTab() {
                   <React.Fragment key={host.id}>
                     {idx > 0 ? <HairlineDivider /> : null}
                     <View style={styles.hostRow}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[TYPE.h4, { color: theme.colors.text }]}>{host.label}</Text>
-                        <Text style={[styles.hostPrefix, { color: theme.colors.textMuted }]}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text numberOfLines={1} style={[TYPE.h4, { color: theme.colors.text }]}>
+                          {host.label}
+                        </Text>
+                        <Text selectable style={[styles.hostPrefix, { color: theme.colors.textMuted }]}>
                           {host.tokenPrefix}...
                         </Text>
                       </View>
@@ -443,7 +463,7 @@ export default function SettingsTab() {
           />
         </Card>
       </ScreenScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -491,9 +511,14 @@ const styles = StyleSheet.create({
   },
   profileActionRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
     width: '100%',
     marginTop: 8,
+  },
+  flexActionBtn: {
+    flexGrow: 1,
+    minWidth: 160,
   },
   input: {
     minHeight: 48,
@@ -521,11 +546,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   refreshBtn: {
-    width: 38,
-    height: 38,
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   codeDisplay: {
     borderRadius: RADII.button,
@@ -556,11 +582,12 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   revokeBtn: {
-    minHeight: 34,
-    paddingHorizontal: 12,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: 14,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   revokeText: {
     fontFamily: FONTS.bold,

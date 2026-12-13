@@ -121,7 +121,7 @@ export default function HomeScreen() {
                 color="#FFFFFF"
               />
             </View>
-            <View style={{ flex: 1, gap: 3 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
               <Text style={styles.protectionTitle}>
                 {isOff
                   ? tr('home.protectionOff')
@@ -164,7 +164,7 @@ export default function HomeScreen() {
         {/* Active Session / Start Card */}
         <Card style={{ gap: 14 }}>
           <View style={styles.rowBetween}>
-            <View style={{ flex: 1, gap: 4 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
               <StatusPill
                 label={hasActiveSession ? 'Active Session' : 'Ready to Focus'}
                 variant={hasActiveSession ? 'primary' : 'neutral'}

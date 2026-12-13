@@ -112,7 +112,7 @@ export default function SafetyNetScreen() {
           <View style={[styles.iconBadge, { backgroundColor: `${theme.colors.amber}24` }]}>
             <Ionicons name="battery-dead-outline" size={20} color={theme.colors.amber} />
           </View>
-          <View style={{ flex: 1, gap: 3 }}>
+          <View style={{ flex: 1, minWidth: 150, gap: 3 }}>
             <Text style={[TYPE.h4, { color: theme.colors.text }]}>Tag battery low</Text>
             <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
               {lowBatteryTag?.name ?? 'Student ID & Keys'} tag is at {lowBatteryTag?.batteryPct ?? 18}%.
@@ -176,6 +176,7 @@ const styles = StyleSheet.create({
   },
   lowBattRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 12,
   },

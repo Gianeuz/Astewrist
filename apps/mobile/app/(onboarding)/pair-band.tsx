@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
+import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
@@ -21,6 +22,7 @@ export default function PairBandScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const { isCompactWidth, isShortHeight } = useResponsiveLayout();
   const band = usePabantayStore((s) => s.band);
   const bandFoundNearby = usePabantayStore((s) => s.bandFoundNearby);
   const scanForBand = usePabantayStore((s) => s.scanForBand);
@@ -45,7 +47,10 @@ export default function PairBandScreen() {
       </View>
       <HapticPulseBanner />
 
-      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
+      <ScreenScrollView
+        bottomSafeArea
+        contentContainerStyle={[styles.content, isCompactWidth && styles.contentCompact]}
+      >
         <View style={{ gap: 6 }}>
           <Text style={[TYPE.h1, { color: theme.colors.text }]}>
             {tr('pairBand.title')}
@@ -59,7 +64,7 @@ export default function PairBandScreen() {
           colors={theme.colors.heroGradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={styles.heroCard}
+          style={[styles.heroCard, isShortHeight && styles.heroCardShort]}
         >
           <View style={styles.heroRing} />
           <View style={styles.watchBadge}>
@@ -71,7 +76,7 @@ export default function PairBandScreen() {
         </LinearGradient>
 
         <Card style={styles.bandRow}>
-          <View style={{ flex: 1, gap: 4 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
             <Text style={[TYPE.h4, { color: theme.colors.text }]}>{band.name}</Text>
             <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
               {isConnected
@@ -150,14 +155,22 @@ const styles = StyleSheet.create({
   content: {
     padding: SPACING.lg,
     gap: 18,
+    paddingBottom: 28,
+  },
+  contentCompact: {
+    padding: SPACING.md,
   },
   heroCard: {
-    height: 168,
+    minHeight: 168,
     borderRadius: RADII.lg,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
     gap: 12,
+    padding: 16,
+  },
+  heroCardShort: {
+    minHeight: 136,
   },
   heroRing: {
     position: 'absolute',
@@ -184,6 +197,7 @@ const styles = StyleSheet.create({
   },
   bandRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 12,
   },

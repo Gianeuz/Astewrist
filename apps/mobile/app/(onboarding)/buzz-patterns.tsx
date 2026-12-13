@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ORDERED_HAPTIC_PATTERNS, type HapticPatternId } from '@pabantay/core';
 import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
+import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
@@ -20,6 +21,7 @@ export default function BuzzPatternsScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const { isCompactWidth } = useResponsiveLayout();
   const previewPattern = usePabantayStore((s) => s.previewPattern);
   const completeOnboarding = usePabantayStore((s) => s.completeOnboarding);
   const [previewToast, setPreviewToast] = useState<string | null>(null);
@@ -43,7 +45,10 @@ export default function BuzzPatternsScreen() {
       </View>
       <HapticPulseBanner />
 
-      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
+      <ScreenScrollView
+        bottomSafeArea
+        contentContainerStyle={[styles.content, isCompactWidth && styles.contentCompact]}
+      >
         <View style={{ gap: 6 }}>
           <Text style={[TYPE.h1, { color: theme.colors.text }]}>
             {tr('patterns.title')}
@@ -58,7 +63,7 @@ export default function BuzzPatternsScreen() {
             <React.Fragment key={pattern.id}>
               {idx > 0 ? <HairlineDivider /> : null}
               <View style={styles.row}>
-                <View style={{ flex: 1, gap: 4 }}>
+                <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
                   <Text style={[TYPE.h4, { color: theme.colors.text }]}>
                     {tr(pattern.titleKey)}
                   </Text>
@@ -106,6 +111,9 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     gap: 18,
     paddingBottom: 32,
+  },
+  contentCompact: {
+    padding: SPACING.md,
   },
   groupedCard: {
     paddingVertical: 4,

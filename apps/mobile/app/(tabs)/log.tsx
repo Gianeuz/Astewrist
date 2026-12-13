@@ -65,16 +65,17 @@ export default function ActivityLogTab() {
           {...webDataSet({ scroll: 'horizontal' })}
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 8 }}
+          contentContainerStyle={{ gap: 8, paddingRight: 4 }}
         >
           {FILTERS.map((f) => (
-            <ChipButton
-              key={f.id}
-              label={tr(f.labelKey)}
-              uppercase
-              active={filter === f.id}
-              onPress={() => setFilter(f.id)}
-            />
+            <View key={f.id} {...webDataSet({ scrollItem: 'snap' })}>
+              <ChipButton
+                label={tr(f.labelKey)}
+                uppercase
+                active={filter === f.id}
+                onPress={() => setFilter(f.id)}
+              />
+            </View>
           ))}
         </ScrollView>
 
@@ -125,14 +126,14 @@ export default function ActivityLogTab() {
                   ]}
                 >
                   <View style={styles.entryTopRow}>
-                    <Text style={[styles.entryTitle, { color: theme.colors.text }]}>
+                    <Text selectable style={[styles.entryTitle, { color: theme.colors.text }]}>
                       {item.title}
                     </Text>
                     <Text style={[styles.entryTime, { color: theme.colors.textMuted }]}>
                       {formatRelativeTime(item.createdAtMs)}
                     </Text>
                   </View>
-                  <Text style={[styles.entrySub, { color: theme.colors.textSecondary }]}>
+                  <Text selectable style={[styles.entrySub, { color: theme.colors.textSecondary }]}>
                     {item.subtitle}
                   </Text>
                 </View>

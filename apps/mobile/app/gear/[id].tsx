@@ -63,7 +63,7 @@ export default function GearDetailScreen() {
             <View style={[styles.iconBox, { backgroundColor: theme.colors.primarySoft }]}>
               <GearIcon icon={tag.icon} size={24} color={theme.colors.primary} />
             </View>
-            <View style={{ flex: 1, gap: 3 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
               <Text style={[TYPE.h2, { color: theme.colors.text }]}>{tag.name}</Text>
               <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
                 {tag.lastSeenLocation} · {formatRelativeTime(tag.lastSeenAtMs)}
@@ -96,7 +96,7 @@ export default function GearDetailScreen() {
               icon="radio-outline"
               variant="amber"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => void pingTag(tag.id)}
             />
             <ActionButton
@@ -104,7 +104,7 @@ export default function GearDetailScreen() {
               icon="checkmark-circle-outline"
               variant="primary"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => markTagWithMe(tag.id)}
             />
           </View>
@@ -220,6 +220,7 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 12,
   },
@@ -246,7 +247,13 @@ const styles = StyleSheet.create({
   },
   rowWrap: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
+  },
+  flexBtn: {
+    flexGrow: 1,
+    flexBasis: '46%',
+    minWidth: 136,
   },
   chipWrap: {
     flexDirection: 'row',

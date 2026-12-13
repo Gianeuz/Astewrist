@@ -4,8 +4,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
-import { nativePressStyle, webDataSet } from '../../src/theme/responsive';
+import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
+import { nativePressStyle, useResponsiveLayout, webDataSet } from '../../src/theme/responsive';
 import { ActionButton, ScreenScrollView, useAppTheme, useT } from '../../src/components/ui';
 import { usePabantayStore } from '../../src/store/usePabantayStore';
 
@@ -39,6 +39,7 @@ export default function OnboardingIntroScreen() {
   const tr = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { isCompactWidth, isShortHeight } = useResponsiveLayout();
   const completeOnboarding = usePabantayStore((s) => s.completeOnboarding);
   const locale = usePabantayStore((s) => s.locale);
   const setLocale = usePabantayStore((s) => s.setLocale);
@@ -75,7 +76,12 @@ export default function OnboardingIntroScreen() {
           }
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[styles.heroCanvas, { paddingTop: topInset }]}
+          style={[
+            styles.heroCanvas,
+            isCompactWidth && styles.heroCanvasCompact,
+            isShortHeight && styles.heroCanvasShort,
+            { paddingTop: topInset },
+          ]}
         >
           {/* Floating Minimal Top Controls */}
           <View {...webDataSet({ safeArea: 'header' })} style={styles.topControls}>
@@ -197,7 +203,13 @@ export default function OnboardingIntroScreen() {
         </LinearGradient>
 
         {/* Bottom Clean Copy + Pagination Dots + CTA */}
-        <View style={[styles.lowerPanel, { paddingBottom: bottomInset }]}>
+        <View
+          style={[
+            styles.lowerPanel,
+            isCompactWidth && styles.lowerPanelCompact,
+            { paddingBottom: bottomInset },
+          ]}
+        >
           <View style={styles.copyBlock}>
             {/* Figma Left-Aligned Pagination Dots */}
             <View style={styles.dotsRow}>
@@ -208,20 +220,24 @@ export default function OnboardingIntroScreen() {
                     key={idx}
                     accessibilityRole="button"
                     accessibilityLabel={`Slide ${idx + 1}`}
-                    hitSlop={6}
+                    hitSlop={10}
                     onPress={() => setSlideIdx(idx)}
-                    style={[
-                      styles.dot,
-                      {
-                        width: active ? 22 : 8,
-                        backgroundColor: active
-                          ? theme.colors.primary
-                          : theme.mode === 'dark'
-                            ? 'rgba(168, 185, 220, 0.25)'
-                            : 'rgba(31, 32, 36, 0.14)',
-                      },
-                    ]}
-                  />
+                    style={styles.dotHitbox}
+                  >
+                    <View
+                      style={[
+                        styles.dot,
+                        {
+                          width: active ? 22 : 8,
+                          backgroundColor: active
+                            ? theme.colors.primary
+                            : theme.mode === 'dark'
+                              ? 'rgba(168, 185, 220, 0.25)'
+                              : 'rgba(31, 32, 36, 0.14)',
+                        },
+                      ]}
+                    />
+                  </Pressable>
                 );
               })}
             </View>
@@ -265,6 +281,14 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
     justifyContent: 'space-between',
     gap: 24,
+  },
+  heroCanvasCompact: {
+    paddingHorizontal: SPACING.md,
+  },
+  heroCanvasShort: {
+    minHeight: 230,
+    paddingBottom: 18,
+    gap: 14,
   },
   topControls: {
     flexDirection: 'row',
@@ -356,14 +380,26 @@ const styles = StyleSheet.create({
     paddingTop: 28,
     gap: 28,
   },
+  lowerPanelCompact: {
+    paddingHorizontal: SPACING.md,
+    paddingTop: 22,
+    gap: 20,
+  },
   copyBlock: {
     gap: 12,
   },
   dotsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 2,
     marginBottom: 4,
+  },
+  dotHitbox: {
+    minHeight: MIN_TOUCH_TARGET,
+    minWidth: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
   },
   dot: {
     height: 8,
