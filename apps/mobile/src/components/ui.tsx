@@ -16,7 +16,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { HAPTIC_PATTERNS, t } from '@pabantay/core';
+import { HAPTIC_PATTERNS, buildToneSchedule, t } from '@pabantay/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE, getTheme } from '../theme/tokens';
 import { nativePressStyle, useResponsiveLayout, webDataSet } from '../theme/responsive';
 import { selectTopAlert, usePabantayStore } from '../store/usePabantayStore';
@@ -679,12 +679,17 @@ export function AppHeader({
 export function HapticPulseBanner() {
   const theme = useAppTheme();
   const activeHaptic = usePabantayStore((s) => s.activeHaptic);
+  const localPlayback = usePabantayStore((s) => s.localPlayback);
   const topAlert = usePabantayStore(selectTopAlert);
   const simulateWristbandTap = usePabantayStore((s) => s.simulateWristbandTap);
+  const confirmTopAlert = usePabantayStore((s) => s.confirmTopAlert);
+  const stopActiveFeedback = usePabantayStore((s) => s.stopActiveFeedback);
   const pulse = useRef(new Animated.Value(0.6)).current;
 
+  const isActive = Boolean(activeHaptic || localPlayback);
+
   useEffect(() => {
-    if (!activeHaptic) return;
+    if (!isActive) return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, { toValue: 1, duration: 280, useNativeDriver: true }),
@@ -693,14 +698,65 @@ export function HapticPulseBanner() {
     );
     loop.start();
     return () => loop.stop();
-  }, [activeHaptic, pulse]);
+  }, [isActive, pulse]);
 
-  if (!activeHaptic) return null;
+  if (!activeHaptic && !localPlayback) return null;
 
-  const spec = HAPTIC_PATTERNS[activeHaptic.patternId];
-  const hexFrame = activeHaptic.frameBytes
-    .map((b) => `0x${b.toString(16).padStart(2, '0')}`)
-    .join(' ');
+  const isBand = Boolean(activeHaptic);
+  const patternId = activeHaptic?.patternId ?? localPlayback!.patternId;
+  const stage = activeHaptic?.stage ?? localPlayback!.stage;
+  const intensityPct = activeHaptic?.intensityPct ?? localPlayback!.intensityPct;
+  const spec = HAPTIC_PATTERNS[patternId];
+
+  let iconName: keyof typeof Ionicons.glyphMap = 'pulse';
+  let titlePrefix = 'Band buzzing';
+  let detailSuffix = '';
+
+  if (activeHaptic) {
+    const hexFrame = activeHaptic.frameBytes
+      .map((b) => `0x${b.toString(16).padStart(2, '0')}`)
+      .join(' ');
+    detailSuffix = `GATT [${hexFrame}]`;
+  } else if (localPlayback) {
+    const waveText = spec.waveformsMs[stage].join('-') + 'ms';
+    if (localPlayback.outputMode === 'phone_vibrate') {
+      iconName = 'phone-portrait-outline';
+      titlePrefix = 'Phone vibrating';
+      detailSuffix = `Motor [${waveText}]`;
+    } else if (localPlayback.outputMode === 'earbuds_tone') {
+      const sched = buildToneSchedule(
+        patternId,
+        stage,
+        intensityPct,
+        localPlayback.toneStyle,
+      );
+      iconName = 'headset-outline';
+      titlePrefix = 'Earbuds toot';
+      detailSuffix = `${sched.primaryFrequencyHz} Hz · ${waveText}`;
+    } else {
+      const sched = buildToneSchedule(
+        patternId,
+        stage,
+        intensityPct,
+        localPlayback.toneStyle,
+      );
+      iconName = 'headset-outline';
+      titlePrefix = 'Phone + Earbuds';
+      detailSuffix = `Vibrate + ${sched.primaryFrequencyHz} Hz`;
+    }
+  }
+
+  const handleAction = () => {
+    if (isBand) {
+      simulateWristbandTap();
+    } else if (topAlert) {
+      confirmTopAlert('phone_ui');
+    } else {
+      stopActiveFeedback();
+    }
+  };
+
+  const actionLabel = isBand ? 'Tap Band' : topAlert ? 'Confirm' : 'Stop';
 
   return (
     <View
@@ -713,27 +769,31 @@ export function HapticPulseBanner() {
       ]}
     >
       <Animated.View style={{ opacity: pulse }}>
-        <Ionicons name="pulse" size={18} color={theme.colors.amber} />
+        <Ionicons name={iconName} size={18} color={theme.colors.amber} />
       </Animated.View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[styles.hapticTitle, { color: theme.colors.text }]} numberOfLines={1}>
-          Band buzzing · {spec.glyph} · {activeHaptic.intensityPct}% (Stage {activeHaptic.stage})
+          {titlePrefix} · {spec.glyph} · {intensityPct}% (Stage {stage})
         </Text>
         <Text style={[styles.hapticMeta, { color: theme.colors.textSecondary }]} numberOfLines={1}>
-          {topAlert ? topAlert.title : activeHaptic.patternId} · GATT [{hexFrame}]
+          {topAlert ? topAlert.title : patternId} · {detailSuffix}
         </Text>
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Simulate wristband tap to confirm"
-        onPress={simulateWristbandTap}
+        accessibilityLabel={
+          isBand ? 'Simulate wristband tap to confirm' : 'Confirm or stop active alert output'
+        }
+        onPress={handleAction}
         style={({ pressed }) => [
           styles.hapticTapBtn,
           { backgroundColor: pressed ? theme.colors.amberPressed : theme.colors.amber },
           nativePressStyle(pressed),
         ]}
       >
-        <Text style={[styles.hapticTapText, { color: theme.colors.amberTextOn }]}>Tap Band</Text>
+        <Text style={[styles.hapticTapText, { color: theme.colors.amberTextOn }]}>
+          {actionLabel}
+        </Text>
       </Pressable>
     </View>
   );

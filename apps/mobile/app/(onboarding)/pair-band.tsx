@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import type { AlertOutputMode } from '@pabantay/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
@@ -10,7 +11,9 @@ import {
   AppHeader,
   Card,
   HapticPulseBanner,
+  OptionCard,
   ScreenScrollView,
+  SectionHeader,
   StatusPill,
   ToastBanner,
   useAppTheme,
@@ -25,19 +28,60 @@ export default function PairBandScreen() {
   const { isCompactWidth, isShortHeight } = useResponsiveLayout();
   const band = usePabantayStore((s) => s.band);
   const bandFoundNearby = usePabantayStore((s) => s.bandFoundNearby);
+  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
+  const setAlertOutputMode = usePabantayStore((s) => s.setAlertOutputMode);
   const scanForBand = usePabantayStore((s) => s.scanForBand);
   const connectBand = usePabantayStore((s) => s.connectBand);
   const previewPattern = usePabantayStore((s) => s.previewPattern);
-  const [testSent, setTestSent] = useState(false);
+  const [testToast, setTestToast] = useState<string | null>(null);
 
+  const isWristbandMode = alertOutputMode === 'wristband';
   const isConnected = band.connectionState === 'connected';
   const isScanning = band.connectionState === 'scanning';
   const isConnecting = band.connectionState === 'connecting';
 
-  const handleTestVibration = async () => {
-    await previewPattern('WELLNESS_NUDGE', 2, tr('pairBand.testToast'));
-    setTestSent(true);
+  const heroIcon: keyof typeof Ionicons.glyphMap =
+    alertOutputMode === 'phone_vibrate'
+      ? 'phone-portrait-outline'
+      : alertOutputMode === 'earbuds_tone' || alertOutputMode === 'phone_and_earbuds'
+        ? 'headset-outline'
+        : 'watch-outline';
+
+  const heroCaption =
+    alertOutputMode === 'phone_vibrate'
+      ? 'PHONE VIBRATION · No wristband needed'
+      : alertOutputMode === 'earbuds_tone'
+        ? 'EARBUDS TOOT · Mimics buzz rhythm'
+        : alertOutputMode === 'phone_and_earbuds'
+          ? 'PHONE + EARBUDS · Vibrate & Toot'
+          : `BLE GATT · ${isConnected ? 'Linked (Simulated)' : 'Ready to pair'}`;
+
+  const handleSelectNoBandMode = (mode: AlertOutputMode) => {
+    setAlertOutputMode(mode);
+    setTestToast(null);
   };
+
+  const handleTestOutput = async () => {
+    const msg =
+      alertOutputMode === 'earbuds_tone'
+        ? 'Earbuds toot sent — soft double toot mimicking the wellness pulse.'
+        : alertOutputMode === 'phone_vibrate'
+          ? 'Phone vibration sent — gentle double tap confirmed.'
+          : alertOutputMode === 'phone_and_earbuds'
+            ? 'Phone vibration + earbuds toot confirmed.'
+            : tr('pairBand.testToast');
+    await previewPattern('WELLNESS_NUDGE', 2, msg);
+    setTestToast(msg);
+  };
+
+  const testBtnLabel =
+    alertOutputMode === 'earbuds_tone'
+      ? tr('output.testEarbuds')
+      : alertOutputMode === 'phone_vibrate'
+        ? tr('output.testPhone')
+        : alertOutputMode === 'phone_and_earbuds'
+          ? tr('output.testBoth')
+          : tr('pairBand.testVibration');
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
@@ -53,10 +97,10 @@ export default function PairBandScreen() {
       >
         <View style={{ gap: 6 }}>
           <Text style={[TYPE.h1, { color: theme.colors.text }]}>
-            {tr('pairBand.title')}
+            {isWristbandMode ? tr('pairBand.title') : tr('output.noBandTitle')}
           </Text>
           <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
-            {tr('pairBand.subtitle')}
+            {isWristbandMode ? tr('pairBand.subtitle') : tr('output.noBandSub')}
           </Text>
         </View>
 
@@ -68,58 +112,64 @@ export default function PairBandScreen() {
         >
           <View style={styles.heroRing} />
           <View style={styles.watchBadge}>
-            <Ionicons name="watch-outline" size={34} color="#FFFFFF" />
+            <Ionicons name={heroIcon} size={34} color="#FFFFFF" />
           </View>
-          <Text style={styles.heroCaption}>
-            BLE GATT · {isConnected ? 'Linked (Simulated)' : 'Ready to pair'}
-          </Text>
+          <Text style={styles.heroCaption}>{heroCaption}</Text>
         </LinearGradient>
 
-        <Card style={styles.bandRow}>
-          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-            <Text style={[TYPE.h4, { color: theme.colors.text }]}>{band.name}</Text>
-            <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-              {isConnected
-                ? `Connected · ${band.batteryPct}% battery · Synced just now`
-                : bandFoundNearby
-                  ? tr('pairBand.found')
-                  : tr('pairBand.ready')}
-            </Text>
-          </View>
-          <StatusPill
-            label={isConnected ? tr('status.connected') : 'Not connected'}
-            variant={isConnected ? 'success' : 'warning'}
-          />
-        </Card>
+        {isWristbandMode ? (
+          <>
+            <Card style={styles.bandRow}>
+              <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                <Text style={[TYPE.h4, { color: theme.colors.text }]}>{band.name}</Text>
+                <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                  {isConnected
+                    ? `Connected · ${band.batteryPct}% battery · Synced just now`
+                    : bandFoundNearby
+                      ? tr('pairBand.found')
+                      : tr('pairBand.ready')}
+                </Text>
+              </View>
+              <StatusPill
+                label={isConnected ? tr('status.connected') : 'Not connected'}
+                variant={isConnected ? 'success' : 'warning'}
+              />
+            </Card>
 
-        {!isConnected && !bandFoundNearby ? (
-          <ActionButton
-            label={isScanning ? tr('pairBand.scanningBtn') : tr('pairBand.scanBtn')}
-            icon="bluetooth-outline"
-            disabled={isScanning}
-            onPress={() => void scanForBand()}
-          />
+            {!isConnected && !bandFoundNearby ? (
+              <ActionButton
+                label={isScanning ? tr('pairBand.scanningBtn') : tr('pairBand.scanBtn')}
+                icon="bluetooth-outline"
+                disabled={isScanning}
+                onPress={() => void scanForBand()}
+              />
+            ) : null}
+
+            {!isConnected && bandFoundNearby ? (
+              <ActionButton
+                label={isConnecting ? 'Connecting...' : tr('pairBand.connectBtn')}
+                variant="amber"
+                icon="link-outline"
+                disabled={isConnecting}
+                onPress={() => void connectBand()}
+              />
+            ) : null}
+          </>
         ) : null}
 
-        {!isConnected && bandFoundNearby ? (
-          <ActionButton
-            label={isConnecting ? 'Connecting...' : tr('pairBand.connectBtn')}
-            variant="amber"
-            icon="link-outline"
-            disabled={isConnecting}
-            onPress={() => void connectBand()}
-          />
-        ) : null}
-
-        {isConnected ? (
+        {(isConnected && isWristbandMode) || !isWristbandMode ? (
           <View style={{ gap: 12 }}>
             <ActionButton
-              label={tr('pairBand.testVibration')}
+              label={testBtnLabel}
               variant="secondary"
-              icon="pulse-outline"
-              onPress={() => void handleTestVibration()}
+              icon={
+                alertOutputMode === 'earbuds_tone' || alertOutputMode === 'phone_and_earbuds'
+                  ? 'headset-outline'
+                  : 'pulse-outline'
+              }
+              onPress={() => void handleTestOutput()}
             />
-            {testSent ? <ToastBanner message={tr('pairBand.testToast')} /> : null}
+            {testToast ? <ToastBanner message={testToast} /> : null}
             <ActionButton
               label={tr('pairBand.continue')}
               icon="arrow-forward"
@@ -127,6 +177,39 @@ export default function PairBandScreen() {
             />
           </View>
         ) : null}
+
+        {/* No Wristband? Switch right here during onboarding */}
+        <View style={{ gap: 10, marginTop: 4 }}>
+          <SectionHeader title={tr('output.noBandTitle')} />
+          <OptionCard
+            title={tr('output.wristband')}
+            subtitle={tr('output.wristbandSub')}
+            icon="watch-outline"
+            selected={alertOutputMode === 'wristband'}
+            onPress={() => handleSelectNoBandMode('wristband')}
+          />
+          <OptionCard
+            title={tr('output.phone_vibrate')}
+            subtitle={tr('output.phone_vibrateSub')}
+            icon="phone-portrait-outline"
+            selected={alertOutputMode === 'phone_vibrate'}
+            onPress={() => handleSelectNoBandMode('phone_vibrate')}
+          />
+          <OptionCard
+            title={tr('output.earbuds_tone')}
+            subtitle={tr('output.earbuds_toneSub')}
+            icon="headset-outline"
+            selected={alertOutputMode === 'earbuds_tone'}
+            onPress={() => handleSelectNoBandMode('earbuds_tone')}
+          />
+          <OptionCard
+            title={tr('output.phone_and_earbuds')}
+            subtitle={tr('output.phone_and_earbudsSub')}
+            icon="volume-medium-outline"
+            selected={alertOutputMode === 'phone_and_earbuds'}
+            onPress={() => handleSelectNoBandMode('phone_and_earbuds')}
+          />
+        </View>
 
         <Pressable
           accessibilityRole="button"

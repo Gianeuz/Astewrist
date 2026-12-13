@@ -21,12 +21,15 @@ export default function SessionAlertScreen() {
   const tr = useT();
   const topAlert = usePabantayStore(selectTopAlert);
   const session = usePabantayStore((s) => s.session);
+  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
   const confirmTopAlert = usePabantayStore((s) => s.confirmTopAlert);
   const simulateWristbandTap = usePabantayStore((s) => s.simulateWristbandTap);
+  const previewPattern = usePabantayStore((s) => s.previewPattern);
   const demoAdvanceEscalation = usePabantayStore((s) => s.demoAdvanceEscalation);
   const demoTriggerJobScenario = usePabantayStore((s) => s.demoTriggerJobScenario);
   const [confirmBanner, setConfirmBanner] = useState<string | null>(null);
 
+  const isWristbandMode = alertOutputMode === 'wristband';
   const isCrash = topAlert?.patternId === 'JOB_CRASH_ERROR';
   const stage = topAlert?.stage ?? 3;
   const pattern = HAPTIC_PATTERNS[topAlert?.patternId ?? 'TIMER_JOB_WAKEUP'];
@@ -111,7 +114,13 @@ export default function SessionAlertScreen() {
           </View>
 
           <Text style={[TYPE.bodyS, { color: theme.colors.textMuted }]}>
-            Tap your Pabantay Band or confirm below.
+            {isWristbandMode
+              ? 'Tap your Pabantay Band or confirm below.'
+              : alertOutputMode === 'earbuds_tone'
+                ? 'Earbuds toot cue active — tap below to confirm and silence.'
+                : alertOutputMode === 'phone_vibrate'
+                  ? 'Phone vibration active — tap below to confirm and stop.'
+                  : 'Phone vibration + earbuds toot active — tap below to confirm.'}
           </Text>
 
           <View style={styles.rowWrap}>
@@ -122,13 +131,28 @@ export default function SessionAlertScreen() {
               style={styles.flexBtn}
               onPress={() => handleConfirm('phone_ui')}
             />
-            <ActionButton
-              label={tr('action.simulateTap')}
-              variant="secondary"
-              compact
-              style={styles.flexBtn}
-              onPress={() => handleConfirm('wristband_tap')}
-            />
+            {isWristbandMode ? (
+              <ActionButton
+                label={tr('action.simulateTap')}
+                variant="secondary"
+                compact
+                style={styles.flexBtn}
+                onPress={() => handleConfirm('wristband_tap')}
+              />
+            ) : (
+              <ActionButton
+                label="Replay Pattern"
+                icon={
+                  alertOutputMode === 'phone_vibrate'
+                    ? 'phone-portrait-outline'
+                    : 'headset-outline'
+                }
+                variant="secondary"
+                compact
+                style={styles.flexBtn}
+                onPress={() => void previewPattern(pattern.id, stage)}
+              />
+            )}
           </View>
 
           {confirmBanner ? <ToastBanner message={confirmBanner} /> : null}

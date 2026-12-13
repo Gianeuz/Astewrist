@@ -3,6 +3,7 @@ import {
   CliJobEventSchema,
   HAPTIC_PATTERNS,
   alertEngineReducer,
+  buildToneSchedule,
   createInitialAlertEngineState,
   createInitialSessionState,
   encodeGattHapticFrame,
@@ -11,6 +12,7 @@ import {
   evaluateTagStaleness,
   getScaledIntensity,
   getTopActiveAlert,
+  getWaveformDurationMs,
   sessionReducer,
   t,
   type BandDevice,
@@ -67,6 +69,25 @@ describe('Haptic patterns & GATT encoding', () => {
   it('provides EN and FIL translations', () => {
     expect(t('en', 'brand.name')).toBe('PABANTAY');
     expect(t('fil', 'action.imAwake')).toBe('Gising na ako');
+    expect(t('en', 'output.earbuds_tone')).toBe('Earbuds Toot');
+    expect(t('fil', 'output.phone_vibrate')).toBe('Phone Vibration');
+  });
+
+  it('builds earbud tone schedules synchronized to haptic waveforms and escalating stages', () => {
+    const s1 = buildToneSchedule('TIMER_JOB_WAKEUP', 1, 40, 'soft_toot');
+    const s3 = buildToneSchedule('TIMER_JOB_WAKEUP', 3, 100, 'soft_toot');
+    expect(s1.pulses).toHaveLength(2);
+    expect(s3.pulses).toHaveLength(3);
+    expect(s1.cycleDurationMs).toBe(getWaveformDurationMs(HAPTIC_PATTERNS.TIMER_JOB_WAKEUP.waveformsMs[1]));
+    expect(s3.primaryFrequencyHz).toBeGreaterThan(s1.primaryFrequencyHz);
+    expect(s3.pulses[0]!.gain).toBeGreaterThan(s1.pulses[0]!.gain);
+    expect(s3.repeatGapMs).toBeLessThan(s1.repeatGapMs);
+
+    const lowHum = buildToneSchedule('CONNECTION_LOST', 2, 85, 'low_hum');
+    expect(lowHum.pulses).toHaveLength(1);
+    expect(lowHum.pulses[0]!.durationMs).toBe(850);
+    expect(lowHum.pulses[0]!.vibratoHz).toBeGreaterThan(0);
+    expect(lowHum.pulses[0]!.frequencyHz).toBeLessThan(300);
   });
 });
 
@@ -152,7 +173,56 @@ describe('Escalation Engine (priority preemption + tap confirm + phone fallback)
     expect(getTopActiveAlert(rFallback.state)?.status).toBe('escalated_phone');
     expect(
       rFallback.effects.some(
-        (e) => e.type === 'NOTIFY_PHONE_FALLBACK' && e.reason === 'unacknowledged_timeout',
+        (e) =>
+          e.type === 'NOTIFY_PHONE_FALLBACK' &&
+          e.reason === 'unacknowledged_timeout' &&
+          e.patternId === 'TIMER_JOB_WAKEUP' &&
+          e.stage === 3,
+      ),
+    ).toBe(true);
+  });
+
+  it('routes alerts directly to phone vibration or earbuds toot without a connected wristband', () => {
+    let state = createInitialAlertEngineState({
+      bandConnection: 'disconnected',
+      alertOutputMode: 'earbuds_tone',
+    });
+
+    const triggered = alertEngineReducer(
+      state,
+      {
+        type: 'TRIGGER_ALERT',
+        id: 'a-earbuds-oom',
+        patternId: 'JOB_CRASH_ERROR',
+        title: 'CUDA OOM',
+        subtitle: 'Exit 137',
+        confirmLabel: 'Checking error',
+        sourceType: 'job',
+      },
+      1_000,
+    );
+    state = triggered.state;
+
+    expect(getTopActiveAlert(state)?.status).toBe('active');
+    expect(
+      triggered.effects.some(
+        (e) =>
+          e.type === 'PLAY_HAPTIC' &&
+          e.patternId === 'JOB_CRASH_ERROR' &&
+          e.outputMode === 'earbuds_tone',
+      ),
+    ).toBe(true);
+
+    // Switching output mode mid-alert cleanly stops previous output and replays on phone_vibrate
+    const switched = alertEngineReducer(
+      state,
+      { type: 'SET_PREFERENCES', alertOutputMode: 'phone_vibrate' },
+      2_000,
+    );
+    expect(switched.effects.some((e) => e.type === 'STOP_HAPTIC')).toBe(true);
+    expect(
+      switched.effects.some(
+        (e) => e.type === 'PLAY_HAPTIC' && e.outputMode === 'phone_vibrate',
       ),
     ).toBe(true);
   });
@@ -338,5 +408,28 @@ describe('Safety Net Heartbeat & Reliability Monitor', () => {
       cooldowns: first.nextCooldowns,
     });
     expect(second.newlyTriggeredIssues).toHaveLength(0);
+  });
+
+  it('skips wristband disconnect and band battery lapses in phone/earbuds no-wristband modes', () => {
+    const band = makeBand({
+      connectionState: 'disconnected',
+      disconnectedSinceMs: 0,
+      batteryPct: 10,
+    });
+    const healthyTag = makeTag({ batteryPct: 85 });
+
+    const res = evaluateSafetyNet({
+      protectionEnabled: true,
+      alertOutputMode: 'phone_and_earbuds',
+      band,
+      tags: [healthyTag],
+      activeJob: null,
+      nowMs: 60_000,
+      cooldowns: {},
+    });
+
+    expect(res.summary.status).toBe('protected');
+    expect(res.summary.issues).toHaveLength(0);
+    expect(res.newlyTriggeredIssues).toHaveLength(0);
   });
 });
