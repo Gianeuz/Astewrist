@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { HAPTIC_PATTERNS } from '@pabantay/core';
 import { FONTS, SPACING } from '../../src/theme/tokens';
@@ -8,6 +8,7 @@ import {
   AppHeader,
   Card,
   HapticPulseBanner,
+  ScreenScrollView,
   StatusPill,
   ToastBanner,
   useAppTheme,
@@ -49,7 +50,7 @@ export default function SessionAlertScreen() {
       <AppHeader showBack />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <Text style={[styles.kicker, { color: theme.colors.primary }]}>
           SMART SESSION & JOB ALERT · LIVE SAMPLE
         </Text>
@@ -101,14 +102,14 @@ export default function SessionAlertScreen() {
               label={topAlert?.confirmLabel ?? tr('action.imAwake')}
               variant="amber"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => handleConfirm('phone_ui')}
             />
             <ActionButton
               label={tr('action.simulateTap')}
               variant="secondary"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => handleConfirm('wristband_tap')}
             />
           </View>
@@ -125,7 +126,7 @@ export default function SessionAlertScreen() {
               label="Escalate Wake-Up"
               variant="primary"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => {
                 setConfirmBanner(null);
                 demoAdvanceEscalation();
@@ -135,7 +136,7 @@ export default function SessionAlertScreen() {
               label="Trigger CUDA OOM"
               variant="danger"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => {
                 setConfirmBanner(null);
                 demoTriggerJobScenario('oom');
@@ -143,7 +144,7 @@ export default function SessionAlertScreen() {
             />
           </View>
         </Card>
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -153,6 +154,7 @@ const styles = StyleSheet.create({
   content: {
     padding: SPACING.md,
     gap: 16,
+    paddingBottom: 28,
   },
   kicker: {
     fontFamily: FONTS.extrabold,
@@ -187,7 +189,13 @@ const styles = StyleSheet.create({
   },
   rowWrap: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
+  },
+  flexBtn: {
+    flexGrow: 1,
+    flexBasis: '46%',
+    minWidth: 136,
   },
   sectionTitle: {
     fontFamily: FONTS.bold,

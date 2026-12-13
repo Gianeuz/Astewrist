@@ -1,21 +1,39 @@
 import React from 'react';
-import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  isDesktopChassisViewport,
+  useResponsiveLayout,
+  webDataSet,
+} from '../theme/responsive';
 import { useAppTheme } from './ui';
 
+export { isDesktopChassisViewport, useResponsiveLayout };
+
 /**
- * On wide desktop browsers (>560px), frames Pabantay cleanly in a mobile prototype chassis
- * inspired by the Pagising showcase deck. On phones & narrow viewports, fills 100% edge-to-edge.
+ * On wide, tall desktop browsers (>=768x640), frames Pabantay cleanly in a mobile prototype chassis
+ * inspired by the Pagising showcase deck. On phones (portrait or landscape) & smaller viewports,
+ * fills 100% edge-to-edge so AppHeader/Tabs own top & bottom safe areas cleanly.
  */
 export function MobileFrame({ children }: { children: React.ReactNode }) {
   const theme = useAppTheme();
-  const { width, height } = useWindowDimensions();
-  const isDesktopWeb = Platform.OS === 'web' && width > 560;
+  const { viewportHeight, isDesktopChassis } = useResponsiveLayout();
 
-  if (!isDesktopWeb) {
+  if (!isDesktopChassis) {
+    if (Platform.OS === 'web') {
+      return (
+        <View
+          {...webDataSet({ safeArea: 'root' })}
+          style={[styles.nativeRoot, { backgroundColor: theme.colors.canvas }]}
+        >
+          {children}
+        </View>
+      );
+    }
+
     return (
       <SafeAreaView
-        edges={['top', 'left', 'right']}
+        edges={['left', 'right']}
         style={[styles.nativeRoot, { backgroundColor: theme.colors.canvas }]}
       >
         {children}
@@ -26,12 +44,13 @@ export function MobileFrame({ children }: { children: React.ReactNode }) {
   return (
     <View style={[styles.webBackdrop, { backgroundColor: theme.colors.webBackdrop }]}>
       <View
+        {...webDataSet({ desktopChassis: 'true' })}
         style={[
           styles.phoneChassis,
           {
             backgroundColor: theme.colors.canvas,
             borderColor: theme.colors.borderStrong,
-            height: Math.min(860, Math.max(660, height - 40)),
+            height: Math.min(860, Math.max(480, viewportHeight - 32)),
           },
         ]}
       >
@@ -44,6 +63,7 @@ export function MobileFrame({ children }: { children: React.ReactNode }) {
 const styles = StyleSheet.create({
   nativeRoot: {
     flex: 1,
+    width: '100%',
   },
   webBackdrop: {
     flex: 1,
@@ -55,6 +75,7 @@ const styles = StyleSheet.create({
   phoneChassis: {
     width: 412,
     maxWidth: '100%',
+    maxHeight: '100%',
     borderRadius: 32,
     borderWidth: 1,
     overflow: 'hidden',

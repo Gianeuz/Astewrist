@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { FONTS, SPACING } from '../../src/theme/tokens';
 import {
@@ -7,6 +7,7 @@ import {
   AppHeader,
   Card,
   HapticPulseBanner,
+  ScreenScrollView,
   StatusPill,
   ToastBanner,
   useAppTheme,
@@ -48,7 +49,7 @@ export default function GearAlertScreen() {
       <AppHeader showBack />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <Text style={[styles.kicker, { color: theme.colors.primary }]}>
           SETUP GUARD ALERT · LIVE SAMPLE
         </Text>
@@ -92,14 +93,14 @@ export default function GearAlertScreen() {
               label={tr('action.iHaveIt')}
               variant="primary"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={handleIHaveIt}
             />
             <ActionButton
               label={tr('action.findIt')}
               variant="amber"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => void handleFindIt()}
             />
           </View>
@@ -118,7 +119,7 @@ export default function GearAlertScreen() {
             }}
           />
         ) : null}
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -128,6 +129,7 @@ const styles = StyleSheet.create({
   content: {
     padding: SPACING.md,
     gap: 16,
+    paddingBottom: 28,
   },
   kicker: {
     fontFamily: FONTS.extrabold,
@@ -159,6 +161,12 @@ const styles = StyleSheet.create({
   },
   rowWrap: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
+  },
+  flexBtn: {
+    flexGrow: 1,
+    flexBasis: '46%',
+    minWidth: 136,
   },
 });

@@ -4,6 +4,13 @@
 
 ---
 
+## 2026-12-14 — Installed `mobile-native` Skill & Fixed Mobile UI Responsiveness
+- **Skill Installed:** Downloaded `emilkowalski/skills` `skills/mobile-native/SKILL.md` into workspace `.agents/skills/mobile-native/SKILL.md`.
+- **Mobile-Native Web Platform Layer:** Added custom `apps/mobile/public/index.html` (`viewport-fit=cover`, `interactive-widget=resizes-content`, `100dvh`, `-webkit-tap-highlight-color: transparent`, `-webkit-text-size-adjust: 100%`, `overscroll-behavior: none`/`contain`, 16px inputs, `touch-action: manipulation`, non-selectable controls, `@media (hover: hover) and (pointer: fine)` hover gating, light/dark `theme-color` + `color-scheme`) and wired live in-app theme-color/background sync in `app/_layout.tsx`.
+- **Layout & Safe-Area Fixes:** Added `src/theme/responsive.ts` (`useResponsiveLayout`, `webDataSet`, `nativePressStyle`); fixed `MobileFrame` landscape clipping (`width >= 768 && height >= 640` instead of `width > 560` with `Math.max(660, ...)`), moved top safe-area painting into `AppHeader`, and added bottom safe-area insets across `(tabs)/_layout.tsx`, `DemoControlDeck`, `intro.tsx` footer, and standalone screens via `ScreenScrollView`.
+- **Narrow-Screen & Input Fixes:** Raised all `TextInput`s to 16px + keyboard hints + `KeyboardAvoidingView`, stacked `$ pabantay run` CLI input vertically, made Quick Actions 2×2 on compact phones (`<390px`), wrapped paired buttons/badges/cards cleanly across all 17 screens, raised sub-44px controls to ≥44px touch targets, and marked CLI commands/codes/logs selectable.
+- **Verification:** `npm test` (12/12), `npm run typecheck` (0 errors), and `npm run build:web` (24 bundles, custom 5.2KB `dist/index.html`) passed. Changes left uncommitted per user preference.
+
 ## 2026-12-14 — User Preference: Manual Git Commits Only
 - **Rule Added:** User instructed the agent to **never auto-commit or auto-push** — always let the user commit and push changes themselves (provide Git CLI commands when ready).
 - **Synced:** Merged PR #2 (`docs/agent-memory-bank` → `main`, `27db63c`) and fast-forwarded local `main`.

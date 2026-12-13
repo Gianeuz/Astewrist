@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ActivityLogCategory } from '@pabantay/core';
 import { FONTS, SPACING } from '../../src/theme/tokens';
+import { webDataSet } from '../../src/theme/responsive';
 import {
   AppHeader,
   Card,
   ChipButton,
   HapticPulseBanner,
+  ScreenScrollView,
   formatRelativeTime,
   useAppTheme,
   useT,
@@ -49,7 +51,7 @@ export default function ActivityLogTab() {
       <AppHeader />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView contentContainerStyle={styles.content}>
         <View style={{ gap: 4 }}>
           <Text style={[styles.kicker, { color: theme.colors.primary }]}>ACTIVITY LOG</Text>
           <Text style={[styles.title, { color: theme.colors.text }]}>{tr('log.title')}</Text>
@@ -58,14 +60,20 @@ export default function ActivityLogTab() {
           </Text>
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        <ScrollView
+          {...webDataSet({ scroll: 'horizontal' })}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 8, paddingRight: 4 }}
+        >
           {FILTERS.map((f) => (
-            <ChipButton
-              key={f.id}
-              label={tr(f.labelKey)}
-              active={filter === f.id}
-              onPress={() => setFilter(f.id)}
-            />
+            <View key={f.id} {...webDataSet({ scrollItem: 'snap' })}>
+              <ChipButton
+                label={tr(f.labelKey)}
+                active={filter === f.id}
+                onPress={() => setFilter(f.id)}
+              />
+            </View>
           ))}
         </ScrollView>
 
@@ -91,10 +99,10 @@ export default function ActivityLogTab() {
                   ) : null}
                 </View>
                 <View style={styles.entryBody}>
-                  <Text style={[styles.entryTitle, { color: theme.colors.text }]}>
+                  <Text selectable style={[styles.entryTitle, { color: theme.colors.text }]}>
                     {item.title}
                   </Text>
-                  <Text style={[styles.entrySub, { color: theme.colors.textSecondary }]}>
+                  <Text selectable style={[styles.entrySub, { color: theme.colors.textSecondary }]}>
                     {item.subtitle} · {formatRelativeTime(item.createdAtMs)}
                   </Text>
                 </View>
@@ -102,7 +110,7 @@ export default function ActivityLogTab() {
             ))}
           </View>
         )}
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -153,6 +161,7 @@ const styles = StyleSheet.create({
   },
   entryBody: {
     flex: 1,
+    minWidth: 0,
     paddingBottom: 18,
     gap: 3,
   },

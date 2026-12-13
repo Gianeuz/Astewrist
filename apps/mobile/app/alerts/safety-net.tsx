@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { FONTS, SPACING } from '../../src/theme/tokens';
 import {
@@ -7,6 +7,7 @@ import {
   AppHeader,
   Card,
   HapticPulseBanner,
+  ScreenScrollView,
   StatusPill,
   ToastBanner,
   useAppTheme,
@@ -38,7 +39,7 @@ export default function SafetyNetScreen() {
       <AppHeader showBack />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <Text style={[styles.kicker, { color: theme.colors.primary }]}>
           SAFETY NET · DEVICE & RUN RELIABILITY
         </Text>
@@ -96,7 +97,7 @@ export default function SafetyNetScreen() {
         {/* Low Battery Watchdog Card */}
         <Card tone="warm" style={styles.lowBattRow}>
           <Ionicons name="battery-dead-outline" size={24} color={theme.colors.warning} />
-          <View style={{ flex: 1, gap: 3 }}>
+          <View style={{ flex: 1, minWidth: 150, gap: 3 }}>
             <Text style={[styles.cardTitle, { color: theme.colors.text }]}>Tag battery low</Text>
             <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
               {lowBatteryTag?.name ?? 'Student ID & Keys'} tag is at {lowBatteryTag?.batteryPct ?? 18}%.
@@ -124,7 +125,7 @@ export default function SafetyNetScreen() {
             demoToggleBandDrop();
           }}
         />
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -134,6 +135,7 @@ const styles = StyleSheet.create({
   content: {
     padding: SPACING.md,
     gap: 16,
+    paddingBottom: 28,
   },
   kicker: {
     fontFamily: FONTS.extrabold,
@@ -169,6 +171,7 @@ const styles = StyleSheet.create({
   },
   lowBattRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 12,
   },

@@ -1,9 +1,10 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
-import { ActionButton, AppHeader, Card, useAppTheme, useT } from '../../src/components/ui';
+import { nativePressStyle, useResponsiveLayout } from '../../src/theme/responsive';
+import { ActionButton, AppHeader, Card, ScreenScrollView, useAppTheme, useT } from '../../src/components/ui';
 import { usePabantayStore, type PermissionsState } from '../../src/store/usePabantayStore';
 
 const PERM_ITEMS: Array<{
@@ -36,6 +37,7 @@ export default function OnboardingPermissionsScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const { isCompactWidth } = useResponsiveLayout();
   const permissions = usePabantayStore((s) => s.permissions);
   const grantPermission = usePabantayStore((s) => s.grantPermission);
 
@@ -45,7 +47,10 @@ export default function OnboardingPermissionsScreen() {
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
       <AppHeader showBack hideBell />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView
+        bottomSafeArea
+        contentContainerStyle={[styles.content, isCompactWidth && styles.contentCompact]}
+      >
         <View style={styles.headerBlock}>
           <Text style={[styles.kicker, { color: theme.colors.primary }]}>
             {tr('permissions.kicker')}
@@ -78,7 +83,7 @@ export default function OnboardingPermissionsScreen() {
                 <View style={[styles.permIcon, { backgroundColor: theme.colors.primarySoft }]}>
                   <Ionicons name={item.icon} size={20} color={theme.colors.primary} />
                 </View>
-                <View style={{ flex: 1, gap: 3 }}>
+                <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
                   <Text style={[styles.permTitle, { color: theme.colors.text }]}>
                     {tr(item.titleKey)}
                   </Text>
@@ -98,7 +103,15 @@ export default function OnboardingPermissionsScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`Allow ${tr(item.titleKey)}`}
                     onPress={() => grantPermission(item.key)}
-                    style={[styles.allowBtn, { backgroundColor: theme.colors.primary }]}
+                    style={({ pressed }) => [
+                      styles.allowBtn,
+                      {
+                        backgroundColor: pressed
+                          ? theme.colors.primaryPressed
+                          : theme.colors.primary,
+                      },
+                      nativePressStyle(pressed),
+                    ]}
                   >
                     <Text style={styles.allowText}>{tr('permissions.allow')}</Text>
                   </Pressable>
@@ -120,14 +133,14 @@ export default function OnboardingPermissionsScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/(onboarding)/pair-band')}
-            style={styles.textLinkBtn}
+            style={({ pressed }) => [styles.textLinkBtn, { opacity: pressed ? 0.7 : 1 }]}
           >
             <Text style={[styles.textLink, { color: theme.colors.primary }]}>
               {tr('permissions.notNow')}
             </Text>
           </Pressable>
         </View>
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -137,6 +150,10 @@ const styles = StyleSheet.create({
   content: {
     padding: SPACING.lg,
     gap: 20,
+    paddingBottom: 28,
+  },
+  contentCompact: {
+    padding: SPACING.md,
   },
   headerBlock: { gap: 6 },
   kicker: {

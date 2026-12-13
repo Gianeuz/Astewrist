@@ -4,17 +4,21 @@ import {
   Image,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
   type PressableProps,
+  type ScrollViewProps,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HAPTIC_PATTERNS, t } from '@pabantay/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, getTheme } from '../theme/tokens';
+import { nativePressStyle, useResponsiveLayout, webDataSet } from '../theme/responsive';
 import { selectTopAlert, usePabantayStore } from '../store/usePabantayStore';
 
 export function useAppTheme() {
@@ -25,6 +29,36 @@ export function useAppTheme() {
 export function useT() {
   const locale = usePabantayStore((s) => s.locale);
   return (key: string) => t(locale, key);
+}
+
+export function ScreenScrollView({
+  children,
+  bottomSafeArea = false,
+  contentContainerStyle,
+  ...rest
+}: ScrollViewProps & {
+  bottomSafeArea?: boolean;
+}) {
+  const insets = useSafeAreaInsets();
+  const nativeExtraBottom = bottomSafeArea && Platform.OS !== 'web' ? insets.bottom : 0;
+
+  return (
+    <ScrollView
+      {...webDataSet({ scroll: 'vertical' })}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={[
+        contentContainerStyle,
+        nativeExtraBottom > 0 ? { paddingBottom: 24 + nativeExtraBottom } : null,
+      ]}
+      {...rest}
+    >
+      {children}
+      {bottomSafeArea && Platform.OS === 'web' ? (
+        <View {...webDataSet({ safeArea: 'bottom-spacer' })} />
+      ) : null}
+    </ScrollView>
+  );
 }
 
 export function Card({
@@ -123,7 +157,9 @@ export function StatusPill({
       ) : (
         <View style={[styles.pillDot, { backgroundColor: colors.dot }]} />
       )}
-      <Text style={[styles.pillText, { color: colors.fg }]}>{label}</Text>
+      <Text numberOfLines={1} style={[styles.pillText, { color: colors.fg }]}>
+        {label}
+      </Text>
     </View>
   );
 }
@@ -195,6 +231,7 @@ export function ActionButton({
           borderWidth: variant === 'secondary' ? 1 : 0,
           opacity: disabled ? 0.5 : 1,
         },
+        nativePressStyle(pressed),
         Platform.OS === 'web' && ({ outlineColor: theme.colors.focusRing } as ViewStyle),
         style,
       ]}
@@ -217,6 +254,8 @@ export function AppHeader({
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { isCompactWidth, isUltraNarrow } = useResponsiveLayout();
   const demoModeEnabled = usePabantayStore((s) => s.demoModeEnabled);
   const setDemoDrawerOpen = usePabantayStore((s) => s.setDemoDrawerOpen);
   const topAlert = usePabantayStore(selectTopAlert);
@@ -235,13 +274,17 @@ export function AppHeader({
     }
   };
 
+  const nativeTopPadding = Platform.OS === 'web' ? 10 : Math.max(10, insets.top + 6);
+
   return (
     <View
+      {...webDataSet({ safeArea: 'header' })}
       style={[
         styles.header,
         {
           backgroundColor: theme.colors.surface,
           borderBottomColor: theme.colors.border,
+          paddingTop: nativeTopPadding,
         },
       ]}
     >
@@ -252,16 +295,19 @@ export function AppHeader({
           style={styles.brandBadge}
           resizeMode="cover"
         />
-        <View style={{ flexShrink: 1 }}>
-          <Text style={[styles.brandTitle, { color: theme.colors.primary }]}>
+        <View style={styles.brandCopy}>
+          <Text numberOfLines={1} style={[styles.brandTitle, { color: theme.colors.primary }]}>
             {tr('brand.name')}
           </Text>
-          <Text
-            numberOfLines={1}
-            style={[styles.brandSub, { color: theme.colors.textMuted }]}
-          >
-            {tr('brand.subtitle')}
-          </Text>
+          {!isUltraNarrow ? (
+            <Text
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={[styles.brandSub, { color: theme.colors.textMuted }]}
+            >
+              {tr('brand.subtitle')}
+            </Text>
+          ) : null}
         </View>
       </View>
 
@@ -270,6 +316,7 @@ export function AppHeader({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Open Demo Mode Controls"
+            hitSlop={6}
             onPress={() => setDemoDrawerOpen(true)}
             style={({ pressed }) => [
               styles.demoChip,
@@ -278,16 +325,18 @@ export function AppHeader({
                 borderColor: theme.colors.amber,
                 opacity: pressed ? 0.8 : 1,
               },
+              nativePressStyle(pressed),
             ]}
           >
             <View style={[styles.demoDot, { backgroundColor: theme.colors.amber }]} />
             <Text
+              numberOfLines={1}
               style={[
                 styles.demoChipText,
                 { color: theme.mode === 'dark' ? '#FDE68A' : '#5B3A00' },
               ]}
             >
-              Demo mode
+              {isCompactWidth || showBack ? 'Demo' : 'Demo mode'}
             </Text>
           </Pressable>
         ) : null}
@@ -297,9 +346,13 @@ export function AppHeader({
             accessibilityRole="button"
             accessibilityLabel="Go back"
             onPress={onBack ?? (() => router.back())}
-            style={[
+            style={({ pressed }) => [
               styles.iconBtn,
-              { backgroundColor: theme.colors.surfaceMuted, borderColor: theme.colors.border },
+              {
+                backgroundColor: pressed ? theme.colors.border : theme.colors.surfaceMuted,
+                borderColor: theme.colors.border,
+              },
+              nativePressStyle(pressed),
             ]}
           >
             <Ionicons name="arrow-back" size={18} color={theme.colors.text} />
@@ -311,9 +364,13 @@ export function AppHeader({
             accessibilityRole="button"
             accessibilityLabel="View active alerts"
             onPress={handleBellPress}
-            style={[
+            style={({ pressed }) => [
               styles.iconBtn,
-              { backgroundColor: theme.colors.surfaceMuted, borderColor: theme.colors.border },
+              {
+                backgroundColor: pressed ? theme.colors.border : theme.colors.surfaceMuted,
+                borderColor: theme.colors.border,
+              },
+              nativePressStyle(pressed),
             ]}
           >
             <Ionicons
@@ -373,7 +430,7 @@ export function HapticPulseBanner() {
           { backgroundColor: theme.colors.amber, opacity: pulse },
         ]}
       />
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[styles.hapticTitle, { color: theme.colors.text }]} numberOfLines={1}>
           Band buzzing · {spec.glyph} · {activeHaptic.intensityPct}% (Stage {activeHaptic.stage})
         </Text>
@@ -385,7 +442,11 @@ export function HapticPulseBanner() {
         accessibilityRole="button"
         accessibilityLabel="Simulate wristband tap to confirm"
         onPress={simulateWristbandTap}
-        style={[styles.hapticTapBtn, { backgroundColor: theme.colors.amber }]}
+        style={({ pressed }) => [
+          styles.hapticTapBtn,
+          { backgroundColor: pressed ? theme.colors.amberPressed : theme.colors.amber },
+          nativePressStyle(pressed),
+        ]}
       >
         <Text style={[styles.hapticTapText, { color: theme.colors.amberTextOn }]}>
           Tap Band
@@ -437,12 +498,19 @@ export function ChipButton({
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       onPress={onPress}
-      style={[
+      style={({ pressed }) => [
         styles.chip,
         {
-          backgroundColor: active ? theme.colors.primary : theme.colors.surface,
+          backgroundColor: active
+            ? pressed
+              ? theme.colors.primaryPressed
+              : theme.colors.primary
+            : pressed
+              ? theme.colors.surfaceMuted
+              : theme.colors.surface,
           borderColor: active ? theme.colors.primary : theme.colors.borderStrong,
         },
+        nativePressStyle(pressed),
       ]}
     >
       {icon ? (
@@ -500,6 +568,8 @@ const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'flex-start',
+    flexShrink: 0,
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -534,13 +604,15 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.bold,
     fontSize: 14,
     lineHeight: 18,
+    flexShrink: 1,
+    textAlign: 'center',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.md,
-    paddingVertical: 12,
+    paddingBottom: 10,
     borderBottomWidth: 1,
     gap: 8,
   },
@@ -549,12 +621,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     flex: 1,
+    minWidth: 0,
+  },
+  brandCopy: {
+    flex: 1,
+    minWidth: 0,
   },
   brandBadge: {
     width: 36,
     height: 36,
     borderRadius: 11,
     overflow: 'hidden',
+    flexShrink: 0,
   },
   brandTitle: {
     fontFamily: FONTS.extrabold,
@@ -568,14 +646,15 @@ const styles = StyleSheet.create({
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
+    flexShrink: 0,
   },
   demoChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
     paddingHorizontal: 10,
-    minHeight: 32,
+    minHeight: 36,
     borderRadius: RADII.pill,
     borderWidth: 1,
   },
@@ -628,11 +707,12 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   hapticTapBtn: {
-    minHeight: 36,
+    minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: 12,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   hapticTapText: {
     fontFamily: FONTS.bold,

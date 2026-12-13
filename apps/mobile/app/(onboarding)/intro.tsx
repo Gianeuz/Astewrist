@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { FONTS, RADII, SPACING } from '../../src/theme/tokens';
-import { ActionButton, AppHeader, useAppTheme, useT } from '../../src/components/ui';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
+import { nativePressStyle, useResponsiveLayout, webDataSet } from '../../src/theme/responsive';
+import { ActionButton, AppHeader, ScreenScrollView, useAppTheme, useT } from '../../src/components/ui';
 import { usePabantayStore } from '../../src/store/usePabantayStore';
 
 const SLIDES = [
@@ -36,6 +38,8 @@ export default function OnboardingIntroScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { isCompactWidth, isShortHeight } = useResponsiveLayout();
   const completeOnboarding = usePabantayStore((s) => s.completeOnboarding);
   const locale = usePabantayStore((s) => s.locale);
   const setLocale = usePabantayStore((s) => s.setLocale);
@@ -65,7 +69,12 @@ export default function OnboardingIntroScreen() {
         end={{ x: 1, y: 1 }}
         style={styles.gradientFill}
       >
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScreenScrollView
+          contentContainerStyle={[
+            styles.content,
+            isCompactWidth && styles.contentCompact,
+          ]}
+        >
           <View style={styles.topRow}>
             <View
               style={[
@@ -98,10 +107,13 @@ export default function OnboardingIntroScreen() {
                 <Pressable
                   key={code}
                   accessibilityRole="button"
+                  hitSlop={6}
                   onPress={() => setLocale(code)}
-                  style={[
+                  style={({ pressed }) => [
                     styles.langBtn,
                     locale === code && { backgroundColor: theme.colors.primary },
+                    pressed && locale !== code && { backgroundColor: theme.colors.surfaceMuted },
+                    nativePressStyle(pressed),
                   ]}
                 >
                   <Text
@@ -126,7 +138,7 @@ export default function OnboardingIntroScreen() {
             colors={theme.colors.heroGradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={styles.heroCard}
+            style={[styles.heroCard, isShortHeight && styles.heroCardShort]}
           >
             <View style={styles.heroRing} />
             <View style={styles.heroIconWrap}>
@@ -158,26 +170,44 @@ export default function OnboardingIntroScreen() {
                   key={idx}
                   accessibilityRole="button"
                   accessibilityLabel={`Slide ${idx + 1}`}
+                  hitSlop={10}
                   onPress={() => setSlideIdx(idx)}
-                  style={[
-                    styles.dot,
-                    {
-                      width: active ? 24 : 8,
-                      backgroundColor: active ? theme.colors.amber : theme.colors.secondary,
-                      opacity: active ? 1 : 0.45,
-                    },
-                  ]}
-                />
+                  style={styles.dotHitbox}
+                >
+                  <View
+                    style={[
+                      styles.dot,
+                      {
+                        width: active ? 24 : 8,
+                        backgroundColor: active ? theme.colors.amber : theme.colors.secondary,
+                        opacity: active ? 1 : 0.45,
+                      },
+                    ]}
+                  />
+                </Pressable>
               );
             })}
           </View>
-        </ScrollView>
+        </ScreenScrollView>
 
-        <View style={styles.footer}>
+        <View
+          {...webDataSet({ safeArea: 'footer' })}
+          style={[
+            styles.footer,
+            isCompactWidth && styles.footerCompact,
+            Platform.OS !== 'web' && {
+              paddingBottom: Math.max(SPACING.lg, insets.bottom + 12),
+            },
+          ]}
+        >
           <Pressable
             accessibilityRole="button"
             onPress={handleSkip}
-            style={styles.skipBtn}
+            style={({ pressed }) => [
+              styles.skipBtn,
+              { opacity: pressed ? 0.7 : 1 },
+              nativePressStyle(pressed),
+            ]}
           >
             <Text style={[styles.skipText, { color: theme.colors.primary }]}>
               {tr('onboarding.skip')}
@@ -202,6 +232,9 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     gap: 16,
     flexGrow: 1,
+  },
+  contentCompact: {
+    padding: SPACING.md,
   },
   topRow: {
     flexDirection: 'row',
@@ -229,8 +262,8 @@ const styles = StyleSheet.create({
     padding: 3,
   },
   langBtn: {
-    minWidth: 38,
-    minHeight: 32,
+    minWidth: 42,
+    minHeight: 36,
     borderRadius: RADII.pill,
     alignItems: 'center',
     justifyContent: 'center',
@@ -246,7 +279,7 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
   heroCard: {
-    height: 196,
+    minHeight: 188,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
@@ -254,6 +287,11 @@ const styles = StyleSheet.create({
     position: 'relative',
     padding: 20,
     gap: 14,
+  },
+  heroCardShort: {
+    minHeight: 146,
+    padding: 16,
+    gap: 10,
   },
   heroRing: {
     position: 'absolute',
@@ -283,6 +321,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontFamily: FONTS.semibold,
     fontSize: 11,
+    textAlign: 'center',
   },
   copyBlock: {
     gap: 8,
@@ -307,8 +346,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    marginTop: 8,
+    gap: 4,
+    marginTop: 4,
+  },
+  dotHitbox: {
+    minHeight: MIN_TOUCH_TARGET,
+    minWidth: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
   },
   dot: {
     height: 8,
@@ -321,6 +367,9 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.lg,
     paddingTop: 8,
     gap: 12,
+  },
+  footerCompact: {
+    paddingHorizontal: SPACING.md,
   },
   skipBtn: {
     minHeight: 48,

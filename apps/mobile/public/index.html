@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#102430" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>%WEB_TITLE%</title>
+    <style id="expo-reset">
+      :root {
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-right: env(safe-area-inset-right, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+        --safe-left: env(safe-area-inset-left, 0px);
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      html {
+        height: 100%;
+        height: 100dvh;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        overscroll-behavior: none;
+        background-color: #F4F8FB;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        html {
+          background-color: #08141B;
+        }
+      }
+
+      body {
+        margin: 0;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background-color: inherit;
+      }
+
+      #root {
+        display: flex;
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        min-height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* Prevent iOS Safari focus auto-zoom without disabling accessibility pinch-zoom */
+      input,
+      textarea,
+      select {
+        font-size: 16px;
+      }
+
+      /* Eliminate 300ms double-tap delay on interactive elements */
+      button,
+      a,
+      [role='button'],
+      [role='tab'] {
+        touch-action: manipulation;
+      }
+
+      /* Keep controls non-selectable on long-press while preserving selectable body content */
+      button,
+      [role='button'],
+      [role='tab'] {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        transition:
+          transform 120ms var(--ease-out),
+          opacity 120ms ease-out,
+          background-color 120ms ease-out;
+      }
+
+      /* Immediate pointer-down press feedback on web */
+      body [role='button']:not([aria-disabled='true']):not([data-no-scale='true']):active,
+      body [role='tab']:not([aria-disabled='true']):active {
+        transform: scale(0.97);
+      }
+
+      /* Gate hover affordances strictly to fine-pointer hover-capable devices */
+      @media (hover: hover) and (pointer: fine) {
+        body button:not(:disabled):hover,
+        body [role='button']:not([aria-disabled='true']):not([data-no-scale='true']):hover,
+        body [role='tab']:not([aria-disabled='true']):hover {
+          cursor: pointer;
+          filter: brightness(0.97);
+        }
+      }
+
+      /* Prevent inner scroll containers from chaining overscroll to the document */
+      body [data-scroll='vertical'] {
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      body [data-scroll='horizontal'] {
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        touch-action: pan-x pan-y;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      body [data-scroll-item='snap'] {
+        scroll-snap-align: start;
+      }
+
+      /* Safe-area padding for edge-to-edge mobile web & standalone PWA */
+      #root [data-safe-area='root'] {
+        padding-left: var(--safe-left);
+        padding-right: var(--safe-right);
+      }
+
+      #root [data-safe-area='header'] {
+        padding-top: calc(10px + var(--safe-top));
+      }
+
+      #root [data-safe-area='footer'] {
+        padding-bottom: calc(16px + var(--safe-bottom));
+      }
+
+      body [data-safe-area='sheet'] {
+        padding-bottom: calc(20px + var(--safe-bottom)) !important;
+      }
+
+      #root [data-safe-area='bottom-spacer'] {
+        height: var(--safe-bottom);
+        flex-shrink: 0;
+      }
+
+      #root [role='tablist'] {
+        padding-bottom: calc(8px + var(--safe-bottom)) !important;
+        height: auto !important;
+        min-height: calc(64px + var(--safe-bottom)) !important;
+      }
+
+      /* Inside the desktop prototype chassis, zero out device safe-area insets */
+      #root [data-desktop-chassis='true'] {
+        --safe-top: 0px;
+        --safe-right: 0px;
+        --safe-bottom: 0px;
+        --safe-left: 0px;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run Pabantay.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

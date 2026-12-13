@@ -1,15 +1,25 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { GearPreset, GuardMode, ProximityState } from '@pabantay/core';
 import { FONTS, RADII, SPACING } from '../../src/theme/tokens';
+import { nativePressStyle } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
   ChipButton,
   HapticPulseBanner,
+  ScreenScrollView,
   StatusPill,
   ToastBanner,
   formatRelativeTime,
@@ -57,13 +67,16 @@ export default function MyGearTab() {
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
+    <KeyboardAvoidingView
+      style={[styles.root, { backgroundColor: theme.colors.canvas }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <AppHeader />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView contentContainerStyle={styles.content}>
         <View style={styles.headerRow}>
-          <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <Text style={[styles.kicker, { color: theme.colors.primary }]}>MY GEAR</Text>
             <Text style={[styles.title, { color: theme.colors.text }]}>
               Protect your CS setup
@@ -101,6 +114,7 @@ export default function MyGearTab() {
               onChangeText={setName}
               placeholder="e.g. HDMI Dongle, Arduino Kit"
               placeholderTextColor={theme.colors.textMuted}
+              returnKeyType="done"
               style={[
                 styles.input,
                 {
@@ -143,20 +157,32 @@ export default function MyGearTab() {
               key={tag.id}
               accessibilityRole="button"
               onPress={() => router.push(`/gear/${tag.id}` as never)}
+              style={({ pressed }) => [
+                { opacity: pressed ? 0.88 : 1 },
+                nativePressStyle(pressed),
+              ]}
             >
               <Card style={styles.tagCard}>
                 <View style={[styles.iconTile, { backgroundColor: theme.colors.primarySoft }]}>
                   <GearIcon icon={tag.icon} size={20} color={theme.colors.primary} />
                 </View>
-                <View style={{ flex: 1, gap: 4 }}>
+                <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
                   <View style={styles.nameRow}>
-                    <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{tag.name}</Text>
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.cardTitle, { color: theme.colors.text }]}
+                    >
+                      {tag.name}
+                    </Text>
                     <StatusPill
                       label={tr(`status.${tag.proximityState}`)}
                       variant={proximityVariant(tag.proximityState)}
                     />
                   </View>
-                  <Text style={[styles.meta, { color: theme.colors.textSecondary }]}>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.meta, { color: theme.colors.textSecondary }]}
+                  >
                     {tag.batteryPct}% battery · {tag.rssiDbm} dBm · {formatRelativeTime(tag.lastSeenAtMs)}
                   </Text>
                   <View style={styles.modeTagRow}>
@@ -180,8 +206,8 @@ export default function MyGearTab() {
             </Pressable>
           ))}
         </View>
-      </ScrollView>
-    </View>
+      </ScreenScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -194,7 +220,9 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 10,
   },
   kicker: {
@@ -217,7 +245,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 14,
     fontFamily: FONTS.medium,
-    fontSize: 14,
+    fontSize: 16,
   },
   tagCard: {
     flexDirection: 'row',
@@ -230,12 +258,14 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   nameRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: 6,
   },
   cardTitle: {
     fontFamily: FONTS.bold,

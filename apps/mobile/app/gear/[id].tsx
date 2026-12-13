@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ProximityState } from '@pabantay/core';
 import { FONTS, SPACING } from '../../src/theme/tokens';
@@ -9,6 +9,7 @@ import {
   Card,
   ChipButton,
   HapticPulseBanner,
+  ScreenScrollView,
   StatusPill,
   ToastBanner,
   formatRelativeTime,
@@ -53,13 +54,13 @@ export default function GearDetailScreen() {
       <AppHeader showBack />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <Card style={{ gap: 14 }}>
           <View style={styles.headerRow}>
             <View style={[styles.iconBox, { backgroundColor: theme.colors.primarySoft }]}>
               <GearIcon icon={tag.icon} size={24} color={theme.colors.primary} />
             </View>
-            <View style={{ flex: 1, gap: 3 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
               <Text style={[styles.title, { color: theme.colors.text }]}>{tag.name}</Text>
               <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
                 {tag.lastSeenLocation} · {formatRelativeTime(tag.lastSeenAtMs)}
@@ -92,7 +93,7 @@ export default function GearDetailScreen() {
               icon="radio-outline"
               variant="amber"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => void pingTag(tag.id)}
             />
             <ActionButton
@@ -100,7 +101,7 @@ export default function GearDetailScreen() {
               icon="checkmark-circle-outline"
               variant="primary"
               compact
-              style={{ flex: 1 }}
+              style={styles.flexBtn}
               onPress={() => markTagWithMe(tag.id)}
             />
           </View>
@@ -215,7 +216,7 @@ export default function GearDetailScreen() {
             }}
           />
         </Card>
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
@@ -229,6 +230,7 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 12,
   },
@@ -269,7 +271,13 @@ const styles = StyleSheet.create({
   },
   rowWrap: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
+  },
+  flexBtn: {
+    flexGrow: 1,
+    flexBasis: '46%',
+    minWidth: 136,
   },
   sectionTitle: {
     fontFamily: FONTS.bold,

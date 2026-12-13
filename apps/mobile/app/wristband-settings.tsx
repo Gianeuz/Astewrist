@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ORDERED_HAPTIC_PATTERNS, type HapticPatternId } from '@pabantay/core';
 import { FONTS, SPACING } from '../src/theme/tokens';
 import {
@@ -8,6 +8,7 @@ import {
   Card,
   ChipButton,
   HapticPulseBanner,
+  ScreenScrollView,
   StatusPill,
   ToastBanner,
   formatRelativeTime,
@@ -46,7 +47,7 @@ export default function WristbandSettingsScreen() {
       <AppHeader showBack />
       <HapticPulseBanner />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <View style={{ gap: 2 }}>
           <Text style={[styles.kicker, { color: theme.colors.primary }]}>WRISTBAND SETTINGS</Text>
           <Text style={[styles.title, { color: theme.colors.text }]}>{band.name}</Text>
@@ -54,14 +55,14 @@ export default function WristbandSettingsScreen() {
 
         <Card style={{ gap: 12 }}>
           <View style={styles.rowBetween}>
-            <View style={{ flex: 1, gap: 3 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
               <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
                 {isConnected ? tr('status.connected') : tr('status.disconnected')}
               </Text>
               <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
                 {band.batteryPct}% battery · Last synced {formatRelativeTime(band.lastSyncedAtMs)}
               </Text>
-              <Text style={[styles.mono, { color: theme.colors.textMuted }]}>
+              <Text selectable style={[styles.mono, { color: theme.colors.textMuted }]}>
                 Firmware {band.firmwareVersion} · BLE GATT 6e400001
               </Text>
             </View>
@@ -116,7 +117,7 @@ export default function WristbandSettingsScreen() {
                 idx > 0 && { borderTopWidth: 1, borderTopColor: theme.colors.border },
               ]}
             >
-              <View style={{ flex: 1, gap: 2 }}>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                 <Text style={[styles.patternTitle, { color: theme.colors.text }]}>
                   {tr(pattern.titleKey)}
                 </Text>
@@ -140,7 +141,7 @@ export default function WristbandSettingsScreen() {
         />
 
         {toast ? <ToastBanner message={toast} /> : null}
-      </ScrollView>
+      </ScreenScrollView>
     </View>
   );
 }
