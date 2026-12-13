@@ -87,16 +87,24 @@ export default function SafetyNetScreen() {
                 : 'Your Pabantay Band is not currently connected, so silent wrist vibration alerts may not reach you.'}
           </Text>
 
-          <View style={{ gap: 6 }}>
-            <Text style={[styles.bullet, { color: theme.colors.textSecondary }]}>
-              • Reconnect Bluetooth or check your laptop SSH session.
-            </Text>
-            <Text style={[styles.bullet, { color: theme.colors.textSecondary }]}>
-              • Keep the wristband within BLE range of your phone.
-            </Text>
-            <Text style={[styles.bullet, { color: theme.colors.textSecondary }]}>
-              • Phone critical fallback notifications stay armed automatically.
-            </Text>
+          <View style={{ gap: 8 }}>
+            {[
+              'Reconnect Bluetooth or check your laptop SSH session.',
+              'Keep the wristband within BLE range of your phone.',
+              'Phone critical fallback notifications stay armed automatically.',
+            ].map((line) => (
+              <View key={line} style={styles.checkLineRow}>
+                <Ionicons
+                  name="checkmark-outline"
+                  size={15}
+                  color={theme.colors.primary}
+                  style={{ marginTop: 2 }}
+                />
+                <Text style={[styles.bullet, { color: theme.colors.textSecondary }]}>
+                  {line}
+                </Text>
+              </View>
+            ))}
           </View>
 
           <ActionButton
@@ -169,7 +177,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
+  checkLineRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
   bullet: {
+    flex: 1,
     fontFamily: FONTS.medium,
     fontSize: 12.5,
     lineHeight: 18,

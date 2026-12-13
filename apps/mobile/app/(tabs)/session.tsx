@@ -176,17 +176,16 @@ export default function StartSessionTab() {
                         color={active ? '#FFFFFF' : theme.colors.primary}
                       />
                     </View>
-                    <View
-                      style={[
-                        styles.radioDot,
-                        {
-                          borderColor: active ? theme.colors.primary : theme.colors.borderStrong,
-                          backgroundColor: active ? theme.colors.primary : 'transparent',
-                        },
-                      ]}
-                    >
-                      {active ? <View style={styles.radioInner} /> : null}
-                    </View>
+                    {active ? (
+                      <View
+                        style={[
+                          styles.selectedCheck,
+                          { backgroundColor: theme.colors.primary },
+                        ]}
+                      >
+                        <Ionicons name="checkmark" size={12} color="#FFFFFF" />
+                      </View>
+                    ) : null}
                   </View>
                   <Text style={[styles.modeTitle, { color: theme.colors.text }]}>
                     {tr(`mode.${m}`)}
@@ -353,19 +352,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  radioDot: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 1.5,
+  selectedCheck: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  radioInner: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#FFFFFF',
   },
   modeTitle: {
     fontFamily: FONTS.bold,

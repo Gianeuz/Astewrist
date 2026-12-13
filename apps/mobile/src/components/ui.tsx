@@ -265,17 +265,6 @@ export function OptionCard({
         nativePressStyle(pressed),
       ]}
     >
-      <View
-        style={[
-          styles.radioOuter,
-          {
-            borderColor: selected ? theme.colors.primary : theme.colors.borderStrong,
-            backgroundColor: selected ? theme.colors.primary : 'transparent',
-          },
-        ]}
-      >
-        {selected ? <View style={styles.radioInnerDot} /> : null}
-      </View>
       {icon ? (
         <Ionicons
           name={icon}
@@ -297,6 +286,11 @@ export function OptionCard({
         ) : null}
       </View>
       {trailing}
+      {selected ? (
+        <View style={[styles.optionCheck, { backgroundColor: theme.colors.primary }]}>
+          <Ionicons name="checkmark" size={12} color="#FFFFFF" />
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -371,31 +365,26 @@ export function StatusPill({
   icon?: keyof typeof Ionicons.glyphMap;
 }) {
   const theme = useAppTheme();
-  const map: Record<PillVariant, { bg: string; fg: string; dot: string }> = {
+  const map: Record<PillVariant, { bg: string; fg: string }> = {
     success: {
       bg: theme.colors.successBg,
       fg: theme.colors.successText,
-      dot: theme.colors.success,
     },
     warning: {
       bg: theme.colors.warningBg,
       fg: theme.colors.warningText,
-      dot: theme.colors.warning,
     },
     danger: {
       bg: theme.colors.dangerBg,
       fg: theme.colors.dangerText,
-      dot: theme.colors.danger,
     },
     primary: {
       bg: theme.colors.primarySoft,
       fg: theme.colors.primary,
-      dot: theme.colors.primary,
     },
     neutral: {
       bg: theme.colors.surfaceMuted,
       fg: theme.colors.textSecondary,
-      dot: theme.colors.textMuted,
     },
   };
   const colors = map[variant];
@@ -406,11 +395,7 @@ export function StatusPill({
       accessibilityLabel={label}
       style={[styles.pill, { backgroundColor: colors.bg }]}
     >
-      {icon ? (
-        <Ionicons name={icon} size={11} color={colors.fg} />
-      ) : (
-        <View style={[styles.pillDot, { backgroundColor: colors.dot }]} />
-      )}
+      {icon ? <Ionicons name={icon} size={11} color={colors.fg} /> : null}
       <Text numberOfLines={1} style={[styles.pillText, { color: colors.fg }]}>
         {label}
       </Text>
@@ -527,7 +512,7 @@ export function AppHeader({
   const tr = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { isCompactWidth, isUltraNarrow } = useResponsiveLayout();
+  const { isUltraNarrow } = useResponsiveLayout();
   const themeMode = usePabantayStore((s) => s.themeMode);
   const setThemeMode = usePabantayStore((s) => s.setThemeMode);
   const demoModeEnabled = usePabantayStore((s) => s.demoModeEnabled);
@@ -625,7 +610,6 @@ export function AppHeader({
               nativePressStyle(pressed),
             ]}
           >
-            <View style={[styles.demoDot, { backgroundColor: theme.colors.amber }]} />
             <Text
               numberOfLines={1}
               style={[
@@ -633,7 +617,7 @@ export function AppHeader({
                 { color: theme.mode === 'dark' ? '#FFD199' : '#9F4D08' },
               ]}
             >
-              {isCompactWidth || showBack ? 'Demo' : 'Demo'}
+              Demo
             </Text>
           </Pressable>
         ) : null}
@@ -671,7 +655,11 @@ export function AppHeader({
             style={({ pressed }) => [
               styles.iconBtn,
               {
-                backgroundColor: pressed ? theme.colors.surfaceMuted : theme.colors.surface,
+                backgroundColor: pressed
+                  ? theme.colors.surfaceMuted
+                  : topAlert
+                    ? theme.colors.warmSurface
+                    : theme.colors.surface,
               },
               nativePressStyle(pressed),
             ]}
@@ -681,9 +669,6 @@ export function AppHeader({
               size={18}
               color={topAlert ? theme.colors.amber : theme.colors.text}
             />
-            {topAlert ? (
-              <View style={[styles.bellBadge, { backgroundColor: theme.colors.danger }]} />
-            ) : null}
           </Pressable>
         ) : null}
       </View>
@@ -727,12 +712,9 @@ export function HapticPulseBanner() {
         },
       ]}
     >
-      <Animated.View
-        style={[
-          styles.hapticPulseDot,
-          { backgroundColor: theme.colors.amber, opacity: pulse },
-        ]}
-      />
+      <Animated.View style={{ opacity: pulse }}>
+        <Ionicons name="pulse" size={18} color={theme.colors.amber} />
+      </Animated.View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[styles.hapticTitle, { color: theme.colors.text }]} numberOfLines={1}>
           Band buzzing · {spec.glyph} · {activeHaptic.intensityPct}% (Stage {activeHaptic.stage})
@@ -923,20 +905,13 @@ const styles = StyleSheet.create({
     borderRadius: RADII.card,
     minHeight: 56,
   },
-  radioOuter: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 1.5,
+  optionCheck: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-  },
-  radioInnerDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#FFFFFF',
   },
   optionTitle: {
     fontFamily: FONTS.bold,
@@ -971,14 +946,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     flexShrink: 0,
     gap: 5,
-    paddingHorizontal: 9,
+    paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADII.pill,
-  },
-  pillDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
   },
   pillText: {
     fontFamily: FONTS.semibold,
@@ -1063,20 +1033,15 @@ const styles = StyleSheet.create({
   demoChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
     minHeight: 36,
     borderRadius: RADII.pill,
     borderWidth: 1,
   },
-  demoDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
   demoChipText: {
     fontFamily: FONTS.bold,
-    fontSize: 11,
+    fontSize: 11.5,
   },
   iconBtn: {
     width: 40,
@@ -1086,14 +1051,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
   },
-  bellBadge: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
   hapticBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1101,11 +1058,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     paddingVertical: 10,
     borderBottomWidth: 1,
-  },
-  hapticPulseDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
   },
   hapticTitle: {
     fontFamily: FONTS.bold,

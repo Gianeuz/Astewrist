@@ -4,6 +4,11 @@
 
 ---
 
+## 2026-12-14 — UI Polish: Transparent Dark Logo & Removed Indicator Dots
+- **Dark Mode Logo Fix:** Converted `apps/mobile/assets/pabantay_dark.png` and `logos/pabantay_dark.png` from opaque `#0B1F2A` RGB PNG to color-decontaminated transparent RGBA (`800×800`, zero dark-teal halo) and kept the matching rounded `148×148` `#0A1224` emblem box in `apps/mobile/app/(onboarding)/intro.tsx` so Light and Navy Dark modes have identical card framing.
+- **Indicator Dots Removed:** Removed `demoDot`, `pillDot` (from `StatusPill`), `bellBadge` (active alerts now tint the bell button warm amber), and `hapticPulseDot` (replaced with pulsing `Ionicons` pulse icon) in `apps/mobile/src/components/ui.tsx`; replaced radio dots in `OptionCard` and `session.tsx` with checkmarks, timeline dots in `log.tsx` with tinted semantic icon tiles, pagination dots in `intro.tsx` with thin horizontal progress bars, and `•` bullets in `safety-net.tsx` with check icons.
+- **Verification:** `npm test` (12/12), `npm run typecheck` (0 errors), and `npm run build:web` passed; left uncommitted per manual-commit guardrail.
+
 ## 2026-12-14 — Full UI Optimization & Midnight Navy Dark Mode Redesign
 - **Inspiration & Direction:** Inspected the Figma *Mobile Apps – Prototyping Kit* via the Figma plugin (`Styles`, `Templates`, `About`) and locked in user preferences: Royal/Navy Blue accents with Pabantay Amber reserved for haptic/alert highlights, deep Midnight Navy Dark Mode (`#0A1224` canvas / `#111C36` surfaces), Light Mode default + quick header & Settings toggle, and `Inter` + `JetBrains Mono` typography.
 - **Design System & Shared Kit:** Installed `@expo-google-fonts/inter`, upgraded `apps/mobile/src/theme/tokens.ts` (`LIGHT_THEME` + Navy `DARK_THEME`, `RADII` 12px buttons / 16px flat cards, Figma `TYPE` scale), synced `apps/mobile/public/index.html` & `app/_layout.tsx` web/PWA chrome, and rebuilt `apps/mobile/src/components/ui.tsx` with `SectionHeader`, `ListRow`, `HairlineDivider`, `OptionCard`, `SegmentedControl`, and header Light/Dark toggle.
