@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
 import {
   ActionButton,
@@ -18,7 +19,10 @@ import { usePabantayStore } from '../../src/store/usePabantayStore';
 export default function SafetyNetScreen() {
   const theme = useAppTheme();
   const tr = useT();
+  const router = useRouter();
   const band = usePabantayStore((s) => s.band);
+  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
+  const setAlertOutputMode = usePabantayStore((s) => s.setAlertOutputMode);
   const tags = usePabantayStore((s) => s.tags);
   const session = usePabantayStore((s) => s.session);
   const restoreProtection = usePabantayStore((s) => s.restoreProtection);
@@ -26,9 +30,10 @@ export default function SafetyNetScreen() {
   const demoToggleBandDrop = usePabantayStore((s) => s.demoToggleBandDrop);
   const [restoredMsg, setRestoredMsg] = useState<string | null>(null);
 
+  const isWristbandMode = alertOutputMode === 'wristband';
   const lowBatteryTag = tags.find((t) => t.batteryPct < 20) ?? tags[tags.length - 1];
   const heartbeatLost = session.activeJob?.status === 'heartbeat_lost';
-  const allHealthy = band.connectionState === 'connected' && !heartbeatLost;
+  const allHealthy = (!isWristbandMode || band.connectionState === 'connected') && !heartbeatLost;
 
   const handleReconnect = async () => {
     await restoreProtection();
@@ -73,7 +78,9 @@ export default function SafetyNetScreen() {
 
           <Text style={[TYPE.h2, { color: theme.colors.text }]}>
             {allHealthy
-              ? 'Device & job monitoring active'
+              ? isWristbandMode
+                ? 'Device & job monitoring active'
+                : `${tr(`output.${alertOutputMode}`)} protection active`
               : heartbeatLost
                 ? 'Laptop / SSH heartbeat lost'
                 : 'Wristband disconnected'}
@@ -83,15 +90,19 @@ export default function SafetyNetScreen() {
             {heartbeatLost
               ? `No heartbeat received from ${session.activeJob?.hostName ?? 'thinkpad-arch'} for >45s. Your training script or SSH tunnel may have stalled.`
               : allHealthy
-                ? 'Your Pabantay Band link, battery monitors, and fallback notifications are standing by.'
-                : 'Your Pabantay Band is not currently connected, so silent wrist vibration alerts may not reach you.'}
+                ? isWristbandMode
+                  ? 'Your Pabantay Band link, battery monitors, and fallback notifications are standing by.'
+                  : `No wristband required — alerts play directly via ${tr(`output.${alertOutputMode}`)}. Tag batteries and SSH/CLI heartbeats remain monitored.`
+                : 'Your Pabantay Band is not currently connected, so silent wrist vibration alerts may not reach you. You can reconnect or switch to Phone Vibration / Earbuds Toot right now.'}
           </Text>
 
           <View style={{ gap: 8 }}>
             {[
               'Reconnect Bluetooth or check your laptop SSH session.',
-              'Keep the wristband within BLE range of your phone.',
-              'Phone critical fallback notifications stay armed automatically.',
+              isWristbandMode
+                ? 'Keep the wristband within BLE range of your phone.'
+                : 'Keep phone vibration or Bluetooth earbuds connected for instant cues.',
+              'Phone vibration & earbuds toot fallback stay armed automatically.',
             ].map((line) => (
               <View key={line} style={styles.checkLineRow}>
                 <Ionicons
@@ -107,10 +118,32 @@ export default function SafetyNetScreen() {
             ))}
           </View>
 
-          <ActionButton
-            label={tr('action.reconnectBand')}
-            onPress={() => void handleReconnect()}
-          />
+          {isWristbandMode ? (
+            <View style={{ gap: 8 }}>
+              <ActionButton
+                label={tr('action.reconnectBand')}
+                onPress={() => void handleReconnect()}
+              />
+              {!allHealthy ? (
+                <ActionButton
+                  label="Switch to Phone + Earbuds (No Band)"
+                  variant="amber"
+                  icon="headset-outline"
+                  onPress={() => {
+                    setAlertOutputMode('phone_and_earbuds');
+                    setRestoredMsg('Switched to Phone + Earbuds — protection active without a wristband.');
+                  }}
+                />
+              ) : null}
+            </View>
+          ) : (
+            <ActionButton
+              label="Configure Alert Output"
+              variant="secondary"
+              icon="headset-outline"
+              onPress={() => router.push('/wristband-settings')}
+            />
+          )}
 
           {restoredMsg ? <ToastBanner message={restoredMsg} /> : null}
         </Card>

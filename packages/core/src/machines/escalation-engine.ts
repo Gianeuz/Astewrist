@@ -2,6 +2,7 @@ import { HAPTIC_PATTERNS, getScaledIntensity } from '../haptics/patterns';
 import type {
   AlertAckSource,
   AlertItem,
+  AlertOutputMode,
   BandConnectionState,
   EscalationStage,
   HapticPatternId,
@@ -11,6 +12,7 @@ export interface AlertEngineState {
   alerts: AlertItem[];
   activeAlertId: string | null;
   bandConnection: BandConnectionState;
+  alertOutputMode: AlertOutputMode;
   userStrengthPct: number;
   phoneFallbackEnabled: boolean;
 }
@@ -33,7 +35,12 @@ export type AlertEngineEvent =
   | { type: 'ACKNOWLEDGE_BY_ID'; alertId: string; ackSource: AlertAckSource }
   | { type: 'DISMISS_ALL' }
   | { type: 'BAND_CONNECTION_CHANGED'; connectionState: BandConnectionState }
-  | { type: 'SET_PREFERENCES'; userStrengthPct?: number; phoneFallbackEnabled?: boolean };
+  | {
+      type: 'SET_PREFERENCES';
+      userStrengthPct?: number;
+      phoneFallbackEnabled?: boolean;
+      alertOutputMode?: AlertOutputMode;
+    };
 
 export type AlertEngineEffect =
   | {
@@ -43,11 +50,16 @@ export type AlertEngineEffect =
       stage: EscalationStage;
       intensityPct: number;
       repeat: boolean;
+      outputMode: AlertOutputMode;
     }
   | { type: 'STOP_HAPTIC' }
   | {
       type: 'NOTIFY_PHONE_FALLBACK';
       alertId: string;
+      patternId: HapticPatternId;
+      stage: EscalationStage;
+      intensityPct: number;
+      repeat: boolean;
       title: string;
       subtitle: string;
       reason: 'band_disconnected' | 'unacknowledged_timeout';
@@ -74,6 +86,7 @@ export function createInitialAlertEngineState(
     alerts: [],
     activeAlertId: null,
     bandConnection: 'connected',
+    alertOutputMode: 'wristband',
     userStrengthPct: 75,
     phoneFallbackEnabled: true,
     ...overrides,
@@ -97,7 +110,25 @@ function buildHapticEffectForAlert(
   state: AlertEngineState,
 ): AlertEngineEffect[] {
   const spec = HAPTIC_PATTERNS[alert.patternId];
+  const intensityPct = getScaledIntensity(
+    alert.patternId,
+    alert.stage,
+    state.userStrengthPct,
+  );
   const effects: AlertEngineEffect[] = [];
+
+  if (state.alertOutputMode !== 'wristband') {
+    effects.push({
+      type: 'PLAY_HAPTIC',
+      alertId: alert.id,
+      patternId: alert.patternId,
+      stage: alert.stage,
+      intensityPct,
+      repeat: spec.repeatUntilAck,
+      outputMode: state.alertOutputMode,
+    });
+    return effects;
+  }
 
   if (state.bandConnection === 'connected') {
     effects.push({
@@ -105,13 +136,18 @@ function buildHapticEffectForAlert(
       alertId: alert.id,
       patternId: alert.patternId,
       stage: alert.stage,
-      intensityPct: getScaledIntensity(alert.patternId, alert.stage, state.userStrengthPct),
+      intensityPct,
       repeat: spec.repeatUntilAck,
+      outputMode: 'wristband',
     });
   } else if (state.phoneFallbackEnabled) {
     effects.push({
       type: 'NOTIFY_PHONE_FALLBACK',
       alertId: alert.id,
+      patternId: alert.patternId,
+      stage: alert.stage,
+      intensityPct,
+      repeat: spec.repeatUntilAck,
       title: alert.title,
       subtitle: alert.subtitle,
       reason: 'band_disconnected',
@@ -130,12 +166,23 @@ export function alertEngineReducer(
 
   switch (event.type) {
     case 'SET_PREFERENCES': {
+      const nextOutputMode = event.alertOutputMode ?? state.alertOutputMode;
+      const outputChanged = nextOutputMode !== state.alertOutputMode;
+      const nextState: AlertEngineState = {
+        ...state,
+        userStrengthPct: event.userStrengthPct ?? state.userStrengthPct,
+        phoneFallbackEnabled: event.phoneFallbackEnabled ?? state.phoneFallbackEnabled,
+        alertOutputMode: nextOutputMode,
+      };
+      if (outputChanged) {
+        const top = getTopActiveAlert(nextState);
+        if (top) {
+          effects.push({ type: 'STOP_HAPTIC' });
+          effects.push(...buildHapticEffectForAlert(top, nextState));
+        }
+      }
       return {
-        state: {
-          ...state,
-          userStrengthPct: event.userStrengthPct ?? state.userStrengthPct,
-          phoneFallbackEnabled: event.phoneFallbackEnabled ?? state.phoneFallbackEnabled,
-        },
+        state: nextState,
         effects,
       };
     }
@@ -145,15 +192,28 @@ export function alertEngineReducer(
         ...state,
         bandConnection: event.connectionState,
       };
+      // In no-wristband modes (phone vibration / earbuds toot), BLE link changes do not disrupt active alerts
+      if (nextState.alertOutputMode !== 'wristband') {
+        return { state: nextState, effects };
+      }
       const top = getTopActiveAlert(nextState);
       if (top) {
         if (event.connectionState !== 'connected' && nextState.phoneFallbackEnabled) {
           const updatedAlerts = nextState.alerts.map((a) =>
             a.id === top.id ? { ...a, status: 'escalated_phone' as const } : a,
           );
+          const spec = HAPTIC_PATTERNS[top.patternId];
           effects.push({
             type: 'NOTIFY_PHONE_FALLBACK',
             alertId: top.id,
+            patternId: top.patternId,
+            stage: top.stage,
+            intensityPct: getScaledIntensity(
+              top.patternId,
+              top.stage,
+              nextState.userStrengthPct,
+            ),
+            repeat: spec.repeatUntilAck,
             title: top.title,
             subtitle: top.subtitle,
             reason: 'band_disconnected',
@@ -191,7 +251,9 @@ export function alertEngineReducer(
         confirmLabel: event.confirmLabel,
         stage: initialStage,
         status:
-          state.bandConnection !== 'connected' && state.phoneFallbackEnabled
+          state.alertOutputMode === 'wristband' &&
+          state.bandConnection !== 'connected' &&
+          state.phoneFallbackEnabled
             ? 'escalated_phone'
             : 'active',
         priority: spec.priority,
@@ -299,9 +361,18 @@ export function alertEngineReducer(
       if (mutatedTop) {
         const alertObj = mutatedTop as AlertItem;
         if (triggeredFallback) {
+          const spec = HAPTIC_PATTERNS[alertObj.patternId];
           effects.push({
             type: 'NOTIFY_PHONE_FALLBACK',
             alertId: alertObj.id,
+            patternId: alertObj.patternId,
+            stage: alertObj.stage,
+            intensityPct: getScaledIntensity(
+              alertObj.patternId,
+              alertObj.stage,
+              nextState.userStrengthPct,
+            ),
+            repeat: spec.repeatUntilAck,
             title: alertObj.title,
             subtitle: alertObj.subtitle,
             reason: 'unacknowledged_timeout',

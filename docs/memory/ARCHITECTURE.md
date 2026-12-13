@@ -10,13 +10,13 @@
 ## Workspace Directory Map
 - `packages/core/src/` (`@pabantay/core`):
   - `schemas/domain.ts` — Zod schemas & domain types (sessions, modes, tags, jobs, alerts, logs, themes, languages).
-  - `haptics/patterns.ts` — 6 haptic pattern specs + 4-byte GATT payload encoder (`[patternId, stage, intensityPct, repeat]`).
+  - `haptics/patterns.ts` — 6 haptic pattern specs + 4-byte GATT payload encoder (`[patternId, stage, intensityPct, repeat]`) + synchronized `buildToneSchedule()` for earbud cues.
   - `i18n/translations.ts` — Complete EN & FIL dictionary.
-  - `machines/escalation-engine.ts` — Escalation stages (`1 → 2 → 3`) & tap-to-confirm handling.
+  - `machines/escalation-engine.ts` — Escalation stages (`1 → 2 → 3`), multi-channel alert output routing, & tap-to-confirm handling.
   - `machines/session-machine.ts` — Mode timers, checkpoints, wellness breaks, wake-up cutoffs.
   - `machines/proximity-machine.ts` — RSSI smoothing/hysteresis (`Near`, `Drifting`, `Too far`, `Disconnected`) + Leave-Behind vs Nap/Away triggers.
-  - `machines/safety-net.ts` — Band disconnect, `<20%` battery, and `>45s` heartbeat timeout evaluator.
-  - `machines/core.test.ts` — 10 unit tests.
+  - `machines/safety-net.ts` — Band disconnect (skipped in no-wristband modes), `<20%` battery, and `>45s` heartbeat timeout evaluator.
+  - `machines/core.test.ts` — 13 unit tests.
 - `packages/ble/src/` (`@pabantay/ble`):
   - `transport.ts` — `HardwareTransport` interface + `PABANTAY_BLE_GATT` UUID constants.
   - `simulated-transport.ts` — `SimulatedBleTransport` (powers Demo Mode & tests through the same interface as real hardware).
@@ -28,7 +28,7 @@
     - `(tabs)/`: `home.tsx`, `session.tsx`, `gear.tsx`, `log.tsx`, `settings.tsx`.
     - Modals & details: `active-session/[id].tsx`, `gear/[id].tsx`, `wristband-settings.tsx`, `alerts/session-alert.tsx`, `alerts/gear-alert.tsx`, `alerts/safety-net.tsx`, `design-system.tsx`.
   - `src/store/usePabantayStore.ts` — Central Zustand store (hardware transport, escalation loop, session, gear, jobs, logs, Supabase auth/sync/Realtime).
-  - `src/services/supabase.ts` & `src/services/haptics.ts`.
+  - `src/services/supabase.ts`, `src/services/haptics.ts` (Android/iOS/Web waveform vibration + output coordinator), `src/services/audio-tones.web.ts` (Web Audio API synth), and `src/services/audio-tones.ts` (native `expo-audio` playback with 24 WAV cues from `scripts/generate-earbud-tones.mjs`).
   - `src/components/`: `ui.tsx`, `GearIcons.tsx`, `DemoControlDeck.tsx`, `MobileFrame.tsx`.
   - `src/theme/tokens.ts` — Light & Dark design tokens.
 - `supabase/`:

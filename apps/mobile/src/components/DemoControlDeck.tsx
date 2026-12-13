@@ -11,10 +11,11 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { AlertOutputMode } from '@pabantay/core';
 import { FONTS, RADII, SPACING, TYPE } from '../theme/tokens';
 import { nativePressStyle, webDataSet } from '../theme/responsive';
 import { selectTopAlert, usePabantayStore } from '../store/usePabantayStore';
-import { ActionButton, StatusPill, useAppTheme } from './ui';
+import { ActionButton, SegmentedControl, StatusPill, useAppTheme } from './ui';
 
 export function DemoControlDeck() {
   const theme = useAppTheme();
@@ -23,6 +24,9 @@ export function DemoControlDeck() {
   const open = usePabantayStore((s) => s.demoDrawerOpen);
   const setOpen = usePabantayStore((s) => s.setDemoDrawerOpen);
   const band = usePabantayStore((s) => s.band);
+  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
+  const setAlertOutputMode = usePabantayStore((s) => s.setAlertOutputMode);
+  const previewPattern = usePabantayStore((s) => s.previewPattern);
   const topAlert = usePabantayStore(selectTopAlert);
 
   const simulateWristbandTap = usePabantayStore((s) => s.simulateWristbandTap);
@@ -116,13 +120,42 @@ export function DemoControlDeck() {
             >
               <View style={styles.sectionHeader}>
                 <Text style={[TYPE.h4, { color: theme.colors.text, flexShrink: 1 }]}>
-                  1. Pabantay Band (BLE Wearable)
+                  1. Alert Output & Band
                 </Text>
                 <StatusPill
-                  label={band.connectionState === 'connected' ? `${band.batteryPct}%` : 'Disconnected'}
-                  variant={band.connectionState === 'connected' ? 'success' : 'danger'}
+                  label={
+                    alertOutputMode === 'wristband'
+                      ? band.connectionState === 'connected'
+                        ? `${band.batteryPct}%`
+                        : 'Disconnected'
+                      : alertOutputMode === 'phone_vibrate'
+                        ? 'Phone Motor'
+                        : alertOutputMode === 'earbuds_tone'
+                          ? 'Earbuds Toot'
+                          : 'Phone + Earbuds'
+                  }
+                  variant={
+                    alertOutputMode === 'wristband'
+                      ? band.connectionState === 'connected'
+                        ? 'success'
+                        : 'danger'
+                      : 'warning'
+                  }
                 />
               </View>
+              <SegmentedControl<AlertOutputMode>
+                value={alertOutputMode}
+                onChange={(mode) => {
+                  setAlertOutputMode(mode);
+                  void previewPattern('WELLNESS_NUDGE', 2, undefined, mode);
+                }}
+                options={[
+                  { value: 'wristband', label: 'Band' },
+                  { value: 'phone_vibrate', label: 'Phone' },
+                  { value: 'earbuds_tone', label: 'Earbuds' },
+                  { value: 'phone_and_earbuds', label: 'Both' },
+                ]}
+              />
               <View style={styles.rowWrap}>
                 <ActionButton
                   label="Simulate Tap"

@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { ORDERED_HAPTIC_PATTERNS, type HapticPatternId } from '@pabantay/core';
+import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import {
+  ORDERED_HAPTIC_PATTERNS,
+  buildToneSchedule,
+  type AlertOutputMode,
+  type AlertToneStyle,
+  type EscalationStage,
+  type HapticPatternId,
+} from '@pabantay/core';
 import { FONTS, SPACING, TYPE } from '../src/theme/tokens';
 import {
   ActionButton,
@@ -8,6 +16,7 @@ import {
   Card,
   HairlineDivider,
   HapticPulseBanner,
+  OptionCard,
   ScreenScrollView,
   SectionHeader,
   SegmentedControl,
@@ -19,23 +28,85 @@ import {
 } from '../src/components/ui';
 import { usePabantayStore } from '../src/store/usePabantayStore';
 
+const OUTPUT_OPTIONS: Array<{
+  mode: AlertOutputMode;
+  titleKey: string;
+  subKey: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}> = [
+  {
+    mode: 'wristband',
+    titleKey: 'output.wristband',
+    subKey: 'output.wristbandSub',
+    icon: 'watch-outline',
+  },
+  {
+    mode: 'phone_vibrate',
+    titleKey: 'output.phone_vibrate',
+    subKey: 'output.phone_vibrateSub',
+    icon: 'phone-portrait-outline',
+  },
+  {
+    mode: 'earbuds_tone',
+    titleKey: 'output.earbuds_tone',
+    subKey: 'output.earbuds_toneSub',
+    icon: 'headset-outline',
+  },
+  {
+    mode: 'phone_and_earbuds',
+    titleKey: 'output.phone_and_earbuds',
+    subKey: 'output.phone_and_earbudsSub',
+    icon: 'volume-medium-outline',
+  },
+];
+
 export default function WristbandSettingsScreen() {
   const theme = useAppTheme();
   const tr = useT();
+
   const band = usePabantayStore((s) => s.band);
+  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
+  const setAlertOutputMode = usePabantayStore((s) => s.setAlertOutputMode);
+  const toneStyle = usePabantayStore((s) => s.toneStyle);
+  const setToneStyle = usePabantayStore((s) => s.setToneStyle);
+  const earbudsVolumePct = usePabantayStore((s) => s.earbudsVolumePct);
+  const setEarbudsVolume = usePabantayStore((s) => s.setEarbudsVolume);
   const vibrationStrengthPct = usePabantayStore((s) => s.vibrationStrengthPct);
   const setVibrationStrength = usePabantayStore((s) => s.setVibrationStrength);
   const previewPattern = usePabantayStore((s) => s.previewPattern);
   const findMyWristband = usePabantayStore((s) => s.findMyWristband);
   const connectBand = usePabantayStore((s) => s.connectBand);
   const disconnectBand = usePabantayStore((s) => s.disconnectBand);
+
+  const [previewStage, setPreviewStage] = useState<EscalationStage>(2);
   const [toast, setToast] = useState<string | null>(null);
 
   const isConnected = band.connectionState === 'connected';
+  const usesEarbuds =
+    alertOutputMode === 'earbuds_tone' || alertOutputMode === 'phone_and_earbuds';
+  const usesPhoneMotor =
+    alertOutputMode === 'phone_vibrate' || alertOutputMode === 'phone_and_earbuds';
+
+  const handleSelectOutput = (mode: AlertOutputMode) => {
+    setAlertOutputMode(mode);
+    setToast(`Active output: ${tr(`output.${mode}`)}`);
+  };
+
+  const handleToneStyleChange = (next: AlertToneStyle) => {
+    setToneStyle(next);
+    void previewPattern(
+      'WELLNESS_NUDGE',
+      2,
+      `Earbuds tone: ${tr(`output.tone.${next}`)}`,
+      'earbuds_tone',
+    );
+    setToast(`Earbuds tone switched to ${tr(`output.tone.${next}`)}.`);
+  };
 
   const handlePreview = async (id: HapticPatternId, toastKey: string) => {
-    const msg = tr(toastKey);
-    await previewPattern(id, 2, msg);
+    const modeLabel = tr(`output.${alertOutputMode}Short`);
+    const msg = `${modeLabel} · Stage ${previewStage} — ${tr(toastKey)}`;
+    await previewPattern(id, previewStage, msg);
     setToast(msg);
   };
 
@@ -46,44 +117,135 @@ export default function WristbandSettingsScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader title="Wristband" showBack />
+      <AppHeader title={tr('home.wristbandSettings')} showBack />
       <HapticPulseBanner />
 
       <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <View style={{ gap: 4 }}>
-          <Text style={[TYPE.h1, { color: theme.colors.text }]}>{band.name}</Text>
-          <Text selectable style={[styles.mono, { color: theme.colors.textMuted }]}>
-            Firmware {band.firmwareVersion} · BLE GATT 6e400001
+          <Text style={[TYPE.caption, { color: theme.colors.primary }]}>
+            {tr('output.noBandKicker')}
+          </Text>
+          <Text style={[TYPE.h1, { color: theme.colors.text }]}>
+            {tr('output.title')}
+          </Text>
+          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+            {tr('output.noBandSub')}
           </Text>
         </View>
 
-        <Card style={{ gap: 14 }}>
+        {/* Alert Output Channel Selector */}
+        <View style={{ gap: 10 }}>
+          {OUTPUT_OPTIONS.map((opt) => (
+            <OptionCard
+              key={opt.mode}
+              title={tr(opt.titleKey)}
+              subtitle={tr(opt.subKey)}
+              icon={opt.icon}
+              selected={alertOutputMode === opt.mode}
+              onPress={() => handleSelectOutput(opt.mode)}
+            />
+          ))}
+        </View>
+
+        {/* BLE Wristband Status Card */}
+        {alertOutputMode === 'wristband' ? (
+          <Card style={{ gap: 14 }}>
+            <View style={styles.rowBetween}>
+              <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                <Text style={[TYPE.h4, { color: theme.colors.text }]}>{band.name}</Text>
+                <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                  {band.batteryPct}% battery · Last synced {formatRelativeTime(band.lastSyncedAtMs)}
+                </Text>
+                <Text selectable style={[styles.mono, { color: theme.colors.textMuted }]}>
+                  Firmware {band.firmwareVersion} · BLE GATT 6e400001
+                </Text>
+              </View>
+              <StatusPill
+                label={isConnected ? tr('status.connected') : tr('status.disconnected')}
+                variant={isConnected ? 'success' : 'danger'}
+              />
+            </View>
+
+            <ActionButton
+              label={isConnected ? 'Simulate Disconnect' : 'Reconnect Pabantay Band'}
+              variant={isConnected ? 'secondary' : 'primary'}
+              compact
+              onPress={() => void (isConnected ? disconnectBand() : connectBand())}
+            />
+          </Card>
+        ) : null}
+
+        {/* Earbuds Toot Controls */}
+        <Card tone={usesEarbuds ? 'warm' : 'default'} style={{ gap: 12 }}>
           <View style={styles.rowBetween}>
-            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={[TYPE.h4, { color: theme.colors.text }]}>
-                {isConnected ? tr('status.connected') : tr('status.disconnected')}
+                {tr('output.toneStyle')}
               </Text>
               <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                {band.batteryPct}% battery · Last synced {formatRelativeTime(band.lastSyncedAtMs)}
+                {usesEarbuds
+                  ? 'Mirrors each vibration rhythm in your Bluetooth earbuds & ducks music.'
+                  : 'Used whenever Earbuds Toot or Phone + Earbuds fallback triggers.'}
               </Text>
             </View>
             <StatusPill
-              label={isConnected ? tr('status.connected') : tr('status.disconnected')}
-              variant={isConnected ? 'success' : 'danger'}
+              label={usesEarbuds ? tr('output.activeTag') : 'Fallback'}
+              variant={usesEarbuds ? 'warning' : 'neutral'}
             />
           </View>
 
+          <SegmentedControl<AlertToneStyle>
+            value={toneStyle}
+            onChange={handleToneStyleChange}
+            options={[
+              { value: 'soft_toot', label: tr('output.tone.soft_toot') },
+              { value: 'crisp_beep', label: tr('output.tone.crisp_beep') },
+              { value: 'low_hum', label: tr('output.tone.low_hum') },
+            ]}
+          />
+
+          <View style={styles.rowBetween}>
+            <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+              {tr('output.earbudsVolume')}
+            </Text>
+            <Text style={[styles.mono, { color: theme.colors.primary }]}>
+              {earbudsVolumePct}%
+            </Text>
+          </View>
+
+          <SegmentedControl
+            value={String(earbudsVolumePct)}
+            onChange={(val) => setEarbudsVolume(Number(val))}
+            options={[
+              { value: '45', label: 'Soft (45%)' },
+              { value: '70', label: 'Balanced (70%)' },
+              { value: '100', label: 'Loud (100%)' },
+            ]}
+          />
+
           <ActionButton
-            label={isConnected ? 'Simulate Disconnect' : 'Reconnect Pabantay Band'}
-            variant={isConnected ? 'secondary' : 'primary'}
+            label={tr('output.testEarbuds')}
+            variant={usesEarbuds ? 'amber' : 'secondary'}
+            icon="headset-outline"
             compact
-            onPress={() => void (isConnected ? disconnectBand() : connectBand())}
+            onPress={() => {
+              void previewPattern(
+                'TIMER_JOB_WAKEUP',
+                previewStage,
+                `Earbuds toot preview (${tr(`output.tone.${toneStyle}`)} · Stage ${previewStage})`,
+                'earbuds_tone',
+              );
+              setToast(`Playing earbuds toot (${tr(`output.tone.${toneStyle}`)} · Stage ${previewStage}).`);
+            }}
           />
         </Card>
 
+        {/* Vibration Motor Strength */}
         <Card style={{ gap: 12 }}>
           <View style={styles.rowBetween}>
-            <Text style={[TYPE.h4, { color: theme.colors.text }]}>Vibration strength</Text>
+            <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+              {usesPhoneMotor ? 'Phone vibration strength' : 'Vibration strength'}
+            </Text>
             <Text style={[styles.mono, { color: theme.colors.primary }]}>
               {vibrationStrengthPct}%
             </Text>
@@ -97,41 +259,104 @@ export default function WristbandSettingsScreen() {
               { value: '100', label: 'Strong (100%)' },
             ]}
           />
+
+          {usesPhoneMotor ? (
+            <>
+              <ActionButton
+                label={tr('output.testPhone')}
+                variant="secondary"
+                icon="phone-portrait-outline"
+                compact
+                onPress={() => {
+                  void previewPattern(
+                    'TIMER_JOB_WAKEUP',
+                    previewStage,
+                    `Phone vibration preview (Stage ${previewStage})`,
+                    'phone_vibrate',
+                  );
+                  setToast(`Phone motor vibrating Stage ${previewStage} rhythm.`);
+                }}
+              />
+              {Platform.OS === 'web' ? (
+                <Text style={[TYPE.bodyS, { color: theme.colors.textMuted }]}>
+                  Android mobile browsers vibrate natively; on desktop or iOS Safari, pair with
+                  Earbuds Toot to hear the exact buzz rhythm.
+                </Text>
+              ) : null}
+            </>
+          ) : null}
         </Card>
 
+        {/* Preview All 6 Patterns with Stage 1/2/3 Selector */}
         <View style={{ gap: 10 }}>
           <SectionHeader title="Preview patterns" />
+          <Card style={{ gap: 10 }}>
+            <View style={styles.rowBetween}>
+              <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                Escalation intensity preview
+              </Text>
+              <Text style={[styles.mono, { color: theme.colors.amber }]}>
+                Stage {previewStage}
+              </Text>
+            </View>
+            <SegmentedControl
+              value={String(previewStage)}
+              onChange={(val) => setPreviewStage(Number(val) as EscalationStage)}
+              options={[
+                { value: '1', label: 'Stage 1 · Gentle' },
+                { value: '2', label: 'Stage 2 · Firm' },
+                { value: '3', label: 'Stage 3 · Urgent' },
+              ]}
+            />
+          </Card>
+
           <Card style={styles.groupedCard}>
-            {ORDERED_HAPTIC_PATTERNS.map((pattern, idx) => (
-              <React.Fragment key={pattern.id}>
-                {idx > 0 ? <HairlineDivider /> : null}
-                <View style={styles.patternRow}>
-                  <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-                    <Text style={[TYPE.h4, { color: theme.colors.text }]}>
-                      {tr(pattern.titleKey)}
-                    </Text>
-                    <Text style={[styles.glyph, { color: theme.colors.amber }]}>
-                      {pattern.glyph}
-                    </Text>
+            {ORDERED_HAPTIC_PATTERNS.map((pattern, idx) => {
+              const sched = buildToneSchedule(
+                pattern.id,
+                previewStage,
+                vibrationStrengthPct,
+                toneStyle,
+              );
+              const waveStr = pattern.waveformsMs[previewStage].join('-') + 'ms';
+              return (
+                <React.Fragment key={pattern.id}>
+                  {idx > 0 ? <HairlineDivider /> : null}
+                  <View style={styles.patternRow}>
+                    <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                      <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+                        {tr(pattern.titleKey)}
+                      </Text>
+                      <Text style={[styles.glyph, { color: theme.colors.amber }]}>
+                        {pattern.glyph}
+                      </Text>
+                      <Text style={[styles.mono, { color: theme.colors.textMuted }]}>
+                        {usesEarbuds
+                          ? `${sched.primaryFrequencyHz} Hz · ${waveStr}`
+                          : waveStr}
+                      </Text>
+                    </View>
+                    <ActionButton
+                      label={tr('patterns.preview')}
+                      variant="secondary"
+                      compact
+                      onPress={() => void handlePreview(pattern.id, pattern.previewToastKey)}
+                    />
                   </View>
-                  <ActionButton
-                    label={tr('patterns.preview')}
-                    variant="secondary"
-                    compact
-                    onPress={() => void handlePreview(pattern.id, pattern.previewToastKey)}
-                  />
-                </View>
-              </React.Fragment>
-            ))}
+                </React.Fragment>
+              );
+            })}
           </Card>
         </View>
 
-        <ActionButton
-          label={tr('action.findMyBand')}
-          variant="amber"
-          icon="radio-outline"
-          onPress={() => void handleFind()}
-        />
+        {alertOutputMode === 'wristband' ? (
+          <ActionButton
+            label={tr('action.findMyBand')}
+            variant="amber"
+            icon="radio-outline"
+            onPress={() => void handleFind()}
+          />
+        ) : null}
 
         {toast ? <ToastBanner message={toast} /> : null}
       </ScreenScrollView>

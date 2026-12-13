@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ORDERED_HAPTIC_PATTERNS, type HapticPatternId } from '@pabantay/core';
+import {
+  ORDERED_HAPTIC_PATTERNS,
+  type AlertOutputMode,
+  type HapticPatternId,
+} from '@pabantay/core';
 import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
 import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
@@ -11,6 +15,7 @@ import {
   HairlineDivider,
   HapticPulseBanner,
   ScreenScrollView,
+  SegmentedControl,
   ToastBanner,
   useAppTheme,
   useT,
@@ -22,12 +27,15 @@ export default function BuzzPatternsScreen() {
   const tr = useT();
   const router = useRouter();
   const { isCompactWidth } = useResponsiveLayout();
+  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
+  const setAlertOutputMode = usePabantayStore((s) => s.setAlertOutputMode);
   const previewPattern = usePabantayStore((s) => s.previewPattern);
   const completeOnboarding = usePabantayStore((s) => s.completeOnboarding);
   const [previewToast, setPreviewToast] = useState<string | null>(null);
 
   const handlePreview = async (id: HapticPatternId, toastKey: string) => {
-    const msg = tr(toastKey);
+    const modeLabel = tr(`output.${alertOutputMode}Short`);
+    const msg = `${modeLabel} · ${tr(toastKey)}`;
     await previewPattern(id, 2, msg);
     setPreviewToast(msg);
   };
@@ -57,6 +65,22 @@ export default function BuzzPatternsScreen() {
             {tr('patterns.subtitle')}
           </Text>
         </View>
+
+        <Card style={{ gap: 10 }}>
+          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+            Test patterns via wristband, phone motor, or earbud toot cues
+          </Text>
+          <SegmentedControl<AlertOutputMode>
+            value={alertOutputMode}
+            onChange={setAlertOutputMode}
+            options={[
+              { value: 'wristband', label: 'Band' },
+              { value: 'phone_vibrate', label: 'Phone' },
+              { value: 'earbuds_tone', label: 'Earbuds' },
+              { value: 'phone_and_earbuds', label: 'Both' },
+            ]}
+          />
+        </Card>
 
         <Card style={styles.groupedCard}>
           {ORDERED_HAPTIC_PATTERNS.map((pattern, idx) => (

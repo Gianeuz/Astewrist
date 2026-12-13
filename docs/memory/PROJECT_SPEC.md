@@ -36,6 +36,11 @@
 | `LOW_BATTERY` | Band, tag, or laptop low battery | Two short buzzes |
 | `CONNECTION_LOST` | Band disconnect or laptop heartbeat lost | One long buzz |
 
+## Multi-Channel Alert Output (No-Wristband & Earbuds Support)
+- **4 Output Modes:** `BLE Wristband` (default + optional fallback), `Phone Vibration` (plays all 6 waveforms directly on the phone's motor), `Earbuds Toot` (synthesized rhythmic audio cues mimicking each vibration waveform & escalation stage, ducking background music in Bluetooth earbuds), and `Phone + Earbuds` (both synchronized).
+- **3 Earbud Tone Styles:** `Soft Toot` (warm mellow rounded cue), `Crisp Beep` (brighter triangle ping for noisy spaces), and `Low Buzz` (deep 24Hz-modulated haptic-motor mimic).
+- **No-Wristband Safety Net:** Choosing Phone Vibration / Earbuds Toot suppresses wristband-disconnect lapses while keeping Gear Tag, laptop battery, and SSH/CLI heartbeat watchdogs active.
+
 ## UX & Design System (Figma Mobile Prototyping Kit + Midnight Navy Dark Mode)
 - **Palette (`apps/mobile/src/theme/tokens.ts`):**
   - **Light Mode (default):** Crisp `#FFFFFF` canvas, flat `#F8F9FE` neutral cards, `#EAF2FF` active/selected tints, `#E8E9F1`/`#D4D6DD` hairline dividers, Royal Blue `#006FFD` primary accent.

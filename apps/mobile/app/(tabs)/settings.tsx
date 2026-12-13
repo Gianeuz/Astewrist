@@ -41,6 +41,8 @@ export default function SettingsTab() {
   const setThemeMode = usePabantayStore((s) => s.setThemeMode);
   const locale = usePabantayStore((s) => s.locale);
   const setLocale = usePabantayStore((s) => s.setLocale);
+  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
+  const toneStyle = usePabantayStore((s) => s.toneStyle);
   const phoneFallbackEnabled = usePabantayStore((s) => s.phoneFallbackEnabled);
   const setPhoneFallbackEnabled = usePabantayStore((s) => s.setPhoneFallbackEnabled);
   const cliPairingCode = usePabantayStore((s) => s.cliPairingCode);
@@ -282,6 +284,39 @@ export default function SettingsTab() {
             />
             <HairlineDivider inset={48} />
             <ListRow
+              title={tr('settings.alertOutput')}
+              subtitle={
+                alertOutputMode === 'earbuds_tone' || alertOutputMode === 'phone_and_earbuds'
+                  ? `${tr(`output.${alertOutputMode}`)} · ${tr(`output.tone.${toneStyle}`)}`
+                  : tr(`output.${alertOutputMode}`)
+              }
+              onPress={() => router.push('/wristband-settings')}
+              showChevron
+              leading={
+                <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons
+                    name={
+                      alertOutputMode === 'phone_vibrate'
+                        ? 'phone-portrait-outline'
+                        : alertOutputMode === 'earbuds_tone' ||
+                            alertOutputMode === 'phone_and_earbuds'
+                          ? 'headset-outline'
+                          : 'watch-outline'
+                    }
+                    size={17}
+                    color={theme.colors.primary}
+                  />
+                </View>
+              }
+              trailing={
+                <StatusPill
+                  label={tr(`output.${alertOutputMode}Short`)}
+                  variant={alertOutputMode === 'wristband' ? 'primary' : 'warning'}
+                />
+              }
+            />
+            <HairlineDivider inset={48} />
+            <ListRow
               title={tr('settings.alertPref')}
               subtitle={tr('settings.alertPrefSub')}
               leading={
@@ -395,7 +430,7 @@ export default function SettingsTab() {
           <Card style={styles.groupedCard}>
             <ListRow
               title={tr('home.wristbandSettings')}
-              subtitle="Vibration strength, 6 haptic patterns, and Find My Band"
+              subtitle="BLE Band, Phone Vibration, Earbuds Toot, and 6 pattern previews"
               onPress={() => router.push('/wristband-settings')}
               showChevron
               leading={

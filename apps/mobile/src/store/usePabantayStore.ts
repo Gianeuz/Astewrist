@@ -9,12 +9,15 @@ import {
   evaluateTagStaleness,
   getScaledIntensity,
   getTopActiveAlert,
+  getWaveformDurationMs,
   sessionReducer,
   type ActiveSessionState,
   type ActivityLogCategory,
   type ActivityLogEntry,
   type AlertEngineState,
   type AlertItem,
+  type AlertOutputMode,
+  type AlertToneStyle,
   type BandDevice,
   type CliJobEvent,
   type EscalationStage,
@@ -34,7 +37,11 @@ import {
   type HapticPlaybackEvent,
   type HardwareTransport,
 } from '@pabantay/ble';
-import { playLocalHapticPreview } from '../services/haptics';
+import {
+  playAlertOutput,
+  stopLocalAlertOutput,
+  unlockLocalAlertAudio,
+} from '../services/haptics';
 import {
   createLiveCliPairingCode,
   ensureCloudProfile,
@@ -220,6 +227,17 @@ export interface PermissionsState {
   notifications: boolean;
 }
 
+export interface LocalAlertPlaybackState {
+  outputMode: AlertOutputMode;
+  patternId: HapticPatternId;
+  stage: EscalationStage;
+  intensityPct: number;
+  toneStyle: AlertToneStyle;
+  earbudsVolumePct: number;
+  repeat: boolean;
+  timestampMs: number;
+}
+
 export interface PabantayStoreState {
   // Preferences & Onboarding
   hasCompletedOnboarding: boolean;
@@ -227,6 +245,9 @@ export interface PabantayStoreState {
   locale: Locale;
   profileName: string;
   studentCourse: string;
+  alertOutputMode: AlertOutputMode;
+  toneStyle: AlertToneStyle;
+  earbudsVolumePct: number;
   vibrationStrengthPct: number;
   phoneFallbackEnabled: boolean;
   protectionEnabled: boolean;
@@ -241,6 +262,7 @@ export interface PabantayStoreState {
   bandFoundNearby: boolean;
   tags: GearTag[];
   activeHaptic: HapticPlaybackEvent | null;
+  localPlayback: LocalAlertPlaybackState | null;
   lastToastMessage: string | null;
 
   // Core State Machines
@@ -276,8 +298,12 @@ export interface PabantayStoreState {
   grantPermission: (key: keyof PermissionsState) => void;
   setThemeMode: (mode: ThemeMode) => void;
   setLocale: (locale: Locale) => void;
+  setAlertOutputMode: (mode: AlertOutputMode) => void;
+  setToneStyle: (style: AlertToneStyle) => void;
+  setEarbudsVolume: (pct: number) => void;
   setVibrationStrength: (pct: number) => void;
   setPhoneFallbackEnabled: (enabled: boolean) => void;
+  stopActiveFeedback: () => void;
   toggleProtection: () => void;
   restoreProtection: () => Promise<void>;
   setDemoModeEnabled: (enabled: boolean) => void;
@@ -289,7 +315,12 @@ export interface PabantayStoreState {
   scanForBand: () => Promise<void>;
   connectBand: () => Promise<void>;
   disconnectBand: () => Promise<void>;
-  previewPattern: (patternId: HapticPatternId, stage?: EscalationStage, toastText?: string) => Promise<void>;
+  previewPattern: (
+    patternId: HapticPatternId,
+    stage?: EscalationStage,
+    toastText?: string,
+    overrideOutputMode?: AlertOutputMode,
+  ) => Promise<void>;
   findMyWristband: () => Promise<void>;
   addGearTag: (input: { name: string; preset: GearPreset; icon: string; guardMode?: GuardMode }) => void;
   updateTagGuardMode: (tagId: string, guardMode: GuardMode) => void;
@@ -421,6 +452,14 @@ const INITIAL_SAFETY_NET = evaluateSafetyNet({
 
 export const usePabantayStore = create<PabantayStoreState>((set, get) => {
   let unsubscribeRealtime: (() => void) | null = null;
+  let previewCleanupTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const clearPreviewTimer = () => {
+    if (previewCleanupTimer) {
+      clearTimeout(previewCleanupTimer);
+      previewCleanupTimer = null;
+    }
+  };
 
   const pushLog = (
     category: ActivityLogCategory,
@@ -451,18 +490,89 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
   };
 
   const applyAlertEffects = (effects: ReturnType<typeof alertEngineReducer>['effects']) => {
-    const { transport } = get();
+    const s = get();
+    const { transport } = s;
     for (const eff of effects) {
       if (eff.type === 'PLAY_HAPTIC') {
-        void transport
-          .sendHapticCommand(eff.patternId, eff.intensityPct, eff.stage, eff.repeat)
-          .catch(() => undefined);
-        void playLocalHapticPreview(eff.patternId, eff.stage);
+        clearPreviewTimer();
+        if (eff.outputMode === 'wristband') {
+          stopLocalAlertOutput();
+          set({ localPlayback: null });
+          void transport
+            .sendHapticCommand(eff.patternId, eff.intensityPct, eff.stage, eff.repeat)
+            .catch(() => undefined);
+          void playAlertOutput({
+            outputMode: 'wristband',
+            patternId: eff.patternId,
+            stage: eff.stage,
+            intensityPct: eff.intensityPct,
+            previewOnly: true,
+          });
+        } else {
+          void transport.stopHaptic().catch(() => undefined);
+          void playAlertOutput({
+            outputMode: eff.outputMode,
+            patternId: eff.patternId,
+            stage: eff.stage,
+            intensityPct: eff.intensityPct,
+            repeat: eff.repeat,
+            toneStyle: s.toneStyle,
+            earbudsVolumePct: s.earbudsVolumePct,
+          });
+          const playback: LocalAlertPlaybackState = {
+            outputMode: eff.outputMode,
+            patternId: eff.patternId,
+            stage: eff.stage,
+            intensityPct: eff.intensityPct,
+            toneStyle: s.toneStyle,
+            earbudsVolumePct: s.earbudsVolumePct,
+            repeat: eff.repeat,
+            timestampMs: Date.now(),
+          };
+          set({ localPlayback: playback });
+          if (!eff.repeat) {
+            const durMs = Math.max(
+              1500,
+              getWaveformDurationMs(HAPTIC_PATTERNS[eff.patternId].waveformsMs[eff.stage]) + 500,
+            );
+            previewCleanupTimer = setTimeout(() => {
+              if (get().localPlayback?.timestampMs === playback.timestampMs) {
+                set({ localPlayback: null });
+              }
+            }, durMs);
+          }
+        }
       } else if (eff.type === 'STOP_HAPTIC') {
-        void transport.stopHaptic();
+        clearPreviewTimer();
+        void transport.stopHaptic().catch(() => undefined);
+        stopLocalAlertOutput();
+        set({ localPlayback: null });
       } else if (eff.type === 'NOTIFY_PHONE_FALLBACK') {
-        void playLocalHapticPreview('CONNECTION_LOST', 3);
-        set({ lastToastMessage: `Phone fallback alert: ${eff.title}` });
+        clearPreviewTimer();
+        const fallbackMode: AlertOutputMode = 'phone_and_earbuds';
+        void playAlertOutput({
+          outputMode: fallbackMode,
+          patternId: eff.patternId,
+          stage: eff.stage,
+          intensityPct: eff.intensityPct,
+          repeat: eff.repeat,
+          toneStyle: s.toneStyle,
+          earbudsVolumePct: s.earbudsVolumePct,
+        });
+        const playback: LocalAlertPlaybackState = {
+          outputMode: fallbackMode,
+          patternId: eff.patternId,
+          stage: eff.stage,
+          intensityPct: eff.intensityPct,
+          toneStyle: s.toneStyle,
+          earbudsVolumePct: s.earbudsVolumePct,
+          repeat: eff.repeat,
+          timestampMs: Date.now(),
+        };
+        set({
+          localPlayback: playback,
+          lastToastMessage: `Phone + Earbuds fallback: ${eff.title}`,
+        });
       } else if (eff.type === 'LOG_EVENT') {
         pushLog('alerts', eff.title, eff.subtitle, eff.severity);
       }
@@ -482,6 +592,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     const s = get();
     const res = evaluateSafetyNet({
       protectionEnabled: s.protectionEnabled,
+      alertOutputMode: s.alertOutputMode,
       band: s.band,
       tags: s.tags,
       activeJob: s.session.activeJob,
@@ -558,6 +669,9 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     locale: 'en',
     profileName: 'Gianeuz Rivera',
     studentCourse: 'BS Computer Science · 4th Year',
+    alertOutputMode: 'wristband',
+    toneStyle: 'soft_toot',
+    earbudsVolumePct: 70,
     vibrationStrengthPct: 75,
     phoneFallbackEnabled: true,
     protectionEnabled: true,
@@ -581,11 +695,13 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     bandFoundNearby: false,
     tags: INITIAL_TAGS,
     activeHaptic: null,
+    localPlayback: null,
     lastToastMessage: null,
 
     session: INITIAL_SESSION,
     alertEngine: createInitialAlertEngineState({
       bandConnection: 'connected',
+      alertOutputMode: 'wristband',
       userStrengthPct: 75,
       phoneFallbackEnabled: true,
     }),
@@ -695,6 +811,8 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
         unsubTap();
         unsubHaptic();
         unsubTelemetry();
+        clearPreviewTimer();
+        stopLocalAlertOutput();
       };
     },
 
@@ -920,6 +1038,35 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     setThemeMode: (themeMode) => set({ themeMode }),
     setLocale: (locale) => set({ locale }),
 
+    setAlertOutputMode: (mode) => {
+      if (mode === 'earbuds_tone' || mode === 'phone_and_earbuds') {
+        void unlockLocalAlertAudio();
+      }
+      const modeNames: Record<AlertOutputMode, string> = {
+        wristband: 'BLE Wristband',
+        phone_vibrate: 'Phone Vibration (no wristband needed)',
+        earbuds_tone: 'Earbuds Toot (mimics vibration rhythm)',
+        phone_and_earbuds: 'Phone Vibration + Earbuds Toot',
+      };
+      set({
+        alertOutputMode: mode,
+        lastToastMessage: `Alert output: ${modeNames[mode]}`,
+      });
+      dispatchAlertEngine({ type: 'SET_PREFERENCES', alertOutputMode: mode });
+      pushLog('devices', `Alert output set to ${modeNames[mode]}`, 'All 6 alert rhythms routed to active output', 'info');
+      runSafetyNetCheck(Date.now());
+    },
+
+    setToneStyle: (toneStyle) => {
+      void unlockLocalAlertAudio();
+      set({ toneStyle });
+    },
+
+    setEarbudsVolume: (pct) => {
+      const clamped = Math.max(25, Math.min(100, Math.round(pct)));
+      set({ earbudsVolumePct: clamped });
+    },
+
     setVibrationStrength: (pct) => {
       const clamped = Math.max(25, Math.min(100, Math.round(pct)));
       set({ vibrationStrengthPct: clamped });
@@ -931,6 +1078,13 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
       dispatchAlertEngine({ type: 'SET_PREFERENCES', phoneFallbackEnabled: enabled });
     },
 
+    stopActiveFeedback: () => {
+      clearPreviewTimer();
+      void get().transport.stopHaptic().catch(() => undefined);
+      stopLocalAlertOutput();
+      set({ localPlayback: null });
+    },
+
     toggleProtection: () => {
       const next = !get().protectionEnabled;
       set({ protectionEnabled: next });
@@ -938,17 +1092,25 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
         dispatchAlertEngine({ type: 'DISMISS_ALL' });
         pushLog('devices', 'Master protection paused', 'Gear & Safety Net guards muted', 'warning');
       } else {
-        pushLog('devices', 'Master protection restored', 'Band and gear tags actively guarded', 'success');
+        pushLog('devices', 'Master protection restored', 'Alert output and gear tags actively guarded', 'success');
       }
       runSafetyNetCheck(Date.now());
     },
 
     restoreProtection: async () => {
       set({ protectionEnabled: true });
-      if (get().band.connectionState !== 'connected') {
+      const mode = get().alertOutputMode;
+      if (mode === 'wristband' && get().band.connectionState !== 'connected') {
         await get().connectBand();
       }
-      pushLog('devices', 'Protection restored', 'Wristband reconnected · All guards online', 'success');
+      pushLog(
+        'devices',
+        'Protection restored',
+        mode === 'wristband'
+          ? 'Wristband reconnected · All guards online'
+          : 'Phone / Earbuds alert output active · All guards online',
+        'success',
+      );
       runSafetyNetCheck(Date.now());
     },
 
@@ -991,21 +1153,84 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
       await get().transport.disconnectBand();
     },
 
-    previewPattern: async (patternId, stage = 2, toastText) => {
-      const { transport, vibrationStrengthPct, band } = get();
-      const intensity = getScaledIntensity(patternId, stage, vibrationStrengthPct);
-      await playLocalHapticPreview(patternId, stage);
-      if (band.connectionState === 'connected') {
-        await transport.sendHapticCommand(patternId, intensity, stage, false);
-        setTimeout(() => {
-          if (!getTopActiveAlert(get().alertEngine)) {
-            void transport.stopHaptic();
-          }
-        }, 1600);
+    previewPattern: async (patternId, stage = 2, toastText, overrideOutputMode) => {
+      const s = get();
+      const targetMode = overrideOutputMode ?? s.alertOutputMode;
+      const intensity = getScaledIntensity(patternId, stage, s.vibrationStrengthPct);
+      const spec = HAPTIC_PATTERNS[patternId];
+      const previewDurationMs = Math.max(
+        1600,
+        getWaveformDurationMs(spec.waveformsMs[stage]) + 400,
+      );
+
+      clearPreviewTimer();
+
+      if (targetMode === 'earbuds_tone' || targetMode === 'phone_and_earbuds') {
+        await unlockLocalAlertAudio();
       }
+
+      if (targetMode === 'wristband' && s.band.connectionState === 'connected') {
+        await playAlertOutput({
+          outputMode: 'wristband',
+          patternId,
+          stage,
+          intensityPct: intensity,
+          previewOnly: true,
+        });
+        await s.transport.sendHapticCommand(patternId, intensity, stage, false);
+        previewCleanupTimer = setTimeout(() => {
+          if (!getTopActiveAlert(get().alertEngine)) {
+            void get().transport.stopHaptic().catch(() => undefined);
+          }
+        }, previewDurationMs);
+      } else {
+        const effectiveLocalMode: AlertOutputMode =
+          targetMode === 'wristband' ? 'phone_and_earbuds' : targetMode;
+        await playAlertOutput({
+          outputMode: effectiveLocalMode,
+          patternId,
+          stage,
+          intensityPct: intensity,
+          toneStyle: s.toneStyle,
+          earbudsVolumePct: s.earbudsVolumePct,
+          previewOnly: true,
+        });
+        const playback: LocalAlertPlaybackState = {
+          outputMode: effectiveLocalMode,
+          patternId,
+          stage,
+          intensityPct: intensity,
+          toneStyle: s.toneStyle,
+          earbudsVolumePct: s.earbudsVolumePct,
+          repeat: false,
+          timestampMs: Date.now(),
+        };
+        set({ localPlayback: playback });
+        previewCleanupTimer = setTimeout(() => {
+          if (
+            !getTopActiveAlert(get().alertEngine) &&
+            get().localPlayback?.timestampMs === playback.timestampMs
+          ) {
+            stopLocalAlertOutput();
+            set({ localPlayback: null });
+          }
+        }, previewDurationMs);
+      }
+
+      const modeTag =
+        targetMode === 'earbuds_tone'
+          ? 'Earbuds toot'
+          : targetMode === 'phone_vibrate'
+            ? 'Phone vibration'
+            : targetMode === 'phone_and_earbuds'
+              ? 'Phone + Earbuds'
+              : s.band.connectionState === 'connected'
+                ? 'Band'
+                : 'Phone + Earbuds fallback';
+
       set({
         lastToastMessage:
-          toastText ?? `Preview: ${HAPTIC_PATTERNS[patternId].glyph} (${intensity}% strength)`,
+          toastText ?? `Preview (${modeTag}): ${spec.glyph} (${intensity}% strength)`,
       });
     },
 
@@ -1129,9 +1354,18 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     },
 
     pingTag: async (tagId) => {
-      const target = get().tags.find((t) => t.id === tagId);
-      await get().transport.pingTag(tagId);
-      await playLocalHapticPreview('WELLNESS_NUDGE', 2);
+      const s = get();
+      const target = s.tags.find((t) => t.id === tagId);
+      await s.transport.pingTag(tagId);
+      await playAlertOutput({
+        outputMode: s.alertOutputMode === 'wristband' ? 'phone_vibrate' : s.alertOutputMode,
+        patternId: 'WELLNESS_NUDGE',
+        stage: 2,
+        intensityPct: 65,
+        toneStyle: s.toneStyle,
+        earbudsVolumePct: s.earbudsVolumePct,
+        previewOnly: true,
+      });
       set({
         lastToastMessage: target
           ? `Ringing ${target.name} BLE tag — signal ${target.rssiDbm} dBm.`
@@ -1141,6 +1375,14 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
 
     startSession: (config) => {
       const nowMs = Date.now();
+      const s0 = get();
+      if (
+        s0.alertOutputMode === 'earbuds_tone' ||
+        s0.alertOutputMode === 'phone_and_earbuds' ||
+        s0.phoneFallbackEnabled
+      ) {
+        void unlockLocalAlertAudio();
+      }
       const id = makeId('session');
       const initialJob =
         config.mode === 'build_ml_watch'

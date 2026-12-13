@@ -1,4 +1,10 @@
-import type { BandDevice, GearTag, HapticPatternId, TrackedJob } from '../schemas/domain';
+import type {
+  AlertOutputMode,
+  BandDevice,
+  GearTag,
+  HapticPatternId,
+  TrackedJob,
+} from '../schemas/domain';
 
 export type ProtectionHealthStatus = 'protected' | 'warning' | 'lapse' | 'off';
 
@@ -30,6 +36,7 @@ export const LOW_BATTERY_COOLDOWN_MS = 4 * 60 * 60 * 1000; // 4 hours
 
 export interface SafetyNetInput {
   protectionEnabled: boolean;
+  alertOutputMode?: AlertOutputMode;
   band: BandDevice;
   tags: GearTag[];
   activeJob: TrackedJob | null;
@@ -50,6 +57,8 @@ export interface SafetyNetEvaluation {
  */
 export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
   const { protectionEnabled, band, tags, activeJob, nowMs } = input;
+  const alertOutputMode: AlertOutputMode = input.alertOutputMode ?? 'wristband';
+  const requiresWristband = alertOutputMode === 'wristband';
   const nextCooldowns: SafetyNetCooldownMap = { ...input.cooldowns };
   const issues: SafetyNetIssue[] = [];
   const newlyTriggeredIssues: SafetyNetIssue[] = [];
@@ -81,8 +90,8 @@ export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
     }
   };
 
-  // 1. Pabantay Band link watchdog
-  if (band.connectionState === 'disconnected') {
+  // 1. Pabantay Band link watchdog (skipped when user intentionally uses Phone Vibration / Earbuds Toot)
+  if (requiresWristband && band.connectionState === 'disconnected') {
     const downMs =
       band.disconnectedSinceMs !== null ? nowMs - band.disconnectedSinceMs : BAND_DISCONNECT_LAPSE_MS;
     if (downMs >= BAND_DISCONNECT_LAPSE_MS) {
@@ -103,8 +112,8 @@ export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
     delete nextCooldowns[`band-disconnect:${band.id}`];
   }
 
-  // 2. Band low battery
-  if (band.batteryPct < LOW_BATTERY_THRESHOLD_PCT) {
+  // 2. Band low battery (only relevant in BLE Wristband mode)
+  if (requiresWristband && band.batteryPct < LOW_BATTERY_THRESHOLD_PCT) {
     recordIssue(
       {
         id: `low-batt:band:${band.id}`,

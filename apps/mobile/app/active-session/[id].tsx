@@ -44,13 +44,17 @@ export default function ActiveSessionScreen() {
 
   const session = usePabantayStore((s) => s.session);
   const tags = usePabantayStore((s) => s.tags);
+  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
   const topAlert = usePabantayStore(selectTopAlert);
   const pauseOrResume = usePabantayStore((s) => s.pauseOrResumeSession);
   const endSession = usePabantayStore((s) => s.endSession);
   const confirmTopAlert = usePabantayStore((s) => s.confirmTopAlert);
   const simulateWristbandTap = usePabantayStore((s) => s.simulateWristbandTap);
+  const previewPattern = usePabantayStore((s) => s.previewPattern);
   const demoAdvanceEscalation = usePabantayStore((s) => s.demoAdvanceEscalation);
   const demoTriggerJobScenario = usePabantayStore((s) => s.demoTriggerJobScenario);
+
+  const isWristbandMode = alertOutputMode === 'wristband';
 
   const config = session.config;
   const activeJob = session.activeJob;
@@ -148,7 +152,11 @@ export default function ActiveSessionScreen() {
                 {formatDuration(session.remainingSec)}
               </Text>
               <Text style={[styles.heroSubStat, { textAlign: 'center' }]}>
-                {config?.silentOnly ? '100% silent haptics · Wristband active' : 'Escalating wake-up active'}
+                {isWristbandMode
+                  ? config?.silentOnly
+                    ? '100% silent haptics · Wristband active'
+                    : 'Escalating wake-up active'
+                  : `${tr(`output.${alertOutputMode}`)} active · No wristband required`}
               </Text>
             </View>
           )}
@@ -215,7 +223,11 @@ export default function ActiveSessionScreen() {
 
         {/* Alert Stages Escalation Card (Amber Haptic Highlight) */}
         <Card tone="warm" style={{ gap: 12 }}>
-          <Text style={[TYPE.h3, { color: theme.colors.text }]}>Escalating wrist alerts</Text>
+          <Text style={[TYPE.h3, { color: theme.colors.text }]}>
+            {isWristbandMode
+              ? 'Escalating wrist alerts'
+              : `Escalating ${tr(`output.${alertOutputMode}Short`).toLowerCase()} alerts`}
+          </Text>
 
           <View>
             {[
@@ -266,7 +278,13 @@ export default function ActiveSessionScreen() {
           </View>
 
           <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-            You can also tap your Pabantay Band to confirm hands-free.
+            {isWristbandMode
+              ? 'You can also tap your Pabantay Band to confirm hands-free.'
+              : alertOutputMode === 'earbuds_tone'
+                ? 'Earbuds toot cues escalate in pitch & speed until you confirm below.'
+                : alertOutputMode === 'phone_vibrate'
+                  ? 'Phone vibration motor escalates across stages until you confirm below.'
+                  : 'Phone vibration + earbud toot cues escalate together until you confirm below.'}
           </Text>
 
           <View style={styles.rowWrap}>
@@ -277,13 +295,33 @@ export default function ActiveSessionScreen() {
               style={styles.flexBtn}
               onPress={() => confirmTopAlert('phone_ui')}
             />
-            <ActionButton
-              label={tr('action.simulateTap')}
-              variant="secondary"
-              compact
-              style={styles.flexBtn}
-              onPress={simulateWristbandTap}
-            />
+            {isWristbandMode ? (
+              <ActionButton
+                label={tr('action.simulateTap')}
+                variant="secondary"
+                compact
+                style={styles.flexBtn}
+                onPress={simulateWristbandTap}
+              />
+            ) : (
+              <ActionButton
+                label="Replay Cue"
+                icon={
+                  alertOutputMode === 'phone_vibrate'
+                    ? 'phone-portrait-outline'
+                    : 'headset-outline'
+                }
+                variant="secondary"
+                compact
+                style={styles.flexBtn}
+                onPress={() =>
+                  void previewPattern(
+                    topAlert?.patternId ?? 'TIMER_JOB_WAKEUP',
+                    currentStage,
+                  )
+                }
+              />
+            )}
           </View>
 
           {session.lastConfirmationMessage ? (

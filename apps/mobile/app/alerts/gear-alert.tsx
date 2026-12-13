@@ -20,6 +20,7 @@ export default function GearAlertScreen() {
   const tr = useT();
   const topAlert = usePabantayStore(selectTopAlert);
   const tags = usePabantayStore((s) => s.tags);
+  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
   const markTagWithMe = usePabantayStore((s) => s.markTagWithMe);
   const pingTag = usePabantayStore((s) => s.pingTag);
   const demoTriggerTagMotionSpike = usePabantayStore((s) => s.demoTriggerTagMotionSpike);
@@ -97,7 +98,14 @@ export default function GearAlertScreen() {
             ]}
           >
             <Text style={[styles.buzzPattern, { color: theme.colors.amber }]}>
-              ≈≈≈≈≈ Rapid, continuous buzzing
+              ≈≈≈≈≈ Rapid, continuous{' '}
+              {alertOutputMode === 'earbuds_tone'
+                ? 'earbuds toot alarm'
+                : alertOutputMode === 'phone_vibrate'
+                  ? 'phone vibration'
+                  : alertOutputMode === 'phone_and_earbuds'
+                    ? 'phone + earbuds alarm'
+                    : 'wristband buzzing'}
             </Text>
           </View>
 

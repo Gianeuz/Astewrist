@@ -48,6 +48,9 @@ export default function HomeScreen() {
   const restoreProtection = usePabantayStore((s) => s.restoreProtection);
   const safetyNet = usePabantayStore((s) => s.safetyNet);
   const band = usePabantayStore((s) => s.band);
+  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
+  const toneStyle = usePabantayStore((s) => s.toneStyle);
+  const earbudsVolumePct = usePabantayStore((s) => s.earbudsVolumePct);
   const tags = usePabantayStore((s) => s.tags);
   const session = usePabantayStore((s) => s.session);
   const quickStartMode = usePabantayStore((s) => s.quickStartMode);
@@ -134,7 +137,9 @@ export default function HomeScreen() {
                   ? 'Tap power or restore before starting a session.'
                   : isLapse
                     ? safetyNet.issues[0]?.title ?? 'Check Safety Net status'
-                    : `Band ${band.connectionState} · ${safetyNet.nearbyGuardedTags}/${safetyNet.totalGuardedTags} tags nearby`}
+                    : alertOutputMode === 'wristband'
+                      ? `Band ${band.connectionState} · ${safetyNet.nearbyGuardedTags}/${safetyNet.totalGuardedTags} tags nearby`
+                      : `${tr(`output.${alertOutputMode}Short`)} active · ${safetyNet.nearbyGuardedTags}/${safetyNet.totalGuardedTags} tags nearby`}
               </Text>
             </View>
             <Pressable
@@ -321,27 +326,68 @@ export default function HomeScreen() {
           <SectionHeader title={tr('home.coreProtection')} />
           <Card style={styles.groupedCard}>
             <ListRow
-              title={band.name}
+              title={
+                alertOutputMode === 'wristband'
+                  ? band.name
+                  : tr(`output.${alertOutputMode}`)
+              }
               subtitle={
-                band.connectionState === 'connected'
-                  ? `${band.batteryPct}% battery · Synced ${formatRelativeTime(band.lastSyncedAtMs)}`
-                  : 'Disconnected · Vibration alerts paused'
+                alertOutputMode === 'wristband'
+                  ? band.connectionState === 'connected'
+                    ? `${band.batteryPct}% battery · Synced ${formatRelativeTime(band.lastSyncedAtMs)}`
+                    : 'Disconnected · Tap to reconnect or switch to Phone / Earbuds'
+                  : alertOutputMode === 'phone_vibrate'
+                    ? 'Phone motor active · No wristband needed'
+                    : `${tr(`output.tone.${toneStyle}`)} · ${earbudsVolumePct}% volume · Mimics buzz rhythms`
               }
               onPress={() => router.push('/wristband-settings')}
               showChevron
               leading={
-                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name="watch-outline" size={18} color={theme.colors.primary} />
+                <View
+                  style={[
+                    styles.rowIconTile,
+                    {
+                      backgroundColor:
+                        alertOutputMode === 'wristband'
+                          ? theme.colors.primarySoft
+                          : theme.colors.warmSurface,
+                    },
+                  ]}
+                >
+                  <Ionicons
+                    name={
+                      alertOutputMode === 'phone_vibrate'
+                        ? 'phone-portrait-outline'
+                        : alertOutputMode === 'earbuds_tone' ||
+                            alertOutputMode === 'phone_and_earbuds'
+                          ? 'headset-outline'
+                          : 'watch-outline'
+                    }
+                    size={18}
+                    color={
+                      alertOutputMode === 'wristband'
+                        ? theme.colors.primary
+                        : theme.colors.amber
+                    }
+                  />
                 </View>
               }
               trailing={
                 <StatusPill
                   label={
-                    band.connectionState === 'connected'
-                      ? tr('status.connected')
-                      : tr('status.disconnected')
+                    alertOutputMode === 'wristband'
+                      ? band.connectionState === 'connected'
+                        ? tr('status.connected')
+                        : tr('status.disconnected')
+                      : tr('output.activeTag')
                   }
-                  variant={band.connectionState === 'connected' ? 'success' : 'danger'}
+                  variant={
+                    alertOutputMode === 'wristband'
+                      ? band.connectionState === 'connected'
+                        ? 'success'
+                        : 'danger'
+                      : 'success'
+                  }
                 />
               }
             />

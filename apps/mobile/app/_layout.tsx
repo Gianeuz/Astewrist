@@ -13,6 +13,7 @@ import {
 } from '@expo-google-fonts/inter';
 import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono';
 import { usePabantayStore } from '../src/store/usePabantayStore';
+import { unlockLocalAlertAudio } from '../src/services/haptics';
 import { getTheme } from '../src/theme/tokens';
 import { isDesktopChassisViewport, MobileFrame } from '../src/components/MobileFrame';
 import { DemoControlDeck } from '../src/components/DemoControlDeck';
@@ -46,6 +47,20 @@ export default function RootLayout() {
       clearInterval(interval);
     };
   }, [initializeTransportListeners, initCloudAuth, tick]);
+
+  // Unlock browser Web Audio on the first user gesture so live timer/Realtime earbud cues play reliably
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const handleFirstGesture = () => {
+      void unlockLocalAlertAudio();
+    };
+    window.addEventListener('pointerdown', handleFirstGesture, { once: true, passive: true });
+    window.addEventListener('keydown', handleFirstGesture, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
+    };
+  }, []);
 
   // Sync browser status bar (theme-color), color-scheme, and document background with in-app theme toggle
   useEffect(() => {

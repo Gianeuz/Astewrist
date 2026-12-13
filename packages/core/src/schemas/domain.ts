@@ -59,6 +59,17 @@ export type EscalationStage = z.infer<typeof EscalationStageSchema>;
 export const AlertAckSourceSchema = z.enum(['wristband_tap', 'phone_ui', 'auto']);
 export type AlertAckSource = z.infer<typeof AlertAckSourceSchema>;
 
+export const AlertOutputModeSchema = z.enum([
+  'wristband',
+  'phone_vibrate',
+  'earbuds_tone',
+  'phone_and_earbuds',
+]);
+export type AlertOutputMode = z.infer<typeof AlertOutputModeSchema>;
+
+export const AlertToneStyleSchema = z.enum(['soft_toot', 'crisp_beep', 'low_hum']);
+export type AlertToneStyle = z.infer<typeof AlertToneStyleSchema>;
+
 export const AlertStatusSchema = z.enum([
   'active',
   'acknowledged',
