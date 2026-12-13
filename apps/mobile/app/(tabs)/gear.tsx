@@ -11,7 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { GearPreset, GuardMode, ProximityState } from '@pabantay/core';
-import { FONTS, RADII, SPACING } from '../../src/theme/tokens';
+import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle } from '../../src/theme/responsive';
 import {
   ActionButton,
@@ -19,6 +19,7 @@ import {
   Card,
   ChipButton,
   HapticPulseBanner,
+  OptionCard,
   ScreenScrollView,
   StatusPill,
   ToastBanner,
@@ -61,6 +62,9 @@ export default function MyGearTab() {
   const [icon, setIcon] = useState('tumbler');
   const [guardMode, setGuardMode] = useState<GuardMode>('leave_behind');
 
+  const guardedCount = tags.filter((tag) => tag.isGuarded).length;
+  const nearCount = tags.filter((tag) => tag.proximityState === 'near').length;
+
   const handleAdd = () => {
     addGearTag({ name, preset, icon, guardMode });
     setAdding(false);
@@ -76,14 +80,15 @@ export default function MyGearTab() {
 
       <ScreenScrollView contentContainerStyle={styles.content}>
         <View style={styles.headerRow}>
-          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-            <Text style={[styles.kicker, { color: theme.colors.primary }]}>MY GEAR</Text>
-            <Text style={[styles.title, { color: theme.colors.text }]}>
-              Protect your CS setup
+          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+            <Text style={[TYPE.h1, { color: theme.colors.text }]}>My Gear</Text>
+            <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+              {guardedCount} guarded · {nearCount} nearby
             </Text>
           </View>
           <ActionButton
-            label={adding ? 'Cancel' : '+ Add Tag'}
+            label={adding ? 'Cancel' : 'Add Tag'}
+            icon={adding ? 'close' : 'add'}
             compact
             variant={adding ? 'secondary' : 'primary'}
             onPress={() => setAdding((v) => !v)}
@@ -93,64 +98,85 @@ export default function MyGearTab() {
         {lastToast ? <ToastBanner message={lastToast} /> : null}
 
         {adding ? (
-          <Card style={{ gap: 12 }}>
-            <Text style={[styles.cardTitle, { color: theme.colors.text }]}>Pair new BLE tag</Text>
-            <View style={styles.chipWrap}>
-              {GEAR_PRESETS.map((p) => (
-                <ChipButton
-                  key={p.preset}
-                  label={p.label}
-                  active={preset === p.preset}
-                  onPress={() => {
-                    setPreset(p.preset);
-                    setName(p.defaultName);
-                    setIcon(p.icon);
-                  }}
-                />
-              ))}
+          <Card outlined style={{ gap: 14 }}>
+            <Text style={[TYPE.h3, { color: theme.colors.text }]}>Pair new BLE tag</Text>
+
+            <View style={{ gap: 6 }}>
+              <Text style={[TYPE.h5, { color: theme.colors.textSecondary }]}>Quick preset</Text>
+              <View style={styles.chipWrap}>
+                {GEAR_PRESETS.map((p) => (
+                  <ChipButton
+                    key={p.preset}
+                    label={p.label}
+                    active={preset === p.preset}
+                    onPress={() => {
+                      setPreset(p.preset);
+                      setName(p.defaultName);
+                      setIcon(p.icon);
+                    }}
+                  />
+                ))}
+              </View>
             </View>
-            <TextInput
-              value={name}
-              onChangeText={setName}
-              placeholder="e.g. HDMI Dongle, Arduino Kit"
-              placeholderTextColor={theme.colors.textMuted}
-              returnKeyType="done"
-              style={[
-                styles.input,
-                {
-                  color: theme.colors.text,
-                  backgroundColor: theme.colors.surfaceMuted,
-                  borderColor: theme.colors.borderStrong,
-                },
-              ]}
-            />
-            <View style={styles.chipWrap}>
-              {CUSTOM_ICON_CHOICES.map((c) => (
-                <ChipButton
-                  key={c.id}
-                  label={c.label}
-                  icon={getGearIconName(c.id)}
-                  active={icon === c.id}
-                  onPress={() => setIcon(c.id)}
-                />
-              ))}
+
+            <View style={{ gap: 6 }}>
+              <Text style={[TYPE.h5, { color: theme.colors.textSecondary }]}>Tag name</Text>
+              <TextInput
+                value={name}
+                onChangeText={setName}
+                placeholder="e.g. HDMI Dongle, Arduino Kit"
+                placeholderTextColor={theme.colors.textMuted}
+                returnKeyType="done"
+                style={[
+                  styles.input,
+                  {
+                    color: theme.colors.text,
+                    backgroundColor:
+                      theme.mode === 'dark' ? theme.colors.surface : theme.colors.canvas,
+                    borderColor: theme.colors.borderStrong,
+                  },
+                ]}
+              />
             </View>
-            <View style={styles.chipWrap}>
-              <ChipButton
-                label="Leave-Behind Mode"
-                active={guardMode === 'leave_behind'}
+
+            <View style={{ gap: 6 }}>
+              <Text style={[TYPE.h5, { color: theme.colors.textSecondary }]}>Icon</Text>
+              <View style={styles.chipWrap}>
+                {CUSTOM_ICON_CHOICES.map((c) => (
+                  <ChipButton
+                    key={c.id}
+                    label={c.label}
+                    icon={getGearIconName(c.id)}
+                    active={icon === c.id}
+                    onPress={() => setIcon(c.id)}
+                  />
+                ))}
+              </View>
+            </View>
+
+            <View style={{ gap: 8 }}>
+              <Text style={[TYPE.h5, { color: theme.colors.textSecondary }]}>Guard mode</Text>
+              <OptionCard
+                title="Leave-Behind Mode"
+                subtitle="Alerts when walking away from a desk"
+                icon="walk-outline"
+                selected={guardMode === 'leave_behind'}
                 onPress={() => setGuardMode('leave_behind')}
               />
-              <ChipButton
-                label="Nap / Away Mode"
-                active={guardMode === 'nap_away'}
+              <OptionCard
+                title="Nap / Away Mode"
+                subtitle="Instant anti-theft alarm on sudden movement"
+                icon="shield-outline"
+                selected={guardMode === 'nap_away'}
                 onPress={() => setGuardMode('nap_away')}
               />
             </View>
-            <ActionButton label="Pair this tag" icon="checkmark-circle-outline" onPress={handleAdd} />
+
+            <ActionButton label="Pair this tag" icon="checkmark" onPress={handleAdd} />
           </Card>
         ) : null}
 
+        {/* Figma Horizontal Card Stack */}
         <View style={{ gap: 12 }}>
           {tags.map((tag) => (
             <Pressable
@@ -158,51 +184,57 @@ export default function MyGearTab() {
               accessibilityRole="button"
               onPress={() => router.push(`/gear/${tag.id}` as never)}
               style={({ pressed }) => [
-                { opacity: pressed ? 0.88 : 1 },
+                styles.horizontalCard,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
+                  borderWidth: theme.mode === 'dark' ? 1 : 0,
+                },
                 nativePressStyle(pressed),
               ]}
             >
-              <Card style={styles.tagCard}>
-                <View style={[styles.iconTile, { backgroundColor: theme.colors.primarySoft }]}>
-                  <GearIcon icon={tag.icon} size={20} color={theme.colors.primary} />
-                </View>
-                <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-                  <View style={styles.nameRow}>
-                    <Text
-                      numberOfLines={1}
-                      style={[styles.cardTitle, { color: theme.colors.text }]}
-                    >
-                      {tag.name}
-                    </Text>
-                    <StatusPill
-                      label={tr(`status.${tag.proximityState}`)}
-                      variant={proximityVariant(tag.proximityState)}
-                    />
-                  </View>
-                  <Text
-                    numberOfLines={1}
-                    style={[styles.meta, { color: theme.colors.textSecondary }]}
-                  >
-                    {tag.batteryPct}% battery · {tag.rssiDbm} dBm · {formatRelativeTime(tag.lastSeenAtMs)}
+              <View style={[styles.cardMediaTile, { backgroundColor: theme.colors.primarySoft }]}>
+                <GearIcon icon={tag.icon} size={22} color={theme.colors.primary} />
+              </View>
+
+              <View style={styles.cardBody}>
+                <View style={styles.nameRow}>
+                  <Text numberOfLines={1} style={[styles.cardTitle, { color: theme.colors.text }]}>
+                    {tag.name}
                   </Text>
-                  <View style={styles.modeTagRow}>
-                    <Ionicons
-                      name={tag.guardMode === 'nap_away' ? 'shield-outline' : 'walk-outline'}
-                      size={13}
-                      color={theme.colors.primary}
-                    />
-                    <Text style={[styles.modeTagText, { color: theme.colors.primary }]}>
-                      {tag.guardMode === 'nap_away' ? tr('status.nap_away') : tr('status.leave_behind')}
-                    </Text>
-                    {!tag.isGuarded ? (
-                      <Text style={[styles.modeTagText, { color: theme.colors.textMuted }]}>
-                        · Paused
-                      </Text>
-                    ) : null}
-                  </View>
+                  <StatusPill
+                    label={tr(`status.${tag.proximityState}`)}
+                    variant={proximityVariant(tag.proximityState)}
+                  />
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={theme.colors.textMuted} />
-              </Card>
+
+                <Text numberOfLines={1} style={[styles.meta, { color: theme.colors.textSecondary }]}>
+                  {tag.batteryPct}% · {tag.rssiDbm} dBm · {formatRelativeTime(tag.lastSeenAtMs)}
+                </Text>
+
+                <View style={styles.modeTagRow}>
+                  <Ionicons
+                    name={tag.guardMode === 'nap_away' ? 'shield-outline' : 'walk-outline'}
+                    size={12}
+                    color={theme.colors.primary}
+                  />
+                  <Text style={[styles.modeTagText, { color: theme.colors.primary }]}>
+                    {tag.guardMode === 'nap_away' ? tr('status.nap_away') : tr('status.leave_behind')}
+                  </Text>
+                  {!tag.isGuarded ? (
+                    <Text style={[styles.modeTagText, { color: theme.colors.textMuted }]}>
+                      · Paused
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+
+              <Ionicons
+                name="chevron-forward"
+                size={16}
+                color={theme.colors.textMuted}
+                style={{ marginRight: 14 }}
+              />
             </Pressable>
           ))}
         </View>
@@ -214,25 +246,17 @@ export default function MyGearTab() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    padding: SPACING.md,
-    gap: 16,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 18,
     paddingBottom: 28,
+    gap: 18,
   },
   headerRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
-  },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
-  },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 22,
+    gap: 12,
   },
   chipWrap: {
     flexDirection: 'row',
@@ -247,18 +271,25 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.medium,
     fontSize: 16,
   },
-  tagCard: {
+  horizontalCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    borderRadius: RADII.card,
+    overflow: 'hidden',
+    minHeight: 82,
   },
-  iconTile: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
+  cardMediaTile: {
+    width: 68,
+    alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
-    flexShrink: 0,
+  },
+  cardBody: {
+    flex: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    gap: 4,
+    minWidth: 0,
   },
   nameRow: {
     flexDirection: 'row',
@@ -269,7 +300,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontFamily: FONTS.bold,
-    fontSize: 15,
+    fontSize: 14.5,
     flexShrink: 1,
   },
   meta: {

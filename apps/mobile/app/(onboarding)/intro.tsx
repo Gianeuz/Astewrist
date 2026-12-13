@@ -4,9 +4,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING } from '../../src/theme/tokens';
+import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, useResponsiveLayout, webDataSet } from '../../src/theme/responsive';
-import { ActionButton, AppHeader, ScreenScrollView, useAppTheme, useT } from '../../src/components/ui';
+import { ActionButton, ScreenScrollView, useAppTheme, useT } from '../../src/components/ui';
 import { usePabantayStore } from '../../src/store/usePabantayStore';
 
 const SLIDES = [
@@ -22,7 +22,7 @@ const SLIDES = [
     kickerKey: 'onboarding.slide2.kicker',
     titleKey: 'onboarding.slide2.title',
     bodyKey: 'onboarding.slide2.body',
-    badge: 'Leave-Behind Mode · Nap / Away Anti-Theft',
+    badge: 'Leave-Behind · Nap / Away Anti-Theft',
   },
   {
     icon: 'shield-checkmark-outline' as const,
@@ -43,9 +43,13 @@ export default function OnboardingIntroScreen() {
   const completeOnboarding = usePabantayStore((s) => s.completeOnboarding);
   const locale = usePabantayStore((s) => s.locale);
   const setLocale = usePabantayStore((s) => s.setLocale);
+  const themeMode = usePabantayStore((s) => s.themeMode);
+  const setThemeMode = usePabantayStore((s) => s.setThemeMode);
 
   const slide = SLIDES[slideIdx];
   const isLast = slideIdx === SLIDES.length - 1;
+  const topInset = Platform.OS === 'web' ? 14 : Math.max(14, insets.top + 8);
+  const bottomInset = Platform.OS === 'web' ? 20 : Math.max(20, insets.bottom + 12);
 
   const handleNext = () => {
     if (isLast) {
@@ -62,26 +66,106 @@ export default function OnboardingIntroScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader hideBell />
-      <LinearGradient
-        colors={theme.colors.onboardingBgGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.gradientFill}
-      >
-        <ScreenScrollView
-          contentContainerStyle={[
-            styles.content,
-            isCompactWidth && styles.contentCompact,
+      <ScreenScrollView contentContainerStyle={styles.scrollContent}>
+        {/* Top Full-Bleed Visual Canvas (Figma Onboarding 240:6278 layout) */}
+        <LinearGradient
+          colors={
+            theme.mode === 'dark'
+              ? ['#0E1C3D', '#132752', '#17326B']
+              : ['#EAF2FF', '#F2F7FF', '#E3EEFF']
+          }
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[
+            styles.heroCanvas,
+            isCompactWidth && styles.heroCanvasCompact,
+            isShortHeight && styles.heroCanvasShort,
+            { paddingTop: topInset },
           ]}
         >
-          <View style={styles.topRow}>
+          {/* Floating Minimal Top Controls */}
+          <View {...webDataSet({ safeArea: 'header' })} style={styles.topControls}>
             <View
               style={[
-                styles.emblemCard,
+                styles.langToggle,
                 {
-                  backgroundColor: theme.mode === 'dark' ? '#0D1E26' : '#FFFFFF',
-                  borderColor: theme.colors.border,
+                  backgroundColor:
+                    theme.mode === 'dark' ? 'rgba(10, 18, 36, 0.55)' : 'rgba(255, 255, 255, 0.85)',
+                  borderColor:
+                    theme.mode === 'dark' ? 'rgba(255, 255, 255, 0.12)' : theme.colors.border,
+                },
+              ]}
+            >
+              {(['en', 'fil'] as const).map((code) => (
+                <Pressable
+                  key={code}
+                  accessibilityRole="button"
+                  onPress={() => setLocale(code)}
+                  style={[
+                    styles.langBtn,
+                    locale === code && { backgroundColor: theme.colors.primary },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.langText,
+                      { color: locale === code ? '#FFFFFF' : theme.colors.textSecondary },
+                    ]}
+                  >
+                    {code.toUpperCase()}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <View style={styles.topRightActions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  themeMode === 'dark' ? 'Switch to Light Mode' : 'Switch to Navy Dark Mode'
+                }
+                hitSlop={4}
+                onPress={() => setThemeMode(themeMode === 'dark' ? 'light' : 'dark')}
+                style={({ pressed }) => [
+                  styles.themeCircle,
+                  {
+                    backgroundColor:
+                      theme.mode === 'dark'
+                        ? 'rgba(10, 18, 36, 0.55)'
+                        : 'rgba(255, 255, 255, 0.85)',
+                  },
+                  nativePressStyle(pressed),
+                ]}
+              >
+                <Ionicons
+                  name={themeMode === 'dark' ? 'sunny-outline' : 'moon-outline'}
+                  size={17}
+                  color={themeMode === 'dark' ? theme.colors.amber : theme.colors.primary}
+                />
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={handleSkip}
+                hitSlop={6}
+                style={({ pressed }) => [styles.skipTopBtn, pressed && { opacity: 0.7 }]}
+              >
+                <Text style={[styles.skipTopText, { color: theme.colors.primary }]}>
+                  {tr('onboarding.skip')}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+
+          {/* Centered Brand + Feature Visual */}
+          <View style={styles.visualCenter}>
+            <View
+              style={[
+                styles.emblemShell,
+                {
+                  backgroundColor: theme.mode === 'dark' ? '#0B162C' : '#FFFFFF',
+                  borderColor:
+                    theme.mode === 'dark' ? 'rgba(111, 186, 255, 0.2)' : 'rgba(0, 111, 253, 0.1)',
                 },
               ]}
             >
@@ -99,161 +183,122 @@ export default function OnboardingIntroScreen() {
 
             <View
               style={[
-                styles.langToggle,
-                { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+                styles.featurePill,
+                {
+                  backgroundColor:
+                    theme.mode === 'dark' ? 'rgba(10, 18, 36, 0.65)' : 'rgba(255, 255, 255, 0.92)',
+                  borderColor:
+                    theme.mode === 'dark' ? 'rgba(111, 186, 255, 0.2)' : theme.colors.border,
+                },
               ]}
             >
-              {(['en', 'fil'] as const).map((code) => (
-                <Pressable
-                  key={code}
-                  accessibilityRole="button"
-                  hitSlop={6}
-                  onPress={() => setLocale(code)}
-                  style={({ pressed }) => [
-                    styles.langBtn,
-                    locale === code && { backgroundColor: theme.colors.primary },
-                    pressed && locale !== code && { backgroundColor: theme.colors.surfaceMuted },
-                    nativePressStyle(pressed),
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.langText,
-                      { color: locale === code ? '#FFFFFF' : theme.colors.textSecondary },
-                    ]}
-                  >
-                    {code.toUpperCase()}
-                  </Text>
-                </Pressable>
-              ))}
+              <View style={[styles.featureIconDot, { backgroundColor: theme.colors.primary }]}>
+                <Ionicons name={slide.icon} size={14} color="#FFFFFF" />
+              </View>
+              <Text style={[styles.featurePillText, { color: theme.colors.text }]}>
+                {slide.badge}
+              </Text>
             </View>
           </View>
+        </LinearGradient>
 
-          <Text style={[styles.filipinoQuote, { color: theme.colors.primary }]}>
-            {tr('brand.filipinoLine')}
-          </Text>
-
-          {/* Hero Visual Card (Pagising signature teal-to-amber gradient card with decorative ring) */}
-          <LinearGradient
-            colors={theme.colors.heroGradient}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.heroCard, isShortHeight && styles.heroCardShort]}
-          >
-            <View style={styles.heroRing} />
-            <View style={styles.heroIconWrap}>
-              <Ionicons name={slide.icon} size={38} color="#FFFFFF" />
-            </View>
-            <View style={styles.heroChip}>
-              <Text style={styles.heroChipText}>{slide.badge}</Text>
-            </View>
-          </LinearGradient>
-
+        {/* Bottom Clean Copy + Pagination Dots + CTA */}
+        <View
+          style={[
+            styles.lowerPanel,
+            isCompactWidth && styles.lowerPanelCompact,
+            { paddingBottom: bottomInset },
+          ]}
+        >
           <View style={styles.copyBlock}>
-            <Text style={[styles.kicker, { color: theme.colors.primary }]}>
-              {tr(slide.kickerKey)}
+            {/* Figma Left-Aligned Pagination Dots */}
+            <View style={styles.dotsRow}>
+              {SLIDES.map((_, idx) => {
+                const active = idx === slideIdx;
+                return (
+                  <Pressable
+                    key={idx}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Slide ${idx + 1}`}
+                    hitSlop={10}
+                    onPress={() => setSlideIdx(idx)}
+                    style={styles.dotHitbox}
+                  >
+                    <View
+                      style={[
+                        styles.dot,
+                        {
+                          width: active ? 22 : 8,
+                          backgroundColor: active
+                            ? theme.colors.primary
+                            : theme.mode === 'dark'
+                              ? 'rgba(168, 185, 220, 0.25)'
+                              : 'rgba(31, 32, 36, 0.14)',
+                        },
+                      ]}
+                    />
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <Text style={[styles.brandQuote, { color: theme.colors.primary }]}>
+              {tr('brand.filipinoLine')}
             </Text>
-            <Text style={[styles.title, { color: theme.colors.text }]}>
+
+            <Text style={[TYPE.h1, { color: theme.colors.text }]}>
               {tr(slide.titleKey)}
             </Text>
-            <Text style={[styles.body, { color: theme.colors.textSecondary }]}>
+
+            <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
               {tr(slide.bodyKey)}
             </Text>
           </View>
 
-          {/* Pill progress indicators */}
-          <View style={styles.dotsRow}>
-            {SLIDES.map((_, idx) => {
-              const active = idx === slideIdx;
-              return (
-                <Pressable
-                  key={idx}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Slide ${idx + 1}`}
-                  hitSlop={10}
-                  onPress={() => setSlideIdx(idx)}
-                  style={styles.dotHitbox}
-                >
-                  <View
-                    style={[
-                      styles.dot,
-                      {
-                        width: active ? 24 : 8,
-                        backgroundColor: active ? theme.colors.amber : theme.colors.secondary,
-                        opacity: active ? 1 : 0.45,
-                      },
-                    ]}
-                  />
-                </Pressable>
-              );
-            })}
+          <View {...webDataSet({ safeArea: 'footer' })} style={styles.footerActions}>
+            <ActionButton
+              label={isLast ? tr('onboarding.getStarted') : tr('onboarding.continue')}
+              icon="arrow-forward"
+              onPress={handleNext}
+            />
           </View>
-        </ScreenScrollView>
-
-        <View
-          {...webDataSet({ safeArea: 'footer' })}
-          style={[
-            styles.footer,
-            isCompactWidth && styles.footerCompact,
-            Platform.OS !== 'web' && {
-              paddingBottom: Math.max(SPACING.lg, insets.bottom + 12),
-            },
-          ]}
-        >
-          <Pressable
-            accessibilityRole="button"
-            onPress={handleSkip}
-            style={({ pressed }) => [
-              styles.skipBtn,
-              { opacity: pressed ? 0.7 : 1 },
-              nativePressStyle(pressed),
-            ]}
-          >
-            <Text style={[styles.skipText, { color: theme.colors.primary }]}>
-              {tr('onboarding.skip')}
-            </Text>
-          </Pressable>
-          <ActionButton
-            label={isLast ? tr('onboarding.getStarted') : tr('onboarding.continue')}
-            icon="arrow-forward"
-            onPress={handleNext}
-            style={{ flex: 1 }}
-          />
         </View>
-      </LinearGradient>
+      </ScreenScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  gradientFill: { flex: 1 },
-  content: {
-    padding: SPACING.lg,
-    gap: 16,
+  scrollContent: {
     flexGrow: 1,
+    justifyContent: 'space-between',
   },
-  contentCompact: {
-    padding: SPACING.md,
+  heroCanvas: {
+    minHeight: 330,
+    flex: 1,
+    paddingHorizontal: SPACING.lg,
+    paddingBottom: 28,
+    justifyContent: 'space-between',
+    gap: 24,
   },
-  topRow: {
+  heroCanvasCompact: {
+    paddingHorizontal: SPACING.md,
+  },
+  heroCanvasShort: {
+    minHeight: 230,
+    paddingBottom: 18,
+    gap: 14,
+  },
+  topControls: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  emblemCard: {
-    width: 72,
-    height: 72,
-    borderRadius: 18,
-    borderWidth: 1,
-    padding: 4,
+  topRightActions: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  emblemLogo: {
-    width: 62,
-    height: 62,
+    gap: 10,
   },
   langToggle: {
     flexDirection: 'row',
@@ -262,123 +307,109 @@ const styles = StyleSheet.create({
     padding: 3,
   },
   langBtn: {
-    minWidth: 42,
-    minHeight: 36,
+    minWidth: 36,
+    minHeight: 30,
     borderRadius: RADII.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 9,
   },
   langText: {
     fontFamily: FONTS.bold,
     fontSize: 11,
   },
-  filipinoQuote: {
-    fontFamily: FONTS.bold,
-    fontSize: 14,
-    fontStyle: 'italic',
-  },
-  heroCard: {
-    minHeight: 188,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    position: 'relative',
-    padding: 20,
-    gap: 14,
-  },
-  heroCardShort: {
-    minHeight: 146,
-    padding: 16,
-    gap: 10,
-  },
-  heroRing: {
-    position: 'absolute',
-    top: -42,
-    right: -36,
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    borderWidth: 14,
-    borderColor: 'rgba(254, 238, 149, 0.35)',
-  },
-  heroIconWrap: {
-    width: 68,
-    height: 68,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.18)',
+  themeCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroChip: {
-    backgroundColor: 'rgba(8, 20, 27, 0.34)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: RADII.pill,
+  skipTopBtn: {
+    minHeight: 36,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  heroChipText: {
-    color: '#FFFFFF',
+  skipTopText: {
     fontFamily: FONTS.semibold,
-    fontSize: 11,
-    textAlign: 'center',
+    fontSize: 13,
+  },
+  visualCenter: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 18,
+    paddingVertical: 12,
+  },
+  emblemShell: {
+    width: 148,
+    height: 148,
+    borderRadius: 34,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+  },
+  emblemLogo: {
+    width: 116,
+    height: 116,
+  },
+  featurePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+  },
+  featureIconDot: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  featurePillText: {
+    fontFamily: FONTS.semibold,
+    fontSize: 11.5,
+  },
+  lowerPanel: {
+    paddingHorizontal: SPACING.lg,
+    paddingTop: 28,
+    gap: 28,
+  },
+  lowerPanelCompact: {
+    paddingHorizontal: SPACING.md,
+    paddingTop: 22,
+    gap: 20,
   },
   copyBlock: {
-    gap: 8,
-    marginTop: 4,
-  },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
-  },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 22,
-    lineHeight: 28,
-  },
-  body: {
-    fontFamily: FONTS.regular,
-    fontSize: 14,
-    lineHeight: 21,
+    gap: 12,
   },
   dotsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    marginTop: 4,
+    gap: 2,
+    marginBottom: 4,
   },
   dotHitbox: {
     minHeight: MIN_TOUCH_TARGET,
-    minWidth: 32,
+    minWidth: 26,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: 3,
   },
   dot: {
     height: 8,
     borderRadius: 4,
   },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: SPACING.lg,
-    paddingBottom: SPACING.lg,
-    paddingTop: 8,
-    gap: 12,
+  brandQuote: {
+    fontFamily: FONTS.semibold,
+    fontSize: 13,
   },
-  footerCompact: {
-    paddingHorizontal: SPACING.md,
-  },
-  skipBtn: {
-    minHeight: 48,
-    minWidth: 72,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  skipText: {
-    fontFamily: FONTS.bold,
-    fontSize: 14,
+  footerActions: {
+    gap: 10,
   },
 });

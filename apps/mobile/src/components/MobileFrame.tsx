@@ -11,9 +11,9 @@ import { useAppTheme } from './ui';
 export { isDesktopChassisViewport, useResponsiveLayout };
 
 /**
- * On wide, tall desktop browsers (>=768x640), frames Pabantay cleanly in a mobile prototype chassis
- * inspired by the Pagising showcase deck. On phones (portrait or landscape) & smaller viewports,
- * fills 100% edge-to-edge so AppHeader/Tabs own top & bottom safe areas cleanly.
+ * On wide, tall desktop browsers (>=768x640), frames Pabantay cleanly in a mobile prototype chassis.
+ * On phones (portrait or landscape) & smaller viewports, fills 100% edge-to-edge so AppHeader/Tabs
+ * own top & bottom safe areas cleanly.
  */
 export function MobileFrame({ children }: { children: React.ReactNode }) {
   const theme = useAppTheme();
@@ -49,7 +49,8 @@ export function MobileFrame({ children }: { children: React.ReactNode }) {
           styles.phoneChassis,
           {
             backgroundColor: theme.colors.canvas,
-            borderColor: theme.colors.borderStrong,
+            borderColor: theme.colors.border,
+            shadowColor: theme.mode === 'dark' ? '#000000' : '#0A1A3A',
             height: Math.min(860, Math.max(480, viewportHeight - 32)),
           },
         ]}
@@ -73,16 +74,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   phoneChassis: {
-    width: 412,
+    width: 404,
     maxWidth: '100%',
     maxHeight: '100%',
-    borderRadius: 32,
+    borderRadius: 34,
     borderWidth: 1,
     overflow: 'hidden',
-    shadowColor: '#092230',
-    shadowOffset: { width: 0, height: 18 },
-    shadowOpacity: 0.22,
-    shadowRadius: 38,
+    shadowOffset: { width: 0, height: 20 },
+    shadowOpacity: 0.16,
+    shadowRadius: 44,
     elevation: 14,
   },
 });

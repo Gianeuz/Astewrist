@@ -11,7 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING } from '../theme/tokens';
+import { FONTS, RADII, SPACING, TYPE } from '../theme/tokens';
 import { nativePressStyle, webDataSet } from '../theme/responsive';
 import { selectTopAlert, usePabantayStore } from '../store/usePabantayStore';
 import { ActionButton, StatusPill, useAppTheme } from './ui';
@@ -64,8 +64,8 @@ export function DemoControlDeck() {
           style={[
             styles.sheet,
             {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.borderStrong,
+              backgroundColor: theme.colors.canvas,
+              borderColor: theme.colors.border,
               paddingBottom:
                 Platform.OS === 'web' ? SPACING.lg : Math.max(SPACING.lg, insets.bottom + 12),
             },
@@ -73,27 +73,28 @@ export function DemoControlDeck() {
         >
           <View style={[styles.grabHandle, { backgroundColor: theme.colors.borderStrong }]} />
           <View style={styles.sheetHeader}>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[styles.kicker, { color: theme.colors.amber }]}>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text style={[TYPE.caption, { color: theme.colors.amber }]}>
                 PITCH & CAPSTONE SIMULATOR
               </Text>
-              <Text style={[styles.title, { color: theme.colors.text }]}>
+              <Text style={[TYPE.h2, { color: theme.colors.text }]}>
                 Hardware & CLI Demo Deck
               </Text>
             </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close Demo Deck"
+              hitSlop={4}
               onPress={() => setOpen(false)}
               style={({ pressed }) => [
                 styles.closeBtn,
                 {
-                  backgroundColor: pressed ? theme.colors.border : theme.colors.surfaceMuted,
+                  backgroundColor: pressed ? theme.colors.surfaceMuted : theme.colors.surface,
                 },
                 nativePressStyle(pressed),
               ]}
             >
-              <Ionicons name="close" size={20} color={theme.colors.text} />
+              <Ionicons name="close" size={19} color={theme.colors.text} />
             </Pressable>
           </View>
 
@@ -103,9 +104,18 @@ export function DemoControlDeck() {
             showsVerticalScrollIndicator={false}
           >
             {/* Section 1: Wristband */}
-            <View style={[styles.section, { borderColor: theme.colors.border }]}>
+            <View
+              style={[
+                styles.section,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
+                  borderWidth: theme.mode === 'dark' ? 1 : 0,
+                },
+              ]}
+            >
               <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+                <Text style={[TYPE.h4, { color: theme.colors.text, flexShrink: 1 }]}>
                   1. Pabantay Band (BLE Wearable)
                 </Text>
                 <StatusPill
@@ -115,7 +125,7 @@ export function DemoControlDeck() {
               </View>
               <View style={styles.rowWrap}>
                 <ActionButton
-                  label="Simulate Wristband Tap"
+                  label="Simulate Tap"
                   icon="hand-left-outline"
                   variant="amber"
                   compact
@@ -123,7 +133,7 @@ export function DemoControlDeck() {
                   onPress={() => runAndOpen(simulateWristbandTap)}
                 />
                 <ActionButton
-                  label={band.connectionState === 'connected' ? 'Drop Band Link' : 'Reconnect Band'}
+                  label={band.connectionState === 'connected' ? 'Drop Link' : 'Reconnect'}
                   icon="bluetooth-outline"
                   variant="secondary"
                   compact
@@ -150,16 +160,25 @@ export function DemoControlDeck() {
             </View>
 
             {/* Section 2: Smart Sessions & Escalation */}
-            <View style={[styles.section, { borderColor: theme.colors.border }]}>
-              <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+            <View
+              style={[
+                styles.section,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
+                  borderWidth: theme.mode === 'dark' ? 1 : 0,
+                },
+              ]}
+            >
+              <Text style={[TYPE.h4, { color: theme.colors.text }]}>
                 2. Smart Session & Escalating Alerts
               </Text>
               <View style={styles.rowWrap}>
                 <ActionButton
                   label={
                     topAlert?.patternId === 'TIMER_JOB_WAKEUP'
-                      ? `Escalate -> Stage ${Math.min(3, topAlert.stage + 1)}`
-                      : 'Trigger Wake-Up Stage 1'
+                      ? `Escalate → Stage ${Math.min(3, topAlert.stage + 1)}`
+                      : 'Wake-Up Stage 1'
                   }
                   icon="pulse-outline"
                   variant="primary"
@@ -179,8 +198,17 @@ export function DemoControlDeck() {
             </View>
 
             {/* Section 3: Build / ML Watch CLI Events */}
-            <View style={[styles.section, { borderColor: theme.colors.border }]}>
-              <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+            <View
+              style={[
+                styles.section,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
+                  borderWidth: theme.mode === 'dark' ? 1 : 0,
+                },
+              ]}
+            >
+              <Text style={[TYPE.h4, { color: theme.colors.text }]}>
                 3. Build / ML Watch (`pabantay run`)
               </Text>
               <View style={styles.rowWrap}>
@@ -230,8 +258,17 @@ export function DemoControlDeck() {
             </View>
 
             {/* Section 4: Setup & Essentials Guard */}
-            <View style={[styles.section, { borderColor: theme.colors.border }]}>
-              <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+            <View
+              style={[
+                styles.section,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
+                  borderWidth: theme.mode === 'dark' ? 1 : 0,
+                },
+              ]}
+            >
+              <Text style={[TYPE.h4, { color: theme.colors.text }]}>
                 4. Setup & Essentials Guard (BLE Tags)
               </Text>
               {laptopTag ? (
@@ -280,48 +317,38 @@ export function DemoControlDeck() {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(6, 18, 26, 0.62)',
+    backgroundColor: 'rgba(5, 10, 24, 0.68)',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
   sheet: {
     width: '100%',
-    maxWidth: 460,
+    maxWidth: 440,
     maxHeight: '88%',
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     borderWidth: 1,
     paddingTop: 10,
     paddingHorizontal: SPACING.md,
     paddingBottom: SPACING.lg,
   },
   grabHandle: {
-    width: 38,
+    width: 36,
     height: 4,
     borderRadius: 2,
     alignSelf: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   sheetHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 14,
     gap: 12,
   },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.8,
-  },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 20,
-    marginTop: 2,
-  },
   closeBtn: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -330,7 +357,6 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   section: {
-    borderWidth: 1,
     borderRadius: RADII.card,
     padding: 14,
     gap: 10,
@@ -342,11 +368,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  sectionTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 14,
-    flexShrink: 1,
-  },
   rowWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -355,6 +376,6 @@ const styles = StyleSheet.create({
   flexBtn: {
     flexGrow: 1,
     flexBasis: '46%',
-    minWidth: 144,
+    minWidth: 140,
   },
 });

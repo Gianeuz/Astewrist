@@ -11,15 +11,16 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { GuardMode, SessionMode } from '@pabantay/core';
-import { FONTS, RADII, SPACING } from '../../src/theme/tokens';
+import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
-  ChipButton,
   HapticPulseBanner,
+  OptionCard,
   ScreenScrollView,
+  SegmentedControl,
   useAppTheme,
   useT,
 } from '../../src/components/ui';
@@ -33,7 +34,7 @@ const MODES: SessionMode[] = [
   'build_ml_watch',
 ];
 
-const DURATIONS = [25, 50, 90, 120];
+const DURATIONS = ['25', '50', '90', '120'] as const;
 
 const DEFAULT_TITLES: Record<SessionMode, string> = {
   deep_work: 'Algorithms Problem Set',
@@ -104,41 +105,43 @@ export default function StartSessionTab() {
 
       <ScreenScrollView contentContainerStyle={styles.content}>
         <View style={{ gap: 4 }}>
-          <Text style={[styles.kicker, { color: theme.colors.primary }]}>START SESSION</Text>
-          <Text style={[styles.title, { color: theme.colors.text }]}>
-            What are you working on?
+          <Text style={[TYPE.h1, { color: theme.colors.text }]}>Start a session</Text>
+          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+            Choose a mode and Pabantay adapts escalating wrist haptics automatically.
           </Text>
         </View>
 
-        <TextInput
-          value={title}
-          onChangeText={setTitle}
-          placeholder="Session or project name"
-          placeholderTextColor={theme.colors.textMuted}
-          returnKeyType="done"
-          style={[
-            styles.searchInput,
-            {
-              color: theme.colors.text,
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.borderStrong,
-            },
-          ]}
-        />
+        {/* Session Title Input */}
+        <View style={{ gap: 6 }}>
+          <Text style={[TYPE.h5, { color: theme.colors.text }]}>Session name</Text>
+          <TextInput
+            value={title}
+            onChangeText={setTitle}
+            placeholder="Session or project name"
+            placeholderTextColor={theme.colors.textMuted}
+            returnKeyType="done"
+            style={[
+              styles.input,
+              {
+                color: theme.colors.text,
+                backgroundColor:
+                  theme.mode === 'dark' ? theme.colors.surface : theme.colors.canvas,
+                borderColor: theme.colors.borderStrong,
+              },
+            ]}
+          />
+        </View>
 
-        {/* Mode Cards */}
-        <View style={{ gap: 8 }}>
-          <Text style={[styles.sectionLabel, { color: theme.colors.text }]}>Session mode</Text>
-          <Text style={[styles.helper, { color: theme.colors.textSecondary }]}>
-            Escalating wristband patterns adapt automatically to your study or coding context.
-          </Text>
+        {/* 2x2 Figma-style Selectable Mode Cards */}
+        <View style={{ gap: 10 }}>
+          <Text style={[TYPE.h4, { color: theme.colors.text }]}>Session mode</Text>
           <View style={styles.modeGrid}>
             {MODES.map((m) => {
               const active = mode === m;
               return (
                 <Pressable
                   key={m}
-                  accessibilityRole="button"
+                  accessibilityRole="radio"
                   accessibilityState={{ selected: active }}
                   onPress={() => handleModeChange(m)}
                   style={({ pressed }) => [
@@ -146,34 +149,52 @@ export default function StartSessionTab() {
                     isUltraNarrow && styles.modeCardFull,
                     {
                       backgroundColor: active
-                        ? pressed
-                          ? theme.colors.primaryPressed
-                          : theme.colors.primary
-                        : pressed
-                          ? theme.colors.surfaceMuted
-                          : theme.colors.surface,
-                      borderColor: active ? theme.colors.primary : theme.colors.border,
+                        ? theme.colors.primarySoft
+                        : theme.mode === 'dark'
+                          ? theme.colors.surface
+                          : theme.colors.canvas,
+                      borderColor: active ? theme.colors.primary : theme.colors.borderStrong,
+                      borderWidth: active ? 1.5 : 1,
                     },
                     nativePressStyle(pressed),
                   ]}
                 >
-                  <Ionicons
-                    name={getModeIconName(m)}
-                    size={20}
-                    color={active ? '#FFFFFF' : theme.colors.primary}
-                  />
-                  <Text
-                    style={[
-                      styles.modeTitle,
-                      { color: active ? '#FFFFFF' : theme.colors.text },
-                    ]}
-                  >
+                  <View style={styles.modeCardTop}>
+                    <View
+                      style={[
+                        styles.modeIconWrap,
+                        {
+                          backgroundColor: active
+                            ? theme.colors.primary
+                            : theme.colors.surfaceMuted,
+                        },
+                      ]}
+                    >
+                      <Ionicons
+                        name={getModeIconName(m)}
+                        size={17}
+                        color={active ? '#FFFFFF' : theme.colors.primary}
+                      />
+                    </View>
+                    <View
+                      style={[
+                        styles.radioDot,
+                        {
+                          borderColor: active ? theme.colors.primary : theme.colors.borderStrong,
+                          backgroundColor: active ? theme.colors.primary : 'transparent',
+                        },
+                      ]}
+                    >
+                      {active ? <View style={styles.radioInner} /> : null}
+                    </View>
+                  </View>
+                  <Text style={[styles.modeTitle, { color: theme.colors.text }]}>
                     {tr(`mode.${m}`)}
                   </Text>
                   <Text
                     style={[
                       styles.modeDesc,
-                      { color: active ? 'rgba(255,255,255,0.85)' : theme.colors.textSecondary },
+                      { color: active ? theme.colors.primary : theme.colors.textSecondary },
                     ]}
                   >
                     {tr(`mode.${m}.desc`)}
@@ -184,16 +205,19 @@ export default function StartSessionTab() {
           </View>
         </View>
 
-        {/* Build / ML Watch CLI command field */}
+        {/* CLI / Webhook Command Box */}
         {mode === 'build_ml_watch' ? (
           <Card style={{ gap: 8 }}>
-            <Text style={[styles.sectionLabel, { color: theme.colors.text }]}>
+            <Text style={[TYPE.h4, { color: theme.colors.text }]}>
               CLI / Webhook command to watch
             </Text>
             <View
               style={[
                 styles.codeBox,
-                { backgroundColor: theme.colors.surfaceMuted, borderColor: theme.colors.border },
+                {
+                  backgroundColor: theme.mode === 'dark' ? '#080F1E' : '#0F1A33',
+                  borderColor: theme.colors.border,
+                },
               ]}
             >
               <Text style={[styles.codePrefix, { color: theme.colors.amber }]}>
@@ -206,90 +230,79 @@ export default function StartSessionTab() {
                 autoCorrect={false}
                 returnKeyType="done"
                 placeholder="python train.py --epochs 50"
-                placeholderTextColor={theme.colors.textMuted}
-                style={[styles.codeInput, { color: theme.colors.text }]}
+                placeholderTextColor="#6F85B0"
+                style={styles.codeInput}
               />
             </View>
-            <Text style={[styles.helper, { color: theme.colors.textMuted }]}>
+            <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
               Alerts on finishing, exit 0, CUDA OOM crash (triple pulse), or lost SSH heartbeat.
             </Text>
           </Card>
         ) : null}
 
-        {/* Duration & Escalation Timing */}
-        <Card style={{ gap: 14 }}>
+        {/* Timing Configuration */}
+        <Card style={{ gap: 16 }}>
           <View style={{ gap: 8 }}>
-            <Text style={[styles.sectionLabel, { color: theme.colors.text }]}>
-              Target duration
-            </Text>
-            <View style={styles.chipRow}>
-              {DURATIONS.map((mins) => (
-                <ChipButton
-                  key={mins}
-                  label={`${mins} min`}
-                  active={durationMinutes === mins}
-                  onPress={() => setDurationMinutes(mins)}
-                />
-              ))}
-            </View>
+            <Text style={[TYPE.h4, { color: theme.colors.text }]}>Target duration</Text>
+            <SegmentedControl
+              value={String(durationMinutes) as (typeof DURATIONS)[number]}
+              onChange={(val) => setDurationMinutes(Number(val))}
+              options={DURATIONS.map((mins) => ({ value: mins, label: `${mins}m` }))}
+            />
           </View>
 
           <View style={{ gap: 8 }}>
-            <Text style={[styles.sectionLabel, { color: theme.colors.text }]}>
-              Escalating wake-up / checkpoint lead
+            <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+              Escalating wake-up lead
             </Text>
-            <View style={styles.chipRow}>
-              <ChipButton
-                label="10m · 5m · 1m"
-                active={leadPreset === 'standard'}
-                onPress={() => setLeadPreset('standard')}
-              />
-              <ChipButton
-                label="5m · 2m · 1m"
-                active={leadPreset === 'tight'}
-                onPress={() => setLeadPreset('tight')}
-              />
-            </View>
-          </View>
-
-          <View style={{ gap: 8 }}>
-            <Text style={[styles.sectionLabel, { color: theme.colors.text }]}>
-              Laptop & Bag Guard Mode during session
-            </Text>
-            <View style={styles.chipRow}>
-              <ChipButton
-                label="Leave-Behind"
-                icon="walk-outline"
-                active={guardMode === 'leave_behind'}
-                onPress={() => setGuardMode('leave_behind')}
-              />
-              <ChipButton
-                label="Nap / Away (Anti-Theft)"
-                icon="shield-outline"
-                active={guardMode === 'nap_away'}
-                onPress={() => setGuardMode('nap_away')}
-              />
-            </View>
+            <SegmentedControl
+              value={leadPreset}
+              onChange={setLeadPreset}
+              options={[
+                { value: 'standard', label: '10m · 5m · 1m' },
+                { value: 'tight', label: '5m · 2m · 1m' },
+              ]}
+            />
           </View>
         </Card>
 
-        {/* Warm Summary Card (Pagising Route Summary style) */}
-        <Card tone="warm" style={styles.summaryRow}>
-          <View style={{ flex: 1, gap: 3 }}>
-            <Text style={[styles.sectionLabel, { color: theme.colors.text }]}>Session summary</Text>
-            <Text style={[styles.helper, { color: theme.colors.textSecondary }]}>
+        {/* Setup Guard Mode Radio Cards (Figma Subscription Plans style) */}
+        <View style={{ gap: 10 }}>
+          <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+            Gear guard during session
+          </Text>
+          <OptionCard
+            title="Leave-Behind Mode"
+            subtitle="Alerts if you walk away from your desk leaving gear behind"
+            icon="walk-outline"
+            selected={guardMode === 'leave_behind'}
+            onPress={() => setGuardMode('leave_behind')}
+          />
+          <OptionCard
+            title="Nap / Away Mode"
+            subtitle="Instant anti-theft buzz if your laptop or bag moves"
+            icon="shield-outline"
+            selected={guardMode === 'nap_away'}
+            onPress={() => setGuardMode('nap_away')}
+          />
+        </View>
+
+        {/* Clean Summary + Primary CTA */}
+        <View style={{ gap: 10 }}>
+          <Card tone="tinted" style={styles.summaryRow}>
+            <Ionicons name="options-outline" size={18} color={theme.colors.primary} />
+            <Text style={[styles.summaryText, { color: theme.colors.text }]}>
               {title || DEFAULT_TITLES[mode]} · {durationMinutes} min ·{' '}
               {guardMode === 'nap_away' ? 'Nap/Away Guard' : 'Leave-Behind Guard'}
             </Text>
-          </View>
-          <Ionicons name="options-outline" size={22} color={theme.colors.amber} />
-        </Card>
+          </Card>
 
-        <ActionButton
-          label={tr('action.startSession')}
-          icon="play"
-          onPress={handleStart}
-        />
+          <ActionButton
+            label={tr('action.startSession')}
+            icon="play"
+            onPress={handleStart}
+          />
+        </View>
       </ScreenScrollView>
     </KeyboardAvoidingView>
   );
@@ -298,35 +311,18 @@ export default function StartSessionTab() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    padding: SPACING.md,
-    gap: 16,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 18,
     paddingBottom: 32,
+    gap: 20,
   },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
-  },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 22,
-  },
-  searchInput: {
-    minHeight: 50,
+  input: {
+    minHeight: 48,
     borderRadius: RADII.button,
     borderWidth: 1,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     fontFamily: FONTS.medium,
     fontSize: 16,
-  },
-  sectionLabel: {
-    fontFamily: FONTS.bold,
-    fontSize: 14,
-  },
-  helper: {
-    fontFamily: FONTS.regular,
-    fontSize: 12,
-    lineHeight: 17,
   },
   modeGrid: {
     flexDirection: 'row',
@@ -337,26 +333,51 @@ const styles = StyleSheet.create({
     flexBasis: '47%',
     minWidth: 138,
     flexGrow: 1,
-    borderRadius: 18,
-    borderWidth: 1,
+    borderRadius: RADII.card,
     padding: 14,
-    gap: 6,
+    gap: 8,
   },
   modeCardFull: {
     flexBasis: '100%',
     minWidth: 0,
   },
+  modeCardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  modeIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioDot: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioInner: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#FFFFFF',
+  },
   modeTitle: {
     fontFamily: FONTS.bold,
-    fontSize: 14,
+    fontSize: 13.5,
   },
   modeDesc: {
     fontFamily: FONTS.regular,
-    fontSize: 11,
+    fontSize: 11.5,
     lineHeight: 16,
   },
   codeBox: {
-    borderRadius: 12,
+    borderRadius: RADII.button,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -368,19 +389,23 @@ const styles = StyleSheet.create({
   },
   codeInput: {
     width: '100%',
+    color: '#F4F7FF',
     fontFamily: FONTS.mono,
     fontSize: 16,
     minHeight: 40,
     paddingVertical: 4,
   },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
   summaryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
+  summaryText: {
+    flex: 1,
+    fontFamily: FONTS.medium,
+    fontSize: 12.5,
+    lineHeight: 17,
   },
 });

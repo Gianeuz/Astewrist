@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,7 +14,7 @@ export default function TabsLayout() {
   const { isCompactWidth, isUltraNarrow } = useResponsiveLayout();
 
   const nativeBottomInset = Platform.OS === 'web' ? 8 : Math.max(8, insets.bottom);
-  const tabBarHeight = Platform.OS === 'web' ? 64 : 56 + nativeBottomInset;
+  const tabBarHeight = Platform.OS === 'web' ? 66 : 58 + nativeBottomInset;
 
   return (
     <Tabs
@@ -26,10 +26,11 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: theme.colors.tabBarBg,
           borderTopColor: theme.colors.tabBarBorder,
-          borderTopWidth: 1,
+          borderTopWidth: Math.max(StyleSheet.hairlineWidth, 1),
           height: tabBarHeight,
           paddingBottom: nativeBottomInset,
-          paddingTop: 6,
+          paddingTop: 8,
+          elevation: 0,
         },
         tabBarItemStyle: {
           paddingHorizontal: 2,
@@ -37,8 +38,9 @@ export default function TabsLayout() {
         },
         tabBarLabelStyle: {
           fontFamily: FONTS.semibold,
-          fontSize: isUltraNarrow ? 9 : isCompactWidth ? 9.5 : 10.5,
+          fontSize: isUltraNarrow ? 9 : isCompactWidth ? 9.5 : 10,
           lineHeight: 13,
+          marginTop: 2,
         },
       }}
     >
@@ -49,7 +51,7 @@ export default function TabsLayout() {
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'home' : 'home-outline'}
-              size={21}
+              size={20}
               color={focused ? theme.colors.primary : theme.colors.textMuted}
             />
           ),
@@ -62,7 +64,7 @@ export default function TabsLayout() {
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'play-circle' : 'play-circle-outline'}
-              size={22}
+              size={21}
               color={focused ? theme.colors.primary : theme.colors.textMuted}
             />
           ),
@@ -75,7 +77,7 @@ export default function TabsLayout() {
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'pricetag' : 'pricetag-outline'}
-              size={20}
+              size={19}
               color={focused ? theme.colors.primary : theme.colors.textMuted}
             />
           ),
@@ -88,7 +90,7 @@ export default function TabsLayout() {
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'list' : 'list-outline'}
-              size={21}
+              size={20}
               color={focused ? theme.colors.primary : theme.colors.textMuted}
             />
           ),
@@ -101,7 +103,7 @@ export default function TabsLayout() {
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'settings' : 'settings-outline'}
-              size={21}
+              size={20}
               color={focused ? theme.colors.primary : theme.colors.textMuted}
             />
           ),

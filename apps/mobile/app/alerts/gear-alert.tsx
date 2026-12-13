@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { FONTS, SPACING } from '../../src/theme/tokens';
+import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import {
   ActionButton,
   AppHeader,
@@ -46,47 +46,60 @@ export default function GearAlertScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader showBack />
+      <AppHeader title="Setup Guard Alert" showBack />
       <HapticPulseBanner />
 
       <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
-        <Text style={[styles.kicker, { color: theme.colors.primary }]}>
-          SETUP GUARD ALERT · LIVE SAMPLE
-        </Text>
-
         <Card
           tone="danger"
           style={[
             styles.alertCard,
-            { borderLeftWidth: 5, borderLeftColor: theme.colors.danger },
+            { borderLeftWidth: 4, borderLeftColor: theme.colors.danger },
           ]}
         >
           <View style={styles.rowBetween}>
-            <Ionicons name="shield-half-outline" size={30} color={theme.colors.danger} />
+            <View
+              style={[
+                styles.alertIconBadge,
+                { backgroundColor: `${theme.colors.danger}22` },
+              ]}
+            >
+              <Ionicons name="shield-half-outline" size={24} color={theme.colors.danger} />
+            </View>
             <StatusPill
               label={
                 alertedTag?.guardMode === 'nap_away'
-                  ? 'Warning: Nap / Away motion'
-                  : 'Warning: item too far'
+                  ? 'Nap / Away motion'
+                  : 'Item too far'
               }
               variant="danger"
             />
           </View>
 
-          <Text style={[styles.title, { color: theme.colors.text }]}>
+          <Text style={[TYPE.h2, { color: theme.colors.text }]}>
             {topAlert?.sourceType === 'gear'
               ? topAlert.title
               : `Your ${alertedTag?.name ?? 'Laptop'} is getting far away!`}
           </Text>
 
-          <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
+          <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
             Last known location: {alertedTag?.lastSeenLocation ?? 'CS Lab Room 304 · Desk 12'}
-            {'\n'}Estimated distance: beyond your selected safe range ({alertedTag?.rssiDbm ?? -88} dBm).
+            {'\n'}Estimated distance: beyond your safe range ({alertedTag?.rssiDbm ?? -88} dBm).
           </Text>
 
-          <Text style={[styles.buzzPattern, { color: theme.colors.amber }]}>
-            ≈≈≈≈≈ Rapid, continuous buzzing
-          </Text>
+          <View
+            style={[
+              styles.glyphPill,
+              {
+                backgroundColor:
+                  theme.mode === 'dark' ? 'rgba(10, 18, 36, 0.5)' : 'rgba(255, 255, 255, 0.72)',
+              },
+            ]}
+          >
+            <Text style={[styles.buzzPattern, { color: theme.colors.amber }]}>
+              ≈≈≈≈≈ Rapid, continuous buzzing
+            </Text>
+          </View>
 
           <View style={styles.rowWrap}>
             <ActionButton
@@ -127,17 +140,20 @@ export default function GearAlertScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    padding: SPACING.md,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 18,
+    paddingBottom: 32,
     gap: 16,
-    paddingBottom: 28,
-  },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
   },
   alertCard: {
-    gap: 12,
+    gap: 14,
+  },
+  alertIconBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rowBetween: {
     flexDirection: 'row',
@@ -145,19 +161,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 20,
-    lineHeight: 26,
-  },
-  sub: {
-    fontFamily: FONTS.regular,
-    fontSize: 13,
-    lineHeight: 19,
+  glyphPill: {
+    borderRadius: RADII.button,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
   buzzPattern: {
-    fontFamily: FONTS.bold,
-    fontSize: 13,
+    fontFamily: FONTS.mono,
+    fontSize: 12,
   },
   rowWrap: {
     flexDirection: 'row',

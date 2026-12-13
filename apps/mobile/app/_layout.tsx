@@ -5,12 +5,12 @@ import { StatusBar } from 'expo-status-bar';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   useFonts,
-  WorkSans_400Regular,
-  WorkSans_500Medium,
-  WorkSans_600SemiBold,
-  WorkSans_700Bold,
-  WorkSans_800ExtraBold,
-} from '@expo-google-fonts/work-sans';
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+} from '@expo-google-fonts/inter';
 import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono';
 import { usePabantayStore } from '../src/store/usePabantayStore';
 import { getTheme } from '../src/theme/tokens';
@@ -26,11 +26,11 @@ export default function RootLayout() {
   const theme = getTheme(themeMode);
 
   const [fontsLoaded] = useFonts({
-    WorkSans_400Regular,
-    WorkSans_500Medium,
-    WorkSans_600SemiBold,
-    WorkSans_700Bold,
-    WorkSans_800ExtraBold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
     JetBrainsMono_500Medium,
   });
 
@@ -51,7 +51,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     const isDesktopChassis = isDesktopChassisViewport(width, height);
-    const chromeColor = isDesktopChassis ? theme.colors.webBackdrop : theme.colors.surface;
+    const chromeColor = isDesktopChassis ? theme.colors.webBackdrop : theme.colors.canvas;
     const docBg = isDesktopChassis ? theme.colors.webBackdrop : theme.colors.canvas;
 
     document.documentElement.style.colorScheme = themeMode;
@@ -76,7 +76,7 @@ export default function RootLayout() {
     if (appleStatus) {
       appleStatus.setAttribute('content', themeMode === 'dark' ? 'black-translucent' : 'default');
     }
-  }, [themeMode, theme.colors.canvas, theme.colors.surface, theme.colors.webBackdrop, width, height]);
+  }, [themeMode, theme.colors.canvas, theme.colors.webBackdrop, width, height]);
 
   if (!fontsLoaded) {
     return (

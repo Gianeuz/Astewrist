@@ -9,7 +9,7 @@ export function isDesktopChassisViewport(width: number, height: number): boolean
 export function useResponsiveLayout() {
   const { width, height } = useWindowDimensions();
   const isDesktopChassis = isDesktopChassisViewport(width, height);
-  const effectiveWidth = isDesktopChassis ? 412 : width;
+  const effectiveWidth = isDesktopChassis ? 404 : width;
   const effectiveHeight = isDesktopChassis ? Math.min(860, height - 32) : height;
 
   return {

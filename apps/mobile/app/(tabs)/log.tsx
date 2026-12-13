@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import type { ActivityLogCategory } from '@pabantay/core';
-import { FONTS, SPACING } from '../../src/theme/tokens';
+import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { webDataSet } from '../../src/theme/responsive';
 import {
   AppHeader,
@@ -53,13 +54,13 @@ export default function ActivityLogTab() {
 
       <ScreenScrollView contentContainerStyle={styles.content}>
         <View style={{ gap: 4 }}>
-          <Text style={[styles.kicker, { color: theme.colors.primary }]}>ACTIVITY LOG</Text>
-          <Text style={[styles.title, { color: theme.colors.text }]}>{tr('log.title')}</Text>
-          <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
+          <Text style={[TYPE.h1, { color: theme.colors.text }]}>{tr('log.title')}</Text>
+          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
             {tr('log.subtitle')}
           </Text>
         </View>
 
+        {/* Figma Events-style Category Tags */}
         <ScrollView
           {...webDataSet({ scroll: 'horizontal' })}
           horizontal
@@ -70,6 +71,7 @@ export default function ActivityLogTab() {
             <View key={f.id} {...webDataSet({ scrollItem: 'snap' })}>
               <ChipButton
                 label={tr(f.labelKey)}
+                uppercase
                 active={filter === f.id}
                 onPress={() => setFilter(f.id)}
               />
@@ -78,37 +80,66 @@ export default function ActivityLogTab() {
         </ScrollView>
 
         {filtered.length === 0 ? (
-          <Card>
-            <Text style={[styles.sub, { color: theme.colors.textMuted }]}>
-              No events recorded in this category yet.
+          /* Figma Empty State pattern */
+          <View style={styles.emptyWrap}>
+            <View style={[styles.emptyIconTile, { backgroundColor: theme.colors.primarySoft }]}>
+              <Ionicons name="albums-outline" size={30} color={theme.colors.primary} />
+            </View>
+            <Text style={[TYPE.h3, { color: theme.colors.text, textAlign: 'center' }]}>
+              Nothing here. For now.
             </Text>
-          </Card>
+            <Text
+              style={[
+                TYPE.bodyS,
+                { color: theme.colors.textSecondary, textAlign: 'center', maxWidth: 240 },
+              ]}
+            >
+              No events recorded in this category yet. Start a session or test a demo trigger.
+            </Text>
+          </View>
         ) : (
-          <View style={styles.timeline}>
+          <Card style={styles.timelineCard}>
             {filtered.map((item, idx) => (
               <View key={item.id} style={styles.timelineRow}>
                 <View style={styles.railCol}>
                   <View
                     style={[
-                      styles.dot,
-                      { backgroundColor: dotColor(item.severity) },
+                      styles.dotRing,
+                      { backgroundColor: `${dotColor(item.severity)}24` },
                     ]}
-                  />
+                  >
+                    <View
+                      style={[
+                        styles.dot,
+                        { backgroundColor: dotColor(item.severity) },
+                      ]}
+                    />
+                  </View>
                   {idx < filtered.length - 1 ? (
-                    <View style={[styles.railLine, { backgroundColor: theme.colors.borderStrong }]} />
+                    <View style={[styles.railLine, { backgroundColor: theme.colors.border }]} />
                   ) : null}
                 </View>
-                <View style={styles.entryBody}>
-                  <Text selectable style={[styles.entryTitle, { color: theme.colors.text }]}>
-                    {item.title}
-                  </Text>
+                <View
+                  style={[
+                    styles.entryBody,
+                    idx < filtered.length - 1 && styles.entryBodySpacing,
+                  ]}
+                >
+                  <View style={styles.entryTopRow}>
+                    <Text selectable style={[styles.entryTitle, { color: theme.colors.text }]}>
+                      {item.title}
+                    </Text>
+                    <Text style={[styles.entryTime, { color: theme.colors.textMuted }]}>
+                      {formatRelativeTime(item.createdAtMs)}
+                    </Text>
+                  </View>
                   <Text selectable style={[styles.entrySub, { color: theme.colors.textSecondary }]}>
-                    {item.subtitle} · {formatRelativeTime(item.createdAtMs)}
+                    {item.subtitle}
                   </Text>
                 </View>
               </View>
             ))}
-          </View>
+          </Card>
         )}
       </ScreenScrollView>
     </View>
@@ -118,56 +149,79 @@ export default function ActivityLogTab() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    padding: SPACING.md,
-    gap: 16,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 18,
     paddingBottom: 28,
+    gap: 18,
   },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
+  emptyWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 56,
+    gap: 10,
   },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 22,
+  emptyIconTile: {
+    width: 72,
+    height: 72,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
   },
-  sub: {
-    fontFamily: FONTS.regular,
-    fontSize: 13,
-    lineHeight: 19,
-  },
-  timeline: {
-    marginTop: 4,
+  timelineCard: {
+    paddingVertical: 16,
+    paddingHorizontal: 14,
   },
   timelineRow: {
     flexDirection: 'row',
     gap: 12,
   },
   railCol: {
-    width: 14,
+    width: 18,
     alignItems: 'center',
   },
+  dotRing: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
+  },
   dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    marginTop: 5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   railLine: {
-    width: 2,
+    width: 1.5,
     flex: 1,
-    minHeight: 36,
+    minHeight: 28,
     marginVertical: 4,
   },
   entryBody: {
     flex: 1,
-    minWidth: 0,
-    paddingBottom: 18,
     gap: 3,
+    minWidth: 0,
+  },
+  entryBodySpacing: {
+    paddingBottom: 18,
+  },
+  entryTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 8,
   },
   entryTitle: {
-    fontFamily: FONTS.bold,
-    fontSize: 14,
+    fontFamily: FONTS.semibold,
+    fontSize: 13.5,
+    flex: 1,
+  },
+  entryTime: {
+    fontFamily: FONTS.medium,
+    fontSize: 11,
+    flexShrink: 0,
   },
   entrySub: {
     fontFamily: FONTS.regular,

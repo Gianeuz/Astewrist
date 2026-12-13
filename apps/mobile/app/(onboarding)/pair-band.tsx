@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { FONTS, MIN_TOUCH_TARGET, SPACING } from '../../src/theme/tokens';
+import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
@@ -41,20 +41,21 @@ export default function PairBandScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader showBack hideBell />
+      <AppHeader title="Step 2 of 4" showBack hideBell />
+      <View style={[styles.stepTrack, { backgroundColor: theme.colors.surfaceMuted }]}>
+        <View style={[styles.stepFill, { width: '50%', backgroundColor: theme.colors.primary }]} />
+      </View>
       <HapticPulseBanner />
+
       <ScreenScrollView
         bottomSafeArea
         contentContainerStyle={[styles.content, isCompactWidth && styles.contentCompact]}
       >
         <View style={{ gap: 6 }}>
-          <Text style={[styles.kicker, { color: theme.colors.primary }]}>
-            {tr('pairBand.kicker')}
-          </Text>
-          <Text style={[styles.title, { color: theme.colors.text }]}>
+          <Text style={[TYPE.h1, { color: theme.colors.text }]}>
             {tr('pairBand.title')}
           </Text>
-          <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
+          <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
             {tr('pairBand.subtitle')}
           </Text>
         </View>
@@ -67,7 +68,7 @@ export default function PairBandScreen() {
         >
           <View style={styles.heroRing} />
           <View style={styles.watchBadge}>
-            <Ionicons name="watch-outline" size={38} color="#FFFFFF" />
+            <Ionicons name="watch-outline" size={34} color="#FFFFFF" />
           </View>
           <Text style={styles.heroCaption}>
             BLE GATT · {isConnected ? 'Linked (Simulated)' : 'Ready to pair'}
@@ -76,8 +77,8 @@ export default function PairBandScreen() {
 
         <Card style={styles.bandRow}>
           <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-            <Text style={[styles.bandName, { color: theme.colors.text }]}>{band.name}</Text>
-            <Text style={[styles.bandMeta, { color: theme.colors.textSecondary }]}>
+            <Text style={[TYPE.h4, { color: theme.colors.text }]}>{band.name}</Text>
+            <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
               {isConnected
                 ? `Connected · ${band.batteryPct}% battery · Synced just now`
                 : bandFoundNearby
@@ -130,9 +131,9 @@ export default function PairBandScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/(onboarding)/pair-tags')}
-          style={({ pressed }) => [styles.skipBtn, { opacity: pressed ? 0.7 : 1 }]}
+          style={styles.skipBtn}
         >
-          <Text style={[styles.skipText, { color: theme.colors.primary }]}>
+          <Text style={[styles.skipText, { color: theme.colors.textSecondary }]}>
             {tr('pairBand.skip')}
           </Text>
         </Pressable>
@@ -143,34 +144,29 @@ export default function PairBandScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  stepTrack: {
+    height: 4,
+    width: '100%',
+  },
+  stepFill: {
+    height: '100%',
+    borderRadius: 2,
+  },
   content: {
     padding: SPACING.lg,
-    gap: 16,
+    gap: 18,
     paddingBottom: 28,
   },
   contentCompact: {
     padding: SPACING.md,
   },
-  kicker: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 11,
-    letterSpacing: 0.9,
-  },
-  title: {
-    fontFamily: FONTS.extrabold,
-    fontSize: 22,
-  },
-  sub: {
-    fontFamily: FONTS.regular,
-    fontSize: 13,
-  },
   heroCard: {
     minHeight: 168,
-    borderRadius: 24,
+    borderRadius: RADII.lg,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    gap: 10,
+    gap: 12,
     padding: 16,
   },
   heroCardShort: {
@@ -183,19 +179,19 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 70,
-    borderWidth: 14,
-    borderColor: 'rgba(254, 238, 149, 0.35)',
+    borderWidth: 16,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
   watchBadge: {
-    width: 64,
-    height: 64,
+    width: 62,
+    height: 62,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   heroCaption: {
-    color: '#FFFFFF',
+    color: 'rgba(255,255,255,0.9)',
     fontFamily: FONTS.mono,
     fontSize: 11,
   },
@@ -205,21 +201,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  bandName: {
-    fontFamily: FONTS.bold,
-    fontSize: 15,
-  },
-  bandMeta: {
-    fontFamily: FONTS.regular,
-    fontSize: 12,
-  },
   skipBtn: {
     minHeight: MIN_TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
   },
   skipText: {
-    fontFamily: FONTS.bold,
+    fontFamily: FONTS.semibold,
     fontSize: 13,
   },
 });
