@@ -23,6 +23,7 @@ At the end of every meaningful task, decision, bug fix, deployment, or discussio
 4. **Never duplicate large blocks** across files, and **NEVER write secrets, API keys, passwords, or tokens** into any markdown file.
 
 ## 3. Non-Negotiable Project Guardrails
+- **Never Auto-Commit or Auto-Push:** Do NOT run `git commit` or `git push` automatically. Always let the user commit and push changes themselves — provide copy-pasteable Git CLI commands (`branch`, `git add`, `git commit -m`, `git push`) whenever changes are ready.
 - **Supabase Isolation:** Pabantay shares Supabase project `ginpooevqszyhvwvnqct` with the user's earlier Pagising project. **NEVER touch Pagising tables** (`profiles`, `user_settings`, `wristbands`, `protected_tags`, `saved_places`, `trips`, `safety_logs`). All Pabantay DB objects MUST use the `pabantay_*` prefix.
 - **No Committed Secrets:** Never commit `apps/mobile/.env`, `apps/mobile/dist/`, `.expo/`, or any private key/token.
 - **Expo Router Path:** Mobile routes live in `apps/mobile/app/` (NOT `apps/mobile/src/app/`).

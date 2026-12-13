@@ -4,6 +4,11 @@
 
 ---
 
+## 2026-12-14 — User Preference: Manual Git Commits Only
+- **Rule Added:** User instructed the agent to **never auto-commit or auto-push** — always let the user commit and push changes themselves (provide Git CLI commands when ready).
+- **Synced:** Merged PR #2 (`docs/agent-memory-bank` → `main`, `27db63c`) and fast-forwarded local `main`.
+- **Updated:** Added manual-commit guardrail to `AGENTS.md` and updated `docs/memory/CURRENT_STATE.md`.
+
 ## 2026-12-14 — Persistent Agent Memory Bank (`AGENTS.md` + `docs/memory/`)
 - **Request:** User asked for an `AGENTS.md` and modular markdown memory files that track conversations/decisions across chats and are always read first in new conversations to reduce token consumption.
 - **Action:** Created lean auto-loaded root `AGENTS.md` with startup/update protocols and modular `docs/memory/` files (`CURRENT_STATE.md`, `CHAT_LOG.md`, `PROJECT_SPEC.md`, `ARCHITECTURE.md`, `INFRA_AND_DEPLOY.md`, `ISSUES_AND_FIXES.md`).

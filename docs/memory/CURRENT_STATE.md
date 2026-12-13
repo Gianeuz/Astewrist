@@ -18,8 +18,7 @@
 - [ ] **Phase 4: Real BLE Hardware** — Expo Dev Build + `react-native-ble-plx` ESP32/nRF52 integration in `packages/ble/src/real-ble-transport.ts`.
 
 ## Active Next Step
-1. Commit/push `AGENTS.md` and `docs/memory/*` when the user is ready.
-2. Start **Phase 3 (`packages/cli`)**:
+1. Start **Phase 3 (`packages/cli`)**:
    - Scaffold `packages/cli` (`commander`, `~/.pabantay/config.json` with `0600` perms, HTTPS client to `pabantay-cli-pair` & `pabantay-job-events`, child process runner with 4KB tail ring buffer, progress/OOM/crash regex detectors, 15s heartbeat + laptop battery sampler, Vitest integration tests).
    - Wire `@pabantay/cli` into root `typecheck` and `test` scripts.
 
