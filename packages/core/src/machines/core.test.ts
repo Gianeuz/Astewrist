@@ -1,0 +1,342 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CliJobEventSchema,
+  HAPTIC_PATTERNS,
+  alertEngineReducer,
+  createInitialAlertEngineState,
+  createInitialSessionState,
+  encodeGattHapticFrame,
+  evaluateSafetyNet,
+  evaluateTagSample,
+  evaluateTagStaleness,
+  getScaledIntensity,
+  getTopActiveAlert,
+  sessionReducer,
+  t,
+  type BandDevice,
+  type GearTag,
+  type SessionConfig,
+} from '../index';
+
+function makeTag(overrides?: Partial<GearTag>): GearTag {
+  return {
+    id: 'tag-laptop',
+    preset: 'laptop',
+    name: 'Laptop',
+    icon: 'laptop',
+    guardMode: 'leave_behind',
+    proximityState: 'near',
+    rssiDbm: -55,
+    smoothedRssiDbm: -55,
+    batteryPct: 82,
+    lastSeenLocation: 'CS Lab Room 304',
+    lastSeenAtMs: 1_000,
+    isGuarded: true,
+    sensitivityOffsetDbm: 0,
+    gracePeriodSec: 10,
+    pendingState: null,
+    pendingCount: 0,
+    outOfRangeSinceMs: null,
+    alarmActive: false,
+    ...overrides,
+  };
+}
+
+function makeBand(overrides?: Partial<BandDevice>): BandDevice {
+  return {
+    id: 'band-01',
+    name: 'Pabantay Band',
+    connectionState: 'connected',
+    batteryPct: 84,
+    rssiDbm: -48,
+    lastSyncedAtMs: 1_000,
+    disconnectedSinceMs: null,
+    firmwareVersion: '1.0.0-sim',
+    ...overrides,
+  };
+}
+
+describe('Haptic patterns & GATT encoding', () => {
+  it('encodes 4-byte GATT frame with scaled safety floor', () => {
+    const alarmIntensity = getScaledIntensity('GEAR_GUARD_ALARM', 3, 30);
+    expect(alarmIntensity).toBeGreaterThanOrEqual(65);
+    const frame = encodeGattHapticFrame('JOB_CRASH_ERROR', 95, 3, true);
+    expect(Array.from(frame)).toEqual([HAPTIC_PATTERNS.JOB_CRASH_ERROR.gattCode, 95, 3, 1]);
+  });
+
+  it('provides EN and FIL translations', () => {
+    expect(t('en', 'brand.name')).toBe('PABANTAY');
+    expect(t('fil', 'action.imAwake')).toBe('Gising na ako');
+  });
+});
+
+describe('Escalation Engine (priority preemption + tap confirm + phone fallback)', () => {
+  it('preempts lower priority wellness nudge when gear alarm fires and restores after tap', () => {
+    let state = createInitialAlertEngineState();
+
+    // 1. Trigger low-priority wellness nudge
+    const r1 = alertEngineReducer(
+      state,
+      {
+        type: 'TRIGGER_ALERT',
+        id: 'a-wellness',
+        patternId: 'WELLNESS_NUDGE',
+        title: 'Eye Break',
+        subtitle: '20-20-20',
+        confirmLabel: 'Break taken',
+        sourceType: 'session',
+      },
+      1_000,
+    );
+    state = r1.state;
+    expect(getTopActiveAlert(state)?.id).toBe('a-wellness');
+
+    // 2. High-priority Gear Guard Alarm preempts it immediately
+    const r2 = alertEngineReducer(
+      state,
+      {
+        type: 'TRIGGER_ALERT',
+        id: 'a-gear',
+        patternId: 'GEAR_GUARD_ALARM',
+        title: 'Laptop moved!',
+        subtitle: 'Nap / Away alert',
+        confirmLabel: 'I have it',
+        sourceType: 'gear',
+        sourceId: 'tag-laptop',
+      },
+      2_000,
+    );
+    state = r2.state;
+    expect(getTopActiveAlert(state)?.id).toBe('a-gear');
+    expect(r2.effects.some((e) => e.type === 'PLAY_HAPTIC' && e.patternId === 'GEAR_GUARD_ALARM')).toBe(true);
+
+    // 3. Wristband tap acknowledges the top-priority gear alarm and resumes the queued nudge
+    const r3 = alertEngineReducer(
+      state,
+      { type: 'ACKNOWLEDGE_TOP', ackSource: 'wristband_tap' },
+      3_000,
+    );
+    state = r3.state;
+    expect(getTopActiveAlert(state)?.id).toBe('a-wellness');
+    expect(r3.effects.some((e) => e.type === 'PLAY_HAPTIC' && e.patternId === 'WELLNESS_NUDGE')).toBe(true);
+  });
+
+  it('escalates Stages 1 -> 2 -> 3 -> Phone Fallback on unacknowledged ticks', () => {
+    let state = createInitialAlertEngineState();
+    state = alertEngineReducer(
+      state,
+      {
+        type: 'TRIGGER_ALERT',
+        id: 'a-wake',
+        patternId: 'TIMER_JOB_WAKEUP',
+        title: 'Power nap ending',
+        subtitle: 'Wake up',
+        confirmLabel: "I'm awake",
+        sourceType: 'session',
+      },
+      0,
+    ).state;
+
+    expect(getTopActiveAlert(state)?.stage).toBe(1);
+
+    // After 30s -> Stage 2
+    state = alertEngineReducer(state, { type: 'TICK' }, 30_000).state;
+    expect(getTopActiveAlert(state)?.stage).toBe(2);
+
+    // After another 30s -> Stage 3
+    state = alertEngineReducer(state, { type: 'TICK' }, 60_000).state;
+    expect(getTopActiveAlert(state)?.stage).toBe(3);
+
+    // After 45s at Stage 3 -> Phone Fallback
+    const rFallback = alertEngineReducer(state, { type: 'TICK' }, 105_000);
+    expect(getTopActiveAlert(rFallback.state)?.status).toBe('escalated_phone');
+    expect(
+      rFallback.effects.some(
+        (e) => e.type === 'NOTIFY_PHONE_FALLBACK' && e.reason === 'unacknowledged_timeout',
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('Active Session State Machine', () => {
+  it('runs Deep Work eye break and escalates through stages as timer approaches 0', () => {
+    const config: SessionConfig = {
+      mode: 'deep_work',
+      title: 'Algorithms Problem Set',
+      durationMinutes: 50,
+      eyeBreakIntervalMin: 20,
+      hydrationIntervalMin: 45,
+      silentOnly: true,
+      leadStage1Min: 10,
+      leadStage2Min: 5,
+      leadStage3Min: 1,
+      autoGuardMode: 'leave_behind',
+    };
+
+    let state = createInitialSessionState();
+    state = sessionReducer(state, { type: 'START_SESSION', id: 's-1', config }, 0).state;
+    expect(state.status).toBe('active');
+
+    // At 20 min -> 20-20-20 Eye break wellness nudge
+    const eyeTick = sessionReducer(state, { type: 'TICK' }, 20 * 60_000);
+    state = eyeTick.state;
+    expect(
+      eyeTick.effects.some((e) => e.type === 'TRIGGER_ALERT' && e.patternId === 'WELLNESS_NUDGE'),
+    ).toBe(true);
+
+    // Confirm break taken via wristband tap
+    state = sessionReducer(
+      state,
+      { type: 'CONFIRM_SESSION_ALERT', confirmationLabel: 'Break taken', via: 'wristband_tap' },
+      20 * 60_000 + 5_000,
+    ).state;
+    expect(state.status).toBe('active');
+
+    // At 40 min (10 min left) -> Stage 1 escalating wakeup alert
+    const s1Tick = sessionReducer(state, { type: 'TICK' }, 40 * 60_000);
+    state = s1Tick.state;
+    expect(state.currentEscalationStage).toBe(1);
+    expect(
+      s1Tick.effects.some((e) => e.type === 'TRIGGER_ALERT' && e.patternId === 'TIMER_JOB_WAKEUP'),
+    ).toBe(true);
+
+    // At 49 min (1 min left) -> advances to Stage 3
+    const s3Tick = sessionReducer(state, { type: 'TICK' }, 49 * 60_000);
+    expect(s3Tick.state.currentEscalationStage).toBe(3);
+  });
+
+  it('handles Build/ML Watch CLI crash event with JOB_CRASH_ERROR', () => {
+    const payload = CliJobEventSchema.parse({
+      jobId: 'job-123',
+      event: 'job.crashed',
+      command: 'python train.py',
+      label: 'ResNet50 Fine-tune',
+      hostName: 'thinkpad-arch',
+      exitCode: 137,
+      errorSummary: 'RuntimeError: CUDA out of memory',
+    });
+
+    const state = sessionReducer(
+      createInitialSessionState(),
+      {
+        type: 'START_SESSION',
+        id: 's-ml',
+        config: {
+          mode: 'build_ml_watch',
+          title: 'ML Watch',
+          durationMinutes: 60,
+          eyeBreakIntervalMin: 20,
+          hydrationIntervalMin: 45,
+          silentOnly: true,
+          leadStage1Min: 10,
+          leadStage2Min: 5,
+          leadStage3Min: 1,
+          autoGuardMode: 'nap_away',
+        },
+      },
+      1_000,
+    ).state;
+
+    const res = sessionReducer(state, { type: 'CLI_JOB_EVENT', payload }, 5_000);
+    expect(res.state.activeJob?.status).toBe('crashed');
+    expect(
+      res.effects.some((e) => e.type === 'TRIGGER_ALERT' && e.patternId === 'JOB_CRASH_ERROR'),
+    ).toBe(true);
+  });
+});
+
+describe('Tag Proximity & Dual Guard Mode Machine', () => {
+  it('debounces single jitter sample in Leave-Behind mode and triggers alarm after grace period', () => {
+    let tag = makeTag({ guardMode: 'leave_behind', gracePeriodSec: 10 });
+
+    // Single noisy packet should NOT immediately flip to too_far
+    const jitter = evaluateTagSample(tag, { rssiDbm: -92 }, 2_000);
+    tag = jitter.tag;
+    expect(tag.proximityState).toBe('near');
+    expect(jitter.shouldTriggerAlarm).toBe(false);
+
+    // Repeated far readings push smoothed RSSI past -84 dBm and confirm too_far
+    for (let i = 1; i <= 6; i++) {
+      tag = evaluateTagSample(tag, { rssiDbm: -96 }, 2_000 + i * 1_000).tag;
+    }
+    expect(tag.proximityState).toBe('too_far');
+    expect(tag.alarmActive).toBe(false);
+
+    // Past 10s grace period -> triggers Leave-Behind alarm
+    const afterGrace = evaluateTagSample(tag, { rssiDbm: -96 }, 25_000);
+    expect(afterGrace.shouldTriggerAlarm).toBe(true);
+    expect(afterGrace.alarmReason).toBe('left_behind');
+  });
+
+  it('triggers immediate anti-theft alarm on motion spike in Nap / Away mode', () => {
+    const tag = makeTag({ guardMode: 'nap_away', rssiDbm: -55, smoothedRssiDbm: -55 });
+    const res = evaluateTagSample(tag, { rssiDbm: -70, motionDetected: true }, 5_000);
+    expect(res.shouldTriggerAlarm).toBe(true);
+    expect(res.alarmReason).toBe('gear_moved');
+  });
+
+  it('marks stale tags disconnected when packets stop arriving', () => {
+    const tag = makeTag({ lastSeenAtMs: 1_000 });
+    const res = evaluateTagStaleness(tag, 20_000);
+    expect(res.tag.proximityState).toBe('disconnected');
+    expect(res.shouldTriggerAlarm).toBe(true);
+  });
+});
+
+describe('Safety Net Heartbeat & Reliability Monitor', () => {
+  it('detects band disconnect lapse, low battery with cooldown, and lost CLI job heartbeat', () => {
+    const band = makeBand({
+      connectionState: 'disconnected',
+      disconnectedSinceMs: 0,
+      batteryPct: 16,
+    });
+    const tag = makeTag({ batteryPct: 15 });
+    const job = {
+      id: 'job-1',
+      command: 'python train.py',
+      label: 'YOLO Train',
+      hostName: 'lab-gpu-01',
+      status: 'running' as const,
+      progressPct: 44,
+      etaSeconds: 600,
+      exitCode: null,
+      errorSummary: null,
+      laptopBatteryPct: 18,
+      startedAtMs: 0,
+      lastHeartbeatAtMs: 0,
+      endedAtMs: null,
+    };
+
+    const first = evaluateSafetyNet({
+      protectionEnabled: true,
+      band,
+      tags: [tag],
+      activeJob: job,
+      nowMs: 50_000,
+      cooldowns: {},
+    });
+
+    expect(first.summary.status).toBe('lapse');
+    expect(first.jobTimedOut).toBe(true);
+    expect(first.newlyTriggeredIssues.map((i) => i.code)).toEqual(
+      expect.arrayContaining([
+        'band_disconnected',
+        'low_battery_band',
+        'low_battery_tag',
+        'low_battery_laptop',
+        'job_heartbeat_lost',
+      ]),
+    );
+
+    // Re-evaluating 5 seconds later respects cooldown and does NOT re-trigger duplicate alerts
+    const second = evaluateSafetyNet({
+      protectionEnabled: true,
+      band,
+      tags: [tag],
+      activeJob: job,
+      nowMs: 55_000,
+      cooldowns: first.nextCooldowns,
+    });
+    expect(second.newlyTriggeredIssues).toHaveLength(0);
+  });
+});
