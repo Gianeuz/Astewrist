@@ -21,6 +21,9 @@
   - `pabantay-heartbeat-sweep` (`verify_jwt: true`).
 - **Local Supabase CLI:** `/home/gianeuz/.supabase/bin/supabase` (also managed via `supabase_mcp`).
 
+## Signup verification
+- 2026-12-17 read-only check confirmed Supabase email signup enabled with email confirmation required. Confirm production redirect allow-list and test a real signup before release.
+
 ## Vercel Deployment
 - **Account / Team:** user `gianeuz`, team `team_hXdPozaxssVBooU46CsNGkLN`
 - **Project:** `pabantay` (`prj_1W9vZmvfkDsy4ozWaIgLmsBr8YPF`), Node `22.x`

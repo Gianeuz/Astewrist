@@ -17,7 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HAPTIC_PATTERNS, buildToneSchedule, t } from '@pabantay/core';
-import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE, getTheme } from '../theme/tokens';
+import { FONTS, RADII, SPACING, TYPE, getTheme } from '../theme/tokens';
 import { nativePressStyle, useResponsiveLayout, webDataSet } from '../theme/responsive';
 import { selectTopAlert, usePabantayStore } from '../store/usePabantayStore';
 
@@ -679,6 +679,8 @@ export function AppHeader({
 export function HapticPulseBanner() {
   const theme = useAppTheme();
   const activeHaptic = usePabantayStore((s) => s.activeHaptic);
+  const tr = useT();
+  const vibrationStatus = usePabantayStore((s) => s.vibrationStatus);
   const localPlayback = usePabantayStore((s) => s.localPlayback);
   const topAlert = usePabantayStore(selectTopAlert);
   const simulateWristbandTap = usePabantayStore((s) => s.simulateWristbandTap);
@@ -721,7 +723,7 @@ export function HapticPulseBanner() {
     const waveText = spec.waveformsMs[stage].join('-') + 'ms';
     if (localPlayback.outputMode === 'phone_vibrate') {
       iconName = 'phone-portrait-outline';
-      titlePrefix = 'Phone vibrating';
+      titlePrefix = 'Phone vibration';
       detailSuffix = `Motor [${waveText}]`;
     } else if (localPlayback.outputMode === 'earbuds_tone') {
       const sched = buildToneSchedule(
@@ -743,6 +745,14 @@ export function HapticPulseBanner() {
       iconName = 'headset-outline';
       titlePrefix = 'Phone + Earbuds';
       detailSuffix = `Vibrate + ${sched.primaryFrequencyHz} Hz`;
+    }
+  }
+
+  if (!isBand && localPlayback?.outputMode !== 'earbuds_tone' && vibrationStatus) {
+    if (vibrationStatus === 'pulse') detailSuffix = 'Single pulse';
+    else if (vibrationStatus !== 'requested') {
+      titlePrefix = tr('vibration.failed');
+      detailSuffix = tr(`vibration.${vibrationStatus}`);
     }
   }
 

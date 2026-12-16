@@ -11,11 +11,12 @@
 ## 3 Core Pillars
 1. **Smart Session & Job Alerts**
    - Escalating wrist vibrations (**gentle pulse → stronger pulse → continuous buzz**) with **wristband tap-to-confirm** (`"I'm awake"`, `"Break taken"`, `"Checking error"`).
-   - **4 Session Modes:**
-     - `Deep Work` — Pomodoro focus blocks, 20-20-20 eye breaks, hydration nudges.
-     - `Lab / Exam` — Silent timed checkpoints & submission countdowns for quiet labs/exams.
-     - `Hackathon / Overnight` — Power-nap wake-up + hard sleep-cutoff reminders.
-     - `Build / ML Watch` — CLI/webhook hook (`pabantay run python train.py`) alerting on finishing, completion, or crash/OOM.
+   - Start Session requires a user-entered name, preserved across mode changes. Home quick starts use preset names.
+   - **4 selectable session modes in a 2×2 grid**
+     - `Deep Work` (default) — 50-minute focus sessions with eye breaks and hydration nudges.
+     - `Quiz/Exam` — Silent timed checkpoints & submission countdowns for quiet labs/exams.
+     - `Overnight` — Power-nap wake-up + hard sleep-cutoff reminders.
+     - `Build` — CLI/webhook hook (`pabantay run python train.py`) alerting on finishing, completion, or crash/OOM.
 2. **Setup & Essentials Guard**
    - BLE gear presets: `Laptop`, `Charger`, `USB/SSD`, `Bag`, `ID/Keys`, plus `Custom` (e.g., Tumbler, HDMI Dongle, Arduino Kit).
    - Proximity states: `Near`, `Drifting`, `Too far`, `Disconnected` (with battery % + last-seen time/location).
@@ -37,11 +38,13 @@
 | `CONNECTION_LOST` | Band disconnect or laptop heartbeat lost | One long buzz |
 
 ## Multi-Channel Alert Output (No-Wristband & Earbuds Support)
-- **4 Output Modes:** `BLE Wristband` (default + optional fallback), `Phone Vibration` (plays all 6 waveforms directly on the phone's motor), `Earbuds Toot` (synthesized rhythmic audio cues mimicking each vibration waveform & escalation stage, ducking background music in Bluetooth earbuds), and `Phone + Earbuds` (both synchronized).
+- **First launch:** No connected band, sample gear, job or activity history. Offer simulated pairing or phone/earbud setup. Show band telemetry only while linked.
+- **4 Output Modes:** `BLE Wristband` (default + optional fallback), `Phone Vibration` (requests all 6 rhythms on supported devices, with a single-pulse fallback for rejected web patterns), `Earbuds Toot` (synthesized rhythmic audio cues mimicking each vibration waveform & escalation stage, ducking background music in Bluetooth earbuds), and `Phone + Earbuds` (both synchronized).
 - **3 Earbud Tone Styles:** `Soft Toot` (warm mellow rounded cue), `Crisp Beep` (brighter triangle ping for noisy spaces), and `Low Buzz` (deep 24Hz-modulated haptic-motor mimic).
 - **No-Wristband Safety Net:** Choosing Phone Vibration / Earbuds Toot suppresses wristband-disconnect lapses while keeping Gear Tag, laptop battery, and SSH/CLI heartbeat watchdogs active.
 
 ## UX & Design System (Figma Mobile Prototyping Kit + Midnight Navy Dark Mode)
+- **Guest Settings:** Show No profile yet and a sign-up invitation with secondary login. Only authenticated users see account information.
 - **Palette (`apps/mobile/src/theme/tokens.ts`):**
   - **Light Mode (default):** Crisp `#FFFFFF` canvas, flat `#F8F9FE` neutral cards, `#EAF2FF` active/selected tints, `#E8E9F1`/`#D4D6DD` hairline dividers, Royal Blue `#006FFD` primary accent.
   - **Navy Dark Mode:** Deep Midnight Navy `#0A1224` canvas, `#111C36` surfaces, `#172647` muted fills, `#1F3259` hairline borders, Luminous Sky Blue `#3B8BFF` primary accent.

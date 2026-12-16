@@ -27,6 +27,7 @@ import {
   useT,
 } from '../src/components/ui';
 import { usePabantayStore } from '../src/store/usePabantayStore';
+import { testWebVibration, type VibrationStatus } from '../src/services/webVibration';
 
 const OUTPUT_OPTIONS: Array<{
   mode: AlertOutputMode;
@@ -79,6 +80,7 @@ export default function WristbandSettingsScreen() {
   const disconnectBand = usePabantayStore((s) => s.disconnectBand);
 
   const [previewStage, setPreviewStage] = useState<EscalationStage>(2);
+  const [testStatus, setTestStatus] = useState<VibrationStatus | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const isConnected = band.connectionState === 'connected';
@@ -88,6 +90,7 @@ export default function WristbandSettingsScreen() {
     alertOutputMode === 'phone_vibrate' || alertOutputMode === 'phone_and_earbuds';
 
   const handleSelectOutput = (mode: AlertOutputMode) => {
+    setTestStatus(null);
     setAlertOutputMode(mode);
     setToast(`Active output: ${tr(`output.${mode}`)}`);
   };
@@ -106,8 +109,7 @@ export default function WristbandSettingsScreen() {
   const handlePreview = async (id: HapticPatternId, toastKey: string) => {
     const modeLabel = tr(`output.${alertOutputMode}Short`);
     const msg = `${modeLabel} · Stage ${previewStage} — ${tr(toastKey)}`;
-    await previewPattern(id, previewStage, msg);
-    setToast(msg);
+    setToast(await previewPattern(id, previewStage, msg));
   };
 
   const handleFind = async () => {
@@ -152,13 +154,21 @@ export default function WristbandSettingsScreen() {
           <Card style={{ gap: 14 }}>
             <View style={styles.rowBetween}>
               <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-                <Text style={[TYPE.h4, { color: theme.colors.text }]}>{band.name}</Text>
-                <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                  {band.batteryPct}% battery · Last synced {formatRelativeTime(band.lastSyncedAtMs)}
-                </Text>
-                <Text selectable style={[styles.mono, { color: theme.colors.textMuted }]}>
-                  Firmware {band.firmwareVersion} · BLE GATT 6e400001
-                </Text>
+                <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('home.simulatedBand')}</Text>
+                {isConnected && band.lastSyncedAtMs > 0 ? (
+                  <>
+                    <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                      {band.batteryPct}% battery · Last synced {formatRelativeTime(band.lastSyncedAtMs)}
+                    </Text>
+                    <Text selectable style={[styles.mono, { color: theme.colors.textMuted }]}>
+                      Firmware {band.firmwareVersion} · BLE GATT 6e400001
+                    </Text>
+                  </>
+                ) : (
+                  <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                    {tr('home.setupHint')}
+                  </Text>
+                )}
               </View>
               <StatusPill
                 label={isConnected ? tr('status.connected') : tr('status.disconnected')}
@@ -167,10 +177,14 @@ export default function WristbandSettingsScreen() {
             </View>
 
             <ActionButton
-              label={isConnected ? 'Simulate Disconnect' : 'Reconnect Pabantay Band'}
+              label={isConnected ? 'Simulate Disconnect' : tr('home.connectSim')}
+              disabled={band.connectionState === 'connecting'}
               variant={isConnected ? 'secondary' : 'primary'}
               compact
-              onPress={() => void (isConnected ? disconnectBand() : connectBand())}
+              onPress={() => {
+                setToast(null);
+                void (isConnected ? disconnectBand() : connectBand());
+              }}
             />
           </Card>
         ) : null}
@@ -268,21 +282,27 @@ export default function WristbandSettingsScreen() {
                 icon="phone-portrait-outline"
                 compact
                 onPress={() => {
-                  void previewPattern(
-                    'TIMER_JOB_WAKEUP',
-                    previewStage,
-                    `Phone vibration preview (Stage ${previewStage})`,
-                    'phone_vibrate',
-                  );
-                  setToast(`Phone motor vibrating Stage ${previewStage} rhythm.`);
+                  if (Platform.OS === 'web') {
+                    // Direct tap, independent of audio initialization and alert loops.
+                    setTestStatus(testWebVibration());
+                  } else {
+                    void previewPattern(
+                      'TIMER_JOB_WAKEUP',
+                      previewStage,
+                      tr('vibration.requested'),
+                      'phone_vibrate',
+                    ).then(setToast);
+                  }
                 }}
               />
-              {Platform.OS === 'web' ? (
-                <Text style={[TYPE.bodyS, { color: theme.colors.textMuted }]}>
-                  Android mobile browsers vibrate natively; on desktop or iOS Safari, pair with
-                  Earbuds Toot to hear the exact buzz rhythm.
+              {Platform.OS === 'web' && (
+                <Text
+                  accessibilityLiveRegion="polite"
+                  style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}
+                >
+                  {tr(`vibration.${testStatus ?? 'hint'}`)}
                 </Text>
-              ) : null}
+              )}
             </>
           ) : null}
         </Card>
@@ -349,7 +369,7 @@ export default function WristbandSettingsScreen() {
           </Card>
         </View>
 
-        {alertOutputMode === 'wristband' ? (
+        {isConnected && alertOutputMode === 'wristband' ? (
           <ActionButton
             label={tr('action.findMyBand')}
             variant="amber"

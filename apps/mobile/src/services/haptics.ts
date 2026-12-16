@@ -14,12 +14,16 @@ import {
   unlockEarbudAudio,
 } from './audio-tones';
 
+import { startWebVibration, type VibrationStatus } from './webVibration';
+
 export interface PlayPhoneVibrationOptions {
+  onStatus?: (status: VibrationStatus) => void;
   intensityPct?: number;
   repeat?: boolean;
 }
 
 export interface PlayAlertOutputOptions {
+  onVibrationStatus?: (status: VibrationStatus) => void;
   outputMode: AlertOutputMode;
   patternId: HapticPatternId;
   stage?: EscalationStage;
@@ -34,8 +38,11 @@ export interface PlayAlertOutputOptions {
 let vibrationTimers: Array<ReturnType<typeof setTimeout>> = [];
 let vibrationLoopInterval: ReturnType<typeof setInterval> | null = null;
 let vibrationGeneration = 0;
+let stopWebLoop: (() => void) | undefined;
 
 function clearVibrationTimers(): void {
+  stopWebLoop?.();
+  stopWebLoop = undefined;
   for (const timer of vibrationTimers) {
     clearTimeout(timer);
   }
@@ -131,26 +138,25 @@ export async function playPhoneVibrationPattern(
   const intensityPct = options?.intensityPct ?? spec.baseIntensityPct[stage];
   const repeat = options?.repeat ?? false;
 
-  stopPhoneVibration();
+  // A new browser waveform replaces the old one. Sending a cancel first
+  // needlessly issues two requests in the same gesture.
+  if (Platform.OS === 'web') {
+    vibrationGeneration += 1;
+    clearVibrationTimers();
+  } else {
+    stopPhoneVibration();
+  }
   const gen = vibrationGeneration;
+  let lastStatus: VibrationStatus | undefined;
+  const report = (status: VibrationStatus) => {
+    if (gen !== vibrationGeneration || lastStatus === status) return;
+    lastStatus = status;
+    options?.onStatus?.(status);
+  };
 
   if (Platform.OS === 'web') {
-    const vibrateOnce = () => {
-      if (gen !== vibrationGeneration) return;
-      try {
-        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-          navigator.vibrate(waveform);
-        }
-      } catch {
-        // Desktop browsers may silently ignore navigator.vibrate
-      }
-    };
-
-    vibrateOnce();
-    if (repeat) {
-      const cycleMs = Math.max(350, getWaveformDurationMs(waveform) + repeatGapMs);
-      vibrationLoopInterval = setInterval(vibrateOnce, cycleMs);
-    }
+    const cycleMs = Math.max(350, getWaveformDurationMs(waveform) + repeatGapMs);
+    stopWebLoop = startWebVibration(waveform, repeat ? cycleMs : null, report);
     return;
   }
 
@@ -159,8 +165,10 @@ export async function playPhoneVibrationPattern(
       // Android Vibration.vibrate expects [waitMs, vibrateMs, pauseMs, vibrateMs, ...]
       const androidPattern = repeat ? [0, ...waveform, repeatGapMs] : [0, ...waveform];
       Vibration.vibrate(androidPattern, repeat);
+      report('requested');
     } catch {
-      // Ignore unsupported emulator
+      report('blocked');
+      return;
     }
     return;
   }
@@ -185,12 +193,13 @@ export async function playPhoneVibrationPattern(
 
   try {
     scheduleIosCycle();
+    report('requested');
     if (repeat) {
       const cycleMs = Math.max(400, getWaveformDurationMs(waveform) + repeatGapMs);
       vibrationLoopInterval = setInterval(scheduleIosCycle, cycleMs);
     }
   } catch {
-    // Ignore unsupported simulators
+    report('blocked');
   }
 }
 
@@ -228,7 +237,8 @@ export async function playAlertOutput(options: PlayAlertOutputOptions): Promise<
   const resolvedIntensity = intensityPct ?? spec.baseIntensityPct[stage];
   const shouldRepeat = previewOnly ? false : (options.repeat ?? spec.repeatUntilAck);
 
-  stopLocalAlertOutput();
+  stopEarbudTone();
+  if (outputMode === 'earbuds_tone') stopPhoneVibration();
 
   const tasks: Promise<void>[] = [];
 
@@ -237,6 +247,7 @@ export async function playAlertOutput(options: PlayAlertOutputOptions): Promise<
       playPhoneVibrationPattern(patternId, stage, {
         intensityPct: resolvedIntensity,
         repeat: shouldRepeat,
+        onStatus: options.onVibrationStatus,
       }),
     );
   } else if (outputMode === 'wristband') {

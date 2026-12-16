@@ -9,6 +9,20 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'brand.tagline': 'A smarter way to code, stay sharp, and guard your setup.',
     'brand.filipinoLine': '"Pre, pabantay muna."',
 
+    'auth.login': 'Log in',
+    'auth.noProfile': 'No profile yet',
+    'auth.signupPrompt': 'Create an account to sync your gear and activity across devices.',
+    'auth.signup': 'Create account',
+    'auth.welcome': 'Welcome back',
+    'auth.description': 'Sync your gear and activity across devices.',
+    'auth.email': 'Email address',
+    'auth.password': 'Password',
+    'auth.hint': 'Use at least 6 characters.',
+    'auth.pending': 'Please wait…',
+    'auth.confirm': 'Check your email to confirm your account, then log in.',
+    'auth.unavailable': 'Login is unavailable in this build. You can still use demo mode.',
+    'auth.retry': 'Could not connect. Try again.',
+
     // Onboarding slides
     'onboarding.skip': 'Skip',
     'onboarding.continue': 'Continue',
@@ -16,7 +30,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'onboarding.slide1.kicker': 'SMART SESSION & JOB ALERTS',
     'onboarding.slide1.title': 'Never miss a build, exam checkpoint, or power-nap wake-up.',
     'onboarding.slide1.body':
-      'Silent, escalating wristband vibrations nudge you through Deep Work, Lab exams, overnight hackathons, and long ML runs—just tap your band to confirm.',
+      'Get break reminders during deep work, track exam time, wake up from naps, and know when your build finishes.',
     'onboarding.slide2.kicker': 'SETUP & ESSENTIALS GUARD',
     'onboarding.slide2.title': 'Guard your laptop, SSD, charger, and bag.',
     'onboarding.slide2.body':
@@ -99,6 +113,13 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     // Home
     'home.greeting': 'LATE-NIGHT CODING READY',
     'home.headline': 'Ready for your session?',
+    'home.noBand': 'No wristband connected',
+    'home.setupHint': 'Connect a simulated band or choose phone or earbuds.',
+    'home.setupAlerts': 'Set up alerts',
+    'home.simulatedBand': 'Simulated band',
+    'home.noTags': 'No tags paired',
+    'home.connectSim': 'Connect simulated band',
+    'home.noAlerts': 'No active alerts',
     'home.protected': "You're protected",
     'home.protectionOff': 'Protection off',
     'home.protectionLapse': 'Protection lapse detected',
@@ -115,14 +136,17 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'home.quickActions': 'Quick actions',
 
     // Modes
+    'session.name': 'Session name',
+    'session.namePlaceholder': 'Enter your session name',
+
     'mode.deep_work': 'Deep Work',
     'mode.deep_work.desc': 'Pomodoro blocks, 20-20-20 eye breaks & hydration nudges.',
-    'mode.lab_exam': 'Lab / Exam',
-    'mode.lab_exam.desc': '100% silent timed checkpoints & submission countdowns.',
-    'mode.hackathon_overnight': 'Hackathon / Overnight',
-    'mode.hackathon_overnight.desc': 'Power-nap wake-up + hard sleep-cutoff reminders.',
-    'mode.build_ml_watch': 'Build / ML Watch',
-    'mode.build_ml_watch.desc': 'CLI/webhook alerts when training finishes, OOMs, or stalls.',
+    'mode.lab_exam': 'Quiz/Exam',
+    'mode.lab_exam.desc': 'Quiet reminders before time runs out.',
+    'mode.hackathon_overnight': 'Overnight',
+    'mode.hackathon_overnight.desc': 'Nap alarms and bedtime reminders.',
+    'mode.build_ml_watch': 'Build',
+    'mode.build_ml_watch.desc': 'Alerts when a build finishes, fails, or stalls.',
 
     // Status labels
     'status.near': 'Near',
@@ -188,6 +212,13 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'output.tone.crisp_beep': 'Crisp Beep',
     'output.tone.low_hum': 'Low Buzz',
     'output.earbudsVolume': 'Earbuds cue volume',
+    'vibration.requested': 'Vibration requested. No buzz? Check vibration settings and turn off Silent or Do Not Disturb.',
+    'vibration.unavailable': 'This browser has no vibration support. Try Chrome on Android or use Earbuds Toot.',
+    'vibration.blocked': 'Vibration was blocked. Open Pabantay directly in Chrome and tap Test again.',
+    'vibration.hidden': 'Keep this tab visible for vibration alerts.',
+    'vibration.pulse': 'The browser rejected the rhythm. A single buzz was requested instead.',
+    'vibration.hint': 'Tests one long buzz. For alerts, keep this tab visible and the screen unlocked.',
+    'vibration.failed': 'Vibration unavailable',
     'output.testPhone': 'Test phone vibration',
     'output.testEarbuds': 'Test earbuds toot',
     'output.testBoth': 'Test phone + earbuds',
@@ -211,6 +242,20 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'brand.tagline': 'Mas matalinong paraan mag-code, manatiling gising, at bantayan ang gamit mo.',
     'brand.filipinoLine': '"Pre, pabantay muna."',
 
+    'auth.login': 'Mag-log in',
+    'auth.noProfile': 'Wala pang profile',
+    'auth.signupPrompt': 'Gumawa ng account para ma-sync ang gear at aktibidad mo sa iba’t ibang device.',
+    'auth.signup': 'Gumawa ng account',
+    'auth.welcome': 'Maligayang pagbabalik',
+    'auth.description': 'I-sync ang iyong gear at aktibidad sa mga device mo.',
+    'auth.email': 'Email address',
+    'auth.password': 'Password',
+    'auth.hint': 'Gumamit ng 6 na character o higit pa.',
+    'auth.pending': 'Sandali lang…',
+    'auth.confirm': 'Kumpirmahin ang account sa email mo, saka mag-log in.',
+    'auth.unavailable': 'Hindi available ang pag-log in dito. Puwede ka pa ring gumamit ng demo mode.',
+    'auth.retry': 'Hindi makakonekta. Subukan ulit.',
+
     // Onboarding slides
     'onboarding.skip': 'Laktawan',
     'onboarding.continue': 'Magpatuloy',
@@ -218,7 +263,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'onboarding.slide1.kicker': 'SMART SESSION AT JOB ALERTS',
     'onboarding.slide1.title': 'Hindi ka na male-late sa build, exam checkpoint, o power nap.',
     'onboarding.slide1.body':
-      'Tahimik at lumalakas na vibration sa pulso para sa Deep Work, tahimik na computer lab, overnight hackathon, at ML training—i-tap lang ang band para mag-confirm.',
+      'Magpahinga sa gitna ng pag-aaral, bantayan ang oras sa exam, gumising mula sa pag-idlip, at malaman kung tapos na ang build mo.',
     'onboarding.slide2.kicker': 'BANTAY SA SETUP AT GAMIT',
     'onboarding.slide2.title': 'Bantayan ang laptop, SSD, charger, at bag mo.',
     'onboarding.slide2.body':
@@ -301,6 +346,13 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     // Home
     'home.greeting': 'HANDA SA LATE-NIGHT CODING',
     'home.headline': 'Handa ka na ba sa session mo?',
+    'home.noBand': 'Walang nakakonektang wristband',
+    'home.setupHint': 'Ikonekta ang simulated band o piliin ang phone o earbuds.',
+    'home.setupAlerts': 'I-set up ang mga alerto',
+    'home.simulatedBand': 'Simulated band',
+    'home.noTags': 'Walang nakapares na tag',
+    'home.connectSim': 'Ikonekta ang simulated band',
+    'home.noAlerts': 'Walang aktibong alerto',
     'home.protected': 'Naka-bantay ang setup mo',
     'home.protectionOff': 'Naka-off ang bantay',
     'home.protectionLapse': 'May putol sa proteksyon',
@@ -317,14 +369,17 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'home.quickActions': 'Mabilisang aksyon',
 
     // Modes
+    'session.name': 'Pangalan ng session',
+    'session.namePlaceholder': 'Ilagay ang pangalan ng session',
+
     'mode.deep_work': 'Deep Work',
     'mode.deep_work.desc': 'Pomodoro blocks, 20-20-20 pahinga ng mata, at paalala sa tubig.',
-    'mode.lab_exam': 'Lab / Exam',
+    'mode.lab_exam': 'Quiz/Exam',
     'mode.lab_exam.desc': '100% tahimik na checkpoint at countdown bago magpasa.',
-    'mode.hackathon_overnight': 'Hackathon / Overnight',
+    'mode.hackathon_overnight': 'Overnight',
     'mode.hackathon_overnight.desc': 'Power-nap wake-up at paalala sa hard sleep cutoff.',
-    'mode.build_ml_watch': 'Build / ML Watch',
-    'mode.build_ml_watch.desc': 'CLI/webhook alert kapag patapos, tapos, o nag-crash ang run.',
+    'mode.build_ml_watch': 'Build',
+    'mode.build_ml_watch.desc': 'Alert kapag tapos, bigo, o natigil ang build.',
 
     // Status labels
     'status.near': 'Malapit',
@@ -390,6 +445,13 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'output.tone.crisp_beep': 'Crisp Beep',
     'output.tone.low_hum': 'Low Buzz',
     'output.earbudsVolume': 'Lakas ng earbuds cue',
+    'vibration.requested': 'Hiniling ang vibration. Kung walang naramdaman, tingnan ang vibration settings at i-off ang Silent o Do Not Disturb.',
+    'vibration.unavailable': 'Walang vibration sa browser na ito. Subukan ang Chrome sa Android o Earbuds Toot.',
+    'vibration.blocked': 'Na-block ang vibration. Buksan mismo sa Chrome at subukan ulit.',
+    'vibration.hidden': 'Panatilihing nakikita ang tab na ito para sa vibration.',
+    'vibration.pulse': 'Isang vibration ang hiniling dahil tinanggihan ng browser ang pattern.',
+    'vibration.hint': 'Isang mahabang vibration ang susubukan. Panatilihing bukas ang tab at huwag i-lock ang screen.',
+    'vibration.failed': 'Walang vibration',
     'output.testPhone': 'Subukan ang phone vibration',
     'output.testEarbuds': 'Subukan ang earbuds toot',
     'output.testBoth': 'Subukan ang phone + earbuds',

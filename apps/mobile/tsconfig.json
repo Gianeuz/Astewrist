@@ -3,15 +3,19 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
-      "@pabantay/core": ["../../packages/core/src/index.ts"],
-      "@pabantay/ble": ["../../packages/ble/src/index.ts"],
-      "@/*": ["./src/*"]
+      "@pabantay/core": [
+        "../../packages/core/src/index.ts"
+      ],
+      "@pabantay/ble": [
+        "../../packages/ble/src/index.ts"
+      ],
+      "@/*": [
+        "./src/*"
+      ]
     }
   },
   "include": [
     "**/*.ts",
-    "**/*.tsx",
-    ".expo/types/**/*.ts",
-    "expo-env.d.ts"
+    "**/*.tsx"
   ]
 }

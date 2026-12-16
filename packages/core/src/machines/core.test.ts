@@ -354,6 +354,21 @@ describe('Tag Proximity & Dual Guard Mode Machine', () => {
 });
 
 describe('Safety Net Heartbeat & Reliability Monitor', () => {
+  it('does not invent a link loss or battery reading before pairing', () => {
+    const check = (band: BandDevice) => evaluateSafetyNet({
+      protectionEnabled: true, band, tags: [], activeJob: null, nowMs: 100_000, cooldowns: {},
+    });
+    for (const connectionState of ['disconnected', 'scanning', 'connecting'] as const) {
+      const result = check(makeBand({ connectionState, batteryPct: 0 }));
+      expect(result.summary.status).toBe('unpaired');
+      expect(result.newlyTriggeredIssues).toEqual([]);
+    }
+    const connected = check(makeBand({ batteryPct: 10 }));
+    expect(connected.newlyTriggeredIssues.map((issue) => issue.code)).toEqual(['low_battery_band']);
+    const dropped = check(makeBand({ connectionState: 'disconnected', disconnectedSinceMs: 0, batteryPct: 10 }));
+    expect(dropped.newlyTriggeredIssues.map((issue) => issue.code)).toEqual(['band_disconnected']);
+  });
+
   it('detects band disconnect lapse, low battery with cooldown, and lost CLI job heartbeat', () => {
     const band = makeBand({
       connectionState: 'disconnected',
@@ -391,7 +406,6 @@ describe('Safety Net Heartbeat & Reliability Monitor', () => {
     expect(first.newlyTriggeredIssues.map((i) => i.code)).toEqual(
       expect.arrayContaining([
         'band_disconnected',
-        'low_battery_band',
         'low_battery_tag',
         'low_battery_laptop',
         'job_heartbeat_lost',

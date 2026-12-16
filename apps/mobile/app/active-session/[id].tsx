@@ -54,7 +54,9 @@ export default function ActiveSessionScreen() {
   const demoAdvanceEscalation = usePabantayStore((s) => s.demoAdvanceEscalation);
   const demoTriggerJobScenario = usePabantayStore((s) => s.demoTriggerJobScenario);
 
-  const isWristbandMode = alertOutputMode === 'wristband';
+  const bandConnected = usePabantayStore((s) => s.band.connectionState === 'connected');
+  const needsBand = alertOutputMode === 'wristband' && !bandConnected;
+  const isWristbandMode = alertOutputMode === 'wristband' && bandConnected;
 
   const config = session.config;
   const activeJob = session.activeJob;
@@ -88,15 +90,15 @@ export default function ActiveSessionScreen() {
         <View style={styles.rowBetween}>
           <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
             <Text style={[TYPE.caption, { color: theme.colors.primary }]}>
-              {(config?.mode ?? 'deep_work').replace('_', ' ').toUpperCase()}
+              {config ? tr(`mode.${config.mode}`).toUpperCase() : ''}
             </Text>
             <Text style={[TYPE.h1, { color: theme.colors.text }]}>
               {config?.title ?? 'No Active Session'}
             </Text>
           </View>
           <StatusPill
-            label={session.status === 'paused' ? 'Paused' : tr('status.protected')}
-            variant={session.status === 'paused' ? 'warning' : 'success'}
+            label={session.status === 'paused' ? 'Paused' : needsBand ? tr('status.disconnected') : tr('status.protected')}
+            variant={needsBand || session.status === 'paused' ? 'warning' : 'success'}
           />
         </View>
 
@@ -152,7 +154,7 @@ export default function ActiveSessionScreen() {
                 {formatDuration(session.remainingSec)}
               </Text>
               <Text style={[styles.heroSubStat, { textAlign: 'center' }]}>
-                {isWristbandMode
+                {needsBand ? tr('home.noBand') : isWristbandMode
                   ? config?.silentOnly
                     ? '100% silent haptics · Wristband active'
                     : 'Escalating wake-up active'
@@ -224,7 +226,7 @@ export default function ActiveSessionScreen() {
         {/* Alert Stages Escalation Card (Amber Haptic Highlight) */}
         <Card tone="warm" style={{ gap: 12 }}>
           <Text style={[TYPE.h3, { color: theme.colors.text }]}>
-            {isWristbandMode
+            {needsBand ? 'Session reminders' : isWristbandMode
               ? 'Escalating wrist alerts'
               : `Escalating ${tr(`output.${alertOutputMode}Short`).toLowerCase()} alerts`}
           </Text>
@@ -278,7 +280,7 @@ export default function ActiveSessionScreen() {
           </View>
 
           <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-            {isWristbandMode
+            {needsBand ? tr('home.setupHint') : isWristbandMode
               ? 'You can also tap your Pabantay Band to confirm hands-free.'
               : alertOutputMode === 'earbuds_tone'
                 ? 'Earbuds toot cues escalate in pitch & speed until you confirm below.'
@@ -337,6 +339,7 @@ export default function ActiveSessionScreen() {
             onAction={() => router.push('/alerts/session-alert')}
           />
           <Card style={styles.groupedCard}>
+            {!tags.length && <ListRow title={tr('home.noTags')} />}
             {tags.slice(0, 3).map((tag, idx) => (
               <React.Fragment key={tag.id}>
                 {idx > 0 ? <HairlineDivider inset={48} /> : null}

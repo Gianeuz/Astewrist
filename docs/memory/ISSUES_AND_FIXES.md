@@ -24,3 +24,12 @@
 ## Browser & Verification Environment
 8. **Chrome DevTools Browser Subagent Blocked on Host:**
    - Browser subagent failed with `ECONNREFUSED 127.0.0.1:9222` / missing `/home/gianeuz/.config/google-chrome/DevToolsActivePort` because Chrome remote debugging is not enabled on the host. Verify web builds with `npm run build:web` + `npm test` + `npm run typecheck` unless the user enables Chrome debugging port `9222`.
+
+## Mixed light and dark controls during theme changes (2026-12-16)
+- Web buttons transitioned background colors for 120ms and React Native Web switches animated for 100ms. The old HTML can remain in open tabs. Keep transition rules in `apps/mobile/src/theme/controls.css` imported by the root layout, scoped under #root to override old HTML rules. Verify on the next animation frame after a toggle.
+
+## Android browser vibration (2026-12-16)
+- Browser acceptance cannot confirm physical feedback. Check the 600ms test in an unlocked, visible tab, Android vibration settings and Silent/DND modes. Repeating alerts resume on visibility change until stopped. One-shot previews never replay on return.
+
+## Phantom band and SSH alerts (2026-12-17)
+- The store and simulated transport started connected with fake readings. A running sample job timed out after 45 seconds. Initialize from the disconnected transport and idle session. Keep sample tags opt-in and ignore legacy sample IDs on cloud hydration.

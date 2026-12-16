@@ -1,0 +1,12 @@
+/* Keep press feedback, but never interpolate a previous theme's colors.
+   Scope to the app root so this also overrides older HTML shell rules. */
+#root button,
+#root [role='button'],
+#root [role='tab'] {
+  transition: transform 120ms var(--ease-out), opacity 120ms ease-out;
+}
+
+/* React Native Web renders the track and thumb beside the checkbox. */
+#root div:has(> input[role='switch']) > div {
+  transition: none;
+}

@@ -19,16 +19,18 @@
   - `machines/core.test.ts` — 13 unit tests.
 - `packages/ble/src/` (`@pabantay/ble`):
   - `transport.ts` — `HardwareTransport` interface + `PABANTAY_BLE_GATT` UUID constants.
+  - The app starts disconnected. Safety Net uses a null disconnect timestamp for a never-connected band. Only a dropped link starts the disconnect timer.
   - `simulated-transport.ts` — `SimulatedBleTransport` (powers Demo Mode & tests through the same interface as real hardware).
   - `real-ble-transport.ts` — Phase 4 `react-native-ble-plx` stub.
   - `ble.test.ts` — 2 unit tests.
 - `apps/mobile/` (`@pabantay/mobile`):
   - `app/` — Expo Router routes (**NOT** `src/app/`):
+    - `login.tsx` — optional email login and signup shared by intro and Settings.
     - `(onboarding)/`: `intro.tsx`, `permissions.tsx`, `pair-band.tsx`, `pair-tags.tsx`, `buzz-patterns.tsx`.
     - `(tabs)/`: `home.tsx`, `session.tsx`, `gear.tsx`, `log.tsx`, `settings.tsx`.
     - Modals & details: `active-session/[id].tsx`, `gear/[id].tsx`, `wristband-settings.tsx`, `alerts/session-alert.tsx`, `alerts/gear-alert.tsx`, `alerts/safety-net.tsx`, `design-system.tsx`.
   - `src/store/usePabantayStore.ts` — Central Zustand store (hardware transport, escalation loop, session, gear, jobs, logs, Supabase auth/sync/Realtime).
-  - `src/services/supabase.ts`, `src/services/haptics.ts` (Android/iOS/Web waveform vibration + output coordinator), `src/services/audio-tones.web.ts` (Web Audio API synth), and `src/services/audio-tones.ts` (native `expo-audio` playback with 24 WAV cues from `scripts/generate-earbud-tones.mjs`).
+  - `src/services/supabase.ts`, `src/services/haptics.ts` (output coordinator), `src/services/webVibration.ts` (browser requests, fallback and visibility handling), `src/services/audio-tones.web.ts` (Web Audio API synth), and `src/services/audio-tones.ts` (native `expo-audio` playback with 24 WAV cues from `scripts/generate-earbud-tones.mjs`).
   - `src/components/`: `ui.tsx`, `GearIcons.tsx`, `DemoControlDeck.tsx`, `MobileFrame.tsx`.
   - `src/theme/tokens.ts` — Light & Dark design tokens.
 - `supabase/`:
