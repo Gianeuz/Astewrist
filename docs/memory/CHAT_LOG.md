@@ -4,6 +4,11 @@
 
 ---
 
+## 2026-12-16 — Cross-Tool Memory Handoff for ChatGPT (`CHATGPT_HANDOFF.md`)
+- **Request:** User asked to save the full Antigravity conversation history, project decisions, and current state so ChatGPT knows everything when switching tools.
+- **Action:** Created `docs/memory/CHATGPT_HANDOFF.md` with a copy-pasteable ChatGPT starter prompt, product spec, complete chronological Antigravity history (Phase 0–2 + UI redesigns + Phone Vibration & Earbuds Toot PR #7), git/branch snapshot (`origin/main` at `07f634f`, local branch `feat/phone-vibrate-earbuds-toot` at `b8a372b`), file map, known quirks, and Phase 3/4 roadmap.
+- **Sync:** Updated `docs/memory/CURRENT_STATE.md` (`2026-12-16`); kept strictly free of secrets/tokens and left uncommitted per manual-commit guardrail.
+
 ## 2026-12-14 — No-Wristband Alert Output Modes: Phone Vibration & Earbuds Toot
 - **Core Domain & Engines (`@pabantay/core`):** Added `AlertOutputMode` (`wristband` | `phone_vibrate` | `earbuds_tone` | `phone_and_earbuds`) and `AlertToneStyle` (`soft_toot` | `crisp_beep` | `low_hum`), synchronized `buildToneSchedule()` mapping all 6 `waveformsMs` + 3 escalation stages to rhythmic audio pulses, no-wristband routing in `escalation-engine.ts` (including mid-alert output switching and pattern-aware fallback), no-wristband awareness in `safety-net.ts`, EN/FIL translations, and 3 new Vitest unit tests (15/15 passing).
 - **Phone Vibration & Earbuds Audio (`apps/mobile`):** Built waveform-accurate looping vibration in `apps/mobile/src/services/haptics.ts` (Android `Vibration.vibrate` patterns, iOS timed Taptic Engine bursts, Web `navigator.vibrate`), real-time Web Audio API synthesizer in `src/services/audio-tones.web.ts` (zero web WAV bloat, 2nd harmonic warmth + 24Hz low-hum vibrato), and native `expo-audio` (`~58.0.12`) playback in `src/services/audio-tones.ts` with `duckOthers` + `playsInSilentMode` backed by 24 compact deterministic WAV cues (`scripts/generate-earbud-tones.mjs` → `apps/mobile/assets/audio/`).
