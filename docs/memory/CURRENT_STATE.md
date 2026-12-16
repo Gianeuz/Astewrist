@@ -1,11 +1,11 @@
 # Pabantay — Current State
 
 > **Read this file FIRST at the start of every conversation.** Kept intentionally compact (<90 lines) for minimal token usage.
-> Last Updated: 2026-12-14
+> Last Updated: 2026-12-16
 
 ## Status Summary
 - **Project:** **Pabantay** (*"Pre, pabantay muna."* — *"A smarter way to code, stay sharp, and guard your setup."*) — CS student capstone project (Expo mobile/web app + BLE haptic band/tag simulator + Supabase realtime backend + upcoming CLI wrapper).
-- **Repo:** `https://github.com/Gianeuz/Pabantay.git` (local `/home/gianeuz/Documents/pabantay`, branch `main`).
+- **Repo:** `https://github.com/Gianeuz/Pabantay.git` (local `/home/gianeuz/Documents/pabantay`; PR #7 merged into `origin/main` at `07f634f`, local `HEAD` on `feat/phone-vibrate-earbuds-toot` `b8a372b`).
 - **Live Production Web App:** `https://pabantay.vercel.app` (Vercel project `pabantay`, auto-deploys from `main`).
 - **Cloud Backend:** Supabase project `ginpooevqszyhvwvnqct` (`pabantay_*` tables + 3 active Edge Functions).
 
@@ -26,7 +26,7 @@
 - **Vercel Deployment Protection:** Default team `ssoProtection` (`all_except_custom_domains`) is enabled on `pabantay.vercel.app`; user can toggle it off in Vercel Dashboard for public capstone demos.
 - **Host Browser Automation:** Chrome remote debugging (`127.0.0.1:9222`) is not enabled on the user's host, so automated live browser screenshots were skipped (builds verified via `npm run build:web`, `npm test`, `npm run typecheck`, and live Vercel `READY` deploy).
 - **Installed Workspace Skill:** `.agents/skills/mobile-native/SKILL.md` (from `emilkowalski/skills`) for mobile web native feel & QA.
-- **Sibling Conversation:** An idle conversation titled `"Pabantay Phase 3: CLI Wrapper & Deploy"` exists in the project workspace for Phase 3 if the user switches to it.
+- **Sibling / Cross-Tool Handoff:** Full Antigravity-to-ChatGPT memory snapshot saved in `docs/memory/CHATGPT_HANDOFF.md`. Sibling Antigravity conversation `"Pabantay Phase 3: CLI Wrapper & Deploy"` also exists in the workspace.
 
 ## Quick Commands
 - `npm test` — Run all Vitest suites (`15/15` passing).
