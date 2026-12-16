@@ -20,7 +20,7 @@ export default function SessionAlertScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const topAlert = usePabantayStore(selectTopAlert);
-  const session = usePabantayStore((s) => s.session);
+  const bandConnected = usePabantayStore((s) => s.band.connectionState === 'connected');
   const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
   const confirmTopAlert = usePabantayStore((s) => s.confirmTopAlert);
   const simulateWristbandTap = usePabantayStore((s) => s.simulateWristbandTap);
@@ -29,7 +29,7 @@ export default function SessionAlertScreen() {
   const demoTriggerJobScenario = usePabantayStore((s) => s.demoTriggerJobScenario);
   const [confirmBanner, setConfirmBanner] = useState<string | null>(null);
 
-  const isWristbandMode = alertOutputMode === 'wristband';
+  const isWristbandMode = alertOutputMode === 'wristband' && bandConnected;
   const isCrash = topAlert?.patternId === 'JOB_CRASH_ERROR';
   const stage = topAlert?.stage ?? 3;
   const pattern = HAPTIC_PATTERNS[topAlert?.patternId ?? 'TIMER_JOB_WAKEUP'];
@@ -54,7 +54,11 @@ export default function SessionAlertScreen() {
       <HapticPulseBanner />
 
       <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
-        <Card
+        {!topAlert ? (
+          <Card>
+            <Text style={[TYPE.h4, { color: theme.colors.text }]}>{confirmBanner ?? tr('home.noAlerts')}</Text>
+          </Card>
+        ) : <Card
           tone={isCrash ? 'danger' : 'warm'}
           style={[
             styles.alertCard,
@@ -88,15 +92,11 @@ export default function SessionAlertScreen() {
           </View>
 
           <Text style={[TYPE.h2, { color: theme.colors.text }]}>
-            {topAlert?.title ??
-              (session.activeJob
-                ? `${session.activeJob.label} is almost done`
-                : 'Your coding checkpoint / wake-up is here')}
+            {topAlert.title}
           </Text>
 
           <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
-            {topAlert?.subtitle ??
-              'Alert stage: Strong continuous vibration. Escalating wristband pulses have reached their final stage.'}
+            {topAlert.subtitle}
           </Text>
 
           <View
@@ -114,7 +114,9 @@ export default function SessionAlertScreen() {
           </View>
 
           <Text style={[TYPE.bodyS, { color: theme.colors.textMuted }]}>
-            {isWristbandMode
+            {alertOutputMode === 'wristband' && !bandConnected
+              ? tr('home.noBand')
+              : isWristbandMode
               ? 'Tap your Pabantay Band or confirm below.'
               : alertOutputMode === 'earbuds_tone'
                 ? 'Earbuds toot cue active — tap below to confirm and silence.'
@@ -156,7 +158,7 @@ export default function SessionAlertScreen() {
           </View>
 
           {confirmBanner ? <ToastBanner message={confirmBanner} /> : null}
-        </Card>
+        </Card>}
 
         <Card style={{ gap: 12 }}>
           <Text style={[TYPE.h4, { color: theme.colors.text }]}>Try another alert scenario</Text>

@@ -36,8 +36,7 @@ export default function BuzzPatternsScreen() {
   const handlePreview = async (id: HapticPatternId, toastKey: string) => {
     const modeLabel = tr(`output.${alertOutputMode}Short`);
     const msg = `${modeLabel} · ${tr(toastKey)}`;
-    await previewPattern(id, 2, msg);
-    setPreviewToast(msg);
+    setPreviewToast(await previewPattern(id, 2, msg));
   };
 
   const handleFinish = () => {

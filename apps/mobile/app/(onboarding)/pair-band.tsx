@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { testWebVibration } from '../../src/services/webVibration';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -62,16 +63,19 @@ export default function PairBandScreen() {
   };
 
   const handleTestOutput = async () => {
+    if (Platform.OS === 'web' && alertOutputMode === 'phone_vibrate') {
+      setTestToast(tr(`vibration.${testWebVibration()}`));
+      return;
+    }
     const msg =
       alertOutputMode === 'earbuds_tone'
         ? 'Earbuds toot sent — soft double toot mimicking the wellness pulse.'
         : alertOutputMode === 'phone_vibrate'
-          ? 'Phone vibration sent — gentle double tap confirmed.'
+          ? tr('vibration.requested')
           : alertOutputMode === 'phone_and_earbuds'
-            ? 'Phone vibration + earbuds toot confirmed.'
+            ? 'Phone vibration and earbuds tone requested.'
             : tr('pairBand.testToast');
-    await previewPattern('WELLNESS_NUDGE', 2, msg);
-    setTestToast(msg);
+    setTestToast(await previewPattern('WELLNESS_NUDGE', 2, msg));
   };
 
   const testBtnLabel =
@@ -121,9 +125,9 @@ export default function PairBandScreen() {
           <>
             <Card style={styles.bandRow}>
               <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-                <Text style={[TYPE.h4, { color: theme.colors.text }]}>{band.name}</Text>
+                <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('home.simulatedBand')}</Text>
                 <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                  {isConnected
+                  {isConnected && band.lastSyncedAtMs > 0
                     ? `Connected · ${band.batteryPct}% battery · Synced just now`
                     : bandFoundNearby
                       ? tr('pairBand.found')

@@ -10,9 +10,10 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import type { GuardMode, SessionMode } from '@pabantay/core';
+import type { GuardMode } from '@pabantay/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
-import { nativePressStyle, useResponsiveLayout } from '../../src/theme/responsive';
+import { nativePressStyle } from '../../src/theme/responsive';
+import { SESSION_MODES, type SelectableMode } from '../../src/sessionModes';
 import {
   ActionButton,
   AppHeader,
@@ -27,60 +28,41 @@ import {
 import { getModeIconName } from '../../src/components/GearIcons';
 import { usePabantayStore } from '../../src/store/usePabantayStore';
 
-const MODES: SessionMode[] = [
-  'deep_work',
-  'lab_exam',
-  'hackathon_overnight',
-  'build_ml_watch',
-];
-
 const DURATIONS = ['25', '50', '90', '120'] as const;
 
-const DEFAULT_TITLES: Record<SessionMode, string> = {
-  deep_work: 'Algorithms Problem Set',
-  lab_exam: 'CS 140 Lab Practical Exam',
-  hackathon_overnight: 'Hackathon Power Nap',
-  build_ml_watch: 'ResNet50 Fine-tune Watch',
+const DEFAULT_MINUTES: Record<SelectableMode, number> = {
+  deep_work: 50,
+  lab_exam: 90,
+  hackathon_overnight: 25,
+  build_ml_watch: 120,
 };
 
 export default function StartSessionTab() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
-  const { isUltraNarrow } = useResponsiveLayout();
   const startSession = usePabantayStore((s) => s.startSession);
 
-  const [mode, setMode] = useState<SessionMode>('deep_work');
-  const [title, setTitle] = useState(DEFAULT_TITLES.deep_work);
-  const [durationMinutes, setDurationMinutes] = useState(50);
+  const [mode, setMode] = useState<SelectableMode>('deep_work');
+  const [title, setTitle] = useState('');
+  const sessionName = title.trim();
+  const [durationMinutes, setDurationMinutes] = useState(DEFAULT_MINUTES.deep_work);
   const [guardMode, setGuardMode] = useState<GuardMode>('leave_behind');
   const [leadPreset, setLeadPreset] = useState<'standard' | 'tight'>('standard');
   const [watchedCmd, setWatchedCmd] = useState('python train.py --epochs 50');
 
-  const handleModeChange = (next: SessionMode) => {
+  const handleModeChange = (next: SelectableMode) => {
     setMode(next);
-    setTitle(DEFAULT_TITLES[next]);
-    if (next === 'hackathon_overnight') {
-      setDurationMinutes(25);
-      setGuardMode('nap_away');
-      setLeadPreset('tight');
-    } else if (next === 'lab_exam') {
-      setDurationMinutes(90);
-      setGuardMode('leave_behind');
-      setLeadPreset('standard');
-    } else if (next === 'build_ml_watch') {
-      setDurationMinutes(120);
-      setGuardMode('nap_away');
-    } else {
-      setDurationMinutes(50);
-      setGuardMode('leave_behind');
-    }
+    setDurationMinutes(DEFAULT_MINUTES[next]);
+    setGuardMode(next === 'lab_exam' || next === 'deep_work' ? 'leave_behind' : 'nap_away');
+    setLeadPreset(next === 'hackathon_overnight' ? 'tight' : 'standard');
   };
 
   const handleStart = () => {
+    if (!sessionName) return;
     const id = startSession({
       mode,
-      title: title.trim() || DEFAULT_TITLES[mode],
+      title: sessionName,
       durationMinutes,
       eyeBreakIntervalMin: 20,
       hydrationIntervalMin: 45,
@@ -92,6 +74,7 @@ export default function StartSessionTab() {
       autoGuardMode: guardMode,
       watchedCommand: mode === 'build_ml_watch' ? watchedCmd : undefined,
     });
+    setTitle('');
     router.push(`/active-session/${id}` as never);
   };
 
@@ -113,11 +96,12 @@ export default function StartSessionTab() {
 
         {/* Session Title Input */}
         <View style={{ gap: 6 }}>
-          <Text style={[TYPE.h5, { color: theme.colors.text }]}>Session name</Text>
+          <Text style={[TYPE.h5, { color: theme.colors.text }]}>{tr('session.name')}</Text>
           <TextInput
             value={title}
             onChangeText={setTitle}
-            placeholder="Session or project name"
+            accessibilityLabel={tr('session.name')}
+            placeholder={tr('session.namePlaceholder')}
             placeholderTextColor={theme.colors.textMuted}
             returnKeyType="done"
             style={[
@@ -132,21 +116,19 @@ export default function StartSessionTab() {
           />
         </View>
 
-        {/* 2x2 Figma-style Selectable Mode Cards */}
         <View style={{ gap: 10 }}>
           <Text style={[TYPE.h4, { color: theme.colors.text }]}>Session mode</Text>
           <View style={styles.modeGrid}>
-            {MODES.map((m) => {
+            {SESSION_MODES.map((m) => {
               const active = mode === m;
               return (
                 <Pressable
                   key={m}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: active }}
+                  accessibilityState={{ checked: active }}
                   onPress={() => handleModeChange(m)}
                   style={({ pressed }) => [
                     styles.modeCard,
-                    isUltraNarrow && styles.modeCardFull,
                     {
                       backgroundColor: active
                         ? theme.colors.primarySoft
@@ -291,7 +273,7 @@ export default function StartSessionTab() {
           <Card tone="tinted" style={styles.summaryRow}>
             <Ionicons name="options-outline" size={18} color={theme.colors.primary} />
             <Text style={[styles.summaryText, { color: theme.colors.text }]}>
-              {title || DEFAULT_TITLES[mode]} · {durationMinutes} min ·{' '}
+              {sessionName || tr(`mode.${mode}`)} · {durationMinutes} min ·{' '}
               {guardMode === 'nap_away' ? 'Nap/Away Guard' : 'Leave-Behind Guard'}
             </Text>
           </Card>
@@ -299,6 +281,7 @@ export default function StartSessionTab() {
           <ActionButton
             label={tr('action.startSession')}
             icon="play"
+            disabled={!sessionName}
             onPress={handleStart}
           />
         </View>
@@ -329,16 +312,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   modeCard: {
-    flexBasis: '47%',
-    minWidth: 138,
+    flexBasis: '46%',
+    minWidth: 0,
     flexGrow: 1,
     borderRadius: RADII.card,
     padding: 14,
     gap: 8,
-  },
-  modeCardFull: {
-    flexBasis: '100%',
-    minWidth: 0,
   },
   modeCardTop: {
     flexDirection: 'row',

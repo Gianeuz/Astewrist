@@ -4,6 +4,84 @@
 
 ---
 
+## 2026-12-17 — Git handoff
+- Suggested `feat/auth-and-mobile-ui` for account access and mobile UI changes.
+- Checked Git status on main and confirmed the new login route is untracked.
+- Verified Git ignores mobile .env, dist output and .expo settings.
+- Flagged the existing tsconfig include changes for review. No staging, commit or push.
+
+## 2026-12-17 — Signup deployment readiness
+- Read-only checks confirmed the live Vercel bundle and local build target the same Supabase project. Email signup enabled with confirmation required.
+- Local signup screen is untracked. No real account, confirmation email, authenticated database write or deployment performed.
+- Cloud writes cover initial profile, added tags, activity and session starts. Preference edits and session completion are incomplete. Some write errors go unchecked.
+- Found a shared-device issue: in-memory tags and logs survive logout and may transfer to the next account. No app changes.
+
+## 2026-12-17 — Guest profile in Settings
+- Removed the default name, initials, course and Local Demo account badge. Guests now see a localized signup invitation and secondary login action.
+- Settings opens /login?mode=signup for account creation. Cleared identity on sign-out and guarded delayed profile responses. Existing cloud records unchanged.
+- Verified both themes, signup routing, login, account display and logout in Chrome using simulated Supabase responses.
+- Passed 21 tests, changed-file lint, typecheck and web build.
+
+## 2026-12-17 — Unpaired wristband and empty dashboard
+- Removed the preconnected simulator, sample session, gear and logs at launch. Legacy sample tag IDs are filtered locally without deleting cloud data.
+- Home and alert screens show disconnected or empty states. Wristband readings and tap actions require a link. Phone and earbuds remain independent.
+- Added Demo → Load sample tags. Safety Net distinguishes an unpaired band from an interrupted link and ignores stale battery readings.
+- Passed 21 tests, lint, typecheck and web build. Chrome checked 75 simulated idle seconds, empty alerts, connect/disconnect and phone-only setup. BLE hardware remains simulated.
+
+## 2026-12-16 — Android browser vibration
+- User reported no buzz for tests or live alerts. Previous UI claimed success even for rejected requests.
+- Added a direct 600ms test, status messages, single-pulse fallback and repeating-alert resume on tab return. Removed redundant web cancels and audio wait.
+- Added webVibration.ts and five Vitest checks. Updated haptics, store, alert banner, onboarding, settings and translations.
+- Passed 20 tests, typecheck, lint and web build. Chrome with simulated vibration verified tap, blocked state, repeating alarm and cancellation. Physical Android motor unverified.
+
+## 2026-12-16 — Custom session names
+- Replaced default titles in the Start Session form with a muted EN/FIL placeholder.
+- Require a nonblank name, retain it across mode changes and clear after starting. Home quick starts unchanged.
+- Verified placeholder colors in both themes, validation, mode changes and active title in Chrome.
+- Passed lint, 15 tests, typecheck and production web export.
+
+## 2026-12-16 — Restore four session cards
+- Restored Deep Work as the first and default choice alongside Quiz/Exam, Overnight and Build.
+- Updated the shared Home list, Start Session grid, onboarding and EN/FIL text.
+- Verified the 2×2 grid in Chrome at 320, 375 and 892px, all four presets and launching Deep Work.
+- Passed lint, 15 tests, typecheck and web export.
+
+## 2026-12-16 — Three selectable session modes
+- Home and Start Session share Quiz/Exam, Overnight and Build. Start Session uses full-width rows and defaults to Quiz/Exam (90 minutes).
+- Updated onboarding, active labels, demo copy and EN/FIL translations. Kept legacy session IDs compatible.
+- Chrome checked the three options, durations, Build command field and active label at 375px.
+- Passed 15 tests, typecheck, changed-file lint and production web export.
+
+## 2026-12-16 — My Gear walkthrough
+- Explained guarded vs nearby counts, signal levels, and the two guard modes.
+- Distinguished the SSH heartbeat alert from laptop proximity.
+- Checked My Gear, tag actions, store and proximity rules. Demo Too far fast-forwards the grace period.
+- Documentation only. No app changes or tests needed.
+
+## 2026-12-16 — Home theme follow-up
+- Reproduced delayed header and Quick session colors with the previous HTML styles in development.
+- Moved transitions from public/index.html into src/theme/controls.css with a type declaration and root layout import. App-scoped rules override the old styles.
+- Chrome verified first-frame Home colors with current and prior shell styles on Metro, plus production Home and Settings.
+- 15 tests, typecheck, layout lint and web export passed. Physical device untested.
+
+## 2026-12-16 — Theme timing
+- Removed delayed web button colors and switch transitions in public/index.html. Kept tap feedback.
+- Root layout now sets browser colors before paint. Store respects manual choices during cloud refresh.
+- Chrome checks passed for 16 rapid toggles across header and Settings at 892px and 375px widths, including first-frame colors and switch state.
+- All 15 tests, typecheck and web export passed. No physical phone tested.
+
+## 2026-12-16 — Optional login
+- Added a shared /login screen from intro and Settings using existing Supabase auth, EN/FIL labels and both themes. Kept guest access.
+- Login opens Home from intro or returns to Settings. Added inline errors and signup confirmation guidance.
+- Profile initialization now skips existing profiles to preserve preferences.
+- Passed 15 tests, typecheck, web build and isolated Chrome checks with mocked authentication. Initial dummy requests reached Supabase and were rejected. No account created. Physical phone QA pending.
+
+## 2026-12-16 — Local startup
+- Explained how to start Pabantay locally from the workspace root.
+- Checked web and Expo Go scripts against the README and package manifests.
+- Confirmed Node v22.22.1, Expo binary and mobile environment file are present. Server not launched.
+- Refreshed the local branch and quick commands in CURRENT_STATE.md. No app changes.
+
 ## 2026-12-16 — Cross-Tool Memory Handoff for ChatGPT (`CHATGPT_HANDOFF.md`)
 - **Request:** User asked to save the full Antigravity conversation history, project decisions, and current state so ChatGPT knows everything when switching tools.
 - **Action:** Created `docs/memory/CHATGPT_HANDOFF.md` with a copy-pasteable ChatGPT starter prompt, product spec, complete chronological Antigravity history (Phase 0–2 + UI redesigns + Phone Vibration & Earbuds Toot PR #7), git/branch snapshot (`origin/main` at `07f634f`, local branch `feat/phone-vibrate-earbuds-toot` at `b8a372b`), file map, known quirks, and Phase 3/4 roadmap.

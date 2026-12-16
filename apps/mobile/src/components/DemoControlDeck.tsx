@@ -12,7 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AlertOutputMode } from '@pabantay/core';
-import { FONTS, RADII, SPACING, TYPE } from '../theme/tokens';
+import { RADII, SPACING, TYPE } from '../theme/tokens';
 import { nativePressStyle, webDataSet } from '../theme/responsive';
 import { selectTopAlert, usePabantayStore } from '../store/usePabantayStore';
 import { ActionButton, SegmentedControl, StatusPill, useAppTheme } from './ui';
@@ -35,6 +35,7 @@ export function DemoControlDeck() {
   const demoTriggerJobScenario = usePabantayStore((s) => s.demoTriggerJobScenario);
   const demoSetTagProximity = usePabantayStore((s) => s.demoSetTagProximity);
   const demoTriggerTagMotionSpike = usePabantayStore((s) => s.demoTriggerTagMotionSpike);
+  const loadDemoTags = usePabantayStore((s) => s.loadDemoTags);
   const demoToggleBandDrop = usePabantayStore((s) => s.demoToggleBandDrop);
   const demoDrainBandBattery = usePabantayStore((s) => s.demoDrainBandBattery);
   const tags = usePabantayStore((s) => s.tags);
@@ -159,6 +160,7 @@ export function DemoControlDeck() {
               <View style={styles.rowWrap}>
                 <ActionButton
                   label="Simulate Tap"
+                  disabled={band.connectionState !== 'connected'}
                   icon="hand-left-outline"
                   variant="amber"
                   compact
@@ -166,7 +168,7 @@ export function DemoControlDeck() {
                   onPress={() => runAndOpen(simulateWristbandTap)}
                 />
                 <ActionButton
-                  label={band.connectionState === 'connected' ? 'Drop Link' : 'Reconnect'}
+                  label={band.connectionState === 'connected' ? 'Drop Link' : 'Connect demo band'}
                   icon="bluetooth-outline"
                   variant="secondary"
                   compact
@@ -179,7 +181,7 @@ export function DemoControlDeck() {
                   }
                 />
               </View>
-              <ActionButton
+              {band.connectionState === 'connected' && <ActionButton
                 label={
                   band.batteryPct < 20
                     ? 'Restore Band Battery (84%)'
@@ -189,7 +191,7 @@ export function DemoControlDeck() {
                 variant="secondary"
                 compact
                 onPress={() => runAndOpen(demoDrainBandBattery)}
-              />
+              />}
             </View>
 
             {/* Section 2: Smart Sessions & Escalation */}
@@ -230,7 +232,7 @@ export function DemoControlDeck() {
               </View>
             </View>
 
-            {/* Section 3: Build / ML Watch CLI Events */}
+            {/* Section 3: Build CLI Events */}
             <View
               style={[
                 styles.section,
@@ -242,7 +244,7 @@ export function DemoControlDeck() {
               ]}
             >
               <Text style={[TYPE.h4, { color: theme.colors.text }]}>
-                3. Build / ML Watch (`pabantay run`)
+                3. Build (`pabantay run`)
               </Text>
               <View style={styles.rowWrap}>
                 <ActionButton
@@ -304,6 +306,9 @@ export function DemoControlDeck() {
               <Text style={[TYPE.h4, { color: theme.colors.text }]}>
                 4. Setup & Essentials Guard (BLE Tags)
               </Text>
+              {!tags.length && (
+                <ActionButton label="Load sample tags" onPress={loadDemoTags} />
+              )}
               {laptopTag ? (
                 <ActionButton
                   label={`Nap / Away: Move ${laptopTag.name} (Anti-Theft Buzz)`}
@@ -330,6 +335,7 @@ export function DemoControlDeck() {
                 />
               ) : null}
               <ActionButton
+                disabled={!tags.length}
                 label="Reset All Gear Tags to Near"
                 icon="refresh-outline"
                 variant="secondary"

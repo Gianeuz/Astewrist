@@ -23,6 +23,7 @@ import {
   useT,
   type PillVariant,
 } from '../../src/components/ui';
+import { SESSION_MODES } from '../../src/sessionModes';
 import { GearIcon, getModeIconName } from '../../src/components/GearIcons';
 import { usePabantayStore } from '../../src/store/usePabantayStore';
 
@@ -56,6 +57,13 @@ export default function HomeScreen() {
   const quickStartMode = usePabantayStore((s) => s.quickStartMode);
   const lastToast = usePabantayStore((s) => s.lastToastMessage);
 
+  const needsBand = alertOutputMode === 'wristband' && band.connectionState !== 'connected';
+  const outputLabel = alertOutputMode === 'wristband'
+    ? tr('home.simulatedBand')
+    : tr(`output.${alertOutputMode}Short`);
+  const gearSummary = safetyNet.totalGuardedTags
+    ? ` · ${safetyNet.nearbyGuardedTags}/${safetyNet.totalGuardedTags} tags nearby`
+    : '';
   const isLapse = safetyNet.status === 'lapse';
   const isOff = !protectionEnabled;
   const hasActiveSession =
@@ -119,44 +127,38 @@ export default function HomeScreen() {
               ]}
             >
               <Ionicons
-                name={isOff || isLapse ? 'shield-outline' : 'shield-checkmark'}
+                name={needsBand ? 'watch-outline' : isOff || isLapse ? 'shield-outline' : 'shield-checkmark'}
                 size={22}
                 color="#FFFFFF"
               />
             </View>
             <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
               <Text style={styles.protectionTitle}>
-                {isOff
-                  ? tr('home.protectionOff')
-                  : isLapse
-                    ? tr('home.protectionLapse')
-                    : tr('home.protected')}
+                {needsBand ? tr('home.noBand') : isOff ? tr('home.protectionOff')
+                  : isLapse ? tr('home.protectionLapse') : tr('home.protected')}
               </Text>
               <Text style={styles.protectionSub}>
-                {isOff
-                  ? 'Tap power or restore before starting a session.'
-                  : isLapse
-                    ? safetyNet.issues[0]?.title ?? 'Check Safety Net status'
-                    : alertOutputMode === 'wristband'
-                      ? `Band ${band.connectionState} · ${safetyNet.nearbyGuardedTags}/${safetyNet.totalGuardedTags} tags nearby`
-                      : `${tr(`output.${alertOutputMode}Short`)} active · ${safetyNet.nearbyGuardedTags}/${safetyNet.totalGuardedTags} tags nearby`}
+                {needsBand ? tr('home.setupHint')
+                  : isOff ? 'Tap power or restore before starting a session.'
+                  : isLapse ? safetyNet.issues[0]?.title
+                  : outputLabel + gearSummary}
               </Text>
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={isOff ? 'Enable protection' : 'Pause protection'}
-              onPress={toggleProtection}
+              accessibilityLabel={needsBand ? tr('home.setupAlerts') : isOff ? 'Enable protection' : 'Pause protection'}
+              onPress={needsBand ? () => router.push('/wristband-settings') : toggleProtection}
               style={({ pressed }) => [styles.powerBtn, nativePressStyle(pressed)]}
             >
               <Ionicons
-                name="power"
+                name={needsBand ? 'chevron-forward' : 'power'}
                 size={19}
                 color={isOff || isLapse ? theme.colors.danger : '#0B4DC9'}
               />
             </Pressable>
           </View>
 
-          {isOff || isLapse ? (
+          {!needsBand && (isOff || isLapse) ? (
             <ActionButton
               label={tr('home.restoreProtection')}
               variant="amber"
@@ -184,8 +186,8 @@ export default function HomeScreen() {
                 {hasActiveSession && session.config
                   ? session.activeJob
                     ? `${session.activeJob.progressPct}% · ${session.activeJob.hostName} · ${session.activeJob.status.replace('_', ' ')}`
-                    : `${formatDuration(session.remainingSec)} left · ${session.config.mode.replace('_', ' ')}`
-                  : 'Deep Work, Lab/Exam, Hackathon Nap, or Build/ML Watch'}
+                    : `${formatDuration(session.remainingSec)} left · ${tr(`mode.${session.config.mode}`)}`
+                  : SESSION_MODES.map((mode) => tr(`mode.${mode}`)).join(' · ')}
               </Text>
             </View>
             <View
@@ -253,7 +255,7 @@ export default function HomeScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.carouselRow}
           >
-            {(['deep_work', 'lab_exam', 'hackathon_overnight', 'build_ml_watch'] as const).map(
+            {SESSION_MODES.map(
               (mode) => (
                 <Pressable
                   key={mode}
@@ -296,6 +298,9 @@ export default function HomeScreen() {
             onAction={() => router.push('/(tabs)/gear')}
           />
           <Card style={styles.groupedCard}>
+            {!tags.length && (
+              <ListRow title={tr('home.noTags')} onPress={() => router.push('/(tabs)/gear')} showChevron />
+            )}
             {tags.slice(0, 3).map((tag, idx) => (
               <React.Fragment key={tag.id}>
                 {idx > 0 ? <HairlineDivider inset={48} /> : null}
@@ -328,14 +333,14 @@ export default function HomeScreen() {
             <ListRow
               title={
                 alertOutputMode === 'wristband'
-                  ? band.name
+                  ? tr('home.simulatedBand')
                   : tr(`output.${alertOutputMode}`)
               }
               subtitle={
                 alertOutputMode === 'wristband'
-                  ? band.connectionState === 'connected'
+                  ? band.connectionState === 'connected' && band.lastSyncedAtMs > 0
                     ? `${band.batteryPct}% battery · Synced ${formatRelativeTime(band.lastSyncedAtMs)}`
-                    : 'Disconnected · Tap to reconnect or switch to Phone / Earbuds'
+                    : tr('home.noBand')
                   : alertOutputMode === 'phone_vibrate'
                     ? 'Phone motor active · No wristband needed'
                     : `${tr(`output.tone.${toneStyle}`)} · ${earbudsVolumePct}% volume · Mimics buzz rhythms`

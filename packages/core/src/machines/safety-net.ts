@@ -6,7 +6,7 @@ import type {
   TrackedJob,
 } from '../schemas/domain';
 
-export type ProtectionHealthStatus = 'protected' | 'warning' | 'lapse' | 'off';
+export type ProtectionHealthStatus = 'protected' | 'unpaired' | 'warning' | 'lapse' | 'off';
 
 export interface SafetyNetIssue {
   id: string;
@@ -91,9 +91,9 @@ export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
   };
 
   // 1. Pabantay Band link watchdog (skipped when user intentionally uses Phone Vibration / Earbuds Toot)
-  if (requiresWristband && band.connectionState === 'disconnected') {
-    const downMs =
-      band.disconnectedSinceMs !== null ? nowMs - band.disconnectedSinceMs : BAND_DISCONNECT_LAPSE_MS;
+  const bandMissing = requiresWristband && band.connectionState !== 'connected';
+  if (bandMissing && band.connectionState === 'disconnected' && band.disconnectedSinceMs !== null) {
+    const downMs = nowMs - band.disconnectedSinceMs;
     if (downMs >= BAND_DISCONNECT_LAPSE_MS) {
       recordIssue(
         {
@@ -113,7 +113,7 @@ export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
   }
 
   // 2. Band low battery (only relevant in BLE Wristband mode)
-  if (requiresWristband && band.batteryPct < LOW_BATTERY_THRESHOLD_PCT) {
+  if (requiresWristband && band.connectionState === 'connected' && band.batteryPct < LOW_BATTERY_THRESHOLD_PCT) {
     recordIssue(
       {
         id: `low-batt:band:${band.id}`,
@@ -195,9 +195,9 @@ export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
   const hasWarning = issues.some((i) => i.severity === 'warning');
   const status: ProtectionHealthStatus = hasCritical
     ? 'lapse'
-    : hasWarning
-      ? 'warning'
-      : 'protected';
+    : bandMissing
+      ? 'unpaired'
+      : hasWarning ? 'warning' : 'protected';
 
   return {
     summary: {

@@ -31,7 +31,7 @@ export default function SafetyNetScreen() {
   const [restoredMsg, setRestoredMsg] = useState<string | null>(null);
 
   const isWristbandMode = alertOutputMode === 'wristband';
-  const lowBatteryTag = tags.find((t) => t.batteryPct < 20) ?? tags[tags.length - 1];
+  const lowBatteryTag = tags.find((t) => t.batteryPct < 20);
   const heartbeatLost = session.activeJob?.status === 'heartbeat_lost';
   const allHealthy = (!isWristbandMode || band.connectionState === 'connected') && !heartbeatLost;
 
@@ -118,10 +118,10 @@ export default function SafetyNetScreen() {
             ))}
           </View>
 
-          {isWristbandMode ? (
+          {isWristbandMode && band.connectionState !== 'connected' ? (
             <View style={{ gap: 8 }}>
               <ActionButton
-                label={tr('action.reconnectBand')}
+                label={tr('home.connectSim')}
                 onPress={() => void handleReconnect()}
               />
               {!allHealthy ? (
@@ -145,18 +145,18 @@ export default function SafetyNetScreen() {
             />
           )}
 
-          {restoredMsg ? <ToastBanner message={restoredMsg} /> : null}
+          {restoredMsg && allHealthy ? <ToastBanner message={restoredMsg} /> : null}
         </Card>
 
         {/* Low Battery Watchdog Card */}
-        <Card tone="warm" style={styles.lowBattRow}>
+        {lowBatteryTag && <Card tone="warm" style={styles.lowBattRow}>
           <View style={[styles.iconBadge, { backgroundColor: `${theme.colors.amber}24` }]}>
             <Ionicons name="battery-dead-outline" size={20} color={theme.colors.amber} />
           </View>
           <View style={{ flex: 1, minWidth: 150, gap: 3 }}>
             <Text style={[TYPE.h4, { color: theme.colors.text }]}>Tag battery low</Text>
             <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-              {lowBatteryTag?.name ?? 'Student ID & Keys'} tag is at {lowBatteryTag?.batteryPct ?? 18}%.
+              {lowBatteryTag.name} tag is at {lowBatteryTag.batteryPct}%.
               Replace or recharge soon.
             </Text>
           </View>
@@ -166,7 +166,7 @@ export default function SafetyNetScreen() {
             compact
             onPress={() => void previewPattern('LOW_BATTERY', 2, 'Preview: two short buzzes.')}
           />
-        </Card>
+        </Card>}
 
         <ActionButton
           label={

@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import '../src/theme/controls.css';
+import React, { useEffect, useLayoutEffect } from 'react';
 import { ActivityIndicator, Platform, useWindowDimensions, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -62,16 +63,15 @@ export default function RootLayout() {
     };
   }, []);
 
-  // Sync browser status bar (theme-color), color-scheme, and document background with in-app theme toggle
-  useEffect(() => {
+  // Apply browser colors before the first paint of each new theme.
+  useLayoutEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     const isDesktopChassis = isDesktopChassisViewport(width, height);
     const chromeColor = isDesktopChassis ? theme.colors.webBackdrop : theme.colors.canvas;
-    const docBg = isDesktopChassis ? theme.colors.webBackdrop : theme.colors.canvas;
 
     document.documentElement.style.colorScheme = themeMode;
-    document.documentElement.style.backgroundColor = docBg;
-    document.body.style.backgroundColor = docBg;
+    document.documentElement.style.backgroundColor = chromeColor;
+    document.body.style.backgroundColor = chromeColor;
 
     const themeMetas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
     if (themeMetas.length > 0) {

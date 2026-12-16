@@ -19,6 +19,7 @@ export default function GearAlertScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const topAlert = usePabantayStore(selectTopAlert);
+  const bandConnected = usePabantayStore((s) => s.band.connectionState === 'connected');
   const tags = usePabantayStore((s) => s.tags);
   const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
   const markTagWithMe = usePabantayStore((s) => s.markTagWithMe);
@@ -27,9 +28,9 @@ export default function GearAlertScreen() {
   const [banner, setBanner] = useState<string | null>(null);
 
   const alertedTag =
-    tags.find((t) => t.id === topAlert?.sourceId) ??
-    tags.find((t) => t.alarmActive || t.proximityState !== 'near') ??
-    tags[0];
+    (topAlert?.sourceType === 'gear' ? tags.find((t) => t.id === topAlert.sourceId) : undefined) ??
+    tags.find((t) => t.alarmActive);
+  const demoTag = alertedTag ?? tags[0];
 
   const handleIHaveIt = () => {
     if (alertedTag) {
@@ -51,7 +52,13 @@ export default function GearAlertScreen() {
       <HapticPulseBanner />
 
       <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
-        <Card
+        {!alertedTag ? (
+          <Card>
+            <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+              {banner ?? tr(tags.length ? 'home.noAlerts' : 'home.noTags')}
+            </Text>
+          </Card>
+        ) : <Card
           tone="danger"
           style={[
             styles.alertCard,
@@ -80,12 +87,12 @@ export default function GearAlertScreen() {
           <Text style={[TYPE.h2, { color: theme.colors.text }]}>
             {topAlert?.sourceType === 'gear'
               ? topAlert.title
-              : `Your ${alertedTag?.name ?? 'Laptop'} is getting far away!`}
+              : `Your ${alertedTag.name} is getting far away!`}
           </Text>
 
           <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
-            Last known location: {alertedTag?.lastSeenLocation ?? 'CS Lab Room 304 · Desk 12'}
-            {'\n'}Estimated distance: beyond your safe range ({alertedTag?.rssiDbm ?? -88} dBm).
+            Last known location: {alertedTag.lastSeenLocation}
+            {'\n'}Estimated distance: beyond your safe range ({alertedTag.rssiDbm} dBm).
           </Text>
 
           <View
@@ -105,7 +112,7 @@ export default function GearAlertScreen() {
                   ? 'phone vibration'
                   : alertOutputMode === 'phone_and_earbuds'
                     ? 'phone + earbuds alarm'
-                    : 'wristband buzzing'}
+                    : bandConnected ? 'wristband buzzing' : tr('home.noBand')}
             </Text>
           </View>
 
@@ -127,16 +134,16 @@ export default function GearAlertScreen() {
           </View>
 
           {banner ? <ToastBanner message={banner} /> : null}
-        </Card>
+        </Card>}
 
-        {alertedTag ? (
+        {demoTag ? (
           <ActionButton
-            label={`Simulate ${alertedTag.name} Anti-Theft Motion Spike`}
+            label={`Simulate ${demoTag.name} Anti-Theft Motion Spike`}
             variant="secondary"
             icon="flask-outline"
             onPress={() => {
               setBanner(null);
-              demoTriggerTagMotionSpike(alertedTag.id);
+              demoTriggerTagMotionSpike(demoTag.id);
             }}
           />
         ) : null}

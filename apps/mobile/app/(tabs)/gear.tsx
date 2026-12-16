@@ -83,7 +83,7 @@ export default function MyGearTab() {
           <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
             <Text style={[TYPE.h1, { color: theme.colors.text }]}>My Gear</Text>
             <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-              {guardedCount} guarded · {nearCount} nearby
+              {tags.length ? `${guardedCount} guarded · ${nearCount} nearby` : tr('home.noTags')}
             </Text>
           </View>
           <ActionButton

@@ -1,6 +1,8 @@
 import { create } from 'zustand';
+import type { VibrationStatus } from '../services/webVibration';
 import {
   HAPTIC_PATTERNS,
+  t,
   alertEngineReducer,
   createInitialAlertEngineState,
   createInitialSessionState,
@@ -61,21 +63,21 @@ const nowSeed = Date.now();
 
 export const simulatedTransport = new SimulatedBleTransport({
   scanDelayMs: 650,
-  initialConnected: true,
+  initialConnected: false,
 });
 
 const INITIAL_BAND: BandDevice = {
   id: 'pabantay-band-sim-01',
   name: 'Pabantay Band',
-  connectionState: 'connected',
-  batteryPct: 84,
-  rssiDbm: -46,
-  lastSyncedAtMs: nowSeed,
+  connectionState: simulatedTransport.getConnectionState(),
+  batteryPct: 0,
+  rssiDbm: 0,
+  lastSyncedAtMs: 0,
   disconnectedSinceMs: null,
   firmwareVersion: '1.0.0-sim',
 };
 
-const INITIAL_TAGS: GearTag[] = [
+const DEMO_TAGS: GearTag[] = [
   {
     id: 'tag-laptop',
     preset: 'laptop',
@@ -178,48 +180,7 @@ const INITIAL_TAGS: GearTag[] = [
   },
 ];
 
-const INITIAL_LOGS: ActivityLogEntry[] = [
-  {
-    id: 'log-1',
-    category: 'jobs',
-    title: 'Job completed: python eval_resnet.py',
-    subtitle: 'thinkpad-arch · exit 0 · Confirmed via wristband tap',
-    severity: 'success',
-    createdAtMs: nowSeed - 18 * 60_000,
-  },
-  {
-    id: 'log-2',
-    category: 'alerts',
-    title: '20-20-20 Eye Break confirmed',
-    subtitle: 'Break taken via wristband tap · Deep Work',
-    severity: 'info',
-    createdAtMs: nowSeed - 42 * 60_000,
-  },
-  {
-    id: 'log-3',
-    category: 'sessions',
-    title: 'Completed Lab / Exam Session',
-    subtitle: 'OS Lab Quiz 4 · 90 min · 100% silent haptics',
-    severity: 'success',
-    createdAtMs: nowSeed - 4 * 60 * 60_000,
-  },
-  {
-    id: 'log-4',
-    category: 'devices',
-    title: 'Student ID & Keys tag battery low',
-    subtitle: '18% remaining · Safety Net warning',
-    severity: 'warning',
-    createdAtMs: nowSeed - 7 * 60 * 60_000,
-  },
-  {
-    id: 'log-5',
-    category: 'devices',
-    title: 'Wristband reconnected automatically',
-    subtitle: 'Protection restored after 48 seconds',
-    severity: 'info',
-    createdAtMs: nowSeed - 24 * 60 * 60_000,
-  },
-];
+const demoTagIds = new Set(DEMO_TAGS.map((tag) => tag.id));
 
 export interface PermissionsState {
   location: boolean;
@@ -263,6 +224,7 @@ export interface PabantayStoreState {
   tags: GearTag[];
   activeHaptic: HapticPlaybackEvent | null;
   localPlayback: LocalAlertPlaybackState | null;
+  vibrationStatus: VibrationStatus | null;
   lastToastMessage: string | null;
 
   // Core State Machines
@@ -320,7 +282,7 @@ export interface PabantayStoreState {
     stage?: EscalationStage,
     toastText?: string,
     overrideOutputMode?: AlertOutputMode,
-  ) => Promise<void>;
+  ) => Promise<string>;
   findMyWristband: () => Promise<void>;
   addGearTag: (input: { name: string; preset: GearPreset; icon: string; guardMode?: GuardMode }) => void;
   updateTagGuardMode: (tagId: string, guardMode: GuardMode) => void;
@@ -344,6 +306,7 @@ export interface PabantayStoreState {
   demoTriggerJobScenario: (scenario: 'started' | 'finishing' | 'completed' | 'oom' | 'heartbeat_lost') => void;
   demoSetTagProximity: (tagId: string, preset: 'near' | 'drifting' | 'too_far' | 'disconnected') => void;
   demoTriggerTagMotionSpike: (tagId: string) => void;
+  loadDemoTags: () => void;
   demoToggleBandDrop: () => void;
   demoDrainBandBattery: () => void;
 }
@@ -374,7 +337,7 @@ function defaultConfigForMode(mode: SessionMode): SessionConfig {
     case 'lab_exam':
       return {
         mode: 'lab_exam',
-        title: 'CS 140 Lab Practical Exam',
+        title: 'CS 140 Quiz',
         durationMinutes: 90,
         eyeBreakIntervalMin: 30,
         hydrationIntervalMin: 60,
@@ -387,7 +350,7 @@ function defaultConfigForMode(mode: SessionMode): SessionConfig {
     case 'hackathon_overnight':
       return {
         mode: 'hackathon_overnight',
-        title: 'Hackathon Power Nap (25m)',
+        title: 'Overnight Power Nap (25m)',
         durationMinutes: 25,
         eyeBreakIntervalMin: 20,
         hydrationIntervalMin: 45,
@@ -415,42 +378,20 @@ function defaultConfigForMode(mode: SessionMode): SessionConfig {
   }
 }
 
-// Seed an initial realistic active session (Build / ML Watch or Deep Work) so Home looks immediately rich after onboarding
-const INITIAL_SESSION = sessionReducer(
-  createInitialSessionState(),
-  {
-    type: 'START_SESSION',
-    id: 'session-sample-01',
-    config: defaultConfigForMode('build_ml_watch'),
-    initialJob: {
-      id: 'job-sample-resnet',
-      command: 'python train.py --model resnet50 --epochs 50',
-      label: 'ResNet50 Fine-tune',
-      hostName: 'thinkpad-arch',
-      status: 'running',
-      progressPct: 68,
-      etaSeconds: 18 * 60,
-      exitCode: null,
-      errorSummary: null,
-      laptopBatteryPct: 62,
-      startedAtMs: nowSeed - 24 * 60_000,
-      lastHeartbeatAtMs: nowSeed,
-      endedAtMs: null,
-    },
-  },
-  nowSeed - 24 * 60_000,
-).state;
+const INITIAL_SESSION = createInitialSessionState();
 
 const INITIAL_SAFETY_NET = evaluateSafetyNet({
   protectionEnabled: true,
   band: INITIAL_BAND,
-  tags: INITIAL_TAGS,
+  tags: [],
   activeJob: INITIAL_SESSION.activeJob,
   nowMs: nowSeed,
-  cooldowns: { 'low-batt:tag:tag-id-keys': nowSeed },
+  cooldowns: {},
 }).summary;
 
 export const usePabantayStore = create<PabantayStoreState>((set, get) => {
+  // A manual choice takes priority over delayed profile reads and token refreshes.
+  let themeChosenLocally = false;
   let unsubscribeRealtime: (() => void) | null = null;
   let previewCleanupTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -489,6 +430,8 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     }
   };
 
+  const onVibrationStatus = (vibrationStatus: VibrationStatus) => set({ vibrationStatus });
+
   const applyAlertEffects = (effects: ReturnType<typeof alertEngineReducer>['effects']) => {
     const s = get();
     const { transport } = s;
@@ -511,6 +454,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
         } else {
           void transport.stopHaptic().catch(() => undefined);
           void playAlertOutput({
+            onVibrationStatus,
             outputMode: eff.outputMode,
             patternId: eff.patternId,
             stage: eff.stage,
@@ -549,8 +493,10 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
         set({ localPlayback: null });
       } else if (eff.type === 'NOTIFY_PHONE_FALLBACK') {
         clearPreviewTimer();
+        void transport.stopHaptic().catch(() => undefined);
         const fallbackMode: AlertOutputMode = 'phone_and_earbuds';
         void playAlertOutput({
+          onVibrationStatus,
           outputMode: fallbackMode,
           patternId: eff.patternId,
           stage: eff.stage,
@@ -667,8 +613,8 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     hasCompletedOnboarding: false,
     themeMode: 'light',
     locale: 'en',
-    profileName: 'Gianeuz Rivera',
-    studentCourse: 'BS Computer Science · 4th Year',
+    profileName: '',
+    studentCourse: '',
     alertOutputMode: 'wristband',
     toneStyle: 'soft_toot',
     earbudsVolumePct: 70,
@@ -693,21 +639,22 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     transport: simulatedTransport,
     band: INITIAL_BAND,
     bandFoundNearby: false,
-    tags: INITIAL_TAGS,
+    tags: [],
     activeHaptic: null,
     localPlayback: null,
+    vibrationStatus: null,
     lastToastMessage: null,
 
     session: INITIAL_SESSION,
     alertEngine: createInitialAlertEngineState({
-      bandConnection: 'connected',
+      bandConnection: INITIAL_BAND.connectionState,
       alertOutputMode: 'wristband',
       userStrengthPct: 75,
       phoneFallbackEnabled: true,
     }),
     safetyNet: INITIAL_SAFETY_NET,
-    safetyCooldowns: { 'low-batt:tag:tag-id-keys': nowSeed },
-    activityLogs: INITIAL_LOGS,
+    safetyCooldowns: {},
+    activityLogs: [],
 
     initializeTransportListeners: () => {
       const { transport, tags } = get();
@@ -728,12 +675,13 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
           band: {
             ...s.band,
             connectionState,
-            lastSyncedAtMs: connectionState === 'connected' ? nowMs : s.band.lastSyncedAtMs,
-            disconnectedSinceMs:
-              connectionState === 'disconnected'
-                ? s.band.disconnectedSinceMs ?? nowMs - 21_000
-                : null,
+            // Finishing a scan is not a dropped connection.
+            disconnectedSinceMs: connectionState === 'connected'
+              ? null
+              : s.band.connectionState === 'connected' ? nowMs : s.band.disconnectedSinceMs,
           },
+          activeHaptic: connectionState === 'connected' ? s.activeHaptic : null,
+          lastToastMessage: connectionState === 'disconnected' ? null : s.lastToastMessage,
         }));
         dispatchAlertEngine({ type: 'BAND_CONNECTION_CHANGED', connectionState }, nowMs);
         runSafetyNetCheck(nowMs);
@@ -744,12 +692,13 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
       });
 
       const unsubHaptic = transport.onHapticCommand((evt) => {
-        set({ activeHaptic: evt });
+        if (!evt || get().band.connectionState === 'connected') set({ activeHaptic: evt });
       });
 
       const unsubTelemetry = transport.onTelemetry((packet) => {
         const nowMs = packet.timestampMs;
         if (packet.kind === 'band') {
+          if (get().band.connectionState !== 'connected' || packet.id !== get().band.id) return;
           set((s) => ({
             band: {
               ...s.band,
@@ -823,8 +772,16 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
         return () => undefined;
       }
 
-      const attachUser = async (userId: string, email: string | null) => {
-        set({ cloudStatus: 'connecting', cloudUserId: userId, cloudEmail: email, cloudError: null });
+      const attachUser = async (userId: string, email: string | null, displayName: unknown) => {
+        const name = typeof displayName === 'string' ? displayName.trim() : '';
+        set((state) => ({
+          cloudStatus: 'connecting',
+          cloudUserId: userId,
+          cloudEmail: email,
+          cloudError: null,
+          profileName: state.cloudUserId === userId ? state.profileName : name,
+          studentCourse: state.cloudUserId === userId ? state.studentCourse : '',
+        }));
         const s = get();
         await ensureCloudProfile(userId, {
           displayName: s.profileName,
@@ -836,7 +793,9 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
           protectionEnabled: s.protectionEnabled,
         });
 
+        if (get().cloudUserId !== userId) return;
         await get().refreshCloudSnapshot();
+        if (get().cloudUserId !== userId) return;
 
         unsubscribeRealtime?.();
         unsubscribeRealtime = subscribeToPabantayRealtime(userId, {
@@ -864,6 +823,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
         // Automatically mint a real 6-digit pairing code when signed in
         try {
           const live = await createLiveCliPairingCode();
+          if (get().cloudUserId !== userId) return;
           set({
             cliPairingCode: live.code,
             cliCodeExpiresAt: live.expiresAt,
@@ -873,16 +833,19 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
           // Keep existing fallback code if edge function unreachable
         }
 
-        set({ cloudStatus: 'connected' });
+        if (get().cloudUserId === userId) set({ cloudStatus: 'connected' });
       };
 
       const detachUser = () => {
+        if (get().cloudUserId) themeChosenLocally = false;
         unsubscribeRealtime?.();
         unsubscribeRealtime = null;
         set({
           cloudStatus: 'offline_demo',
           cloudUserId: null,
           cloudEmail: null,
+          profileName: '',
+          studentCourse: '',
           realtimeStatus: 'IDLE',
           cliCodeIsLive: false,
           cliCodeExpiresAt: null,
@@ -893,13 +856,14 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
       void client.auth.getSession().then(({ data }) => {
         const user = data.session?.user;
         if (user) {
-          void attachUser(user.id, user.email ?? null);
+          void attachUser(user.id, user.email ?? null, user.user_metadata?.display_name);
         }
       });
 
       const { data: authSub } = client.auth.onAuthStateChange((_event, session) => {
         if (session?.user) {
-          void attachUser(session.user.id, session.user.email ?? null);
+          const { user } = session;
+          void attachUser(user.id, user.email ?? null, user.user_metadata?.display_name);
         } else {
           detachUser();
         }
@@ -931,13 +895,10 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
       const client = getSupabaseClient();
       if (!client) return;
       set({ cloudStatus: 'connecting', cloudError: null });
-      if (displayName?.trim()) {
-        set({ profileName: displayName.trim() });
-      }
       const { data, error } = await client.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { display_name: displayName?.trim() || get().profileName } },
+        options: displayName?.trim() ? { data: { display_name: displayName.trim() } } : undefined,
       });
       if (error) {
         set({ cloudStatus: 'offline_demo', cloudError: error.message });
@@ -962,21 +923,25 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
       const uid = get().cloudUserId;
       if (!uid) return;
       const snap = await fetchCloudSnapshot(uid);
+      if (get().cloudUserId !== uid) return;
+      // Older versions synced the five startup examples as if they were paired tags.
+      const savedTags = snap.tags.filter((tag) => !demoTagIds.has(tag.id));
       set((s) => ({
         profileName: snap.profile?.displayName ?? s.profileName,
         studentCourse: snap.profile?.studentCourse ?? s.studentCourse,
         locale: snap.profile?.locale ?? s.locale,
-        themeMode: snap.profile?.theme ?? s.themeMode,
+        themeMode: themeChosenLocally ? s.themeMode : (snap.profile?.theme ?? s.themeMode),
         vibrationStrengthPct: snap.profile?.vibrationStrength ?? s.vibrationStrengthPct,
         phoneFallbackEnabled: snap.profile?.phoneFallbackEnabled ?? s.phoneFallbackEnabled,
         protectionEnabled: snap.profile?.protectionEnabled ?? s.protectionEnabled,
-        tags: snap.tags.length > 0 ? snap.tags : s.tags,
+        tags: savedTags.length > 0 ? savedTags : s.tags,
         activityLogs: snap.logs.length > 0 ? snap.logs : s.activityLogs,
         pairedCliHosts: snap.cliHosts,
       }));
-      // Seed initial tags into cloud on first login if account has no tags yet
-      if (snap.tags.length === 0) {
-        await Promise.all(get().tags.map((tag) => syncTagToCloud(uid, tag)));
+      // Never upload sample gear when signing into an empty account.
+      if (!savedTags.length) {
+        const paired = get().tags.filter((tag) => !demoTagIds.has(tag.id));
+        await Promise.all(paired.map((tag) => syncTagToCloud(uid, tag)));
       }
     },
 
@@ -1035,7 +1000,10 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     resetOnboarding: () => set({ hasCompletedOnboarding: false }),
     grantPermission: (key) =>
       set((s) => ({ permissions: { ...s.permissions, [key]: true } })),
-    setThemeMode: (themeMode) => set({ themeMode }),
+    setThemeMode: (themeMode) => {
+      themeChosenLocally = true;
+      set({ themeMode });
+    },
     setLocale: (locale) => set({ locale }),
 
     setAlertOutputMode: (mode) => {
@@ -1050,6 +1018,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
       };
       set({
         alertOutputMode: mode,
+        vibrationStatus: null,
         lastToastMessage: `Alert output: ${modeNames[mode]}`,
       });
       dispatchAlertEngine({ type: 'SET_PREFERENCES', alertOutputMode: mode });
@@ -1144,8 +1113,9 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
 
     connectBand: async () => {
       await get().transport.connectBand(get().band.id);
-      set({ bandFoundNearby: false, lastToastMessage: 'Pabantay Band connected · 84% battery.' });
-      pushLog('devices', 'Pabantay Band connected', 'BLE link active · Synced just now', 'success');
+      if (get().band.connectionState !== 'connected') return;
+      set({ bandFoundNearby: false, lastToastMessage: 'Simulated wristband connected.' });
+      pushLog('devices', 'Simulated wristband connected', 'Demo link active', 'success');
       runSafetyNetCheck(Date.now());
     },
 
@@ -1165,10 +1135,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
 
       clearPreviewTimer();
 
-      if (targetMode === 'earbuds_tone' || targetMode === 'phone_and_earbuds') {
-        await unlockLocalAlertAudio();
-      }
-
+      // Start vibration in the tap handler. Audio playback unlocks its own context.
       if (targetMode === 'wristband' && s.band.connectionState === 'connected') {
         await playAlertOutput({
           outputMode: 'wristband',
@@ -1187,6 +1154,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
         const effectiveLocalMode: AlertOutputMode =
           targetMode === 'wristband' ? 'phone_and_earbuds' : targetMode;
         await playAlertOutput({
+          onVibrationStatus,
           outputMode: effectiveLocalMode,
           patternId,
           stage,
@@ -1228,13 +1196,17 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
                 ? 'Band'
                 : 'Phone + Earbuds fallback';
 
-      set({
-        lastToastMessage:
-          toastText ?? `Preview (${modeTag}): ${spec.glyph} (${intensity}% strength)`,
-      });
+      const status = get().vibrationStatus;
+      const usesMotor = targetMode === 'phone_vibrate' || targetMode === 'phone_and_earbuds';
+      const message = usesMotor && status && status !== 'requested'
+        ? t(s.locale, `vibration.${status}`)
+        : toastText ?? `Preview (${modeTag}): ${spec.glyph} (${intensity}% strength)`;
+      set({ lastToastMessage: message });
+      return message;
     },
 
     findMyWristband: async () => {
+      if (get().band.connectionState !== 'connected') return;
       await get().previewPattern(
         'GEAR_GUARD_ALARM',
         3,
@@ -1417,7 +1389,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
             ? { ...tag, guardMode: config.autoGuardMode, gracePeriodSec: config.autoGuardMode === 'nap_away' ? 0 : 10 }
             : tag,
         ),
-        lastToastMessage: `${config.title} started · Guarding active.`,
+        lastToastMessage: `${config.title} started.`,
       }));
       applySessionEffects(res.effects, nowMs);
       const uid = get().cloudUserId;
@@ -1506,6 +1478,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     // --- Pitch / Capstone Demo Simulation Controls ---
 
     simulateWristbandTap: () => {
+      if (get().band.connectionState !== 'connected') return;
       const transport = get().transport;
       if (transport instanceof SimulatedBleTransport) {
         transport.simulateBandTap('single');
@@ -1719,6 +1692,22 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
       }
     },
 
+    loadDemoTags: () => {
+      const { transport, tags } = get();
+      if (tags.length || !(transport instanceof SimulatedBleTransport)) return;
+      const samples = DEMO_TAGS.map((tag) => ({ ...tag, lastSeenAtMs: Date.now() }));
+      for (const tag of samples) {
+        transport.registerSimulatedTag({
+          id: tag.id,
+          rssiDbm: tag.rssiDbm,
+          batteryPct: tag.batteryPct,
+          locationLabel: tag.lastSeenLocation,
+        });
+      }
+      set({ tags: samples });
+      runSafetyNetCheck();
+    },
+
     demoToggleBandDrop: () => {
       const transport = get().transport;
       if (get().band.connectionState === 'connected') {
@@ -1731,6 +1720,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     },
 
     demoDrainBandBattery: () => {
+      if (get().band.connectionState !== 'connected') return;
       const transport = get().transport;
       const nextBatt = get().band.batteryPct < 20 ? 84 : 15;
       if (transport instanceof SimulatedBleTransport) {

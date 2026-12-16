@@ -1,12 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import {
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -36,12 +33,15 @@ export default function SettingsTab() {
   const router = useRouter();
 
   const profileName = usePabantayStore((s) => s.profileName);
-  const studentCourse = usePabantayStore((s) => s.studentCourse);
+  const signedIn = usePabantayStore((s) => Boolean(s.cloudUserId));
   const themeMode = usePabantayStore((s) => s.themeMode);
   const setThemeMode = usePabantayStore((s) => s.setThemeMode);
   const locale = usePabantayStore((s) => s.locale);
   const setLocale = usePabantayStore((s) => s.setLocale);
   const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
+  const needsBand = usePabantayStore(
+    (s) => s.alertOutputMode === 'wristband' && s.band.connectionState !== 'connected',
+  );
   const toneStyle = usePabantayStore((s) => s.toneStyle);
   const phoneFallbackEnabled = usePabantayStore((s) => s.phoneFallbackEnabled);
   const setPhoneFallbackEnabled = usePabantayStore((s) => s.setPhoneFallbackEnabled);
@@ -57,34 +57,12 @@ export default function SettingsTab() {
   const cloudEmail = usePabantayStore((s) => s.cloudEmail);
   const cloudError = usePabantayStore((s) => s.cloudError);
   const realtimeStatus = usePabantayStore((s) => s.realtimeStatus);
-  const signInCloud = usePabantayStore((s) => s.signInCloud);
-  const signUpCloud = usePabantayStore((s) => s.signUpCloud);
   const signOutCloud = usePabantayStore((s) => s.signOutCloud);
   const testCloudJobRoundtrip = usePabantayStore((s) => s.testCloudJobRoundtrip);
   const lastToast = usePabantayStore((s) => s.lastToastMessage);
 
-  const [authExpanded, setAuthExpanded] = useState(false);
-  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const passwordInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
-
-  const handleAuthSubmit = async () => {
-    if (!email.trim() || password.length < 6) return;
-    if (authMode === 'signup') {
-      await signUpCloud(email, password, profileName);
-    } else {
-      await signInCloud(email, password);
-    }
-    setPassword('');
-    setAuthExpanded(false);
-  };
-
   return (
-    <KeyboardAvoidingView
-      style={[styles.root, { backgroundColor: theme.colors.canvas }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
       <AppHeader />
       <HapticPulseBanner />
 
@@ -92,150 +70,83 @@ export default function SettingsTab() {
         {lastToast ? <ToastBanner message={lastToast} /> : null}
         {cloudError ? <ToastBanner message={cloudError} tone="warning" /> : null}
 
-        {/* Centered Profile Hero (Figma Settings 272:9101 pattern) */}
         <View style={styles.profileHero}>
-          <View style={styles.avatarOuter}>
-            <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
-              <Text style={[styles.avatarText, { color: theme.colors.primary }]}>
-                {profileName.slice(0, 2).toUpperCase()}
-              </Text>
-            </View>
-            <View
-              style={[
-                styles.avatarBadge,
-                {
-                  backgroundColor:
-                    cloudStatus === 'connected' ? theme.colors.success : theme.colors.primary,
-                  borderColor: theme.colors.canvas,
-                },
-              ]}
-            >
-              <Ionicons
-                name={cloudStatus === 'connected' ? 'cloud-done' : 'person'}
-                size={12}
-                color="#FFFFFF"
+          {signedIn ? (
+            <>
+              <View style={styles.avatarOuter}>
+                <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
+                  {profileName ? (
+                    <Text style={[styles.avatarText, { color: theme.colors.primary }]}>
+                      {profileName.slice(0, 2).toUpperCase()}
+                    </Text>
+                  ) : (
+                    <Ionicons name="person-outline" size={32} color={theme.colors.primary} />
+                  )}
+                </View>
+                {cloudStatus === 'connected' && (
+                  <View
+                    style={[
+                      styles.avatarBadge,
+                      { backgroundColor: theme.colors.success, borderColor: theme.colors.canvas },
+                    ]}
+                  >
+                    <Ionicons name="cloud-done" size={12} color="#FFFFFF" />
+                  </View>
+                )}
+              </View>
+              {!!profileName && (
+                <Text style={[TYPE.h2, { color: theme.colors.text }]}>{profileName}</Text>
+              )}
+              <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>{cloudEmail}</Text>
+              <StatusPill
+                label={
+                  cloudStatus !== 'connected'
+                    ? tr('auth.pending')
+                    : realtimeStatus === 'SUBSCRIBED' ? 'Realtime Live' : 'Cloud Synced'
+                }
+                variant={cloudStatus === 'connected' ? 'success' : 'neutral'}
               />
-            </View>
-          </View>
-
-          <Text style={[TYPE.h2, { color: theme.colors.text }]}>{profileName}</Text>
-          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-            {cloudEmail ?? studentCourse}
-          </Text>
-
-          <View style={styles.profilePillRow}>
-            <StatusPill
-              label={
-                cloudStatus === 'connected'
-                  ? realtimeStatus === 'SUBSCRIBED'
-                    ? 'Realtime Live'
-                    : 'Cloud Synced'
-                  : cloudStatus === 'connecting'
-                    ? 'Connecting...'
-                    : 'Local Demo'
-              }
-              variant={
-                cloudStatus === 'connected'
-                  ? 'success'
-                  : cloudStatus === 'connecting'
-                    ? 'warning'
-                    : 'neutral'
-              }
-            />
-          </View>
-
-          {cloudStatus === 'connected' ? (
-            <View style={styles.profileActionRow}>
-              <ActionButton
-                label="Test Cloud Webhook"
-                icon="cloud-upload-outline"
-                variant="primary"
-                compact
-                style={styles.flexActionBtn}
-                onPress={() => void testCloudJobRoundtrip()}
-              />
-              <ActionButton
-                label="Sign out"
-                icon="log-out-outline"
-                variant="secondary"
-                compact
-                onPress={() => void signOutCloud()}
-              />
-            </View>
+              <View style={styles.profileActionRow}>
+                <ActionButton
+                  label="Test Cloud Webhook"
+                  icon="cloud-upload-outline"
+                  variant="primary"
+                  compact
+                  style={styles.flexActionBtn}
+                  onPress={() => void testCloudJobRoundtrip()}
+                />
+                <ActionButton
+                  label="Sign out"
+                  icon="log-out-outline"
+                  variant="secondary"
+                  compact
+                  onPress={() => void signOutCloud()}
+                />
+              </View>
+            </>
+          ) : cloudStatus === 'connecting' ? (
+            <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>{tr('auth.pending')}</Text>
           ) : (
-            <View style={{ width: '100%', gap: 12, marginTop: 4 }}>
-              <ActionButton
-                label={authExpanded ? 'Hide Cloud Sign-In' : 'Sign in for Supabase Cloud Sync'}
-                icon="cloud-outline"
-                variant="secondary"
-                compact
-                onPress={() => setAuthExpanded((v) => !v)}
-              />
-
-              {authExpanded ? (
-                <Card outlined style={{ gap: 12 }}>
-                  <SegmentedControl
-                    value={authMode}
-                    onChange={setAuthMode}
-                    options={[
-                      { value: 'signin', label: 'Sign In' },
-                      { value: 'signup', label: 'Create Account' },
-                    ]}
-                  />
-                  <TextInput
-                    value={email}
-                    onChangeText={setEmail}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete="email"
-                    textContentType="emailAddress"
-                    keyboardType="email-address"
-                    returnKeyType="next"
-                    onSubmitEditing={() => passwordInputRef.current?.focus()}
-                    placeholder="student@university.edu"
-                    placeholderTextColor={theme.colors.textMuted}
-                    style={[
-                      styles.input,
-                      {
-                        color: theme.colors.text,
-                        backgroundColor:
-                          theme.mode === 'dark' ? theme.colors.surface : theme.colors.canvas,
-                        borderColor: theme.colors.borderStrong,
-                      },
-                    ]}
-                  />
-                  <TextInput
-                    ref={passwordInputRef}
-                    value={password}
-                    onChangeText={setPassword}
-                    secureTextEntry
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
-                    textContentType={authMode === 'signup' ? 'newPassword' : 'password'}
-                    returnKeyType="done"
-                    onSubmitEditing={() => void handleAuthSubmit()}
-                    placeholder="Password (min 6 characters)"
-                    placeholderTextColor={theme.colors.textMuted}
-                    style={[
-                      styles.input,
-                      {
-                        color: theme.colors.text,
-                        backgroundColor:
-                          theme.mode === 'dark' ? theme.colors.surface : theme.colors.canvas,
-                        borderColor: theme.colors.borderStrong,
-                      },
-                    ]}
-                  />
-                  <ActionButton
-                    label={authMode === 'signup' ? 'Create Pabantay Account' : 'Connect Cloud Sync'}
-                    icon="checkmark"
-                    disabled={!email.trim() || password.length < 6 || cloudStatus === 'connecting'}
-                    onPress={() => void handleAuthSubmit()}
-                  />
-                </Card>
-              ) : null}
-            </View>
+            <>
+              <View style={[styles.guestIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                <Ionicons name="person-add-outline" size={28} color={theme.colors.primary} />
+              </View>
+              <Text style={[TYPE.h2, { color: theme.colors.text }]}>{tr('auth.noProfile')}</Text>
+              <Text style={[TYPE.bodyM, styles.guestCopy, { color: theme.colors.textSecondary }]}>
+                {tr('auth.signupPrompt')}
+              </Text>
+              <View style={styles.guestActions}>
+                <ActionButton
+                  label={tr('auth.signup')}
+                  onPress={() => router.push({ pathname: '/login', params: { mode: 'signup' } })}
+                />
+                <ActionButton
+                  label={tr('auth.login')}
+                  variant="ghost"
+                  onPress={() => router.push('/login')}
+                />
+              </View>
+            </>
           )}
         </View>
 
@@ -310,8 +221,8 @@ export default function SettingsTab() {
               }
               trailing={
                 <StatusPill
-                  label={tr(`output.${alertOutputMode}Short`)}
-                  variant={alertOutputMode === 'wristband' ? 'primary' : 'warning'}
+                  label={needsBand ? tr('status.disconnected') : tr(`output.${alertOutputMode}Short`)}
+                  variant={needsBand ? 'neutral' : alertOutputMode === 'wristband' ? 'primary' : 'warning'}
                 />
               }
             />
@@ -498,7 +409,7 @@ export default function SettingsTab() {
           />
         </Card>
       </ScreenScrollView>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
@@ -541,9 +452,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  profilePillRow: {
-    marginTop: 2,
+  guestIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
   },
+  guestCopy: { textAlign: 'center', maxWidth: 300 },
+  guestActions: { width: '100%', gap: 4, marginTop: 10 },
   profileActionRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -554,14 +472,6 @@ const styles = StyleSheet.create({
   flexActionBtn: {
     flexGrow: 1,
     minWidth: 160,
-  },
-  input: {
-    minHeight: 48,
-    borderRadius: RADII.button,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    fontFamily: FONTS.medium,
-    fontSize: 16,
   },
   groupedCard: {
     paddingVertical: 4,

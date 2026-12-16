@@ -113,7 +113,7 @@ export async function ensureCloudProfile(
       phone_fallback_enabled: defaults.phoneFallbackEnabled,
       protection_enabled: defaults.protectionEnabled,
     },
-    { onConflict: 'id' },
+    { onConflict: 'id', ignoreDuplicates: true },
   );
 }
 
