@@ -47,7 +47,7 @@ function makeTag(overrides?: Partial<GearTag>): GearTag {
 function makeBand(overrides?: Partial<BandDevice>): BandDevice {
   return {
     id: 'band-01',
-    name: 'Pabantay Band',
+    name: 'Astewrist Band',
     connectionState: 'connected',
     batteryPct: 84,
     rssiDbm: -48,
@@ -67,7 +67,7 @@ describe('Haptic patterns & GATT encoding', () => {
   });
 
   it('provides EN and FIL translations', () => {
-    expect(t('en', 'brand.name')).toBe('PABANTAY');
+    expect(t('en', 'brand.name')).toBe('ASTEWRIST');
     expect(t('fil', 'action.imAwake')).toBe('Gising na ako');
     expect(t('en', 'output.earbuds_tone')).toBe('Earbuds Toot');
     expect(t('fil', 'output.phone_vibrate')).toBe('Phone Vibration');

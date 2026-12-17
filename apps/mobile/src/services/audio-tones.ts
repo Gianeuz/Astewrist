@@ -4,7 +4,7 @@ import {
   type AlertToneStyle,
   type EscalationStage,
   type HapticPatternId,
-} from '@pabantay/core';
+} from '@astewrist/core';
 
 export interface PlayEarbudToneOptions {
   patternId: HapticPatternId;
@@ -122,7 +122,7 @@ export function stopEarbudTone(): void {
 
 /**
  * Plays synthesized earbud "toot" audio cues on iOS & Android via expo-audio,
- * matching the exact waveform cadence and escalation of Pabantay's haptic patterns.
+ * matching the exact waveform cadence and escalation of Astewrist's haptic patterns.
  */
 export async function playEarbudTonePattern(options: PlayEarbudToneOptions): Promise<void> {
   const {

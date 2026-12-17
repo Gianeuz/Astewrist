@@ -11,7 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ReviewerShortcut } from '../../src/reviewer/ReviewerShortcut';
-import type { GuardMode } from '@pabantay/core';
+import type { GuardMode } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle } from '../../src/theme/responsive';
 import { SESSION_MODES, type SelectableMode } from '../../src/sessionModes';
@@ -27,7 +27,7 @@ import {
   useT,
 } from '../../src/components/ui';
 import { getModeIconName } from '../../src/components/GearIcons';
-import { usePabantayStore } from '../../src/store/usePabantayStore';
+import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 const DURATIONS = ['25', '50', '90', '120'] as const;
 
@@ -42,7 +42,7 @@ export default function StartSessionTab() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
-  const startSession = usePabantayStore((s) => s.startSession);
+  const startSession = useAstewristStore((s) => s.startSession);
 
   const [mode, setMode] = useState<SelectableMode>('deep_work');
   const [title, setTitle] = useState('');
@@ -91,7 +91,7 @@ export default function StartSessionTab() {
         <View style={{ gap: 4 }}>
           <Text style={[TYPE.h1, { color: theme.colors.text }]}>Start a session</Text>
           <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-            Choose a mode and Pabantay adapts escalating wrist haptics automatically.
+            Choose a mode and Astewrist adapts escalating wrist haptics automatically.
           </Text>
         </View>
 
@@ -205,7 +205,7 @@ export default function StartSessionTab() {
               ]}
             >
               <Text style={[styles.codePrefix, { color: theme.mode === 'dark' ? theme.colors.amber : theme.colors.primaryPressed }]}>
-                $ pabantay run
+                $ astewrist run
               </Text>
               <TextInput
                 value={watchedCmd}

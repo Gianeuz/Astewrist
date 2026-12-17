@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import type { GearPreset } from '@pabantay/core';
+import type { GearPreset } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
@@ -24,15 +24,15 @@ import {
   GearIcon,
   getGearIconName,
 } from '../../src/components/GearIcons';
-import { usePabantayStore } from '../../src/store/usePabantayStore';
+import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 export default function PairTagsScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
   const { isCompactWidth } = useResponsiveLayout();
-  const tags = usePabantayStore((s) => s.tags);
-  const addGearTag = usePabantayStore((s) => s.addGearTag);
+  const tags = useAstewristStore((s) => s.tags);
+  const addGearTag = useAstewristStore((s) => s.addGearTag);
 
   const [selectedPreset, setSelectedPreset] = useState<GearPreset>('laptop');
   const [tagName, setTagName] = useState('Laptop');

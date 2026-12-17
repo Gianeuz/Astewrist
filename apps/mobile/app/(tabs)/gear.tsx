@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import type { GearPreset, GuardMode, ProximityState } from '@pabantay/core';
+import type { GearPreset, GuardMode, ProximityState } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle } from '../../src/theme/responsive';
 import {
@@ -35,7 +35,7 @@ import {
   GearIcon,
   getGearIconName,
 } from '../../src/components/GearIcons';
-import { usePabantayStore } from '../../src/store/usePabantayStore';
+import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 function proximityVariant(state: ProximityState): PillVariant {
   switch (state) {
@@ -50,13 +50,13 @@ function proximityVariant(state: ProximityState): PillVariant {
 }
 
 export default function MyGearTab() {
-  const loading = usePabantayStore((s) => s.loadingSnapshot);
+  const loading = useAstewristStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
-  const tags = usePabantayStore((s) => s.tags);
-  const addGearTag = usePabantayStore((s) => s.addGearTag);
-  const lastToast = usePabantayStore((s) => s.lastToastMessage);
+  const tags = useAstewristStore((s) => s.tags);
+  const addGearTag = useAstewristStore((s) => s.addGearTag);
+  const lastToast = useAstewristStore((s) => s.lastToastMessage);
 
   const [adding, setAdding] = useState(false);
   const [preset, setPreset] = useState<GearPreset>('custom');

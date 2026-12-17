@@ -35,12 +35,12 @@ import {
   type SessionConfig,
   type SessionMode,
   type ThemeMode,
-} from '@pabantay/core';
+} from '@astewrist/core';
 import {
   SimulatedBleTransport,
   type HapticPlaybackEvent,
   type HardwareTransport,
-} from '@pabantay/ble';
+} from '@astewrist/ble';
 import {
   playAlertOutput,
   stopLocalAlertOutput,
@@ -57,7 +57,7 @@ import {
   recordSessionStartInCloud,
   revokeCliHostToken,
   sendCloudTestJobEvent,
-  subscribeToPabantayRealtime,
+  subscribeToAstewristRealtime,
   syncTagToCloud,
   type PairedCliHost,
 } from '../services/supabase';
@@ -73,7 +73,7 @@ const onboardingKey = (id: string) => 'pabantay:onboarding:' + id;
 
 const INITIAL_BAND: BandDevice = {
   id: 'pabantay-band-sim-01',
-  name: 'Pabantay Band',
+  name: 'Astewrist Band',
   connectionState: 'disconnected',
   batteryPct: 0,
   rssiDbm: 0,
@@ -204,7 +204,7 @@ export interface LocalAlertPlaybackState {
   timestampMs: number;
 }
 
-export interface PabantayStoreState {
+export interface AstewristStoreState {
   // Preferences & Onboarding
   hasCompletedOnboarding: boolean;
   themeMode: ThemeMode;
@@ -399,7 +399,7 @@ const INITIAL_SAFETY_NET = evaluateSafetyNet({
   cooldowns: {},
 }).summary;
 
-export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
+export const useAstewristStore = create<AstewristStoreState>((set, get, api) => {
   // A manual choice takes priority over delayed profile reads and token refreshes.
   let themeChosenLocally = false;
   let unsubscribeRealtime: (() => void) | null = null;
@@ -832,7 +832,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
         if (get().cloudUserId !== userId) return;
 
         unsubscribeRealtime?.();
-        unsubscribeRealtime = subscribeToPabantayRealtime(userId, {
+        unsubscribeRealtime = subscribeToAstewristRealtime(userId, {
           onCliJobEvent: (payload) => {
             if (get().cloudUserId !== userId) return;
             const nowMs = Date.now();
@@ -1018,7 +1018,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           hostName: 'supabase-edge-test',
           progressPct: 86,
           exitCode: 137,
-          errorSummary: 'Live cloud roundtrip verified via pabantay-job-events + Realtime',
+          errorSummary: 'Live cloud roundtrip verified via job events + Realtime',
           laptopBatteryPct: 54,
         });
         set({
@@ -1800,6 +1800,6 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
   };
 });
 
-export function selectTopAlert(state: PabantayStoreState): AlertItem | null {
+export function selectTopAlert(state: AstewristStoreState): AlertItem | null {
   return getTopActiveAlert(state.alertEngine);
 }

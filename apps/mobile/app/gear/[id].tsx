@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import type { ProximityState } from '@pabantay/core';
+import type { ProximityState } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import {
   ActionButton,
@@ -21,7 +21,7 @@ import {
   type PillVariant,
 } from '../../src/components/ui';
 import { GearIcon } from '../../src/components/GearIcons';
-import { usePabantayStore } from '../../src/store/usePabantayStore';
+import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 function proximityVariant(state: ProximityState): PillVariant {
   switch (state) {
@@ -40,15 +40,15 @@ export default function GearDetailScreen() {
   const tr = useT();
   const router = useRouter();
 
-  const tag = usePabantayStore((s) => s.tags.find((item) => item.id === id) ?? s.tags[0]);
-  const updateTagGuardMode = usePabantayStore((s) => s.updateTagGuardMode);
-  const toggleTagGuarded = usePabantayStore((s) => s.toggleTagGuarded);
-  const updateTagSensitivity = usePabantayStore((s) => s.updateTagSensitivity);
-  const markTagWithMe = usePabantayStore((s) => s.markTagWithMe);
-  const pingTag = usePabantayStore((s) => s.pingTag);
-  const demoSetTagProximity = usePabantayStore((s) => s.demoSetTagProximity);
-  const demoTriggerTagMotionSpike = usePabantayStore((s) => s.demoTriggerTagMotionSpike);
-  const lastToast = usePabantayStore((s) => s.lastToastMessage);
+  const tag = useAstewristStore((s) => s.tags.find((item) => item.id === id) ?? s.tags[0]);
+  const updateTagGuardMode = useAstewristStore((s) => s.updateTagGuardMode);
+  const toggleTagGuarded = useAstewristStore((s) => s.toggleTagGuarded);
+  const updateTagSensitivity = useAstewristStore((s) => s.updateTagSensitivity);
+  const markTagWithMe = useAstewristStore((s) => s.markTagWithMe);
+  const pingTag = useAstewristStore((s) => s.pingTag);
+  const demoSetTagProximity = useAstewristStore((s) => s.demoSetTagProximity);
+  const demoTriggerTagMotionSpike = useAstewristStore((s) => s.demoTriggerTagMotionSpike);
+  const lastToast = useAstewristStore((s) => s.lastToastMessage);
 
   if (!tag) return null;
 
@@ -117,7 +117,7 @@ export default function GearDetailScreen() {
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={[TYPE.h4, { color: theme.colors.text }]}>Active guarding</Text>
             <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-              Buzz Pabantay Band if this gear drifts or moves unexpectedly.
+              Buzz Astewrist Band if this gear drifts or moves unexpectedly.
             </Text>
           </View>
           <Switch

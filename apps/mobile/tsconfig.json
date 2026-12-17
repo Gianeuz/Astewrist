@@ -3,10 +3,10 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
-      "@pabantay/core": [
+      "@astewrist/core": [
         "../../packages/core/src/index.ts"
       ],
-      "@pabantay/ble": [
+      "@astewrist/ble": [
         "../../packages/ble/src/index.ts"
       ],
       "@/*": [

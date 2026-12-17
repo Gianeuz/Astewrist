@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isRecoveryCallback, isCvsuEmail, isVerifiedCvsuUser, needsConfirmation } from './account';
 
-describe('Pabantay account eligibility', () => {
+describe('Astewrist account eligibility', () => {
   it('accepts the exact university domain, including mixed case', () => {
     expect(isCvsuEmail('first.last+1@CvSU.edu.ph')).toBe(true);
   });

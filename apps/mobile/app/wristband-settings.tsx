@@ -8,7 +8,7 @@ import {
   type AlertToneStyle,
   type EscalationStage,
   type HapticPatternId,
-} from '@pabantay/core';
+} from '@astewrist/core';
 import { FONTS, SPACING, TYPE } from '../src/theme/tokens';
 import {
   ActionButton,
@@ -26,7 +26,7 @@ import {
   useAppTheme,
   useT,
 } from '../src/components/ui';
-import { usePabantayStore } from '../src/store/usePabantayStore';
+import { useAstewristStore } from '../src/store/useAstewristStore';
 import { testWebVibration, type VibrationStatus } from '../src/services/webVibration';
 
 const OUTPUT_OPTIONS: Array<{
@@ -65,19 +65,19 @@ export default function WristbandSettingsScreen() {
   const theme = useAppTheme();
   const tr = useT();
 
-  const band = usePabantayStore((s) => s.band);
-  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
-  const setAlertOutputMode = usePabantayStore((s) => s.setAlertOutputMode);
-  const toneStyle = usePabantayStore((s) => s.toneStyle);
-  const setToneStyle = usePabantayStore((s) => s.setToneStyle);
-  const earbudsVolumePct = usePabantayStore((s) => s.earbudsVolumePct);
-  const setEarbudsVolume = usePabantayStore((s) => s.setEarbudsVolume);
-  const vibrationStrengthPct = usePabantayStore((s) => s.vibrationStrengthPct);
-  const setVibrationStrength = usePabantayStore((s) => s.setVibrationStrength);
-  const previewPattern = usePabantayStore((s) => s.previewPattern);
-  const findMyWristband = usePabantayStore((s) => s.findMyWristband);
-  const connectBand = usePabantayStore((s) => s.connectBand);
-  const disconnectBand = usePabantayStore((s) => s.disconnectBand);
+  const band = useAstewristStore((s) => s.band);
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const setAlertOutputMode = useAstewristStore((s) => s.setAlertOutputMode);
+  const toneStyle = useAstewristStore((s) => s.toneStyle);
+  const setToneStyle = useAstewristStore((s) => s.setToneStyle);
+  const earbudsVolumePct = useAstewristStore((s) => s.earbudsVolumePct);
+  const setEarbudsVolume = useAstewristStore((s) => s.setEarbudsVolume);
+  const vibrationStrengthPct = useAstewristStore((s) => s.vibrationStrengthPct);
+  const setVibrationStrength = useAstewristStore((s) => s.setVibrationStrength);
+  const previewPattern = useAstewristStore((s) => s.previewPattern);
+  const findMyWristband = useAstewristStore((s) => s.findMyWristband);
+  const connectBand = useAstewristStore((s) => s.connectBand);
+  const disconnectBand = useAstewristStore((s) => s.disconnectBand);
 
   const [previewStage, setPreviewStage] = useState<EscalationStage>(2);
   const [testStatus, setTestStatus] = useState<VibrationStatus | null>(null);

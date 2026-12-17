@@ -52,7 +52,7 @@ export interface SafetyNetEvaluation {
 }
 
 /**
- * Evaluates the Safety Net across Pabantay Band BLE connectivity, Band/Tag/Laptop batteries,
+ * Evaluates the Safety Net across Astewrist Band BLE connectivity, Band/Tag/Laptop batteries,
  * and active CLI/SSH job heartbeats, with cooldown deduplication so students aren't buzzed repeatedly.
  */
 export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
@@ -90,7 +90,7 @@ export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
     }
   };
 
-  // 1. Pabantay Band link watchdog (skipped when user intentionally uses Phone Vibration / Earbuds Toot)
+  // 1. Astewrist Band link watchdog (skipped when user intentionally uses Phone Vibration / Earbuds Toot)
   const bandMissing = requiresWristband && band.connectionState !== 'connected';
   if (bandMissing && band.connectionState === 'disconnected' && band.disconnectedSinceMs !== null) {
     const downMs = nowMs - band.disconnectedSinceMs;
@@ -100,7 +100,7 @@ export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
           id: `band-disconnect:${band.id}`,
           code: 'band_disconnected',
           title: 'Wristband disconnected',
-          subtitle: 'Your Pabantay Band is not connected, so vibration alerts may not reach you.',
+          subtitle: 'Your Astewrist Band is not connected, so vibration alerts may not reach you.',
           severity: 'critical',
           patternId: 'CONNECTION_LOST',
           deviceOrJobId: band.id,
@@ -118,7 +118,7 @@ export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
       {
         id: `low-batt:band:${band.id}`,
         code: 'low_battery_band',
-        title: 'Pabantay Band battery low',
+        title: 'Astewrist Band battery low',
         subtitle: `Band is at ${band.batteryPct}%. Charge soon before your next session.`,
         severity: 'warning',
         patternId: 'LOW_BATTERY',

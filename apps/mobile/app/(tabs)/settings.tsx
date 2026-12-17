@@ -26,43 +26,43 @@ import {
   useAppTheme,
   useT,
 } from '../../src/components/ui';
-import { usePabantayStore } from '../../src/store/usePabantayStore';
+import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 export default function SettingsTab() {
-  const loading = usePabantayStore((s) => s.loadingSnapshot);
+  const loading = useAstewristStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
 
-  const profileName = usePabantayStore((s) => s.profileName);
-  const signedIn = usePabantayStore((s) => Boolean(s.cloudUserId));
-  const themeMode = usePabantayStore((s) => s.themeMode);
-  const setThemeMode = usePabantayStore((s) => s.setThemeMode);
-  const locale = usePabantayStore((s) => s.locale);
-  const setLocale = usePabantayStore((s) => s.setLocale);
-  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
-  const needsBand = usePabantayStore(
+  const profileName = useAstewristStore((s) => s.profileName);
+  const signedIn = useAstewristStore((s) => Boolean(s.cloudUserId));
+  const themeMode = useAstewristStore((s) => s.themeMode);
+  const setThemeMode = useAstewristStore((s) => s.setThemeMode);
+  const locale = useAstewristStore((s) => s.locale);
+  const setLocale = useAstewristStore((s) => s.setLocale);
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const needsBand = useAstewristStore(
     (s) => s.alertOutputMode === 'wristband' && s.band.connectionState !== 'connected',
   );
-  const toneStyle = usePabantayStore((s) => s.toneStyle);
-  const phoneFallbackEnabled = usePabantayStore((s) => s.phoneFallbackEnabled);
-  const setPhoneFallbackEnabled = usePabantayStore((s) => s.setPhoneFallbackEnabled);
-  const pairing = usePabantayStore((s) => s.loadingPairingCode);
-  const cliPairingCode = usePabantayStore((s) => s.cliPairingCode);
-  const cliCodeIsLive = usePabantayStore((s) => s.cliCodeIsLive);
-  const pairedCliHosts = usePabantayStore((s) => s.pairedCliHosts);
-  const regenerateCliPairingCode = usePabantayStore((s) => s.regenerateCliPairingCode);
-  const revokeCliHost = usePabantayStore((s) => s.revokeCliHost);
-  const setDemoDrawerOpen = usePabantayStore((s) => s.setDemoDrawerOpen);
-  const resetOnboarding = usePabantayStore((s) => s.resetOnboarding);
+  const toneStyle = useAstewristStore((s) => s.toneStyle);
+  const phoneFallbackEnabled = useAstewristStore((s) => s.phoneFallbackEnabled);
+  const setPhoneFallbackEnabled = useAstewristStore((s) => s.setPhoneFallbackEnabled);
+  const pairing = useAstewristStore((s) => s.loadingPairingCode);
+  const cliPairingCode = useAstewristStore((s) => s.cliPairingCode);
+  const cliCodeIsLive = useAstewristStore((s) => s.cliCodeIsLive);
+  const pairedCliHosts = useAstewristStore((s) => s.pairedCliHosts);
+  const regenerateCliPairingCode = useAstewristStore((s) => s.regenerateCliPairingCode);
+  const revokeCliHost = useAstewristStore((s) => s.revokeCliHost);
+  const setDemoDrawerOpen = useAstewristStore((s) => s.setDemoDrawerOpen);
+  const resetOnboarding = useAstewristStore((s) => s.resetOnboarding);
 
-  const cloudStatus = usePabantayStore((s) => s.cloudStatus);
-  const cloudEmail = usePabantayStore((s) => s.cloudEmail);
-  const cloudError = usePabantayStore((s) => s.cloudError);
-  const realtimeStatus = usePabantayStore((s) => s.realtimeStatus);
-  const signOutCloud = usePabantayStore((s) => s.signOutCloud);
-  const testCloudJobRoundtrip = usePabantayStore((s) => s.testCloudJobRoundtrip);
-  const lastToast = usePabantayStore((s) => s.lastToastMessage);
+  const cloudStatus = useAstewristStore((s) => s.cloudStatus);
+  const cloudEmail = useAstewristStore((s) => s.cloudEmail);
+  const cloudError = useAstewristStore((s) => s.cloudError);
+  const realtimeStatus = useAstewristStore((s) => s.realtimeStatus);
+  const signOutCloud = useAstewristStore((s) => s.signOutCloud);
+  const testCloudJobRoundtrip = useAstewristStore((s) => s.testCloudJobRoundtrip);
+  const lastToast = useAstewristStore((s) => s.lastToastMessage);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
@@ -300,7 +300,7 @@ export default function SettingsTab() {
                   />
                 </View>
                 <Text selectable style={[styles.cliCmd, { color: theme.colors.textSecondary }]}>
-                  $ pabantay pair {cliPairingCode} && pabantay run python train.py
+                  $ astewrist pair {cliPairingCode} && astewrist run python train.py
                 </Text>
               </>)}
             </View>

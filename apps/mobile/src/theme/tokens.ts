@@ -1,6 +1,6 @@
-import type { ThemeMode } from '@pabantay/core';
+import type { ThemeMode } from '@astewrist/core';
 
-export interface PabantayTheme {
+export interface AstewristTheme {
   mode: ThemeMode;
   colors: {
     canvas: string;
@@ -59,7 +59,7 @@ export const PALETTE = {
   warmPeach: '#FFB37C',
 } as const;
 
-export const LIGHT_THEME: PabantayTheme = {
+export const LIGHT_THEME: AstewristTheme = {
   mode: 'light',
   colors: {
     canvas: '#FFFFFF',
@@ -103,7 +103,7 @@ export const LIGHT_THEME: PabantayTheme = {
   },
 };
 
-export const DARK_THEME: PabantayTheme = {
+export const DARK_THEME: AstewristTheme = {
   mode: 'dark',
   colors: {
     canvas: '#0A1224',
@@ -225,6 +225,6 @@ export const TYPE = {
   },
 } as const;
 
-export function getTheme(mode: ThemeMode): PabantayTheme {
+export function getTheme(mode: ThemeMode): AstewristTheme {
   return mode === 'dark' ? DARK_THEME : LIGHT_THEME;
 }

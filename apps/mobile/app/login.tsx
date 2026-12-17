@@ -14,22 +14,22 @@ import {
 import { emailRedirectTo, isCvsuEmail } from '../src/services/account';
 import { PasswordRecovery } from '../src/components/PasswordRecovery';
 import { getSupabaseClient, recoveryPage } from '../src/services/supabase';
-import { usePabantayStore } from '../src/store/usePabantayStore';
+import { useAstewristStore } from '../src/store/useAstewristStore';
 import { FONTS, RADII, SPACING, TYPE } from '../src/theme/tokens';
 
 export default function LoginScreen() {
   const tr = useT();
   const router = useRouter();
-  const guest = usePabantayStore((s) => s.guestMode);
-  const continueAsGuest = usePabantayStore((s) => s.continueAsGuest);
+  const guest = useAstewristStore((s) => s.guestMode);
+  const continueAsGuest = useAstewristStore((s) => s.continueAsGuest);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const { colors } = useAppTheme();
-  const configured = usePabantayStore((s) => s.cloudConfigured);
+  const configured = useAstewristStore((s) => s.cloudConfigured);
   const [forgot, setForgot] = useState(false);
   const [sending, setSending] = useState(false);
   const [resent, setResent] = useState(false);
   const [cooldown, setCooldown] = useState(false);
-  const busy = usePabantayStore((s) => s.cloudStatus === 'connecting') || sending;
+  const busy = useAstewristStore((s) => s.cloudStatus === 'connecting') || sending;
   const params = useLocalSearchParams<{ mode?: string }>();
   const [mode, setMode] = useState<'login' | 'signup'>(
     params.mode === 'signup' ? 'signup' : 'login',
@@ -88,14 +88,14 @@ export default function LoginScreen() {
     setError('');
     setConfirm(false);
     setResent(false);
-    const store = usePabantayStore.getState();
+    const store = useAstewristStore.getState();
     try {
       if (signup) await store.signUpCloud(email, password);
       else if ((await store.signInCloud(email, password)) === 'confirm') {
         setConfirm(true);
         return;
       }
-      const { cloudError, cloudUserId } = usePabantayStore.getState();
+      const { cloudError, cloudUserId } = useAstewristStore.getState();
       if (cloudError) setError(cloudError);
       else if (signup && !cloudUserId) {
         setCooldown(true);
@@ -104,7 +104,7 @@ export default function LoginScreen() {
         setConfirm(true);
       }
     } catch {
-      usePabantayStore.setState({ cloudStatus: 'offline_demo' });
+      useAstewristStore.setState({ cloudStatus: 'offline_demo' });
       setError(tr('auth.retry'));
     }
   };
@@ -126,7 +126,7 @@ export default function LoginScreen() {
       style={{ flex: 1, backgroundColor: colors.canvas }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <AppHeader showBack hideBell hideDemo title="Pabantay" onBack={goBack} />
+      <AppHeader showBack hideBell title="Astewrist" onBack={goBack} />
       <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <View style={styles.panel}>
           <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}>

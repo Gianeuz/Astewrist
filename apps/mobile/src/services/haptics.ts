@@ -7,7 +7,7 @@ import {
   type AlertToneStyle,
   type EscalationStage,
   type HapticPatternId,
-} from '@pabantay/core';
+} from '@astewrist/core';
 import {
   playEarbudTonePattern,
   stopEarbudTone,
@@ -123,7 +123,7 @@ function triggerIosPulseBurst(
 }
 
 /**
- * Plays a waveform-accurate phone vibration matching Pabantay's 6 haptic patterns
+ * Plays a waveform-accurate phone vibration matching Astewrist's 6 haptic patterns
  * across Android (OS-level repeating pattern), iOS (timed Taptic Engine bursts),
  * and Mobile Web (navigator.vibrate with optional repeat loop).
  */

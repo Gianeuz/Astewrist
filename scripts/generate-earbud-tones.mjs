@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Deterministically synthesizes compact 16kHz mono PCM WAV earbud "toot" cues
- * for native iOS/Android playback (expo-audio), matching @pabantay/core waveformsMs
+ * for native iOS/Android playback (expo-audio), matching @astewrist/core waveformsMs
  * and buildToneSchedule() parameters.
  *
  * Web uses real-time Web Audio API synthesis (zero WAV bundle cost on web).

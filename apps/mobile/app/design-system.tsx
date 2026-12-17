@@ -10,7 +10,7 @@ import {
   StatusPill,
   useAppTheme,
 } from '../src/components/ui';
-import { usePabantayStore } from '../src/store/usePabantayStore';
+import { useAstewristStore } from '../src/store/useAstewristStore';
 
 const SWATCHES = [
   { hex: PALETTE.royalBlue, name: 'Royal' },
@@ -22,8 +22,8 @@ const SWATCHES = [
 
 export default function DesignSystemScreen() {
   const theme = useAppTheme();
-  const themeMode = usePabantayStore((s) => s.themeMode);
-  const setThemeMode = usePabantayStore((s) => s.setThemeMode);
+  const themeMode = useAstewristStore((s) => s.themeMode);
+  const setThemeMode = useAstewristStore((s) => s.setThemeMode);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
@@ -84,7 +84,7 @@ export default function DesignSystemScreen() {
             Body M · Inter Regular 14 for calm readability across coding labs and dorm desks.
           </Text>
           <Text style={[styles.typoMono, { color: theme.colors.primary }]}>
-            Mono · JetBrains Mono · $ pabantay run python train.py
+            Mono · JetBrains Mono · $ astewrist run python train.py
           </Text>
         </Card>
 

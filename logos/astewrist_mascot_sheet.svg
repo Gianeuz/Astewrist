@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
 <style>@import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@500;600;800&amp;display=swap');.w{font-family:'Work Sans','Montserrat','Poppins','DejaVu Sans',Arial,sans-serif;}</style>
 <rect width="1200" height="1200" fill="#F4F7FF"/>
-<text class="w" x="600" y="80" text-anchor="middle" font-size="44" font-weight="800" fill="#102653">PABANTAY · Mascot set</text>
+<text class="w" x="600" y="80" text-anchor="middle" font-size="44" font-weight="800" fill="#102653">ASTEWRIST · Mascot set</text>
 <rect x="40" y="130" width="520" height="460" rx="36" fill="#FFFFFF" stroke="#DCE6FA" stroke-width="2"/>
 <g transform="translate(300 330) scale(1.85) translate(-117 -112)">
 <path d="M100.9 45.8 A18 18 0 0 1 126.2 48.9" fill="none" stroke="#2367E0" stroke-width="7" stroke-linecap="round"/>

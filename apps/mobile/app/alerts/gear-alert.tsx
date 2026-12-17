@@ -13,18 +13,18 @@ import {
   useAppTheme,
   useT,
 } from '../../src/components/ui';
-import { selectTopAlert, usePabantayStore } from '../../src/store/usePabantayStore';
+import { selectTopAlert, useAstewristStore } from '../../src/store/useAstewristStore';
 
 export default function GearAlertScreen() {
   const theme = useAppTheme();
   const tr = useT();
-  const topAlert = usePabantayStore(selectTopAlert);
-  const bandConnected = usePabantayStore((s) => s.band.connectionState === 'connected');
-  const tags = usePabantayStore((s) => s.tags);
-  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
-  const markTagWithMe = usePabantayStore((s) => s.markTagWithMe);
-  const pingTag = usePabantayStore((s) => s.pingTag);
-  const demoTriggerTagMotionSpike = usePabantayStore((s) => s.demoTriggerTagMotionSpike);
+  const topAlert = useAstewristStore(selectTopAlert);
+  const bandConnected = useAstewristStore((s) => s.band.connectionState === 'connected');
+  const tags = useAstewristStore((s) => s.tags);
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const markTagWithMe = useAstewristStore((s) => s.markTagWithMe);
+  const pingTag = useAstewristStore((s) => s.pingTag);
+  const demoTriggerTagMotionSpike = useAstewristStore((s) => s.demoTriggerTagMotionSpike);
   const [banner, setBanner] = useState<string | null>(null);
 
   const alertedTag =

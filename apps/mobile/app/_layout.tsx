@@ -13,7 +13,7 @@ import {
   Inter_800ExtraBold,
 } from '@expo-google-fonts/inter';
 import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono';
-import { usePabantayStore } from '../src/store/usePabantayStore';
+import { useAstewristStore } from '../src/store/useAstewristStore';
 import { isRecoveryCallback } from '../src/services/account';
 import { unlockLocalAlertAudio } from '../src/services/haptics';
 import { getTheme } from '../src/theme/tokens';
@@ -22,14 +22,14 @@ import { LaunchIntro } from '../src/components/LaunchIntro';
 import { DemoControlDeck } from '../src/components/DemoControlDeck';
 
 export default function RootLayout() {
-  const userId = usePabantayStore((s) => s.cloudUserId);
-  const guest = usePabantayStore((s) => s.guestMode);
+  const userId = useAstewristStore((s) => s.cloudUserId);
+  const guest = useAstewristStore((s) => s.guestMode);
   const canUseApp = !!userId || guest;
-  const authReady = usePabantayStore((s) => s.authReady);
-  const themeMode = usePabantayStore((s) => s.themeMode);
-  const initializeTransportListeners = usePabantayStore((s) => s.initializeTransportListeners);
-  const initCloudAuth = usePabantayStore((s) => s.initCloudAuth);
-  const tick = usePabantayStore((s) => s.tick);
+  const authReady = useAstewristStore((s) => s.authReady);
+  const themeMode = useAstewristStore((s) => s.themeMode);
+  const initializeTransportListeners = useAstewristStore((s) => s.initializeTransportListeners);
+  const initCloudAuth = useAstewristStore((s) => s.initCloudAuth);
+  const tick = useAstewristStore((s) => s.tick);
   const { width, height } = useWindowDimensions();
   const theme = getTheme(themeMode);
 

@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import { Linking, Platform, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ActionButton, useAppTheme, useT } from '../components/ui';
-import { usePabantayStore } from '../store/usePabantayStore';
+import { useAstewristStore } from '../store/useAstewristStore';
 import { getSupabaseClient } from '../services/supabase';
 import { LoadingSkeleton } from '../components/LoadingSkeleton';
-import { TYPE, type PabantayTheme } from '../theme/tokens';
+import { TYPE, type AstewristTheme } from '../theme/tokens';
 import type { Lecture } from './decks';
 
 // The reserved tab is foregrounded on mobile before the signed link arrives.
-function showPageSkeleton(tab: Window, colors: PabantayTheme['colors'], label: string) {
+function showPageSkeleton(tab: Window, colors: AstewristTheme['colors'], label: string) {
   const doc = tab.document;
   doc.title = label;
   const viewport = doc.createElement('meta');
@@ -31,7 +31,7 @@ function showPageSkeleton(tab: Window, colors: PabantayTheme['colors'], label: s
 export function LectureLink({ lecture }: { lecture: Lecture }) {
   const tr = useT();
   const { colors } = useAppTheme();
-  const uid = usePabantayStore((s) => s.cloudUserId);
+  const uid = useAstewristStore((s) => s.cloudUserId);
   const [opening, setOpening] = useState('');
   const [failed, setFailed] = useState(false);
 
@@ -48,7 +48,7 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
       const { data, error } = await client.storage
         .from('pabantay_reviewer')
         .createSignedUrl('third-year-second-sem/' + file, 300);
-      if (error || !data?.signedUrl || uid !== usePabantayStore.getState().cloudUserId) {
+      if (error || !data?.signedUrl || uid !== useAstewristStore.getState().cloudUserId) {
         throw new Error('Lecture unavailable');
       }
       if (tab) tab.location.replace(data.signedUrl);
@@ -100,7 +100,7 @@ export function LibraryAccess() {
   const tr = useT();
   const { colors } = useAppTheme();
   const router = useRouter();
-  const uid = usePabantayStore((s) => s.cloudUserId);
+  const uid = useAstewristStore((s) => s.cloudUserId);
   if (uid) return null;
   return (
     <View style={{ gap: 10 }}>

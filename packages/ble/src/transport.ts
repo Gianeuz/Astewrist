@@ -1,9 +1,9 @@
-import type { BandConnectionState, EscalationStage, HapticPatternId } from '@pabantay/core';
+import type { BandConnectionState, EscalationStage, HapticPatternId } from '@astewrist/core';
 
 /**
- * BLE GATT Service & Characteristic UUIDs for future Phase 4 ESP32 / nRF52 Pabantay Band hardware.
+ * BLE GATT Service & Characteristic UUIDs for future Phase 4 ESP32 / nRF52 Astewrist Band hardware.
  */
-export const PABANTAY_BLE_GATT = {
+export const ASTEWRIST_BLE_GATT = {
   SERVICE_UUID: '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
   HAPTIC_CMD_CHAR_UUID: '6e400002-b5a3-f393-e0a9-e50e24dcca9e',
   TAP_EVENT_CHAR_UUID: '6e400003-b5a3-f393-e0a9-e50e24dcca9e',

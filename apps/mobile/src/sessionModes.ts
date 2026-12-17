@@ -1,4 +1,4 @@
-import type { SessionMode } from '@pabantay/core';
+import type { SessionMode } from '@astewrist/core';
 
 // Keep stored mode IDs compatible with existing sessions.
 export const SESSION_MODES = [

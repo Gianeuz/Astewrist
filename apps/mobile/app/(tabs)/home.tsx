@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ReviewerShortcut } from '../../src/reviewer/ReviewerShortcut';
-import type { ProximityState, SessionMode } from '@pabantay/core';
+import type { ProximityState, SessionMode } from '@astewrist/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, webDataSet } from '../../src/theme/responsive';
 import {
@@ -27,7 +27,7 @@ import {
 } from '../../src/components/ui';
 import { SESSION_MODES } from '../../src/sessionModes';
 import { GearIcon, getModeIconName } from '../../src/components/GearIcons';
-import { usePabantayStore } from '../../src/store/usePabantayStore';
+import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 function proximityVariant(state: ProximityState): PillVariant {
   switch (state) {
@@ -42,23 +42,23 @@ function proximityVariant(state: ProximityState): PillVariant {
 }
 
 export default function HomeScreen() {
-  const loading = usePabantayStore((s) => s.loadingSnapshot);
+  const loading = useAstewristStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
 
-  const protectionEnabled = usePabantayStore((s) => s.protectionEnabled);
-  const toggleProtection = usePabantayStore((s) => s.toggleProtection);
-  const restoreProtection = usePabantayStore((s) => s.restoreProtection);
-  const safetyNet = usePabantayStore((s) => s.safetyNet);
-  const band = usePabantayStore((s) => s.band);
-  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
-  const toneStyle = usePabantayStore((s) => s.toneStyle);
-  const earbudsVolumePct = usePabantayStore((s) => s.earbudsVolumePct);
-  const tags = usePabantayStore((s) => s.tags);
-  const session = usePabantayStore((s) => s.session);
-  const quickStartMode = usePabantayStore((s) => s.quickStartMode);
-  const lastToast = usePabantayStore((s) => s.lastToastMessage);
+  const protectionEnabled = useAstewristStore((s) => s.protectionEnabled);
+  const toggleProtection = useAstewristStore((s) => s.toggleProtection);
+  const restoreProtection = useAstewristStore((s) => s.restoreProtection);
+  const safetyNet = useAstewristStore((s) => s.safetyNet);
+  const band = useAstewristStore((s) => s.band);
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const toneStyle = useAstewristStore((s) => s.toneStyle);
+  const earbudsVolumePct = useAstewristStore((s) => s.earbudsVolumePct);
+  const tags = useAstewristStore((s) => s.tags);
+  const session = useAstewristStore((s) => s.session);
+  const quickStartMode = useAstewristStore((s) => s.quickStartMode);
+  const lastToast = useAstewristStore((s) => s.lastToastMessage);
 
   const needsBand = alertOutputMode === 'wristband' && band.connectionState !== 'connected';
   const outputLabel = alertOutputMode === 'wristband'

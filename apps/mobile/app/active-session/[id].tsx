@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import type { ProximityState } from '@pabantay/core';
+import type { ProximityState } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
@@ -23,7 +23,7 @@ import {
   type PillVariant,
 } from '../../src/components/ui';
 import { GearIcon } from '../../src/components/GearIcons';
-import { selectTopAlert, usePabantayStore } from '../../src/store/usePabantayStore';
+import { selectTopAlert, useAstewristStore } from '../../src/store/useAstewristStore';
 
 function proximityVariant(state: ProximityState): PillVariant {
   switch (state) {
@@ -42,19 +42,19 @@ export default function ActiveSessionScreen() {
   const router = useRouter();
   const { isCompactWidth } = useResponsiveLayout();
 
-  const session = usePabantayStore((s) => s.session);
-  const tags = usePabantayStore((s) => s.tags);
-  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
-  const topAlert = usePabantayStore(selectTopAlert);
-  const pauseOrResume = usePabantayStore((s) => s.pauseOrResumeSession);
-  const endSession = usePabantayStore((s) => s.endSession);
-  const confirmTopAlert = usePabantayStore((s) => s.confirmTopAlert);
-  const simulateWristbandTap = usePabantayStore((s) => s.simulateWristbandTap);
-  const previewPattern = usePabantayStore((s) => s.previewPattern);
-  const demoAdvanceEscalation = usePabantayStore((s) => s.demoAdvanceEscalation);
-  const demoTriggerJobScenario = usePabantayStore((s) => s.demoTriggerJobScenario);
+  const session = useAstewristStore((s) => s.session);
+  const tags = useAstewristStore((s) => s.tags);
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const topAlert = useAstewristStore(selectTopAlert);
+  const pauseOrResume = useAstewristStore((s) => s.pauseOrResumeSession);
+  const endSession = useAstewristStore((s) => s.endSession);
+  const confirmTopAlert = useAstewristStore((s) => s.confirmTopAlert);
+  const simulateWristbandTap = useAstewristStore((s) => s.simulateWristbandTap);
+  const previewPattern = useAstewristStore((s) => s.previewPattern);
+  const demoAdvanceEscalation = useAstewristStore((s) => s.demoAdvanceEscalation);
+  const demoTriggerJobScenario = useAstewristStore((s) => s.demoTriggerJobScenario);
 
-  const bandConnected = usePabantayStore((s) => s.band.connectionState === 'connected');
+  const bandConnected = useAstewristStore((s) => s.band.connectionState === 'connected');
   const needsBand = alertOutputMode === 'wristband' && !bandConnected;
   const isWristbandMode = alertOutputMode === 'wristband' && bandConnected;
 
@@ -281,7 +281,7 @@ export default function ActiveSessionScreen() {
 
           <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
             {needsBand ? tr('home.setupHint') : isWristbandMode
-              ? 'You can also tap your Pabantay Band to confirm hands-free.'
+              ? 'You can also tap your Astewrist Band to confirm hands-free.'
               : alertOutputMode === 'earbuds_tone'
                 ? 'Earbuds toot cues escalate in pitch & speed until you confirm below.'
                 : alertOutputMode === 'phone_vibrate'

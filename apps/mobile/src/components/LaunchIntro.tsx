@@ -74,7 +74,7 @@ export function LaunchIntro({ ready }: { ready: boolean }) {
         entering={reduced ? undefined : title}
         style={{ color: theme.colors.text, fontWeight: '800', fontSize: 22, letterSpacing: 2.6 }}
       >
-        PABANTAY
+        ASTEWRIST
       </Animated.Text>
     </Animated.View>
   );

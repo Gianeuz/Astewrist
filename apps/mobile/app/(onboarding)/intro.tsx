@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, useResponsiveLayout, webDataSet } from '../../src/theme/responsive';
 import { ActionButton, ScreenScrollView, useAppTheme, useT } from '../../src/components/ui';
-import { usePabantayStore } from '../../src/store/usePabantayStore';
+import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 const SLIDES = [
   {
@@ -40,11 +40,11 @@ export default function OnboardingIntroScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { isCompactWidth, isShortHeight } = useResponsiveLayout();
-  const completeOnboarding = usePabantayStore((s) => s.completeOnboarding);
-  const locale = usePabantayStore((s) => s.locale);
-  const setLocale = usePabantayStore((s) => s.setLocale);
-  const themeMode = usePabantayStore((s) => s.themeMode);
-  const setThemeMode = usePabantayStore((s) => s.setThemeMode);
+  const completeOnboarding = useAstewristStore((s) => s.completeOnboarding);
+  const locale = useAstewristStore((s) => s.locale);
+  const setLocale = useAstewristStore((s) => s.setLocale);
+  const themeMode = useAstewristStore((s) => s.themeMode);
+  const setThemeMode = useAstewristStore((s) => s.setThemeMode);
 
   const slide = SLIDES[slideIdx];
   const isLast = slideIdx === SLIDES.length - 1;
@@ -172,10 +172,10 @@ export default function OnboardingIntroScreen() {
               <Image
                 source={
                   theme.mode === 'dark'
-                    ? require('../../assets/pabantay_dark.png')
-                    : require('../../assets/pabantay_main_logo.png')
+                    ? require('../../assets/astewrist_dark.png')
+                    : require('../../assets/astewrist_main_logo.png')
                 }
-                accessibilityLabel="Pabantay Brand Logo"
+                accessibilityLabel="Astewrist Brand Logo"
                 style={styles.emblemLogo}
                 resizeMode="contain"
               />

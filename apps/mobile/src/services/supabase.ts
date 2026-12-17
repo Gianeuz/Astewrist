@@ -10,7 +10,7 @@ import {
   type Locale,
   type SessionConfig,
   type ThemeMode,
-} from '@pabantay/core';
+} from '@astewrist/core';
 
 export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 export const SUPABASE_PUBLISHABLE_KEY =
@@ -339,7 +339,7 @@ export async function sendCloudTestJobEvent(payload: CliJobEvent): Promise<void>
   }
 }
 
-export function subscribeToPabantayRealtime(
+export function subscribeToAstewristRealtime(
   userId: string,
   callbacks: {
     onCliJobEvent: (event: CliJobEvent) => void;

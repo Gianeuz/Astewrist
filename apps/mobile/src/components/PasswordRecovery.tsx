@@ -137,7 +137,7 @@ export function PasswordRecovery({
       style={{ flex: 1, backgroundColor: colors.canvas }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <AppHeader hideBell hideDemo title="Pabantay" />
+      <AppHeader hideBell title="Astewrist" />
       <ScreenScrollView
         bottomSafeArea
         contentContainerStyle={{
