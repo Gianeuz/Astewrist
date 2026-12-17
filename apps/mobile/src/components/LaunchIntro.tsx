@@ -48,7 +48,7 @@ export function LaunchIntro({ ready }: { ready: boolean }) {
   const [finished, setFinished] = useState(false);
   useEffect(() => {
     if (reduced) return;
-    const timer = setTimeout(() => setFinished(true), 900);
+    const timer = setTimeout(() => setFinished(true), 740);
     return () => clearTimeout(timer);
   }, [reduced]);
 

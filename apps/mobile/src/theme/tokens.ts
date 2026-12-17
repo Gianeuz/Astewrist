@@ -18,6 +18,7 @@ export interface AstewristTheme {
     primaryPressed: string;
     primarySoft: string;
     primaryTextOn: string;
+    actionText: string;
     secondary: string;
     amber: string;
     amberPressed: string;
@@ -76,6 +77,7 @@ export const LIGHT_THEME: AstewristTheme = {
     primary: '#006FFD',
     primaryPressed: '#0056CC',
     primarySoft: '#EAF2FF',
+    actionText: '#0055C5',
     primaryTextOn: '#FFFFFF',
     secondary: '#2897FF',
     amber: '#FE9E38',
@@ -120,6 +122,7 @@ export const DARK_THEME: AstewristTheme = {
     primary: '#3B8BFF',
     primaryPressed: '#2573EB',
     primarySoft: '#162C59',
+    actionText: '#83C5FF',
     primaryTextOn: '#FFFFFF',
     secondary: '#6FBAFF',
     amber: '#FFA94D',

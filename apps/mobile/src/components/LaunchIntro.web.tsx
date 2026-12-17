@@ -7,16 +7,23 @@ export function LaunchIntro({ ready }: { ready: boolean }) {
     }
     const launch = document.getElementById('launch');
     if (!ready || !launch) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Count loading time toward the intro, including on cached launches.
-    const start = launch.querySelector('.mark')?.getAnimations?.()[0]?.startTime;
-    const elapsed = start == null ? 900 : performance.now() - Number(start);
-    const delay = reduced ? 0 : Math.max(0, 900 - elapsed);
-    const timer = window.setTimeout(() => launch.classList.add('ready'), delay);
-    const cleanup = window.setTimeout(() => launch.remove(), delay + 250);
+    // Let the logo finish once. Cached and slow launches share the same timeline.
+    const animations = launch.getAnimations?.({ subtree: true }) ?? [];
+    let disposed = false;
+    const remove = () => launch.remove();
+    const reveal = () => {
+      if (disposed || launch.classList.contains('ready')) return;
+      launch.classList.add('ready');
+      launch.addEventListener('animationend', remove, { once: true });
+      // A browser or accessibility extension may disable CSS animations entirely.
+      if (!launch.getAnimations?.().length) remove();
+    };
+    const fallback = window.setTimeout(reveal, 740);
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(reveal);
     return () => {
-      clearTimeout(timer);
-      clearTimeout(cleanup);
+      disposed = true;
+      clearTimeout(fallback);
+      launch.removeEventListener('animationend', remove);
     };
   }, [ready]);
   return null;

@@ -82,7 +82,7 @@ export default function MyGearTab() {
       <AppHeader />
       <HapticPulseBanner />
 
-      <ScreenScrollView contentContainerStyle={styles.content}>
+      <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
         <View style={styles.headerRow}>
           <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
             <Text style={[TYPE.h1, { color: theme.colors.text }]}>My Gear</Text>
@@ -180,7 +180,29 @@ export default function MyGearTab() {
           </Card>
         ) : null}
 
-        {/* Figma Horizontal Card Stack */}
+        {!loading && !adding && !tags.length && (
+          <Card style={{ alignItems: 'center', gap: 12, paddingVertical: 28 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              {(['laptop-outline', 'pricetag-outline', 'bag-outline'] as const).map((name, i) => (
+                <View
+                  key={name}
+                  style={{
+                    padding: i === 1 ? 17 : 12,
+                    borderRadius: 20,
+                    backgroundColor: i === 1 ? theme.colors.primary : theme.colors.primarySoft,
+                  }}
+                >
+                  <Ionicons name={name} size={i === 1 ? 28 : 20}
+                    color={i === 1 ? theme.colors.primaryTextOn : theme.colors.focusRing} />
+                </View>
+              ))}
+            </View>
+            <Text style={[TYPE.h3, { color: theme.colors.text }]}>{tr('gear.firstTag')}</Text>
+            <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary, textAlign: 'center', maxWidth: 290 }]}>
+              {tr('gear.firstTagHelp')}
+            </Text>
+          </Card>
+        )}
         <View style={{ gap: 12 }}>
           {loading && !tags.length && <LoadingSkeleton shape="rows" />}
           {tags.map((tag) => (

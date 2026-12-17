@@ -99,7 +99,7 @@ export default function HomeScreen() {
       <AppHeader />
       <HapticPulseBanner />
 
-      <ScreenScrollView contentContainerStyle={styles.content}>
+      <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
         <Dashboard />
         {!hasActiveSession && !isLapse && <InstallPrompt />}
         {lastToast ? <ToastBanner message={lastToast} /> : null}

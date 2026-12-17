@@ -2,8 +2,11 @@
    Scope to the app root so this also overrides older HTML shell rules. */
 #root button,
 #root [role='button'],
+#root [role='radio'],
 #root [role='tab'] {
-  transition: transform 120ms var(--ease-out), opacity 120ms ease-out;
+  transition:
+    transform 120ms var(--ease-out),
+    opacity 120ms ease-out;
 }
 
 /* React Native Web renders the track and thumb beside the checkbox. */
@@ -12,12 +15,183 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-study-card="true"] {
-    animation: study-enter 150ms ease-out;
+  [data-study-card='true'] {
+    animation: study-enter 150ms var(--ease-out);
   }
 
   @keyframes study-enter {
-    from { opacity: 0.65; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0.65;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* One translucent surface per control group. Keep opaque defaults without blur. */
+#root {
+  --glass-base: #f5f9ff;
+  --glass-tint: rgba(243, 248, 255, 0.86);
+  --glass-edge: rgba(38, 76, 131, 0.16);
+  --glass-highlight: #fff;
+  --glass-selection: rgba(0, 104, 255, 0.13);
+  --glass-shadow: rgba(19, 49, 99, 0.18);
+  --dock-height: 64px;
+  --dock-gap: 10px;
+}
+html[data-theme='dark'] #root {
+  --glass-base: #142441;
+  --glass-tint: rgba(16, 31, 58, 0.84);
+  --glass-edge: rgba(152, 194, 255, 0.24);
+  --glass-highlight: rgba(202, 227, 255, 0.13);
+  --glass-selection: rgba(66, 147, 255, 0.24);
+  --glass-shadow: rgba(0, 5, 20, 0.42);
+}
+#root [role='tablist'],
+#root [data-glass='toolbar']:not(:empty) {
+  background: linear-gradient(155deg, var(--glass-highlight), transparent 48%), var(--glass-base);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px var(--glass-highlight),
+    0 6px 20px -6px var(--glass-shadow);
+  border-radius: 32px;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not all and (prefers-reduced-transparency: reduce) {
+    #root [role='tablist'],
+    #root [data-glass='toolbar']:not(:empty) {
+      background-color: var(--glass-tint);
+      -webkit-backdrop-filter: blur(20px) saturate(155%);
+      backdrop-filter: blur(20px) saturate(155%);
+    }
+  }
+}
+#root [data-glass='toolbar'] > button {
+  background-color: transparent !important;
+}
+#root [role='tablist'] {
+  flex: none;
+  height: var(--dock-height);
+  padding: var(--dock-pad, 5px);
+  margin: 0 var(--dock-gap) calc(var(--dock-gap) + var(--safe-bottom));
+}
+#root [role='tablist'] [role='tab'] {
+  border-radius: 26px !important;
+}
+#root [role='tab'][aria-selected='true'],
+#root [data-glass='toolbar'] > button:active {
+  background-color: var(--glass-selection) !important;
+  box-shadow: inset 0 1px var(--glass-highlight);
+}
+/* Let the last item and keyboard-focused controls scroll clear of the dock. */
+#root [data-tab-screen='true'] {
+  --dock-space: calc(var(--dock-height) + var(--dock-gap) + var(--safe-bottom));
+  scroll-padding-bottom: var(--dock-space);
+  /* Fade scrolling text behind the dock and out of the home indicator area. */
+  --dock-fade: linear-gradient(
+    to bottom,
+    black calc(100% - var(--dock-space)),
+    transparent calc(100% - var(--dock-gap) - var(--safe-bottom))
+  );
+  -webkit-mask-image: var(--dock-fade);
+  mask-image: var(--dock-fade);
+}
+#root [data-tab-screen='true'] > div:first-child {
+  padding-bottom: calc(var(--dock-space) + var(--dock-gap));
+}
+@media (max-height: 500px) {
+  #root {
+    --dock-height: 56px;
+    --dock-gap: 6px;
+  }
+  #root [role='tablist'] {
+    --dock-pad: 3px;
+  }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  #root [role='tablist'],
+  #root [data-glass='toolbar']:not(:empty) {
+    background: var(--glass-base);
+    border-color: currentColor;
+  }
+  #root [role='tab'][aria-selected='true'] {
+    outline: 2px solid currentColor;
+  }
+}
+
+/* Press immediately, ease back on release. No color interpolation on theme changes. */
+#root
+  :is(button, [role='button'], [role='tab'], [role='radio']):not(:disabled):not(
+    [aria-disabled='true']
+  ):not([data-no-scale='true']):active {
+  transition-duration: 0ms;
+  transform: scale(0.97);
+}
+
+/* Keep the selected-control fallback above for older browsers. The five equal
+   tab slots share a single highlight, so rapid taps redirect it in flight. */
+@supports selector(:has(*)) {
+  #root [role='tablist']:has([role='tab'][aria-selected='true'])::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: var(--dock-pad, 5px) auto var(--dock-pad, 5px) var(--dock-pad, 5px);
+    width: calc((100% - 2 * var(--dock-pad, 5px)) / 5);
+    border-radius: 26px;
+    background: var(--glass-selection);
+    box-shadow: inset 0 1px var(--glass-highlight);
+    transform: translateX(var(--tab-offset, 0%));
+  }
+  #root [role='tablist'] [role='tab'][aria-selected='true'] {
+    background-color: transparent !important;
+    box-shadow: none;
+  }
+  #root [role='tablist']:has(> :nth-child(2) [aria-selected='true']) {
+    --tab-offset: 100%;
+  }
+  #root [role='tablist']:has(> :nth-child(3) [aria-selected='true']) {
+    --tab-offset: 200%;
+  }
+  #root [role='tablist']:has(> :nth-child(4) [aria-selected='true']) {
+    --tab-offset: 300%;
+  }
+  #root [role='tablist']:has(> :nth-child(5) [aria-selected='true']) {
+    --tab-offset: 400%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #root [role='tablist']::before,
+  [data-segment-indicator='true'] {
+    transition: transform 250ms var(--ease-out);
+  }
+  [data-goal-ring='true'] circle[stroke-dasharray] {
+    transition: stroke-dashoffset 250ms var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root :is(button, [role='button'], [role='tab'], [role='radio']) {
+    transition: none;
+  }
+  #root
+    :is(button, [role='button'], [role='tab'], [role='radio']):not(:disabled):not(
+      [aria-disabled='true']
+    ):active {
+    transform: none !important;
+    opacity: 0.75 !important;
+  }
+}
+
+/* Leave vertical scrolling and pinch zoom with the browser. */
+[data-swipe-card='true'] {
+  touch-action: pan-y pinch-zoom;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-swipe-card='true'] {
+    transform: none !important;
   }
 }
