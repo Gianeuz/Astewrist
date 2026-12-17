@@ -114,7 +114,7 @@ export default function StartSessionTab() {
       <AppHeader />
       <HapticPulseBanner />
 
-      <ScreenScrollView contentContainerStyle={styles.content}>
+      <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
         <View style={{ gap: 4 }}>
           <Text style={[TYPE.h1, { color: theme.colors.text }]}>Start a session</Text>
           <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
@@ -201,7 +201,7 @@ export default function StartSessionTab() {
                   <Text
                     style={[
                       styles.modeDesc,
-                      { color: active ? theme.colors.primary : theme.colors.textSecondary },
+                      { color: active ? theme.colors.actionText : theme.colors.textSecondary },
                     ]}
                   >
                     {tr(`mode.${m}.desc`)}

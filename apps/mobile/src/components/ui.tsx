@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import {
+  AccessibilityInfo,
   Animated,
   Image,
   Platform,
@@ -34,17 +35,19 @@ export function useT() {
 export function ScreenScrollView({
   children,
   bottomSafeArea = false,
+  tabScreen = false,
   contentContainerStyle,
   ...rest
 }: ScrollViewProps & {
   bottomSafeArea?: boolean;
+  tabScreen?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const nativeExtraBottom = bottomSafeArea && Platform.OS !== 'web' ? insets.bottom : 0;
 
   return (
     <ScrollView
-      {...webDataSet({ scroll: 'vertical' })}
+      {...webDataSet({ scroll: 'vertical', ...(tabScreen ? { tabScreen: 'true' } : {}) })}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[
@@ -188,7 +191,6 @@ export function ListRow({
       {leading ? <View style={styles.listRowLeading}>{leading}</View> : null}
       <View style={styles.listRowCopy}>
         <Text
-          numberOfLines={1}
           style={[
             styles.listRowTitle,
             { color: destructive ? theme.colors.danger : theme.colors.text },
@@ -198,7 +200,6 @@ export function ListRow({
         </Text>
         {subtitle ? (
           <Text
-            numberOfLines={2}
             style={[styles.listRowSub, { color: theme.colors.textSecondary }]}
           >
             {subtitle}
@@ -269,7 +270,7 @@ export function OptionCard({
         <Ionicons
           name={icon}
           size={18}
-          color={selected ? theme.colors.primary : theme.colors.textSecondary}
+          color={selected ? theme.colors.actionText : theme.colors.textSecondary}
         />
       ) : null}
       <View style={{ flex: 1, gap: 2 }}>
@@ -278,7 +279,7 @@ export function OptionCard({
           <Text
             style={[
               styles.optionSub,
-              { color: selected ? theme.colors.primary : theme.colors.textSecondary },
+              { color: selected ? theme.colors.actionText : theme.colors.textSecondary },
             ]}
           >
             {subtitle}
@@ -305,10 +306,19 @@ export function SegmentedControl<T extends string>({
   onChange: (next: T) => void;
 }) {
   const theme = useAppTheme();
+  const index = options.findIndex((option) => option.value === value);
+  const slide = Platform.OS === 'web' && index >= 0;
+  const selection = {
+    backgroundColor: theme.colors.surfaceElevated,
+    borderColor: theme.mode === 'dark' ? theme.colors.borderStrong : theme.colors.border,
+    borderWidth: 1,
+    borderRadius: RADII.button,
+  };
   return (
     <View
       style={[
         styles.segmentTrack,
+        slide && { gap: 0 },
         {
           backgroundColor: theme.colors.surfaceMuted,
           borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
@@ -316,6 +326,21 @@ export function SegmentedControl<T extends string>({
         },
       ]}
     >
+      {slide && (
+        <View pointerEvents="none" style={{ position: 'absolute', inset: 4 }}>
+          <View
+            {...webDataSet({ segmentIndicator: 'true' })}
+            style={[
+              selection,
+              {
+                height: '100%',
+                width: `${100 / options.length}%`,
+                transform: [{ translateX: `${index * 100}%` }],
+              },
+            ]}
+          />
+        </View>
+      )}
       {options.map((opt) => {
         const active = opt.value === value;
         return (
@@ -326,11 +351,7 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(opt.value)}
             style={({ pressed }) => [
               styles.segmentItem,
-              active && {
-                backgroundColor: theme.colors.surfaceElevated,
-                borderColor: theme.mode === 'dark' ? theme.colors.borderStrong : theme.colors.border,
-                borderWidth: 1,
-              },
+              active && !slide && selection,
               pressed && !active && { opacity: 0.75 },
             ]}
           >
@@ -380,7 +401,7 @@ export function StatusPill({
     },
     primary: {
       bg: theme.colors.primarySoft,
-      fg: theme.colors.primary,
+      fg: theme.colors.actionText,
     },
     neutral: {
       bg: theme.colors.surfaceMuted,
@@ -440,14 +461,14 @@ export function ActionButton({
     secondary: {
       bg: theme.colors.primarySoft,
       pressed: theme.colors.surfaceMuted,
-      fg: theme.colors.primary,
+      fg: theme.colors.actionText,
       border: theme.mode === 'dark' ? theme.colors.border : 'transparent',
       borderWidth: theme.mode === 'dark' ? 1 : 0,
     },
     outline: {
       bg: 'transparent',
       pressed: theme.colors.surfaceMuted,
-      fg: theme.colors.primary,
+      fg: theme.colors.actionText,
       border: theme.colors.primary,
       borderWidth: 1.5,
     },
@@ -461,7 +482,7 @@ export function ActionButton({
     ghost: {
       bg: 'transparent',
       pressed: theme.colors.surfaceMuted,
-      fg: theme.colors.primary,
+      fg: theme.colors.actionText,
       border: 'transparent',
       borderWidth: 0,
     },
@@ -585,7 +606,7 @@ export function AppHeader({
             <Text
               numberOfLines={1}
               ellipsizeMode="tail"
-              style={[styles.brandSub, { color: theme.colors.textMuted }]}
+              style={[styles.brandSub, { color: theme.colors.textSecondary }]}
             >
               {tr('brand.subtitle')}
             </Text>
@@ -593,7 +614,10 @@ export function AppHeader({
         </View>
       </View>
 
-      <View style={styles.headerActions}>
+      <View
+        {...webDataSet({ glass: 'toolbar' })}
+        style={styles.headerActions}
+      >
         {!hideThemeToggle ? (
           <Pressable
             accessibilityRole="button"
@@ -658,20 +682,32 @@ export function HapticPulseBanner() {
   const simulateWristbandTap = useAstewristStore((s) => s.simulateWristbandTap);
   const confirmTopAlert = useAstewristStore((s) => s.confirmTopAlert);
   const stopActiveFeedback = useAstewristStore((s) => s.stopActiveFeedback);
-  const pulse = useRef(new Animated.Value(0.6)).current;
+  const pulse = useRef(new Animated.Value(1)).current;
 
   const isActive = Boolean(activeHaptic || localPlayback);
 
   useEffect(() => {
     if (!isActive) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 280, useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0.45, duration: 280, useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
+    const timing = (toValue: number) =>
+      Animated.timing(pulse, {
+        toValue, duration: 280, useNativeDriver: Platform.OS !== 'web', isInteraction: false,
+      });
+    const loop = Animated.loop(Animated.sequence([timing(1), timing(0.45)]));
+    let mounted = true;
+    const update = (reduced: boolean) => {
+      if (!mounted) return;
+      loop.stop();
+      loop.reset();
+      pulse.setValue(1);
+      if (!reduced) loop.start();
+    };
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', update);
+    void AccessibilityInfo.isReduceMotionEnabled().then(update).catch(() => {});
+    return () => {
+      mounted = false;
+      subscription?.remove();
+      loop.stop();
+    };
   }, [isActive, pulse]);
 
   if (!activeHaptic && !localPlayback) return null;
@@ -812,12 +848,14 @@ export function ChipButton({
   onPress,
   icon,
   uppercase = false,
+  style,
 }: {
   label: string;
   active: boolean;
   onPress: () => void;
   icon?: keyof typeof Ionicons.glyphMap;
   uppercase?: boolean;
+  style?: StyleProp<ViewStyle>;
 }) {
   const theme = useAppTheme();
   return (
@@ -828,6 +866,7 @@ export function ChipButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,
+        style,
         {
           backgroundColor: active
             ? pressed
@@ -844,14 +883,14 @@ export function ChipButton({
         <Ionicons
           name={icon}
           size={13}
-          color={active ? '#FFFFFF' : theme.colors.primary}
+          color={active ? '#FFFFFF' : theme.colors.actionText}
         />
       ) : null}
       <Text
         style={[
           styles.chipText,
           uppercase && styles.chipTextUppercase,
-          { color: active ? '#FFFFFF' : theme.colors.primary },
+          { color: active ? '#FFFFFF' : theme.colors.actionText },
         ]}
       >
         {label}
@@ -886,7 +925,7 @@ export type FocusPressableProps = PressableProps;
 const styles = StyleSheet.create({
   divider: {
     height: StyleSheet.hairlineWidth > 0 ? Math.max(StyleSheet.hairlineWidth, 1) : 1,
-    width: '100%',
+    alignSelf: 'stretch',
   },
   card: {
     borderRadius: RADII.card,
@@ -1008,7 +1047,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   buttonCompact: {
-    minHeight: 40,
+    minHeight: 44,
     paddingHorizontal: 14,
     paddingVertical: 9,
   },
@@ -1050,9 +1089,9 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: -6,
@@ -1069,13 +1108,13 @@ const styles = StyleSheet.create({
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 0,
     flexShrink: 0,
   },
   iconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -1124,7 +1163,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   chip: {
-    minHeight: 36,
+    minHeight: 44,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: RADII.button,

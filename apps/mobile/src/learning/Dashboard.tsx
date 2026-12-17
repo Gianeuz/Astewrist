@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { Pressable, Text, View, AccessibilityInfo } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Pressable, Text, View, AccessibilityInfo, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
+import { webDataSet } from '../theme/responsive';
 import Svg, { Circle } from 'react-native-svg';
 import { ActionButton, Card, useAppTheme, formatDuration } from '../components/ui';
 import { useAstewristStore } from '../store/useAstewristStore';
@@ -10,20 +11,26 @@ import { stats, day, percent } from './model';
 
 export function Ring({ value }: { value: number }) {
   const { colors } = useAppTheme();
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(value);
+  const displayed = useRef(value);
   useEffect(() => {
+    // The browser interpolates the SVG directly without React renders per frame.
+    if (Platform.OS === 'web' || displayed.current === value) return;
+    const from = displayed.current;
     let frame = 0,
       alive = true;
     void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
       if (!alive) return;
       if (reduce) {
+        displayed.current = value;
         setProgress(value);
         return;
       }
       const start = Date.now();
       const tick = () => {
-        const t = Math.min(1, (Date.now() - start) / 420);
-        setProgress(value * (1 - (1 - t) ** 3));
+        const t = Math.min(1, (Date.now() - start) / 250);
+        displayed.current = from + (value - from) * (1 - (1 - t) ** 3);
+        setProgress(displayed.current);
         if (t < 1) frame = requestAnimationFrame(tick);
       };
       tick();
@@ -34,7 +41,10 @@ export function Ring({ value }: { value: number }) {
     };
   }, [value]);
   return (
-    <View style={{ width: 76, height: 76, justifyContent: 'center', alignItems: 'center' }}>
+    <View
+      {...webDataSet({ goalRing: 'true' })}
+      style={{ width: 76, height: 76, justifyContent: 'center', alignItems: 'center' }}
+    >
       <Svg width={76} height={76} style={{ position: 'absolute' }}>
         <Circle cx={38} cy={38} r={32} fill="none" stroke={colors.borderStrong} strokeWidth={6} />
         <Circle
@@ -46,7 +56,7 @@ export function Ring({ value }: { value: number }) {
           strokeWidth={6}
           strokeLinecap="round"
           strokeDasharray={[201.06, 201.06]}
-          strokeDashoffset={201.06 * (1 - progress / 100)}
+          strokeDashoffset={201.06 * (1 - (Platform.OS === 'web' ? value : progress) / 100)}
           transform="rotate(-90 38 38)"
         />
       </Svg>

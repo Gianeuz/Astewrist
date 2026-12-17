@@ -71,7 +71,7 @@ export default function SettingsTab() {
       <AppHeader />
       <HapticPulseBanner />
 
-      <ScreenScrollView contentContainerStyle={styles.content}>
+      <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
         {lastToast ? <ToastBanner message={lastToast} /> : null}
         {cloudError ? <ToastBanner message={cloudError} tone="warning" /> : null}
 
@@ -231,9 +231,11 @@ export default function SettingsTab() {
             <ListRow
               title={tr('settings.alertOutput')}
               subtitle={
-                alertOutputMode === 'earbuds_tone' || alertOutputMode === 'phone_and_earbuds'
-                  ? `${tr(`output.${alertOutputMode}`)} · ${tr(`output.tone.${toneStyle}`)}`
-                  : tr(`output.${alertOutputMode}`)
+                needsBand
+                  ? `${tr('output.wristband')} · ${tr('status.disconnected')}`
+                  : alertOutputMode === 'earbuds_tone' || alertOutputMode === 'phone_and_earbuds'
+                    ? `${tr(`output.${alertOutputMode}`)} · ${tr(`output.tone.${toneStyle}`)}`
+                    : tr(`output.${alertOutputMode}`)
               }
               onPress={() => router.push('/wristband-settings')}
               showChevron
@@ -252,16 +254,6 @@ export default function SettingsTab() {
                     color={theme.colors.primary}
                   />
                 </View>
-              }
-              trailing={
-                <StatusPill
-                  label={
-                    needsBand ? tr('status.disconnected') : tr(`output.${alertOutputMode}Short`)
-                  }
-                  variant={
-                    needsBand ? 'neutral' : alertOutputMode === 'wristband' ? 'primary' : 'warning'
-                  }
-                />
               }
             />
             <HairlineDivider inset={48} />

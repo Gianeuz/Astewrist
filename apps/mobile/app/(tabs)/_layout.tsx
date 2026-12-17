@@ -14,8 +14,9 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   const { isCompactWidth, isUltraNarrow } = useResponsiveLayout();
 
-  const nativeBottomInset = Platform.OS === 'web' ? 8 : Math.max(8, insets.bottom);
-  const tabBarHeight = Platform.OS === 'web' ? 66 : 58 + nativeBottomInset;
+  const nativeBottomInset = Math.max(8, insets.bottom);
+  const active = theme.mode === 'dark' ? '#92CCFF' : '#0053BC';
+  const inactive = theme.mode === 'dark' ? '#BDCCE6' : '#475771';
 
   return (
     <Tabs
@@ -27,25 +28,39 @@ export default function TabsLayout() {
       screenOptions={{
         sceneStyle: { backgroundColor: theme.colors.canvas },
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.primary,
-        tabBarInactiveTintColor: theme.colors.textMuted,
+        tabBarLabelPosition: 'below-icon',
+        tabBarActiveTintColor: active,
+        tabBarInactiveTintColor: inactive,
         tabBarHideOnKeyboard: true,
-        tabBarStyle: {
-          backgroundColor: theme.colors.tabBarBg,
-          borderTopColor: theme.colors.tabBarBorder,
-          borderTopWidth: Math.max(StyleSheet.hairlineWidth, 1),
-          height: tabBarHeight,
-          paddingBottom: nativeBottomInset,
-          paddingTop: 8,
-          elevation: 0,
-        },
+        tabBarStyle:
+          Platform.OS === 'web'
+            ? {
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: 'auto',
+                paddingBottom: 0,
+                paddingHorizontal: 0,
+                backgroundColor: 'transparent',
+                borderTopWidth: 0,
+              }
+            : {
+                backgroundColor: theme.colors.tabBarBg,
+                borderTopColor: theme.colors.tabBarBorder,
+                borderTopWidth: Math.max(StyleSheet.hairlineWidth, 1),
+                height: 58 + nativeBottomInset,
+                paddingBottom: nativeBottomInset,
+                paddingTop: 8,
+                elevation: 0,
+              },
         tabBarItemStyle: {
-          paddingHorizontal: 2,
+          paddingHorizontal: 0,
           minHeight: 48,
         },
         tabBarLabelStyle: {
           fontFamily: FONTS.semibold,
-          fontSize: isUltraNarrow ? 9 : isCompactWidth ? 9.5 : 10,
+          fontSize: isUltraNarrow ? 10 : isCompactWidth ? 10.5 : 11,
           lineHeight: 13,
           marginTop: 2,
         },
@@ -59,7 +74,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'home' : 'home-outline'}
               size={20}
-              color={focused ? theme.colors.primary : theme.colors.textMuted}
+              color={focused ? active : inactive}
             />
           ),
         }}
@@ -68,11 +83,13 @@ export default function TabsLayout() {
         name="session"
         options={{
           title: tr('tabs.session'),
+          tabBarLabel: tr('tabs.sessionShort'),
+          tabBarAccessibilityLabel: tr('tabs.session'),
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'play-circle' : 'play-circle-outline'}
               size={21}
-              color={focused ? theme.colors.primary : theme.colors.textMuted}
+              color={focused ? active : inactive}
             />
           ),
         }}
@@ -81,11 +98,13 @@ export default function TabsLayout() {
         name="gear"
         options={{
           title: tr('tabs.gear'),
+          tabBarLabel: tr('tabs.gearShort'),
+          tabBarAccessibilityLabel: tr('tabs.gear'),
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'pricetag' : 'pricetag-outline'}
               size={19}
-              color={focused ? theme.colors.primary : theme.colors.textMuted}
+              color={focused ? active : inactive}
             />
           ),
         }}
@@ -94,11 +113,13 @@ export default function TabsLayout() {
         name="log"
         options={{
           title: tr('tabs.log'),
+          tabBarLabel: tr('tabs.logShort'),
+          tabBarAccessibilityLabel: tr('tabs.log'),
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'list' : 'list-outline'}
               size={20}
-              color={focused ? theme.colors.primary : theme.colors.textMuted}
+              color={focused ? active : inactive}
             />
           ),
         }}
@@ -111,7 +132,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'settings' : 'settings-outline'}
               size={20}
-              color={focused ? theme.colors.primary : theme.colors.textMuted}
+              color={focused ? active : inactive}
             />
           ),
         }}

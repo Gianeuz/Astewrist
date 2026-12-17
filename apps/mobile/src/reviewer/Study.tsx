@@ -1,9 +1,7 @@
 import { useJournal } from '../learning/Journal';
 import { day, key, record, type Level, type Saved } from '../learning/model';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
-
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import {
   ActionButton,
@@ -13,7 +11,7 @@ import {
   useAppTheme,
   useT,
 } from '../components/ui';
-import { webDataSet } from '../theme/responsive';
+import { SwipeCard } from './SwipeCard';
 import { TYPE } from '../theme/tokens';
 import { matches, shuffled, type ReviewCard, type Lesson, type Activity } from './decks';
 import { Matching } from './Matching';
@@ -82,7 +80,6 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
   const [missed, setMissed] = useState(() =>
     deck.filter((c) => saved?.missed.includes(key(original(c)))),
   );
-  const startX = useRef(0);
   const card = deck[index];
   const correct = card && (typed ? matches(answer, card.answer) : answer === card.answer);
   const current = scope.find((l) => l.id === card?.lecture.id);
@@ -241,19 +238,12 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
               />
             )}
           </View>
-          <View
-            {...webDataSet({ studyCard: 'true' })}
-            onTouchStart={(e) => {
-              startX.current = e.nativeEvent.pageX;
-            }}
-            onTouchEnd={(e) => {
-              if (mode !== 'cards') return;
-              const dx = e.nativeEvent.pageX - startX.current;
-              if (Math.abs(dx) > 64) {
-                if (answer) next(dx < 0);
-                else setAnswer(card.answer);
-              }
-            }}
+          <SwipeCard
+            onSwipe={
+              mode === 'cards'
+                ? (left) => (answer ? next(left) : setAnswer(card.answer))
+                : undefined
+            }
           >
             <Card style={{ gap: 16 }}>
               <Text style={[TYPE.h2, { color: colors.text }]}>{card.question}</Text>
@@ -394,7 +384,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
                 </View>
               )}
             </Card>
-          </View>
+          </SwipeCard>
           {mode === 'cards' && (
             <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
               {answer

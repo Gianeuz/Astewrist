@@ -93,12 +93,6 @@
         -webkit-touch-callout: none;
       }
 
-      /* Immediate pointer-down press feedback on web */
-      body [role='button']:not([aria-disabled='true']):not([data-no-scale='true']):active,
-      body [role='tab']:not([aria-disabled='true']):active {
-        transform: scale(0.97);
-      }
-
       /* Gate hover affordances strictly to fine-pointer hover-capable devices */
       @media (hover: hover) and (pointer: fine) {
         body button:not(:disabled):hover,
@@ -149,12 +143,6 @@
         flex-shrink: 0;
       }
 
-      #root [role='tablist'] {
-        padding-bottom: calc(8px + var(--safe-bottom)) !important;
-        height: auto !important;
-        min-height: calc(64px + var(--safe-bottom)) !important;
-      }
-
       /* Inside the desktop prototype chassis, zero out device safe-area insets */
       #root [data-desktop-chassis='true'] {
         --safe-top: 0px;
@@ -197,7 +185,7 @@
       @keyframes transmit {
         from { opacity: 0; transform: translateY(6px); }
       }
-      #launch.ready { animation: reveal 200ms var(--ease-out) both; }
+      #launch.ready { pointer-events: none; animation: reveal 200ms var(--ease-out) both; }
       @keyframes arrive {
         from { opacity: 0; transform: translateY(8px) scale(0.95); }
       }

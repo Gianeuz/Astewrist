@@ -1,11 +1,10 @@
 import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { ActivityLogCategory } from '@astewrist/core';
 import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
-import { webDataSet } from '../../src/theme/responsive';
 import {
   AppHeader,
   Card,
@@ -75,7 +74,7 @@ export default function ActivityLogTab() {
       <AppHeader />
       <HapticPulseBanner />
 
-      <ScreenScrollView contentContainerStyle={styles.content}>
+      <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
         <View style={{ gap: 4 }}>
           <Text style={[TYPE.h1, { color: theme.colors.text }]}>{tr('log.title')}</Text>
           <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
@@ -83,24 +82,17 @@ export default function ActivityLogTab() {
           </Text>
         </View>
 
-        {/* Figma Events-style Category Tags */}
-        <ScrollView
-          {...webDataSet({ scroll: 'horizontal' })}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 8, paddingRight: 4 }}
-        >
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {FILTERS.map((f) => (
-            <View key={f.id} {...webDataSet({ scrollItem: 'snap' })}>
-              <ChipButton
-                label={tr(f.labelKey)}
-                uppercase
-                active={filter === f.id}
-                onPress={() => setFilter(f.id)}
-              />
-            </View>
+            <ChipButton
+              key={f.id}
+              style={{ flexBasis: 84, flexGrow: 1, justifyContent: 'center' }}
+              label={tr(f.labelKey)}
+              active={filter === f.id}
+              onPress={() => setFilter(f.id)}
+            />
           ))}
-        </ScrollView>
+        </View>
 
         {loading && !filtered.length ? (
           <LoadingSkeleton shape="rows" count={4} />
@@ -110,7 +102,7 @@ export default function ActivityLogTab() {
               <Ionicons name="albums-outline" size={30} color={theme.colors.primary} />
             </View>
             <Text style={[TYPE.h3, { color: theme.colors.text, textAlign: 'center' }]}>
-              Nothing here. For now.
+              No activity yet
             </Text>
             <Text
               style={[
@@ -118,7 +110,9 @@ export default function ActivityLogTab() {
                 { color: theme.colors.textSecondary, textAlign: 'center', maxWidth: 240 },
               ]}
             >
-              No events recorded in this category yet. Start a session or test a demo trigger.
+              {filter === 'all'
+                ? 'Start a session or try Demo Mode in Settings to see events here.'
+                : 'No events in this category. Choose All to see your full history.'}
             </Text>
           </View>
         ) : (
@@ -170,7 +164,7 @@ const styles = StyleSheet.create({
   emptyWrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 56,
+    paddingVertical: 30,
     gap: 10,
   },
   emptyIconTile: {

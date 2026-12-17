@@ -91,6 +91,7 @@ export default function RootLayout() {
     const chromeColor = isDesktopChassis ? theme.colors.webBackdrop : theme.colors.canvas;
 
     document.documentElement.style.colorScheme = themeMode;
+    document.documentElement.dataset.theme = themeMode;
     document.documentElement.style.backgroundColor = chromeColor;
     document.body.style.backgroundColor = chromeColor;
 
