@@ -1,6 +1,6 @@
-import type { BandConnectionState, EscalationStage, HapticPatternId } from '@pabantay/core';
+import type { BandConnectionState, EscalationStage, HapticPatternId } from '@astewrist/core';
 import {
-  PABANTAY_BLE_GATT,
+  ASTEWRIST_BLE_GATT,
   type BandTapEvent,
   type BleDeviceTelemetry,
   type DiscoveredBand,
@@ -15,7 +15,7 @@ import {
  */
 export class RealBleTransport implements HardwareTransport {
   readonly mode = 'native_ble' as const;
-  readonly gattSpec = PABANTAY_BLE_GATT;
+  readonly gattSpec = ASTEWRIST_BLE_GATT;
 
   async scanForBand(): Promise<DiscoveredBand | null> {
     throw new Error(

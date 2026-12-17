@@ -14,20 +14,20 @@ import {
   useAppTheme,
   useT,
 } from '../../src/components/ui';
-import { usePabantayStore } from '../../src/store/usePabantayStore';
+import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 export default function SafetyNetScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
-  const band = usePabantayStore((s) => s.band);
-  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
-  const setAlertOutputMode = usePabantayStore((s) => s.setAlertOutputMode);
-  const tags = usePabantayStore((s) => s.tags);
-  const session = usePabantayStore((s) => s.session);
-  const restoreProtection = usePabantayStore((s) => s.restoreProtection);
-  const previewPattern = usePabantayStore((s) => s.previewPattern);
-  const demoToggleBandDrop = usePabantayStore((s) => s.demoToggleBandDrop);
+  const band = useAstewristStore((s) => s.band);
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const setAlertOutputMode = useAstewristStore((s) => s.setAlertOutputMode);
+  const tags = useAstewristStore((s) => s.tags);
+  const session = useAstewristStore((s) => s.session);
+  const restoreProtection = useAstewristStore((s) => s.restoreProtection);
+  const previewPattern = useAstewristStore((s) => s.previewPattern);
+  const demoToggleBandDrop = useAstewristStore((s) => s.demoToggleBandDrop);
   const [restoredMsg, setRestoredMsg] = useState<string | null>(null);
 
   const isWristbandMode = alertOutputMode === 'wristband';
@@ -37,7 +37,7 @@ export default function SafetyNetScreen() {
 
   const handleReconnect = async () => {
     await restoreProtection();
-    setRestoredMsg('Reconnection confirmed. Pabantay protection restored.');
+    setRestoredMsg('Reconnection confirmed. Astewrist protection restored.');
   };
 
   return (
@@ -91,9 +91,9 @@ export default function SafetyNetScreen() {
               ? `No heartbeat received from ${session.activeJob?.hostName ?? 'thinkpad-arch'} for >45s. Your training script or SSH tunnel may have stalled.`
               : allHealthy
                 ? isWristbandMode
-                  ? 'Your Pabantay Band link, battery monitors, and fallback notifications are standing by.'
+                  ? 'Your Astewrist Band link, battery monitors, and fallback notifications are standing by.'
                   : `No wristband required — alerts play directly via ${tr(`output.${alertOutputMode}`)}. Tag batteries and SSH/CLI heartbeats remain monitored.`
-                : 'Your Pabantay Band is not currently connected, so silent wrist vibration alerts may not reach you. You can reconnect or switch to Phone Vibration / Earbuds Toot right now.'}
+                : 'Your Astewrist Band is not currently connected, so silent wrist vibration alerts may not reach you. You can reconnect or switch to Phone Vibration / Earbuds Toot right now.'}
           </Text>
 
           <View style={{ gap: 8 }}>

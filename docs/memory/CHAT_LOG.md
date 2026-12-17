@@ -1,8 +1,98 @@
-# Pabantay — Conversation & Decision Log
+# Astewrist — Conversation & Decision Log
 
 > **Reverse-chronological (newest at top).** Read only the top ~50–60 lines when starting a new chat to minimize token consumption. Keep each entry to 4–8 short bullets.
 
 ---
+
+## 2026-12-17 — Feature commit plan
+- Created feat/astewrist-study-focus-and-device-tools and fast-forwarded to origin/main at e2b2167 with identical file tree.
+- Prepared a local Python CLI for nine conventional commits with descriptions. No commits, staging in the real index or push.
+- Verified the combined snapshot against all 133 paths using a temporary index. Mobile TypeScript checks passed for the eight code snapshots.
+- 54 tests, workspace typecheck and web export passed.
+
+## 2026-12-17 — Astewrist README
+- Updated the root README with setup, guest demo, study tools, CLI, haptics and workspace links.
+- Distinguished simulated gear and pending hardware tests from available features.
+- Verified the legacy production URL serves Pabantay and the new domain returns 404.
+- Local links, npm script names and whitespace checks passed. Documentation only.
+
+## 2026-12-17 — GitHub and Vercel rename verified
+- User renamed GitHub and Vercel projects. Updated local origin and infrastructure notes.
+- Git ls-remote succeeded. Vercel GitHub repository ID matches Astewrist on main.
+- Old domain serves production. astewrist.vercel.app returned 404 and is absent from project domains.
+- No domain, deployment, application or Supabase changes.
+
+## 2026-12-17 — Astewrist rebrand
+- User chose Astewrist. Updated app, EN/FIL copy, install metadata, launch preview and logo sources. Proposed Filipino line “Kasama mo sa bawat puyat.”
+- Renamed workspaces to @astewrist, store and CLI. Kept the previous CLI alias and pairing file.
+- Retained Expo slug, scheme, native IDs, local keys, production URLs and Supabase contracts. No deploy or remote changes.
+- 54 tests, typecheck, web and Android exports passed. Cleared stale Metro metadata and verified web title and icons. Physical install pending.
+
+## 2026-12-17 — Naming direction
+- User prefers the sound of Sentra, Centrix, Sentric and Retrix.
+- Suggested Senrix for its link to sensing and alerts.
+- Updated naming preference in current state. No app changes.
+- Checked suggestions against feature scope only. Availability unverified.
+
+---
+
+## 2026-12-17 — App name ideas
+- User wants a less playful name tied to the features.
+- Proposed Kumpas for study rhythm, haptic cues, build updates and gear alerts.
+- No name selected or availability checked. App branding unchanged.
+- Reviewed current state and product spec. Memory edits only.
+
+---
+
+## 2026-12-17 — Google sign-in guidance
+- Reviewed password auth, verified CvSU checks, RLS and login redirect.
+- Explained Google web client and Supabase callback setup for Pabantay.
+- Distinguished the account picker hint from access control and flagged shared Auth implications for Pagising.
+- Guidance only. No app code, credentials or provider changes.
+
+## 2026-12-17 — Mobile browser installation
+- Added a dismissible Home card and a Help & Guides install option on mobile web.
+- Captured Chrome install events early and added manual Android shortcut and Safari directions.
+- Mobile Chrome simulations passed for early and late offers, acceptance, dismissal across visits, Settings access, manual guidance and standalone/desktop hiding.
+- Lint, 54 tests, typecheck and web export passed. Physical installation and deployment pending.
+
+## 2026-12-17 — Settings guide placement
+- Removed the standalone guide button below the profile in settings.tsx.
+- Grouped the guide and onboarding replay under Help & Guides above Demo Mode.
+- Verified both placements and guide navigation in light-mode Chrome at 375px.
+- Lint, 54 tests, typecheck and web export passed.
+
+## 2026-12-17 — How to use Pabantay
+- Replaced Quick tour with a seven-topic guide from Settings, Study tools and onboarding.
+- AppGuide.tsx has numbered instructions and shortcuts, with a return to setup during onboarding.
+- Light-mode mobile Chrome verified expansion state, Reviewer navigation and return to Settings.
+- Lint, 54 tests, typecheck and web build passed locally.
+
+## 2026-12-17 — Demo access in Settings
+- Removed the shared header Demo chip, styles and obsolete hideDemo props.
+- Kept the existing Open Demo Mode card at the bottom of Settings, gated by demoModeEnabled.
+- Mobile Chrome verified the header on Home and Settings and opened and closed the demo deck.
+- Lint, 54 tests, typecheck and web export passed locally.
+
+## 2026-12-17 — Study tools and focus sessions, local
+- User approved implementing improvements. Added account-local journal, resume, bookmarks, missed and spaced review, daily practice, timed exams and true/false.
+- Added Home goals, deadlines and progress, study plan, profile editing, notifications, tour, custom cards, local tutor and offline web shell. No PDF caching or external AI uploads.
+- Added Pomodoro breaks, overnight check-ins, ambience, mini timer and summaries. Added Web Bluetooth and the laptop pair/run/status CLI. Build waits for job events.
+- Passed 54 tests, changed-file lint, typecheck and production web and Android exports.
+- Phone-sized Chrome checked bookmarks, resume after reload, exam timeout, offline challenge, session controls and private PDF flow with mocked auth and signing. CLI and band used test doubles.
+- No deployment or live pairing. Native BLE and physical hardware verification remain.
+
+## 2026-12-17 — Product suggestions
+- Discussed possible next improvements to the student experience.
+- Identified in-memory study progress and the separate session shortcut as opportunities.
+- Suggested resume, missed-item practice and timed study sessions.
+- Recommendations only. No feature or roadmap changes.
+
+## 2026-12-17 — Prevent blank tab loads
+- Reproduced the default gray web scene by delaying the My Gear JavaScript bundle.
+- Added TabLoading to the tab layout and set the scene background to the current theme. All five screens signal readiness before paint.
+- Verified delayed first loads and cached navigation in Chrome at phone width plus the dark desktop My Gear case.
+- Passed lint, 46 tests, typecheck and web export. Local only.
 
 ## 2026-12-17 — Skeleton loading
 - Added shared LoadingSkeleton for Home gear, My Gear, Activity Log, Settings, password recovery and Reviewer PDF buttons. The reserved PDF tab shows a themed page placeholder.

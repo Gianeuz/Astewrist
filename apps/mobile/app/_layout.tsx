@@ -1,3 +1,5 @@
+import { Ambience } from '../src/learning/Ambience';
+import { JournalProvider } from '../src/learning/Journal';
 import '../src/theme/controls.css';
 import React, { useEffect, useLayoutEffect } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
@@ -13,7 +15,7 @@ import {
   Inter_800ExtraBold,
 } from '@expo-google-fonts/inter';
 import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono';
-import { usePabantayStore } from '../src/store/usePabantayStore';
+import { useAstewristStore } from '../src/store/useAstewristStore';
 import { isRecoveryCallback } from '../src/services/account';
 import { unlockLocalAlertAudio } from '../src/services/haptics';
 import { getTheme } from '../src/theme/tokens';
@@ -22,14 +24,14 @@ import { LaunchIntro } from '../src/components/LaunchIntro';
 import { DemoControlDeck } from '../src/components/DemoControlDeck';
 
 export default function RootLayout() {
-  const userId = usePabantayStore((s) => s.cloudUserId);
-  const guest = usePabantayStore((s) => s.guestMode);
+  const userId = useAstewristStore((s) => s.cloudUserId);
+  const guest = useAstewristStore((s) => s.guestMode);
   const canUseApp = !!userId || guest;
-  const authReady = usePabantayStore((s) => s.authReady);
-  const themeMode = usePabantayStore((s) => s.themeMode);
-  const initializeTransportListeners = usePabantayStore((s) => s.initializeTransportListeners);
-  const initCloudAuth = usePabantayStore((s) => s.initCloudAuth);
-  const tick = usePabantayStore((s) => s.tick);
+  const authReady = useAstewristStore((s) => s.authReady);
+  const themeMode = useAstewristStore((s) => s.themeMode);
+  const initializeTransportListeners = useAstewristStore((s) => s.initializeTransportListeners);
+  const initCloudAuth = useAstewristStore((s) => s.initCloudAuth);
+  const tick = useAstewristStore((s) => s.tick);
   const { width, height } = useWindowDimensions();
   const theme = getTheme(themeMode);
 
@@ -119,34 +121,42 @@ export default function RootLayout() {
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
           <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
           <MobileFrame>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: theme.colors.canvas },
-                animation: 'slide_from_right',
-              }}
-            >
-              <Stack.Screen name="index" />
-              <Stack.Protected guard={!canUseApp}>
-                <Stack.Screen name="welcome" />
-              </Stack.Protected>
-              <Stack.Protected guard={!userId}>
-                <Stack.Screen name="login" />
-              </Stack.Protected>
-              <Stack.Protected guard={canUseApp}>
-                <Stack.Screen name="(onboarding)" />
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="active-session/[id]" />
-                <Stack.Screen name="alerts/gear-alert" />
-                <Stack.Screen name="alerts/safety-net" />
-                <Stack.Screen name="alerts/session-alert" />
-                <Stack.Screen name="gear/[id]" />
-                <Stack.Screen name="wristband-settings" />
-                <Stack.Screen name="reviewer" />
-                <Stack.Screen name="design-system" />
-              </Stack.Protected>
-            </Stack>
-            {canUseApp && <DemoControlDeck />}
+            <JournalProvider key={userId ?? 'local'} uid={userId}>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: theme.colors.canvas },
+                  animation: 'slide_from_right',
+                }}
+              >
+                <Stack.Screen name="index" />
+                <Stack.Protected guard={!canUseApp}>
+                  <Stack.Screen name="welcome" />
+                </Stack.Protected>
+                <Stack.Protected guard={!userId}>
+                  <Stack.Screen name="login" />
+                </Stack.Protected>
+                <Stack.Protected guard={canUseApp}>
+                  <Stack.Screen name="(onboarding)" />
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="active-session/[id]" />
+                  <Stack.Screen name="alerts/gear-alert" />
+                  <Stack.Screen name="alerts/safety-net" />
+                  <Stack.Screen name="alerts/session-alert" />
+                  <Stack.Screen name="gear/[id]" />
+                  <Stack.Screen name="wristband-settings" />
+                  <Stack.Screen name="reviewer" />
+                  <Stack.Screen name="learning" />
+                  <Stack.Screen name="design-system" />
+                </Stack.Protected>
+              </Stack>
+              {canUseApp && (
+                <>
+                  <Ambience />
+                  <DemoControlDeck />
+                </>
+              )}
+            </JournalProvider>
           </MobileFrame>
         </SafeAreaProvider>
       ) : null}

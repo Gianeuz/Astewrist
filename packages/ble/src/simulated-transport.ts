@@ -3,7 +3,7 @@ import {
   type BandConnectionState,
   type EscalationStage,
   type HapticPatternId,
-} from '@pabantay/core';
+} from '@astewrist/core';
 import type {
   BandTapEvent,
   BleDeviceTelemetry,
@@ -63,7 +63,7 @@ export class SimulatedBleTransport implements HardwareTransport {
     this.setBandConnection('disconnected');
     return {
       id: this.bandId,
-      name: 'Pabantay Band',
+      name: 'Astewrist Band',
       rssiDbm: -46,
       batteryPct: this.bandBatteryPct,
     };
@@ -98,7 +98,7 @@ export class SimulatedBleTransport implements HardwareTransport {
     repeat = false,
   ): Promise<void> {
     if (this.bandConnection !== 'connected') {
-      throw new Error('Pabantay Band is not connected');
+      throw new Error('Astewrist Band is not connected');
     }
     const frame = encodeGattHapticFrame(patternId, intensityPct, stage, repeat);
     const event: HapticPlaybackEvent = {

@@ -1,12 +1,10 @@
+import { InstallPrompt } from '../../src/components/InstallPrompt';
+import { useJournal } from '../../src/learning/Journal';
+import { Image } from 'react-native';
+import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
@@ -26,43 +24,47 @@ import {
   useAppTheme,
   useT,
 } from '../../src/components/ui';
-import { usePabantayStore } from '../../src/store/usePabantayStore';
+import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 export default function SettingsTab() {
-  const loading = usePabantayStore((s) => s.loadingSnapshot);
+  useTabReady();
+  const loading = useAstewristStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
 
-  const profileName = usePabantayStore((s) => s.profileName);
-  const signedIn = usePabantayStore((s) => Boolean(s.cloudUserId));
-  const themeMode = usePabantayStore((s) => s.themeMode);
-  const setThemeMode = usePabantayStore((s) => s.setThemeMode);
-  const locale = usePabantayStore((s) => s.locale);
-  const setLocale = usePabantayStore((s) => s.setLocale);
-  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
-  const needsBand = usePabantayStore(
+  const { data: student } = useJournal();
+  const original = useAstewristStore((s) => s.profileName);
+  const profileName = student.name || original;
+  const signedIn = useAstewristStore((s) => Boolean(s.cloudUserId));
+  const themeMode = useAstewristStore((s) => s.themeMode);
+  const setThemeMode = useAstewristStore((s) => s.setThemeMode);
+  const locale = useAstewristStore((s) => s.locale);
+  const setLocale = useAstewristStore((s) => s.setLocale);
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const needsBand = useAstewristStore(
     (s) => s.alertOutputMode === 'wristband' && s.band.connectionState !== 'connected',
   );
-  const toneStyle = usePabantayStore((s) => s.toneStyle);
-  const phoneFallbackEnabled = usePabantayStore((s) => s.phoneFallbackEnabled);
-  const setPhoneFallbackEnabled = usePabantayStore((s) => s.setPhoneFallbackEnabled);
-  const pairing = usePabantayStore((s) => s.loadingPairingCode);
-  const cliPairingCode = usePabantayStore((s) => s.cliPairingCode);
-  const cliCodeIsLive = usePabantayStore((s) => s.cliCodeIsLive);
-  const pairedCliHosts = usePabantayStore((s) => s.pairedCliHosts);
-  const regenerateCliPairingCode = usePabantayStore((s) => s.regenerateCliPairingCode);
-  const revokeCliHost = usePabantayStore((s) => s.revokeCliHost);
-  const setDemoDrawerOpen = usePabantayStore((s) => s.setDemoDrawerOpen);
-  const resetOnboarding = usePabantayStore((s) => s.resetOnboarding);
+  const toneStyle = useAstewristStore((s) => s.toneStyle);
+  const phoneFallbackEnabled = useAstewristStore((s) => s.phoneFallbackEnabled);
+  const setPhoneFallbackEnabled = useAstewristStore((s) => s.setPhoneFallbackEnabled);
+  const pairing = useAstewristStore((s) => s.loadingPairingCode);
+  const cliPairingCode = useAstewristStore((s) => s.cliPairingCode);
+  const cliCodeIsLive = useAstewristStore((s) => s.cliCodeIsLive);
+  const pairedCliHosts = useAstewristStore((s) => s.pairedCliHosts);
+  const regenerateCliPairingCode = useAstewristStore((s) => s.regenerateCliPairingCode);
+  const revokeCliHost = useAstewristStore((s) => s.revokeCliHost);
+  const demoModeEnabled = useAstewristStore((s) => s.demoModeEnabled);
+  const setDemoDrawerOpen = useAstewristStore((s) => s.setDemoDrawerOpen);
+  const resetOnboarding = useAstewristStore((s) => s.resetOnboarding);
 
-  const cloudStatus = usePabantayStore((s) => s.cloudStatus);
-  const cloudEmail = usePabantayStore((s) => s.cloudEmail);
-  const cloudError = usePabantayStore((s) => s.cloudError);
-  const realtimeStatus = usePabantayStore((s) => s.realtimeStatus);
-  const signOutCloud = usePabantayStore((s) => s.signOutCloud);
-  const testCloudJobRoundtrip = usePabantayStore((s) => s.testCloudJobRoundtrip);
-  const lastToast = usePabantayStore((s) => s.lastToastMessage);
+  const cloudStatus = useAstewristStore((s) => s.cloudStatus);
+  const cloudEmail = useAstewristStore((s) => s.cloudEmail);
+  const cloudError = useAstewristStore((s) => s.cloudError);
+  const realtimeStatus = useAstewristStore((s) => s.realtimeStatus);
+  const signOutCloud = useAstewristStore((s) => s.signOutCloud);
+  const testCloudJobRoundtrip = useAstewristStore((s) => s.testCloudJobRoundtrip);
+  const lastToast = useAstewristStore((s) => s.lastToastMessage);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
@@ -76,41 +78,68 @@ export default function SettingsTab() {
         <View style={styles.profileHero}>
           {signedIn ? (
             <>
-              {loading ? <LoadingSkeleton shape="profile" /> : (<>
-                <View style={styles.avatarOuter}>
-                  <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
-                    {profileName ? (
-                      <Text style={[styles.avatarText, { color: theme.colors.primary }]}>
-                        {profileName.slice(0, 2).toUpperCase()}
-                      </Text>
-                    ) : (
-                      <Ionicons name="person-outline" size={32} color={theme.colors.primary} />
+              {loading ? (
+                <LoadingSkeleton shape="profile" />
+              ) : (
+                <>
+                  <View style={styles.avatarOuter}>
+                    <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
+                      {student.photo ? (
+                        <Image
+                          source={{ uri: student.photo }}
+                          style={{ width: 80, height: 80, borderRadius: 26 }}
+                        />
+                      ) : profileName ? (
+                        <Text style={[styles.avatarText, { color: theme.colors.primary }]}>
+                          {profileName.slice(0, 2).toUpperCase()}
+                        </Text>
+                      ) : (
+                        <Ionicons name="person-outline" size={32} color={theme.colors.primary} />
+                      )}
+                    </View>
+                    {cloudStatus === 'connected' && (
+                      <View
+                        style={[
+                          styles.avatarBadge,
+                          {
+                            backgroundColor: theme.colors.success,
+                            borderColor: theme.colors.canvas,
+                          },
+                        ]}
+                      >
+                        <Ionicons name="cloud-done" size={12} color="#FFFFFF" />
+                      </View>
                     )}
                   </View>
-                  {cloudStatus === 'connected' && (
-                    <View
-                      style={[
-                        styles.avatarBadge,
-                        { backgroundColor: theme.colors.success, borderColor: theme.colors.canvas },
-                      ]}
-                    >
-                      <Ionicons name="cloud-done" size={12} color="#FFFFFF" />
-                    </View>
+                  {!!profileName && (
+                    <Text style={[TYPE.h2, { color: theme.colors.text }]}>{profileName}</Text>
                   )}
-                </View>
-                {!!profileName && (
-                  <Text style={[TYPE.h2, { color: theme.colors.text }]}>{profileName}</Text>
-                )}
-                <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>{cloudEmail}</Text>
-                <StatusPill
-                  label={
-                    cloudStatus !== 'connected'
-                      ? tr('auth.pending')
-                      : realtimeStatus === 'SUBSCRIBED' ? 'Realtime Live' : 'Cloud Synced'
-                  }
-                  variant={cloudStatus === 'connected' ? 'success' : 'neutral'}
-                />
-              </>)}
+                  <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                    {cloudEmail}
+                  </Text>
+                  <StatusPill
+                    label={
+                      cloudStatus !== 'connected'
+                        ? tr('auth.pending')
+                        : realtimeStatus === 'SUBSCRIBED'
+                          ? 'Realtime Live'
+                          : 'Cloud Synced'
+                    }
+                    variant={cloudStatus === 'connected' ? 'success' : 'neutral'}
+                  />
+                </>
+              )}
+              {!!student.course && (
+                <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                  {student.course}
+                </Text>
+              )}
+              <ActionButton
+                compact
+                variant="secondary"
+                label="Edit profile"
+                onPress={() => router.push('/learning?page=profile')}
+              />
               <View style={styles.profileActionRow}>
                 <ActionButton
                   label="Test Cloud Webhook"
@@ -226,8 +255,12 @@ export default function SettingsTab() {
               }
               trailing={
                 <StatusPill
-                  label={needsBand ? tr('status.disconnected') : tr(`output.${alertOutputMode}Short`)}
-                  variant={needsBand ? 'neutral' : alertOutputMode === 'wristband' ? 'primary' : 'warning'}
+                  label={
+                    needsBand ? tr('status.disconnected') : tr(`output.${alertOutputMode}Short`)
+                  }
+                  variant={
+                    needsBand ? 'neutral' : alertOutputMode === 'wristband' ? 'primary' : 'warning'
+                  }
                 />
               }
             />
@@ -259,9 +292,11 @@ export default function SettingsTab() {
             <View style={styles.rowBetween}>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                  {pairing ? tr('auth.pending') : cliCodeIsLive
-                    ? 'Live 10-min pairing code backed by Supabase Edge Function'
-                    : 'Sign in above for a live code (demo code shown)'}
+                  {pairing
+                    ? tr('auth.pending')
+                    : cliCodeIsLive
+                      ? 'Live 10-min pairing code backed by Supabase Edge Function'
+                      : 'Sign in above for a live code (demo code shown)'}
                 </Text>
               </View>
               <Pressable
@@ -289,20 +324,24 @@ export default function SettingsTab() {
                 },
               ]}
             >
-              {pairing ? <LoadingSkeleton shape="pairing" /> : (<>
-                <View style={styles.rowBetween}>
-                  <Text selectable style={[styles.pairCode, { color: theme.colors.focusRing }]}>
-                    {cliPairingCode.slice(0, 3)} {cliPairingCode.slice(3)}
+              {pairing ? (
+                <LoadingSkeleton shape="pairing" />
+              ) : (
+                <>
+                  <View style={styles.rowBetween}>
+                    <Text selectable style={[styles.pairCode, { color: theme.colors.focusRing }]}>
+                      {cliPairingCode.slice(0, 3)} {cliPairingCode.slice(3)}
+                    </Text>
+                    <StatusPill
+                      label={cliCodeIsLive ? 'Live' : 'Demo'}
+                      variant={cliCodeIsLive ? 'success' : 'neutral'}
+                    />
+                  </View>
+                  <Text selectable style={[styles.cliCmd, { color: theme.colors.textSecondary }]}>
+                    $ astewrist pair {cliPairingCode} && astewrist run python train.py
                   </Text>
-                  <StatusPill
-                    label={cliCodeIsLive ? 'Live' : 'Demo'}
-                    variant={cliCodeIsLive ? 'success' : 'neutral'}
-                  />
-                </View>
-                <Text selectable style={[styles.cliCmd, { color: theme.colors.textSecondary }]}>
-                  $ pabantay pair {cliPairingCode} && pabantay run python train.py
-                </Text>
-              </>)}
+                </>
+              )}
             </View>
 
             {pairedCliHosts.length > 0 ? (
@@ -318,7 +357,10 @@ export default function SettingsTab() {
                         <Text numberOfLines={1} style={[TYPE.h4, { color: theme.colors.text }]}>
                           {host.label}
                         </Text>
-                        <Text selectable style={[styles.hostPrefix, { color: theme.colors.textMuted }]}>
+                        <Text
+                          selectable
+                          style={[styles.hostPrefix, { color: theme.colors.textMuted }]}
+                        >
                           {host.tokenPrefix}...
                         </Text>
                       </View>
@@ -372,6 +414,37 @@ export default function SettingsTab() {
             />
             <HairlineDivider inset={48} />
             <ListRow
+              title={tr('settings.privacy')}
+              subtitle={tr('settings.privacySub')}
+              leading={
+                <View style={[styles.rowIcon, { backgroundColor: theme.colors.surfaceMuted }]}>
+                  <Ionicons
+                    name="lock-closed-outline"
+                    size={17}
+                    color={theme.colors.textSecondary}
+                  />
+                </View>
+              }
+            />
+          </Card>
+        </View>
+
+        <View style={{ gap: 8 }}>
+          <SectionHeader title="Help & Guides" />
+          <Card style={styles.groupedCard}>
+            <ListRow
+              title="How to use Astewrist"
+              subtitle="Step-by-step help with sessions, study tools and gear"
+              onPress={() => router.push('/learning?page=tour')}
+              showChevron
+              leading={
+                <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons name="compass-outline" size={17} color={theme.colors.primary} />
+                </View>
+              }
+            />
+            <HairlineDivider inset={48} />
+            <ListRow
               title="Replay Onboarding Walkthrough"
               subtitle="Re-visit setup slides, permissions, and tag pairing"
               onPress={() => {
@@ -385,37 +458,27 @@ export default function SettingsTab() {
                 </View>
               }
             />
-            <HairlineDivider inset={48} />
-            <ListRow
-              title={tr('settings.privacy')}
-              subtitle={tr('settings.privacySub')}
-              leading={
-                <View style={[styles.rowIcon, { backgroundColor: theme.colors.surfaceMuted }]}>
-                  <Ionicons name="lock-closed-outline" size={17} color={theme.colors.textSecondary} />
-                </View>
-              }
-            />
+            <InstallPrompt settings />
           </Card>
         </View>
 
-        {/* Pitch / Capstone Demo Deck Card */}
-        <Card tone="warm" style={{ gap: 10 }}>
-          <Text style={[TYPE.caption, { color: theme.colors.amber }]}>
-            {tr('settings.demoKicker')}
-          </Text>
-          <Text style={[TYPE.h4, { color: theme.colors.text }]}>
-            {tr('settings.demoTitle')}
-          </Text>
-          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-            {tr('settings.demoBody')}
-          </Text>
-          <ActionButton
-            label={tr('action.openDemoMode')}
-            variant="amber"
-            icon="flask-outline"
-            onPress={() => setDemoDrawerOpen(true)}
-          />
-        </Card>
+        {demoModeEnabled && (
+          <Card tone="warm" style={{ gap: 10 }}>
+            <Text style={[TYPE.caption, { color: theme.colors.amber }]}>
+              {tr('settings.demoKicker')}
+            </Text>
+            <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('settings.demoTitle')}</Text>
+            <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+              {tr('settings.demoBody')}
+            </Text>
+            <ActionButton
+              label={tr('action.openDemoMode')}
+              variant="amber"
+              icon="flask-outline"
+              onPress={() => setDemoDrawerOpen(true)}
+            />
+          </Card>
+        )}
       </ScreenScrollView>
     </View>
   );

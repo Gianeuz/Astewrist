@@ -1,3 +1,4 @@
+import { supportsBrowserBand } from '../src/services/browserBand';
 import React, { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,7 +9,7 @@ import {
   type AlertToneStyle,
   type EscalationStage,
   type HapticPatternId,
-} from '@pabantay/core';
+} from '@astewrist/core';
 import { FONTS, SPACING, TYPE } from '../src/theme/tokens';
 import {
   ActionButton,
@@ -26,7 +27,7 @@ import {
   useAppTheme,
   useT,
 } from '../src/components/ui';
-import { usePabantayStore } from '../src/store/usePabantayStore';
+import { useAstewristStore } from '../src/store/useAstewristStore';
 import { testWebVibration, type VibrationStatus } from '../src/services/webVibration';
 
 const OUTPUT_OPTIONS: Array<{
@@ -65,19 +66,21 @@ export default function WristbandSettingsScreen() {
   const theme = useAppTheme();
   const tr = useT();
 
-  const band = usePabantayStore((s) => s.band);
-  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
-  const setAlertOutputMode = usePabantayStore((s) => s.setAlertOutputMode);
-  const toneStyle = usePabantayStore((s) => s.toneStyle);
-  const setToneStyle = usePabantayStore((s) => s.setToneStyle);
-  const earbudsVolumePct = usePabantayStore((s) => s.earbudsVolumePct);
-  const setEarbudsVolume = usePabantayStore((s) => s.setEarbudsVolume);
-  const vibrationStrengthPct = usePabantayStore((s) => s.vibrationStrengthPct);
-  const setVibrationStrength = usePabantayStore((s) => s.setVibrationStrength);
-  const previewPattern = usePabantayStore((s) => s.previewPattern);
-  const findMyWristband = usePabantayStore((s) => s.findMyWristband);
-  const connectBand = usePabantayStore((s) => s.connectBand);
-  const disconnectBand = usePabantayStore((s) => s.disconnectBand);
+  const band = useAstewristStore((s) => s.band);
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const setAlertOutputMode = useAstewristStore((s) => s.setAlertOutputMode);
+  const toneStyle = useAstewristStore((s) => s.toneStyle);
+  const setToneStyle = useAstewristStore((s) => s.setToneStyle);
+  const earbudsVolumePct = useAstewristStore((s) => s.earbudsVolumePct);
+  const setEarbudsVolume = useAstewristStore((s) => s.setEarbudsVolume);
+  const vibrationStrengthPct = useAstewristStore((s) => s.vibrationStrengthPct);
+  const setVibrationStrength = useAstewristStore((s) => s.setVibrationStrength);
+  const previewPattern = useAstewristStore((s) => s.previewPattern);
+  const findMyWristband = useAstewristStore((s) => s.findMyWristband);
+  const physical = useAstewristStore((s) => s.physical);
+  const pair = useAstewristStore((s) => s.pairBrowserBand);
+  const connectBand = useAstewristStore((s) => s.connectBand);
+  const disconnectBand = useAstewristStore((s) => s.disconnectBand);
 
   const [previewStage, setPreviewStage] = useState<EscalationStage>(2);
   const [testStatus, setTestStatus] = useState<VibrationStatus | null>(null);
@@ -109,12 +112,20 @@ export default function WristbandSettingsScreen() {
   const handlePreview = async (id: HapticPatternId, toastKey: string) => {
     const modeLabel = tr(`output.${alertOutputMode}Short`);
     const msg = `${modeLabel} · Stage ${previewStage} — ${tr(toastKey)}`;
-    setToast(await previewPattern(id, previewStage, msg));
+    try {
+      setToast(await previewPattern(id, previewStage, msg));
+    } catch {
+      setToast('Could not send this pattern. Reconnect and try again.');
+    }
   };
 
   const handleFind = async () => {
-    await findMyWristband();
-    setToast('Find My Wristband active — simulated vibration confirmed.');
+    try {
+      await findMyWristband();
+      setToast('Find My Wristband command sent.');
+    } catch {
+      setToast('Band disconnected. Try connecting again.');
+    }
   };
 
   return (
@@ -127,9 +138,7 @@ export default function WristbandSettingsScreen() {
           <Text style={[TYPE.caption, { color: theme.colors.primary }]}>
             {tr('output.noBandKicker')}
           </Text>
-          <Text style={[TYPE.h1, { color: theme.colors.text }]}>
-            {tr('output.title')}
-          </Text>
+          <Text style={[TYPE.h1, { color: theme.colors.text }]}>{tr('output.title')}</Text>
           <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
             {tr('output.noBandSub')}
           </Text>
@@ -154,14 +163,18 @@ export default function WristbandSettingsScreen() {
           <Card style={{ gap: 14 }}>
             <View style={styles.rowBetween}>
               <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-                <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('home.simulatedBand')}</Text>
+                <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+                  {physical ? band.name : tr('home.simulatedBand')}
+                </Text>
                 {isConnected && band.lastSyncedAtMs > 0 ? (
                   <>
                     <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                      {band.batteryPct}% battery · Last synced {formatRelativeTime(band.lastSyncedAtMs)}
+                      {band.batteryPct}% battery · Last synced{' '}
+                      {formatRelativeTime(band.lastSyncedAtMs)}
                     </Text>
                     <Text selectable style={[styles.mono, { color: theme.colors.textMuted }]}>
-                      Firmware {band.firmwareVersion} · BLE GATT 6e400001
+                      {physical ? 'Bluetooth' : 'Firmware ' + band.firmwareVersion} · BLE GATT
+                      6e400001
                     </Text>
                   </>
                 ) : (
@@ -176,8 +189,29 @@ export default function WristbandSettingsScreen() {
               />
             </View>
 
+            {!isConnected && supportsBrowserBand() && (
+              <ActionButton
+                label="Pair Bluetooth band"
+                disabled={band.connectionState !== 'disconnected'}
+                onPress={() =>
+                  void pair()
+                    .then(() => setToast('Bluetooth band connected.'))
+                    .catch(() =>
+                      setToast(
+                        'Pairing cancelled or incompatible band. Use a Astewrist band with battery and tap support.',
+                      ),
+                    )
+                }
+              />
+            )}
             <ActionButton
-              label={isConnected ? 'Simulate Disconnect' : tr('home.connectSim')}
+              label={
+                physical
+                  ? 'Disconnect band'
+                  : isConnected
+                    ? 'Simulate Disconnect'
+                    : tr('home.connectSim')
+              }
               disabled={band.connectionState === 'connecting'}
               variant={isConnected ? 'secondary' : 'primary'}
               compact
@@ -193,9 +227,7 @@ export default function WristbandSettingsScreen() {
         <Card tone={usesEarbuds ? 'warm' : 'default'} style={{ gap: 12 }}>
           <View style={styles.rowBetween}>
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-              <Text style={[TYPE.h4, { color: theme.colors.text }]}>
-                {tr('output.toneStyle')}
-              </Text>
+              <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('output.toneStyle')}</Text>
               <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
                 {usesEarbuds
                   ? 'Mirrors each vibration rhythm in your Bluetooth earbuds & ducks music.'
@@ -222,9 +254,7 @@ export default function WristbandSettingsScreen() {
             <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
               {tr('output.earbudsVolume')}
             </Text>
-            <Text style={[styles.mono, { color: theme.colors.primary }]}>
-              {earbudsVolumePct}%
-            </Text>
+            <Text style={[styles.mono, { color: theme.colors.primary }]}>{earbudsVolumePct}%</Text>
           </View>
 
           <SegmentedControl
@@ -249,7 +279,9 @@ export default function WristbandSettingsScreen() {
                 `Earbuds toot preview (${tr(`output.tone.${toneStyle}`)} · Stage ${previewStage})`,
                 'earbuds_tone',
               );
-              setToast(`Playing earbuds toot (${tr(`output.tone.${toneStyle}`)} · Stage ${previewStage}).`);
+              setToast(
+                `Playing earbuds toot (${tr(`output.tone.${toneStyle}`)} · Stage ${previewStage}).`,
+              );
             }}
           />
         </Card>
@@ -315,9 +347,7 @@ export default function WristbandSettingsScreen() {
               <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
                 Escalation intensity preview
               </Text>
-              <Text style={[styles.mono, { color: theme.colors.amber }]}>
-                Stage {previewStage}
-              </Text>
+              <Text style={[styles.mono, { color: theme.colors.amber }]}>Stage {previewStage}</Text>
             </View>
             <SegmentedControl
               value={String(previewStage)}
@@ -351,9 +381,7 @@ export default function WristbandSettingsScreen() {
                         {pattern.glyph}
                       </Text>
                       <Text style={[styles.mono, { color: theme.colors.textMuted }]}>
-                        {usesEarbuds
-                          ? `${sched.primaryFrequencyHz} Hz · ${waveStr}`
-                          : waveStr}
+                        {usesEarbuds ? `${sched.primaryFrequencyHz} Hz · ${waveStr}` : waveStr}
                       </Text>
                     </View>
                     <ActionButton

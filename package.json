@@ -1,20 +1,20 @@
 {
-  "name": "pabantay-monorepo",
+  "name": "astewrist-monorepo",
   "private": true,
   "version": "0.1.0",
-  "description": "Pabantay — Digital seatmate for CS students (Mobile App + BLE Haptic Band/Tag Companion + CLI)",
+  "description": "Astewrist — Digital seatmate for CS students (Mobile App + BLE Haptic Band/Tag Companion + CLI)",
   "workspaces": [
     "packages/*",
     "apps/*"
   ],
   "scripts": {
-    "dev:mobile": "npm run start --workspace=@pabantay/mobile",
-    "dev:web": "npm run web --workspace=@pabantay/mobile",
-    "build:web": "npm run export:web --workspace=@pabantay/mobile",
+    "dev:mobile": "npm run start --workspace=@astewrist/mobile",
+    "dev:web": "npm run web --workspace=@astewrist/mobile",
+    "build:web": "npm run export:web --workspace=@astewrist/mobile",
     "test": "vitest run",
-    "test:core": "npm test --workspace=@pabantay/core",
-    "test:ble": "npm test --workspace=@pabantay/ble",
-    "typecheck": "npm run typecheck --workspace=@pabantay/core && npm run typecheck --workspace=@pabantay/ble && npm run typecheck --workspace=@pabantay/mobile"
+    "test:core": "npm test --workspace=@astewrist/core",
+    "test:ble": "npm test --workspace=@astewrist/ble",
+    "typecheck": "npm run typecheck --workspace=@astewrist/core && npm run typecheck --workspace=@astewrist/ble && npm run typecheck --workspace=@astewrist/mobile && npm run typecheck --workspace=@astewrist/cli"
   },
   "devDependencies": {
     "typescript": "~6.0.3",

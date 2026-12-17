@@ -2,6 +2,9 @@ import { useEffect } from 'react';
 
 export function LaunchIntro({ ready }: { ready: boolean }) {
   useEffect(() => {
+    if (!__DEV__ && 'serviceWorker' in navigator) {
+      void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+    }
     const launch = document.getElementById('launch');
     if (!ready || !launch) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

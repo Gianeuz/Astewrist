@@ -4,10 +4,10 @@ export type TranslationDict = Record<string, string>;
 
 export const TRANSLATIONS: Record<Locale, TranslationDict> = {
   en: {
-    'brand.name': 'PABANTAY',
+    'brand.name': 'ASTEWRIST',
     'brand.subtitle': 'Digital seatmate for CS students',
     'brand.tagline': 'A smarter way to code, stay sharp, and guard your setup.',
-    'brand.filipinoLine': '"Pre, pabantay muna."',
+    'brand.filipinoLine': '"Kasama mo sa bawat puyat."',
 
     'auth.skip': 'Skip for now',
     'auth.guestNote': 'Guest activity stays on this device until you sign in or close the app.',
@@ -16,6 +16,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'review.all': 'All lessons',
     'review.guide': 'Lesson walkthrough',
     'review.recall': 'Type the answer',
+    'review.truth': 'True or false',
+    'review.truthDesc': 'Check the proposed answer and learn why.',
     'review.match': 'Match pairs',
     'review.directions': 'Tap a question and its matching answer in either order.',
     'review.explain': 'Explain in your own words (optional)',
@@ -110,11 +112,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'onboarding.slide3.kicker': 'SAFETY NET',
     'onboarding.slide3.title': 'Know when protection or a job heartbeat lapses.',
     'onboarding.slide3.body':
-      'Pabantay monitors wristband links, device & laptop battery, and live SSH/CLI heartbeats so nothing silently fails at 3 AM.',
+      'Astewrist monitors wristband links, device & laptop battery, and live SSH/CLI heartbeats so nothing silently fails at 3 AM.',
 
     // Permissions
     'permissions.kicker': 'SET UP PROTECTION',
-    'permissions.title': 'Allow what Pabantay needs',
+    'permissions.title': 'Allow what Astewrist needs',
     'permissions.subtitle': 'Each permission has one clear purpose. Simulated ready for Demo Mode.',
     'permissions.completed': 'permissions completed',
     'permissions.allow': 'Allow',
@@ -122,19 +124,19 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'permissions.location.title': 'Location & background scanning',
     'permissions.location.body': 'Used to log last-seen lab or cafe locations and keep BLE scanning alive.',
     'permissions.bluetooth.title': 'Bluetooth (BLE)',
-    'permissions.bluetooth.body': 'Keeps your Pabantay Band and gear tags continuously paired.',
+    'permissions.bluetooth.body': 'Keeps your Astewrist Band and gear tags continuously paired.',
     'permissions.notifications.title': 'Critical Notifications',
     'permissions.notifications.body': 'Phone fallback alerts if your band disconnects or a job crashes.',
 
     // Band Pairing
     'pairBand.kicker': 'WRISTBAND PAIRING',
-    'pairBand.title': 'Connect your Pabantay Band',
+    'pairBand.title': 'Connect your Astewrist Band',
     'pairBand.subtitle': 'Keep your phone close during setup.',
     'pairBand.ready': 'Ready to scan for nearby wristbands',
-    'pairBand.found': 'Pabantay Band found nearby',
+    'pairBand.found': 'Astewrist Band found nearby',
     'pairBand.scanBtn': 'Scan for wristbands',
     'pairBand.scanningBtn': 'Scanning nearby...',
-    'pairBand.connectBtn': 'Connect Pabantay Band',
+    'pairBand.connectBtn': 'Connect Astewrist Band',
     'pairBand.testVibration': 'Test vibration',
     'pairBand.testToast': 'Test vibration sent — gentle double tap confirmed.',
     'pairBand.continue': 'Continue to gear tags',
@@ -153,7 +155,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     // Buzz Patterns
     'patterns.kicker': 'ALERT PATTERNS',
     'patterns.title': 'Know every buzz',
-    'patterns.subtitle': 'Every Pabantay alert has a distinct eyes-free wristband pattern.',
+    'patterns.subtitle': 'Every Astewrist alert has a distinct eyes-free wristband pattern.',
     'patterns.preview': 'Preview',
     'patterns.finishSetup': 'Finish setup',
     'patterns.wellness.title': 'Wellness / Focus Nudge',
@@ -203,7 +205,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'home.myGear': 'My Gear',
     'home.viewAll': 'View all',
     'home.quickModes': 'Quick session modes',
-    'home.coreProtectionKicker': 'HOW PABANTAY GUARDS YOUR SETUP',
+    'home.coreProtectionKicker': 'HOW ASTEWRIST GUARDS YOUR SETUP',
     'home.coreProtection': 'Core protection',
     'home.quickActions': 'Quick actions',
 
@@ -255,7 +257,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
 
     // Settings
     'settings.kicker': 'SETTINGS',
-    'settings.title': 'Make Pabantay yours',
+    'settings.title': 'Make Astewrist yours',
     'settings.alertPref': 'Phone & earbuds fallback',
     'settings.alertPrefSub': 'Buzz phone + play earbud toot if wristband disconnects or times out',
     'settings.alertOutput': 'Alert output channel',
@@ -266,10 +268,10 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'output.noBandKicker': 'NO WRISTBAND? NO PROBLEM',
     'output.noBandTitle': 'Use your phone or earbuds instead',
     'output.noBandSub':
-      'Every Pabantay rhythm works directly on your phone vibration motor or as soft earbud toot cues.',
+      'Every Astewrist rhythm works directly on your phone vibration motor or as soft earbud toot cues.',
     'output.wristband': 'BLE Wristband',
     'output.wristbandShort': 'BLE Band',
-    'output.wristbandSub': 'Silent haptic pulses on your Pabantay Band + optional phone fallback.',
+    'output.wristbandSub': 'Silent haptic pulses on your Astewrist Band + optional phone fallback.',
     'output.phone_vibrate': 'Phone Vibration',
     'output.phone_vibrateShort': 'Phone Vibrate',
     'output.phone_vibrateSub': 'Plays all 6 escalating waveforms on your phone motor (no band needed).',
@@ -286,7 +288,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'output.earbudsVolume': 'Earbuds cue volume',
     'vibration.requested': 'Vibration requested. No buzz? Check vibration settings and turn off Silent or Do Not Disturb.',
     'vibration.unavailable': 'This browser has no vibration support. Try Chrome on Android or use Earbuds Toot.',
-    'vibration.blocked': 'Vibration was blocked. Open Pabantay directly in Chrome and tap Test again.',
+    'vibration.blocked': 'Vibration was blocked. Open Astewrist directly in Chrome and tap Test again.',
     'vibration.hidden': 'Keep this tab visible for vibration alerts.',
     'vibration.pulse': 'The browser rejected the rhythm. A single buzz was requested instead.',
     'vibration.hint': 'Tests one long buzz. For alerts, keep this tab visible and the screen unlocked.',
@@ -299,7 +301,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'settings.darkModeSub': 'Optimized for late-night coding & dark labs',
     'settings.language': 'Language',
     'settings.cliPairing': 'Connect Laptop CLI',
-    'settings.cliPairingSub': 'Pair `pabantay run` with a 6-digit code',
+    'settings.cliPairingSub': 'Pair `astewrist run` with a 6-digit code',
     'settings.privacy': 'Privacy & Local-First',
     'settings.privacySub': 'BLE proximity runs on-device; CLI tokens are scoped & revocable.',
     'settings.accessibility': 'Accessibility & Design System',
@@ -309,10 +311,10 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       'Trigger wristband taps, escalating alerts, tag drift, band disconnects, and ML OOM crashes live without physical hardware.',
   },
   fil: {
-    'brand.name': 'PABANTAY',
+    'brand.name': 'ASTEWRIST',
     'brand.subtitle': 'Digital seatmate ng mga CS student',
     'brand.tagline': 'Mas matalinong paraan mag-code, manatiling gising, at bantayan ang gamit mo.',
-    'brand.filipinoLine': '"Pre, pabantay muna."',
+    'brand.filipinoLine': '"Kasama mo sa bawat puyat."',
 
     'auth.skip': 'Laktawan muna',
     'auth.guestNote': 'Pansamantala lang ang aktibidad ng bisita. Mawawala ito kapag nag-log in o isinara ang app.',
@@ -321,6 +323,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'review.all': 'Lahat ng aralin',
     'review.guide': 'Gabay sa aralin',
     'review.recall': 'Isulat ang sagot',
+    'review.truth': 'Tama o mali',
+    'review.truthDesc': 'Suriin ang sagot at alamin kung bakit.',
     'review.match': 'Pagtambalin',
     'review.directions': 'Itugma ang tanong at sagot sa kahit anong pagkakasunod.',
     'review.explain': 'Ipaliwanag sa sariling salita (opsyonal)',
@@ -415,11 +419,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'onboarding.slide3.kicker': 'SAFETY NET',
     'onboarding.slide3.title': 'Alam mo agad kapag bumitaw ang device o job heartbeat.',
     'onboarding.slide3.body':
-      'Binabantayan ng Pabantay ang koneksyon ng wristband, battery ng gamit at laptop, at buhay ng SSH/CLI run kahit madaling araw.',
+      'Binabantayan ng Astewrist ang koneksyon ng wristband, battery ng gamit at laptop, at buhay ng SSH/CLI run kahit madaling araw.',
 
     // Permissions
     'permissions.kicker': 'I-SET UP ANG PROTEKSYON',
-    'permissions.title': 'Payagan ang kailangan ng Pabantay',
+    'permissions.title': 'Payagan ang kailangan ng Astewrist',
     'permissions.subtitle': 'Malinaw ang gamit ng bawat permiso. Handa rin para sa Demo Mode.',
     'permissions.completed': 'na permiso ang kumpleto',
     'permissions.allow': 'Payagan',
@@ -427,19 +431,19 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'permissions.location.title': 'Lokasyon at background scan',
     'permissions.location.body': 'Para maitala ang huling nakitang desk o cafe at gumana ang BLE.',
     'permissions.bluetooth.title': 'Bluetooth (BLE)',
-    'permissions.bluetooth.body': 'Para manatiling konektado ang Pabantay Band at mga gear tag.',
+    'permissions.bluetooth.body': 'Para manatiling konektado ang Astewrist Band at mga gear tag.',
     'permissions.notifications.title': 'Mahahalagang Notipikasyon',
     'permissions.notifications.body': 'Backup alert sa phone kung ma-disconnect ang band o mag-crash ang job.',
 
     // Band Pairing
     'pairBand.kicker': 'WRISTBAND PAIRING',
-    'pairBand.title': 'Ikonekta ang Pabantay Band mo',
+    'pairBand.title': 'Ikonekta ang Astewrist Band mo',
     'pairBand.subtitle': 'Ilapit ang phone habang nag-se-setup.',
     'pairBand.ready': 'Handang mag-scan ng malapit na wristband',
-    'pairBand.found': 'May nakitang Pabantay Band sa malapit',
+    'pairBand.found': 'May nakitang Astewrist Band sa malapit',
     'pairBand.scanBtn': 'Mag-scan ng wristband',
     'pairBand.scanningBtn': 'Nag-i-scan sa malapit...',
-    'pairBand.connectBtn': 'Ikonekta ang Pabantay Band',
+    'pairBand.connectBtn': 'Ikonekta ang Astewrist Band',
     'pairBand.testVibration': 'Subukan ang vibration',
     'pairBand.testToast': 'Naipadala ang test vibration — dalawang mahinang tap.',
     'pairBand.continue': 'Tumuloy sa gear tags',
@@ -458,7 +462,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     // Buzz Patterns
     'patterns.kicker': 'MGA PATTERN NG VIBRATION',
     'patterns.title': 'Alamin ang bawat buzz',
-    'patterns.subtitle': 'Bawat alerto sa Pabantay ay may sariling vibration pattern.',
+    'patterns.subtitle': 'Bawat alerto sa Astewrist ay may sariling vibration pattern.',
     'patterns.preview': 'Subukan',
     'patterns.finishSetup': 'Tapusin ang setup',
     'patterns.wellness.title': 'Wellness / Focus Nudge',
@@ -508,7 +512,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'home.myGear': 'Mga Gamit Ko',
     'home.viewAll': 'Tingnan lahat',
     'home.quickModes': 'Mabilisang session mode',
-    'home.coreProtectionKicker': 'PAANO KA BINABANTAYAN NG PABANTAY',
+    'home.coreProtectionKicker': 'PAANO KA BINABANTAYAN NG ASTEWRIST',
     'home.coreProtection': 'Pangunahing proteksyon',
     'home.quickActions': 'Mabilisang aksyon',
 
@@ -560,7 +564,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
 
     // Settings
     'settings.kicker': 'SETTINGS',
-    'settings.title': 'I-customize ang Pabantay',
+    'settings.title': 'I-customize ang Astewrist',
     'settings.alertPref': 'Backup sa phone at earbuds',
     'settings.alertPrefSub': 'Mag-vibrate ang phone o mag-toot sa earbuds kapag naputol ang band',
     'settings.alertOutput': 'Labasan ng alerto',
@@ -571,10 +575,10 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'output.noBandKicker': 'WALANG WRISTBAND? WALANG PROBLEMA',
     'output.noBandTitle': 'Gamitin ang phone o earbuds mo',
     'output.noBandSub':
-      'Gumagana ang lahat ng 6 na ritmo ng Pabantay sa vibration ng phone o sa mahinang toot sa earbuds.',
+      'Gumagana ang lahat ng 6 na ritmo ng Astewrist sa vibration ng phone o sa mahinang toot sa earbuds.',
     'output.wristband': 'BLE Wristband',
     'output.wristbandShort': 'BLE Band',
-    'output.wristbandSub': 'Tahimik na vibration sa Pabantay Band + backup alert sa phone.',
+    'output.wristbandSub': 'Tahimik na vibration sa Astewrist Band + backup alert sa phone.',
     'output.phone_vibrate': 'Phone Vibration',
     'output.phone_vibrateShort': 'Phone Vibrate',
     'output.phone_vibrateSub': 'Pinapatugtog ang 6 na vibration pattern sa phone (kahit walang band).',
@@ -604,7 +608,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'settings.darkModeSub': 'Para sa late-night coding at madilim na lab',
     'settings.language': 'Wika',
     'settings.cliPairing': 'Ikonekta ang Laptop CLI',
-    'settings.cliPairingSub': 'I-pair ang `pabantay run` gamit ang 6-digit code',
+    'settings.cliPairingSub': 'I-pair ang `astewrist run` gamit ang 6-digit code',
     'settings.privacy': 'Privacy at Local-First',
     'settings.privacySub': 'Sa phone lang ang BLE proximity; ligtas ang scoped CLI tokens.',
     'settings.accessibility': 'Accessibility at Design System',

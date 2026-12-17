@@ -4,7 +4,7 @@ import { testWebVibration } from '../../src/services/webVibration';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import type { AlertOutputMode } from '@pabantay/core';
+import type { AlertOutputMode } from '@astewrist/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
@@ -20,20 +20,20 @@ import {
   useAppTheme,
   useT,
 } from '../../src/components/ui';
-import { usePabantayStore } from '../../src/store/usePabantayStore';
+import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 export default function PairBandScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
   const { isCompactWidth, isShortHeight } = useResponsiveLayout();
-  const band = usePabantayStore((s) => s.band);
-  const bandFoundNearby = usePabantayStore((s) => s.bandFoundNearby);
-  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
-  const setAlertOutputMode = usePabantayStore((s) => s.setAlertOutputMode);
-  const scanForBand = usePabantayStore((s) => s.scanForBand);
-  const connectBand = usePabantayStore((s) => s.connectBand);
-  const previewPattern = usePabantayStore((s) => s.previewPattern);
+  const band = useAstewristStore((s) => s.band);
+  const bandFoundNearby = useAstewristStore((s) => s.bandFoundNearby);
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const setAlertOutputMode = useAstewristStore((s) => s.setAlertOutputMode);
+  const scanForBand = useAstewristStore((s) => s.scanForBand);
+  const connectBand = useAstewristStore((s) => s.connectBand);
+  const previewPattern = useAstewristStore((s) => s.previewPattern);
   const [testToast, setTestToast] = useState<string | null>(null);
 
   const isWristbandMode = alertOutputMode === 'wristband';

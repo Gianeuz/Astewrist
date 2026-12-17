@@ -11,7 +11,7 @@ import { useAppTheme } from './ui';
 export { isDesktopChassisViewport, useResponsiveLayout };
 
 /**
- * On wide, tall desktop browsers (>=768x640), frames Pabantay cleanly in a mobile prototype chassis.
+ * On wide, tall desktop browsers (>=768x640), frames Astewrist cleanly in a mobile prototype chassis.
  * On phones (portrait or landscape) & smaller viewports, fills 100% edge-to-edge so AppHeader/Tabs
  * own top & bottom safe areas cleanly.
  */

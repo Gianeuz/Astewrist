@@ -1,8 +1,9 @@
+import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import type { ActivityLogCategory } from '@pabantay/core';
+import type { ActivityLogCategory } from '@astewrist/core';
 import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
 import { webDataSet } from '../../src/theme/responsive';
 import {
@@ -16,7 +17,7 @@ import {
   useAppTheme,
   useT,
 } from '../../src/components/ui';
-import { usePabantayStore } from '../../src/store/usePabantayStore';
+import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 type FilterType = 'all' | ActivityLogCategory;
 
@@ -29,10 +30,11 @@ const FILTERS: Array<{ id: FilterType; labelKey: string }> = [
 ];
 
 export default function ActivityLogTab() {
-  const loading = usePabantayStore((s) => s.loadingSnapshot);
+  useTabReady();
+  const loading = useAstewristStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();
-  const logs = usePabantayStore((s) => s.activityLogs);
+  const logs = useAstewristStore((s) => s.activityLogs);
   const [filter, setFilter] = useState<FilterType>('all');
 
   const filtered = filter === 'all' ? logs : logs.filter((item) => item.category === filter);

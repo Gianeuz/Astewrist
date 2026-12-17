@@ -5,7 +5,7 @@ import {
   ORDERED_HAPTIC_PATTERNS,
   type AlertOutputMode,
   type HapticPatternId,
-} from '@pabantay/core';
+} from '@astewrist/core';
 import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
 import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
@@ -20,17 +20,17 @@ import {
   useAppTheme,
   useT,
 } from '../../src/components/ui';
-import { usePabantayStore } from '../../src/store/usePabantayStore';
+import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 export default function BuzzPatternsScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
   const { isCompactWidth } = useResponsiveLayout();
-  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
-  const setAlertOutputMode = usePabantayStore((s) => s.setAlertOutputMode);
-  const previewPattern = usePabantayStore((s) => s.previewPattern);
-  const completeOnboarding = usePabantayStore((s) => s.completeOnboarding);
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const setAlertOutputMode = useAstewristStore((s) => s.setAlertOutputMode);
+  const previewPattern = useAstewristStore((s) => s.previewPattern);
+  const completeOnboarding = useAstewristStore((s) => s.completeOnboarding);
   const [previewToast, setPreviewToast] = useState<string | null>(null);
 
   const handlePreview = async (id: HapticPatternId, toastKey: string) => {

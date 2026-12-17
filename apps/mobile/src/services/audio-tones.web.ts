@@ -4,7 +4,7 @@ import {
   type EscalationStage,
   type HapticPatternId,
   type TonePulse,
-} from '@pabantay/core';
+} from '@astewrist/core';
 
 export interface PlayEarbudToneOptions {
   patternId: HapticPatternId;
@@ -154,7 +154,7 @@ function schedulePulse(
 }
 
 /**
- * Plays an earbud-friendly synthesized "toot" sequence synchronized to a Pabantay
+ * Plays an earbud-friendly synthesized "toot" sequence synchronized to a Astewrist
  * haptic pattern waveform using the browser Web Audio API.
  */
 export async function playEarbudTonePattern(options: PlayEarbudToneOptions): Promise<void> {

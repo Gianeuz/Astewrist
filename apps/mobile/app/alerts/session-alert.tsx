@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { HAPTIC_PATTERNS } from '@pabantay/core';
+import { HAPTIC_PATTERNS } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import {
   ActionButton,
@@ -14,19 +14,19 @@ import {
   useAppTheme,
   useT,
 } from '../../src/components/ui';
-import { selectTopAlert, usePabantayStore } from '../../src/store/usePabantayStore';
+import { selectTopAlert, useAstewristStore } from '../../src/store/useAstewristStore';
 
 export default function SessionAlertScreen() {
   const theme = useAppTheme();
   const tr = useT();
-  const topAlert = usePabantayStore(selectTopAlert);
-  const bandConnected = usePabantayStore((s) => s.band.connectionState === 'connected');
-  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
-  const confirmTopAlert = usePabantayStore((s) => s.confirmTopAlert);
-  const simulateWristbandTap = usePabantayStore((s) => s.simulateWristbandTap);
-  const previewPattern = usePabantayStore((s) => s.previewPattern);
-  const demoAdvanceEscalation = usePabantayStore((s) => s.demoAdvanceEscalation);
-  const demoTriggerJobScenario = usePabantayStore((s) => s.demoTriggerJobScenario);
+  const topAlert = useAstewristStore(selectTopAlert);
+  const bandConnected = useAstewristStore((s) => s.band.connectionState === 'connected');
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const confirmTopAlert = useAstewristStore((s) => s.confirmTopAlert);
+  const simulateWristbandTap = useAstewristStore((s) => s.simulateWristbandTap);
+  const previewPattern = useAstewristStore((s) => s.previewPattern);
+  const demoAdvanceEscalation = useAstewristStore((s) => s.demoAdvanceEscalation);
+  const demoTriggerJobScenario = useAstewristStore((s) => s.demoTriggerJobScenario);
   const [confirmBanner, setConfirmBanner] = useState<string | null>(null);
 
   const isWristbandMode = alertOutputMode === 'wristband' && bandConnected;
@@ -43,7 +43,7 @@ export default function SessionAlertScreen() {
     }
     setConfirmBanner(
       via === 'wristband_tap'
-        ? `Confirmed (${label}) — Pabantay stopped the wristband pulse. Wristband tap acknowledged.`
+        ? `Confirmed (${label}) — Astewrist stopped the wristband pulse. Wristband tap acknowledged.`
         : `Confirmed (${label}) — Alert reduced.`,
     );
   };
@@ -117,7 +117,7 @@ export default function SessionAlertScreen() {
             {alertOutputMode === 'wristband' && !bandConnected
               ? tr('home.noBand')
               : isWristbandMode
-              ? 'Tap your Pabantay Band or confirm below.'
+              ? 'Tap your Astewrist Band or confirm below.'
               : alertOutputMode === 'earbuds_tone'
                 ? 'Earbuds toot cue active — tap below to confirm and silence.'
                 : alertOutputMode === 'phone_vibrate'

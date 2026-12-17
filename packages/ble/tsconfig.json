@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@pabantay/core": ["../core/src/index.ts"]
+      "@astewrist/core": ["../core/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts"]

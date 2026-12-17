@@ -159,7 +159,7 @@ Deno.serve(async (req: Request) => {
       user_id: row.user_id,
       category: "devices",
       title: `Paired CLI host: ${label}`,
-      subtitle: `Token ${tokenPrefix}... authorized for pabantay run`,
+      subtitle: `Token ${tokenPrefix}... authorized for astewrist run`,
       severity: "success",
       metadata: { label, tokenPrefix },
     });

@@ -13,7 +13,7 @@ import {
   useAppTheme,
   useT,
 } from '../../src/components/ui';
-import { usePabantayStore, type PermissionsState } from '../../src/store/usePabantayStore';
+import { useAstewristStore, type PermissionsState } from '../../src/store/useAstewristStore';
 
 const PERM_ITEMS: Array<{
   key: keyof PermissionsState;
@@ -46,8 +46,8 @@ export default function OnboardingPermissionsScreen() {
   const tr = useT();
   const router = useRouter();
   const { isCompactWidth } = useResponsiveLayout();
-  const permissions = usePabantayStore((s) => s.permissions);
-  const grantPermission = usePabantayStore((s) => s.grantPermission);
+  const permissions = useAstewristStore((s) => s.permissions);
+  const grantPermission = useAstewristStore((s) => s.grantPermission);
 
   const completedCount = Object.values(permissions).filter(Boolean).length;
   const progressPct = Math.max(25, (completedCount / PERM_ITEMS.length) * 100);

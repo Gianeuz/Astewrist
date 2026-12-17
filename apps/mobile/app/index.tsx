@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { useRouter } from 'expo-router';
-import { usePabantayStore } from '../src/store/usePabantayStore';
+import { useAstewristStore } from '../src/store/useAstewristStore';
 
 export default function IndexGate() {
   const router = useRouter();
-  const canUseApp = usePabantayStore((s) => !!s.cloudUserId || s.guestMode);
-  const onboarded = usePabantayStore((s) => s.hasCompletedOnboarding);
+  const canUseApp = useAstewristStore((s) => !!s.cloudUserId || s.guestMode);
+  const onboarded = useAstewristStore((s) => s.hasCompletedOnboarding);
 
   useEffect(() => {
     // Let the stack register the newly available routes after login or Skip.

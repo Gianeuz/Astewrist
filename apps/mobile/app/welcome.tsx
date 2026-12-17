@@ -4,15 +4,15 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton, ScreenScrollView, useAppTheme, useT } from '../src/components/ui';
-import { usePabantayStore } from '../src/store/usePabantayStore';
+import { useAstewristStore } from '../src/store/useAstewristStore';
 import { FONTS, TYPE } from '../src/theme/tokens';
 
 export default function Landing() {
   const router = useRouter();
   const tr = useT();
   const { colors } = useAppTheme();
-  const continueAsGuest = usePabantayStore((s) => s.continueAsGuest);
-  const configured = usePabantayStore((s) => s.cloudConfigured);
+  const continueAsGuest = useAstewristStore((s) => s.continueAsGuest);
+  const configured = useAstewristStore((s) => s.cloudConfigured);
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.canvas }}>
       <ScreenScrollView contentContainerStyle={styles.content}>
@@ -20,7 +20,7 @@ export default function Landing() {
           <View style={styles.hero}>
             <View style={[styles.orbit, { borderColor: colors.border }]} accessible={false}>
               <View style={[styles.inner, { backgroundColor: colors.primarySoft }]}>
-                <Image source={require('../assets/pabantay_app_icon.png')} style={styles.logo} />
+                <Image source={require('../assets/astewrist_app_icon.png')} style={styles.logo} />
               </View>
               {(['timer-outline', 'shield-checkmark-outline', 'terminal-outline'] as const).map(
                 (icon, i) => (

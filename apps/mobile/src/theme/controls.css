@@ -10,3 +10,14 @@
 #root div:has(> input[role='switch']) > div {
   transition: none;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-study-card="true"] {
+    animation: study-enter 150ms ease-out;
+  }
+
+  @keyframes study-enter {
+    from { opacity: 0.65; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

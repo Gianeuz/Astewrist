@@ -16,18 +16,18 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { HAPTIC_PATTERNS, buildToneSchedule, t } from '@pabantay/core';
+import { HAPTIC_PATTERNS, buildToneSchedule, t } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE, getTheme } from '../theme/tokens';
 import { nativePressStyle, useResponsiveLayout, webDataSet } from '../theme/responsive';
-import { selectTopAlert, usePabantayStore } from '../store/usePabantayStore';
+import { selectTopAlert, useAstewristStore } from '../store/useAstewristStore';
 
 export function useAppTheme() {
-  const themeMode = usePabantayStore((s) => s.themeMode);
+  const themeMode = useAstewristStore((s) => s.themeMode);
   return getTheme(themeMode);
 }
 
 export function useT() {
-  const locale = usePabantayStore((s) => s.locale);
+  const locale = useAstewristStore((s) => s.locale);
   return (key: string) => t(locale, key);
 }
 
@@ -500,14 +500,12 @@ export function AppHeader({
   showBack = false,
   onBack,
   hideBell = false,
-  hideDemo = false,
   hideThemeToggle = false,
 }: {
   title?: string;
   showBack?: boolean;
   onBack?: () => void;
   hideBell?: boolean;
-  hideDemo?: boolean;
   hideThemeToggle?: boolean;
 }) {
   const theme = useAppTheme();
@@ -515,15 +513,13 @@ export function AppHeader({
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { isUltraNarrow } = useResponsiveLayout();
-  const themeMode = usePabantayStore((s) => s.themeMode);
-  const setThemeMode = usePabantayStore((s) => s.setThemeMode);
-  const demoModeEnabled = usePabantayStore((s) => (!!s.cloudUserId || s.guestMode) && s.demoModeEnabled);
-  const setDemoDrawerOpen = usePabantayStore((s) => s.setDemoDrawerOpen);
-  const topAlert = usePabantayStore(selectTopAlert);
+  const themeMode = useAstewristStore((s) => s.themeMode);
+  const setThemeMode = useAstewristStore((s) => s.setThemeMode);
+  const topAlert = useAstewristStore(selectTopAlert);
 
   const handleBellPress = () => {
     if (!topAlert) {
-      router.push('/alerts/session-alert');
+      router.push('/learning?page=news');
       return;
     }
     if (topAlert.sourceType === 'gear') {
@@ -566,8 +562,8 @@ export function AppHeader({
           </Pressable>
         ) : (
           <Image
-            source={require('../../assets/pabantay_app_icon.png')}
-            accessibilityLabel="Pabantay Logo"
+            source={require('../../assets/astewrist_app_icon.png')}
+            accessibilityLabel="Astewrist Logo"
             style={styles.brandBadge}
             resizeMode="cover"
           />
@@ -596,34 +592,6 @@ export function AppHeader({
       </View>
 
       <View style={styles.headerActions}>
-        {demoModeEnabled && !hideDemo ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Open Demo Mode Controls"
-            hitSlop={4}
-            onPress={() => setDemoDrawerOpen(true)}
-            style={({ pressed }) => [
-              styles.demoChip,
-              {
-                backgroundColor: theme.colors.warmSurface,
-                borderColor: theme.colors.warmBorder,
-                opacity: pressed ? 0.8 : 1,
-              },
-              nativePressStyle(pressed),
-            ]}
-          >
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.demoChipText,
-                { color: theme.mode === 'dark' ? '#FFD199' : '#9F4D08' },
-              ]}
-            >
-              Demo
-            </Text>
-          </Pressable>
-        ) : null}
-
         {!hideThemeToggle ? (
           <Pressable
             accessibilityRole="button"
@@ -680,14 +648,14 @@ export function AppHeader({
 
 export function HapticPulseBanner() {
   const theme = useAppTheme();
-  const activeHaptic = usePabantayStore((s) => s.activeHaptic);
+  const activeHaptic = useAstewristStore((s) => s.activeHaptic);
   const tr = useT();
-  const vibrationStatus = usePabantayStore((s) => s.vibrationStatus);
-  const localPlayback = usePabantayStore((s) => s.localPlayback);
-  const topAlert = usePabantayStore(selectTopAlert);
-  const simulateWristbandTap = usePabantayStore((s) => s.simulateWristbandTap);
-  const confirmTopAlert = usePabantayStore((s) => s.confirmTopAlert);
-  const stopActiveFeedback = usePabantayStore((s) => s.stopActiveFeedback);
+  const vibrationStatus = useAstewristStore((s) => s.vibrationStatus);
+  const localPlayback = useAstewristStore((s) => s.localPlayback);
+  const topAlert = useAstewristStore(selectTopAlert);
+  const simulateWristbandTap = useAstewristStore((s) => s.simulateWristbandTap);
+  const confirmTopAlert = useAstewristStore((s) => s.confirmTopAlert);
+  const stopActiveFeedback = useAstewristStore((s) => s.stopActiveFeedback);
   const pulse = useRef(new Animated.Value(0.6)).current;
 
   const isActive = Boolean(activeHaptic || localPlayback);
@@ -1101,19 +1069,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     flexShrink: 0,
-  },
-  demoChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    minHeight: 36,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-  },
-  demoChipText: {
-    fontFamily: FONTS.bold,
-    fontSize: 11.5,
   },
   iconBtn: {
     width: 40,

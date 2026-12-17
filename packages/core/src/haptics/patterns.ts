@@ -225,7 +225,7 @@ export function getWaveformDurationMs(waveform: readonly number[]): number {
 }
 
 /**
- * Converts any Pabantay haptic waveform into a synchronized earbud audio "toot" schedule
+ * Converts any Astewrist haptic waveform into a synchronized earbud audio "toot" schedule
  * so users without a wristband (or wearing earbuds) hear the exact rhythm and escalation.
  */
 export function buildToneSchedule(

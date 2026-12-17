@@ -1,0 +1,9 @@
+{
+  "name": "@astewrist/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "bin": {"astewrist":"./astewrist.mjs","pabantay":"./astewrist.mjs"},
+  "scripts":{"typecheck":"node --check astewrist.mjs"}
+}

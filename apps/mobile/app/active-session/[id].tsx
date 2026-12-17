@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import type { ProximityState } from '@pabantay/core';
+import type { ProximityState } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
@@ -23,7 +23,7 @@ import {
   type PillVariant,
 } from '../../src/components/ui';
 import { GearIcon } from '../../src/components/GearIcons';
-import { selectTopAlert, usePabantayStore } from '../../src/store/usePabantayStore';
+import { selectTopAlert, useAstewristStore } from '../../src/store/useAstewristStore';
 
 function proximityVariant(state: ProximityState): PillVariant {
   switch (state) {
@@ -42,19 +42,19 @@ export default function ActiveSessionScreen() {
   const router = useRouter();
   const { isCompactWidth } = useResponsiveLayout();
 
-  const session = usePabantayStore((s) => s.session);
-  const tags = usePabantayStore((s) => s.tags);
-  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
-  const topAlert = usePabantayStore(selectTopAlert);
-  const pauseOrResume = usePabantayStore((s) => s.pauseOrResumeSession);
-  const endSession = usePabantayStore((s) => s.endSession);
-  const confirmTopAlert = usePabantayStore((s) => s.confirmTopAlert);
-  const simulateWristbandTap = usePabantayStore((s) => s.simulateWristbandTap);
-  const previewPattern = usePabantayStore((s) => s.previewPattern);
-  const demoAdvanceEscalation = usePabantayStore((s) => s.demoAdvanceEscalation);
-  const demoTriggerJobScenario = usePabantayStore((s) => s.demoTriggerJobScenario);
+  const session = useAstewristStore((s) => s.session);
+  const tags = useAstewristStore((s) => s.tags);
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const topAlert = useAstewristStore(selectTopAlert);
+  const pauseOrResume = useAstewristStore((s) => s.pauseOrResumeSession);
+  const endSession = useAstewristStore((s) => s.endSession);
+  const confirmTopAlert = useAstewristStore((s) => s.confirmTopAlert);
+  const simulateWristbandTap = useAstewristStore((s) => s.simulateWristbandTap);
+  const previewPattern = useAstewristStore((s) => s.previewPattern);
+  const demoAdvanceEscalation = useAstewristStore((s) => s.demoAdvanceEscalation);
+  const demoTriggerJobScenario = useAstewristStore((s) => s.demoTriggerJobScenario);
 
-  const bandConnected = usePabantayStore((s) => s.band.connectionState === 'connected');
+  const bandConnected = useAstewristStore((s) => s.band.connectionState === 'connected');
   const needsBand = alertOutputMode === 'wristband' && !bandConnected;
   const isWristbandMode = alertOutputMode === 'wristband' && bandConnected;
 
@@ -78,7 +78,7 @@ export default function ActiveSessionScreen() {
 
   const handleEndSession = () => {
     endSession();
-    router.replace('/(tabs)/home');
+    router.replace('/learning?page=stats');
   };
 
   return (
@@ -97,7 +97,13 @@ export default function ActiveSessionScreen() {
             </Text>
           </View>
           <StatusPill
-            label={session.status === 'paused' ? 'Paused' : needsBand ? tr('status.disconnected') : tr('status.protected')}
+            label={
+              session.status === 'paused'
+                ? 'Paused'
+                : needsBand
+                  ? tr('status.disconnected')
+                  : tr('status.protected')
+            }
             variant={needsBand || session.status === 'paused' ? 'warning' : 'success'}
           />
         </View>
@@ -122,7 +128,9 @@ export default function ActiveSessionScreen() {
                 <View style={styles.cliBadge}>
                   <Ionicons name="battery-half-outline" size={13} color="#FFFFFF" />
                   <Text style={styles.cliBadgeText}>
-                    Laptop {activeJob.laptopBatteryPct ?? 62}%
+                    {activeJob.laptopBatteryPct == null
+                      ? activeJob.hostName
+                      : `Laptop ${activeJob.laptopBatteryPct}%`}
                   </Text>
                 </View>
               </View>
@@ -147,23 +155,39 @@ export default function ActiveSessionScreen() {
             </View>
           ) : (
             <View style={styles.timerHeroBody}>
-              <Text style={styles.heroTimerLabel}>TIME REMAINING</Text>
-              <Text
-                style={[styles.heroTimerValue, isCompactWidth && styles.heroTimerValueCompact]}
-              >
-                {formatDuration(session.remainingSec)}
+              <Text style={styles.heroTimerLabel}>
+                {session.breakSec
+                  ? 'POMODORO BREAK'
+                  : config?.focusBlockMin
+                    ? 'FOCUS BLOCK'
+                    : 'TIME REMAINING'}
+              </Text>
+              <Text style={[styles.heroTimerValue, isCompactWidth && styles.heroTimerValueCompact]}>
+                {formatDuration(session.breakSec || session.blockSec || session.remainingSec)}
               </Text>
               <Text style={[styles.heroSubStat, { textAlign: 'center' }]}>
-                {needsBand ? tr('home.noBand') : isWristbandMode
-                  ? config?.silentOnly
-                    ? '100% silent haptics · Wristband active'
-                    : 'Escalating wake-up active'
-                  : `${tr(`output.${alertOutputMode}`)} active · No wristband required`}
+                {needsBand
+                  ? tr('home.noBand')
+                  : isWristbandMode
+                    ? config?.silentOnly
+                      ? '100% silent haptics · Wristband active'
+                      : 'Escalating wake-up active'
+                    : `${tr(`output.${alertOutputMode}`)} active · No wristband required`}
               </Text>
             </View>
           )}
         </LinearGradient>
 
+        {config?.mode === 'build_ml_watch' && !activeJob && (
+          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+            Waiting for a paired laptop. Run your command with astewrist run.
+          </Text>
+        )}
+        <ActionButton
+          icon="book-outline"
+          label="Open Reviewer"
+          onPress={() => router.push('/reviewer')}
+        />
         {/* Progress & Session Controls Card */}
         <Card style={{ gap: 14 }}>
           <View style={styles.rowBetween}>
@@ -194,12 +218,26 @@ export default function ActiveSessionScreen() {
 
           <View style={styles.rowWrap}>
             <ActionButton
-              label={session.status === 'paused' ? 'Resume' : 'Pause'}
+              label={
+                session.status === 'completed'
+                  ? 'Summary'
+                  : session.status === 'alerting'
+                    ? 'Confirm'
+                    : session.status === 'paused'
+                      ? 'Resume'
+                      : 'Pause'
+              }
               icon={session.status === 'paused' ? 'play-outline' : 'pause-outline'}
               variant="secondary"
               compact
               style={styles.flexBtn}
-              onPress={pauseOrResume}
+              onPress={
+                session.status === 'completed'
+                  ? handleEndSession
+                  : session.status === 'alerting'
+                    ? () => confirmTopAlert('phone_ui')
+                    : pauseOrResume
+              }
             />
             {activeJob ? (
               <ActionButton
@@ -226,9 +264,11 @@ export default function ActiveSessionScreen() {
         {/* Alert Stages Escalation Card (Amber Haptic Highlight) */}
         <Card tone="warm" style={{ gap: 12 }}>
           <Text style={[TYPE.h3, { color: theme.colors.text }]}>
-            {needsBand ? 'Session reminders' : isWristbandMode
-              ? 'Escalating wrist alerts'
-              : `Escalating ${tr(`output.${alertOutputMode}Short`).toLowerCase()} alerts`}
+            {needsBand
+              ? 'Session reminders'
+              : isWristbandMode
+                ? 'Escalating wrist alerts'
+                : `Escalating ${tr(`output.${alertOutputMode}Short`).toLowerCase()} alerts`}
           </Text>
 
           <View>
@@ -280,13 +320,15 @@ export default function ActiveSessionScreen() {
           </View>
 
           <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-            {needsBand ? tr('home.setupHint') : isWristbandMode
-              ? 'You can also tap your Pabantay Band to confirm hands-free.'
-              : alertOutputMode === 'earbuds_tone'
-                ? 'Earbuds toot cues escalate in pitch & speed until you confirm below.'
-                : alertOutputMode === 'phone_vibrate'
-                  ? 'Phone vibration motor escalates across stages until you confirm below.'
-                  : 'Phone vibration + earbud toot cues escalate together until you confirm below.'}
+            {needsBand
+              ? tr('home.setupHint')
+              : isWristbandMode
+                ? 'You can also tap your Astewrist Band to confirm hands-free.'
+                : alertOutputMode === 'earbuds_tone'
+                  ? 'Earbuds toot cues escalate in pitch & speed until you confirm below.'
+                  : alertOutputMode === 'phone_vibrate'
+                    ? 'Phone vibration motor escalates across stages until you confirm below.'
+                    : 'Phone vibration + earbud toot cues escalate together until you confirm below.'}
           </Text>
 
           <View style={styles.rowWrap}>
@@ -309,18 +351,13 @@ export default function ActiveSessionScreen() {
               <ActionButton
                 label="Replay Cue"
                 icon={
-                  alertOutputMode === 'phone_vibrate'
-                    ? 'phone-portrait-outline'
-                    : 'headset-outline'
+                  alertOutputMode === 'phone_vibrate' ? 'phone-portrait-outline' : 'headset-outline'
                 }
                 variant="secondary"
                 compact
                 style={styles.flexBtn}
                 onPress={() =>
-                  void previewPattern(
-                    topAlert?.patternId ?? 'TIMER_JOB_WAKEUP',
-                    currentStage,
-                  )
+                  void previewPattern(topAlert?.patternId ?? 'TIMER_JOB_WAKEUP', currentStage)
                 }
               />
             )}

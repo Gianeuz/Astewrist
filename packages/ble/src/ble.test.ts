@@ -13,7 +13,7 @@ describe('SimulatedBleTransport', () => {
     transport.onHapticCommand((h) => haptics.push(h ? `${h.patternId}:${h.stage}` : 'STOP'));
 
     const found = await transport.scanForBand();
-    expect(found?.name).toBe('Pabantay Band');
+    expect(found?.name).toBe('Astewrist Band');
 
     await transport.connectBand(found!.id);
     expect(transport.getConnectionState()).toBe('connected');

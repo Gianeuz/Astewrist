@@ -1,3 +1,4 @@
+import { TabLoading } from '../../src/components/TabLoading';
 import React from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
@@ -18,7 +19,13 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      screenLayout={
+        Platform.OS === 'web'
+          ? ({ route, children }) => <TabLoading name={route.name}>{children}</TabLoading>
+          : undefined
+      }
       screenOptions={{
+        sceneStyle: { backgroundColor: theme.colors.canvas },
         headerShown: false,
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.textMuted,

@@ -1,3 +1,6 @@
+import { useJournal } from '../src/learning/Journal';
+import { coverage, key } from '../src/learning/model';
+import { StudyLinks, MiniTimer } from '../src/learning/Dashboard';
 import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,11 +28,22 @@ import { Study } from '../src/reviewer/Study';
 import { TYPE } from '../src/theme/tokens';
 
 export default function ReviewerScreen() {
-  const { course, mode, lesson } = useLocalSearchParams<{
+  const { data } = useJournal();
+  const { course, mode, lesson, resume } = useLocalSearchParams<{
+    resume?: string;
     course?: string;
     mode?: string;
     lesson?: string;
   }>();
+  const [saved] = useState(() =>
+    resume &&
+    data.saved?.params.course === course &&
+      data.saved?.params.lesson === lesson &&
+    data.saved?.params.mode === mode &&
+    data.saved?.ids.every((id) => cards.some((c) => key(c) === id))
+      ? data.saved
+      : undefined,
+  );
   const subject = subjects.find(([code]) => code === course);
   const router = useRouter();
   const tr = useT();
@@ -45,12 +59,14 @@ export default function ReviewerScreen() {
         showBack
         onBack={back}
         hideBell
-        hideDemo
       />
+      <MiniTimer />
       {study && subject ? (
         <Study
           key={course + '/' + lesson + '/' + study}
           scope={selected ? [selected] : courseLessons}
+          saved={saved}
+          items={saved?.ids.map((id) => cards.find((c) => key(c) === id)!)}
           mode={study}
           onBack={back}
         />
@@ -69,6 +85,7 @@ export default function ReviewerScreen() {
                 {subjects.length} {tr('review.subjects')} · {cards.length} {tr('review.cards')} ·{' '}
                 {lectures.length} PDFs
               </Text>
+              <StudyLinks />
               {subjects.map(([code, name, icon]) => (
                 <Pressable
                   key={code}
@@ -84,7 +101,14 @@ export default function ReviewerScreen() {
                       <Ionicons name={icon} size={22} color={colors.primary} />
                     </View>
                     <View style={{ flex: 1, gap: 4 }}>
-                      <Text style={[TYPE.h3, { color: colors.text }]}>{code}</Text>
+                      <Text style={[TYPE.h3, { color: colors.text }]}>
+                        {code} ·{' '}
+                        {coverage(
+                          data,
+                          cards.filter((c) => c.lecture.code === code),
+                        )}
+                        %
+                      </Text>
                       <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>{name}</Text>
                     </View>
                     <Ionicons name="chevron-forward" size={17} color={colors.textMuted} />
@@ -103,6 +127,7 @@ function Course({ code, title }: { code: Subject; title: string }) {
   const router = useRouter();
   const tr = useT();
   const { colors } = useAppTheme();
+  const { data } = useJournal();
   const [query, setQuery] = useState('');
   const search = query.trim().toLowerCase();
   const list = lessons.filter(
@@ -143,7 +168,16 @@ function Course({ code, title }: { code: Subject; title: string }) {
         <Row
           key={l.id}
           title={l.title}
-          detail={l.cards.length + ' ' + tr('review.cards') + ' · ' + l.files.length + ' PDF'}
+          detail={
+            coverage(data, l.cards) +
+            '% · ' +
+            l.cards.length +
+            ' ' +
+            tr('review.cards') +
+            ' · ' +
+            l.files.length +
+            ' PDF'
+          }
           badge={l.number}
           onPress={() => open(String(l.id))}
         />
@@ -211,6 +245,8 @@ function Activities({
   const router = useRouter();
   const tr = useT();
   const { colors } = useAppTheme();
+  const { data, update } = useJournal();
+  const pin = 'lesson:' + selected?.id;
   const files = selected?.files ?? lectures.filter((l) => l.code === code);
   const active = selected ? [selected] : scope;
   return (
@@ -219,6 +255,21 @@ function Activities({
         {selected ? tr('review.lesson') + ' ' + selected.number : tr('review.activities')}
       </Text>
       <Text style={[TYPE.h2, { color: colors.text }]}>{selected?.title ?? tr('review.all')}</Text>
+      {selected && (
+        <ActionButton
+          compact
+          variant="ghost"
+          icon={data.stars.includes(pin) ? 'bookmark' : 'bookmark-outline'}
+          label={data.stars.includes(pin) ? 'Remove lesson bookmark' : 'Save lesson'}
+          onPress={() =>
+            update((old) => ({
+              stars: old.stars.includes(pin)
+                ? old.stars.filter((item) => item !== pin)
+                : [...old.stars, pin],
+            }))
+          }
+        />
+      )}
       {activities.map(([mode, icon]) => {
         const count = active.reduce(
           (n, l) => n + (mode === 'quiz' || mode === 'cards' ? l.cards : l.checks).length,

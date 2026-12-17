@@ -1,6 +1,6 @@
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import type { GearPreset, SessionMode } from '@pabantay/core';
+import type { GearPreset, SessionMode } from '@astewrist/core';
 
 export function getGearIconName(icon: string): keyof typeof Ionicons.glyphMap {
   switch (icon) {

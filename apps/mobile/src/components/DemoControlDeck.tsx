@@ -11,34 +11,34 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { AlertOutputMode } from '@pabantay/core';
+import type { AlertOutputMode } from '@astewrist/core';
 import { RADII, SPACING, TYPE } from '../theme/tokens';
 import { nativePressStyle, webDataSet } from '../theme/responsive';
-import { selectTopAlert, usePabantayStore } from '../store/usePabantayStore';
+import { selectTopAlert, useAstewristStore } from '../store/useAstewristStore';
 import { ActionButton, SegmentedControl, StatusPill, useAppTheme } from './ui';
 
 export function DemoControlDeck() {
   const theme = useAppTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const open = usePabantayStore((s) => s.demoDrawerOpen);
-  const setOpen = usePabantayStore((s) => s.setDemoDrawerOpen);
-  const band = usePabantayStore((s) => s.band);
-  const alertOutputMode = usePabantayStore((s) => s.alertOutputMode);
-  const setAlertOutputMode = usePabantayStore((s) => s.setAlertOutputMode);
-  const previewPattern = usePabantayStore((s) => s.previewPattern);
-  const topAlert = usePabantayStore(selectTopAlert);
+  const open = useAstewristStore((s) => s.demoDrawerOpen);
+  const setOpen = useAstewristStore((s) => s.setDemoDrawerOpen);
+  const band = useAstewristStore((s) => s.band);
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const setAlertOutputMode = useAstewristStore((s) => s.setAlertOutputMode);
+  const previewPattern = useAstewristStore((s) => s.previewPattern);
+  const topAlert = useAstewristStore(selectTopAlert);
 
-  const simulateWristbandTap = usePabantayStore((s) => s.simulateWristbandTap);
-  const demoAdvanceEscalation = usePabantayStore((s) => s.demoAdvanceEscalation);
-  const demoTriggerWellnessNudge = usePabantayStore((s) => s.demoTriggerWellnessNudge);
-  const demoTriggerJobScenario = usePabantayStore((s) => s.demoTriggerJobScenario);
-  const demoSetTagProximity = usePabantayStore((s) => s.demoSetTagProximity);
-  const demoTriggerTagMotionSpike = usePabantayStore((s) => s.demoTriggerTagMotionSpike);
-  const loadDemoTags = usePabantayStore((s) => s.loadDemoTags);
-  const demoToggleBandDrop = usePabantayStore((s) => s.demoToggleBandDrop);
-  const demoDrainBandBattery = usePabantayStore((s) => s.demoDrainBandBattery);
-  const tags = usePabantayStore((s) => s.tags);
+  const simulateWristbandTap = useAstewristStore((s) => s.simulateWristbandTap);
+  const demoAdvanceEscalation = useAstewristStore((s) => s.demoAdvanceEscalation);
+  const demoTriggerWellnessNudge = useAstewristStore((s) => s.demoTriggerWellnessNudge);
+  const demoTriggerJobScenario = useAstewristStore((s) => s.demoTriggerJobScenario);
+  const demoSetTagProximity = useAstewristStore((s) => s.demoSetTagProximity);
+  const demoTriggerTagMotionSpike = useAstewristStore((s) => s.demoTriggerTagMotionSpike);
+  const loadDemoTags = useAstewristStore((s) => s.loadDemoTags);
+  const demoToggleBandDrop = useAstewristStore((s) => s.demoToggleBandDrop);
+  const demoDrainBandBattery = useAstewristStore((s) => s.demoDrainBandBattery);
+  const tags = useAstewristStore((s) => s.tags);
 
   const laptopTag = tags.find((t) => t.preset === 'laptop') ?? tags[0];
   const ssdTag = tags.find((t) => t.preset === 'usb_ssd') ?? tags[1] ?? tags[0];
@@ -244,7 +244,7 @@ export function DemoControlDeck() {
               ]}
             >
               <Text style={[TYPE.h4, { color: theme.colors.text }]}>
-                3. Build (`pabantay run`)
+                3. Build (`astewrist run`)
               </Text>
               <View style={styles.rowWrap}>
                 <ActionButton

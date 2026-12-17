@@ -1,3 +1,4 @@
+import { chooseBand, type BrowserBand } from '../services/browserBand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { emailRedirectTo, isCvsuEmail, isVerifiedCvsuUser, needsConfirmation } from '../services/account';
 import { create } from 'zustand';
@@ -35,12 +36,12 @@ import {
   type SessionConfig,
   type SessionMode,
   type ThemeMode,
-} from '@pabantay/core';
+} from '@astewrist/core';
 import {
   SimulatedBleTransport,
   type HapticPlaybackEvent,
   type HardwareTransport,
-} from '@pabantay/ble';
+} from '@astewrist/ble';
 import {
   playAlertOutput,
   stopLocalAlertOutput,
@@ -57,7 +58,7 @@ import {
   recordSessionStartInCloud,
   revokeCliHostToken,
   sendCloudTestJobEvent,
-  subscribeToPabantayRealtime,
+  subscribeToAstewristRealtime,
   syncTagToCloud,
   type PairedCliHost,
 } from '../services/supabase';
@@ -73,7 +74,7 @@ const onboardingKey = (id: string) => 'pabantay:onboarding:' + id;
 
 const INITIAL_BAND: BandDevice = {
   id: 'pabantay-band-sim-01',
-  name: 'Pabantay Band',
+  name: 'Astewrist Band',
   connectionState: 'disconnected',
   batteryPct: 0,
   rssiDbm: 0,
@@ -204,7 +205,7 @@ export interface LocalAlertPlaybackState {
   timestampMs: number;
 }
 
-export interface PabantayStoreState {
+export interface AstewristStoreState {
   // Preferences & Onboarding
   hasCompletedOnboarding: boolean;
   themeMode: ThemeMode;
@@ -224,6 +225,8 @@ export interface PabantayStoreState {
 
   // Devices & BLE Transport
   transport: HardwareTransport;
+  physical: BrowserBand | null;
+  pairBrowserBand: () => Promise<void>;
   band: BandDevice;
   bandFoundNearby: boolean;
   tags: GearTag[];
@@ -294,7 +297,12 @@ export interface PabantayStoreState {
     overrideOutputMode?: AlertOutputMode,
   ) => Promise<string>;
   findMyWristband: () => Promise<void>;
-  addGearTag: (input: { name: string; preset: GearPreset; icon: string; guardMode?: GuardMode }) => void;
+  addGearTag: (input: {
+    name: string;
+    preset: GearPreset;
+    icon: string;
+    guardMode?: GuardMode;
+  }) => void;
   updateTagGuardMode: (tagId: string, guardMode: GuardMode) => void;
   toggleTagGuarded: (tagId: string) => void;
   updateTagSensitivity: (tagId: string, offsetDbm: number) => void;
@@ -313,8 +321,13 @@ export interface PabantayStoreState {
   simulateWristbandTap: () => void;
   demoAdvanceEscalation: () => void;
   demoTriggerWellnessNudge: () => void;
-  demoTriggerJobScenario: (scenario: 'started' | 'finishing' | 'completed' | 'oom' | 'heartbeat_lost') => void;
-  demoSetTagProximity: (tagId: string, preset: 'near' | 'drifting' | 'too_far' | 'disconnected') => void;
+  demoTriggerJobScenario: (
+    scenario: 'started' | 'finishing' | 'completed' | 'oom' | 'heartbeat_lost',
+  ) => void;
+  demoSetTagProximity: (
+    tagId: string,
+    preset: 'near' | 'drifting' | 'too_far' | 'disconnected',
+  ) => void;
   demoTriggerTagMotionSpike: (tagId: string) => void;
   loadDemoTags: () => void;
   demoToggleBandDrop: () => void;
@@ -399,7 +412,7 @@ const INITIAL_SAFETY_NET = evaluateSafetyNet({
   cooldowns: {},
 }).summary;
 
-export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
+export const useAstewristStore = create<AstewristStoreState>((set, get, api) => {
   // A manual choice takes priority over delayed profile reads and token refreshes.
   let themeChosenLocally = false;
   let unsubscribeRealtime: (() => void) | null = null;
@@ -444,10 +457,13 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
 
   const applyAlertEffects = (effects: ReturnType<typeof alertEngineReducer>['effects']) => {
     const s = get();
-    const { transport } = s;
+    const transport = s.physical ?? s.transport;
+    const silentExam = s.session.config?.mode === 'lab_exam';
     for (const eff of effects) {
       if (eff.type === 'PLAY_HAPTIC') {
         clearPreviewTimer();
+        const outputMode =
+          silentExam && eff.outputMode !== 'wristband' ? 'phone_vibrate' : eff.outputMode;
         if (eff.outputMode === 'wristband') {
           stopLocalAlertOutput();
           set({ localPlayback: null });
@@ -465,7 +481,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           void transport.stopHaptic().catch(() => undefined);
           void playAlertOutput({
             onVibrationStatus,
-            outputMode: eff.outputMode,
+            outputMode,
             patternId: eff.patternId,
             stage: eff.stage,
             intensityPct: eff.intensityPct,
@@ -474,7 +490,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
             earbudsVolumePct: s.earbudsVolumePct,
           });
           const playback: LocalAlertPlaybackState = {
-            outputMode: eff.outputMode,
+            outputMode,
             patternId: eff.patternId,
             stage: eff.stage,
             intensityPct: eff.intensityPct,
@@ -504,7 +520,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
       } else if (eff.type === 'NOTIFY_PHONE_FALLBACK') {
         clearPreviewTimer();
         void transport.stopHaptic().catch(() => undefined);
-        const fallbackMode: AlertOutputMode = 'phone_and_earbuds';
+        const fallbackMode: AlertOutputMode = silentExam ? 'phone_vibrate' : 'phone_and_earbuds';
         void playAlertOutput({
           onVibrationStatus,
           outputMode: fallbackMode,
@@ -527,7 +543,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
         };
         set({
           localPlayback: playback,
-          lastToastMessage: `Phone + Earbuds fallback: ${eff.title}`,
+          lastToastMessage: silentExam ? eff.title : `Phone + Earbuds fallback: ${eff.title}`,
         });
       } else if (eff.type === 'LOG_EVENT') {
         pushLog('alerts', eff.title, eff.subtitle, eff.severity);
@@ -612,7 +628,29 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           nowMs,
         );
       } else if (eff.type === 'ADVANCE_ALERT_STAGE') {
-        dispatchAlertEngine({ type: 'ADVANCE_STAGE' }, nowMs);
+        const { alertEngine, session } = get();
+        const alert = alertEngine.alerts.find(
+          (a) =>
+            a.sourceId === session.id &&
+            a.patternId === 'TIMER_JOB_WAKEUP' &&
+            (a.status === 'active' || a.status === 'escalated_phone'),
+        );
+        if (alert) dispatchAlertEngine({ type: 'ADVANCE_STAGE', alertId: alert.id }, nowMs);
+        else if (session.id)
+          dispatchAlertEngine(
+            {
+              type: 'TRIGGER_ALERT',
+              id: makeId('alert-sess'),
+              patternId: 'TIMER_JOB_WAKEUP',
+              title: session.config?.title ?? 'Session',
+              subtitle: Math.ceil(session.remainingSec / 60) + ' min remaining',
+              confirmLabel: 'Got it',
+              sourceType: 'session',
+              sourceId: session.id,
+              initialStage: eff.stage,
+            },
+            nowMs,
+          );
       } else if (eff.type === 'LOG_ACTIVITY') {
         pushLog(eff.category, eff.title, eff.subtitle, eff.severity);
       }
@@ -654,6 +692,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
     cliCodeIsLive: false,
     pairedCliHosts: [],
 
+    physical: null,
     transport: createTransport(),
     band: INITIAL_BAND,
     bandFoundNearby: false,
@@ -688,15 +727,19 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
       });
 
       const unsubConn = transport.onBandConnectionChange((connectionState) => {
+        if (get().physical) return;
         const nowMs = Date.now();
         set((s) => ({
           band: {
             ...s.band,
             connectionState,
             // Finishing a scan is not a dropped connection.
-            disconnectedSinceMs: connectionState === 'connected'
-              ? null
-              : s.band.connectionState === 'connected' ? nowMs : s.band.disconnectedSinceMs,
+            disconnectedSinceMs:
+              connectionState === 'connected'
+                ? null
+                : s.band.connectionState === 'connected'
+                  ? nowMs
+                  : s.band.disconnectedSinceMs,
           },
           activeHaptic: connectionState === 'connected' ? s.activeHaptic : null,
           lastToastMessage: connectionState === 'disconnected' ? null : s.lastToastMessage,
@@ -710,12 +753,14 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
       });
 
       const unsubHaptic = transport.onHapticCommand((evt) => {
+        if (get().physical) return;
         if (!evt || get().band.connectionState === 'connected') set({ activeHaptic: evt });
       });
 
       const unsubTelemetry = transport.onTelemetry((packet) => {
         const nowMs = packet.timestampMs;
         if (packet.kind === 'band') {
+          if (get().physical) return;
           if (get().band.connectionState !== 'connected' || packet.id !== get().band.id) return;
           set((s) => ({
             band: {
@@ -796,7 +841,12 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
         return () => undefined;
       }
 
-      const attachUser = async (userId: string, email: string | null, displayName: unknown, onboarded: boolean) => {
+      const attachUser = async (
+        userId: string,
+        email: string | null,
+        displayName: unknown,
+        onboarded: boolean,
+      ) => {
         const name = typeof displayName === 'string' ? displayName.trim() : '';
         set((state) => ({
           authReady: true,
@@ -832,15 +882,11 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
         if (get().cloudUserId !== userId) return;
 
         unsubscribeRealtime?.();
-        unsubscribeRealtime = subscribeToPabantayRealtime(userId, {
+        unsubscribeRealtime = subscribeToAstewristRealtime(userId, {
           onCliJobEvent: (payload) => {
             if (get().cloudUserId !== userId) return;
             const nowMs = Date.now();
-            const res = sessionReducer(
-              get().session,
-              { type: 'CLI_JOB_EVENT', payload },
-              nowMs,
-            );
+            const res = sessionReducer(get().session, { type: 'CLI_JOB_EVENT', payload }, nowMs);
             set({ session: res.state });
             applySessionEffects(res.effects, nowMs);
           },
@@ -870,7 +916,8 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           // Keep existing fallback code if edge function unreachable
         }
 
-        if (get().cloudUserId === userId) set({ cloudStatus: 'connected', loadingPairingCode: false });
+        if (get().cloudUserId === userId)
+          set({ cloudStatus: 'connected', loadingPairingCode: false });
       };
 
       const detachUser = (leavingGuest = false) => {
@@ -884,10 +931,19 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
         unsubscribeRealtime = null;
         clearPreviewTimer();
         stopLocalAlertOutput();
+        void get()
+          .physical?.disconnectBand()
+          .catch(() => undefined);
         void transport.stopHaptic().catch(() => undefined);
         void transport.disconnectBand().catch(() => undefined);
         // Reset account-owned data and simulated devices before another login.
-        set({ ...api.getInitialState(), transport: createTransport(), authReady: true, themeMode, locale });
+        set({
+          ...api.getInitialState(),
+          transport: createTransport(),
+          authReady: true,
+          themeMode,
+          locale,
+        });
       };
 
       // Ignore pending storage reads after a sign-out or account switch.
@@ -898,7 +954,9 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
         if (!user || !isVerifiedCvsuUser(user)) {
           detachUser();
           if (user) {
-            set({ cloudError: t(get().locale, isCvsuEmail(user.email) ? 'auth.confirm' : 'auth.domain') });
+            set({
+              cloudError: t(get().locale, isCvsuEmail(user.email) ? 'auth.confirm' : 'auth.domain'),
+            });
           }
           return;
         }
@@ -909,7 +967,12 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           .then((saved) => {
             if (revision !== current) return;
             if (get().guestMode) detachUser(true);
-            void attachUser(user.id, user.email ?? null, user.user_metadata?.display_name, saved === '1');
+            void attachUser(
+              user.id,
+              user.email ?? null,
+              user.user_metadata?.display_name,
+              saved === '1',
+            );
           });
       });
 
@@ -1018,7 +1081,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           hostName: 'supabase-edge-test',
           progressPct: 86,
           exitCode: 137,
-          errorSummary: 'Live cloud roundtrip verified via pabantay-job-events + Realtime',
+          errorSummary: 'Live cloud roundtrip verified via job events + Realtime',
           laptopBatteryPct: 54,
         });
         set({
@@ -1061,8 +1124,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
       if (id) void AsyncStorage.removeItem(onboardingKey(id)).catch(() => undefined);
       set({ hasCompletedOnboarding: false });
     },
-    grantPermission: (key) =>
-      set((s) => ({ permissions: { ...s.permissions, [key]: true } })),
+    grantPermission: (key) => set((s) => ({ permissions: { ...s.permissions, [key]: true } })),
     setThemeMode: (themeMode) => {
       themeChosenLocally = true;
       set({ themeMode });
@@ -1085,7 +1147,12 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
         lastToastMessage: `Alert output: ${modeNames[mode]}`,
       });
       dispatchAlertEngine({ type: 'SET_PREFERENCES', alertOutputMode: mode });
-      pushLog('devices', `Alert output set to ${modeNames[mode]}`, 'All 6 alert rhythms routed to active output', 'info');
+      pushLog(
+        'devices',
+        `Alert output set to ${modeNames[mode]}`,
+        'All 6 alert rhythms routed to active output',
+        'info',
+      );
       runSafetyNetCheck(Date.now());
     },
 
@@ -1112,7 +1179,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
 
     stopActiveFeedback: () => {
       clearPreviewTimer();
-      void get().transport.stopHaptic().catch(() => undefined);
+      void (get().physical ?? get().transport).stopHaptic().catch(() => undefined);
       stopLocalAlertOutput();
       set({ localPlayback: null });
     },
@@ -1124,7 +1191,12 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
         dispatchAlertEngine({ type: 'DISMISS_ALL' });
         pushLog('devices', 'Master protection paused', 'Gear & Safety Net guards muted', 'warning');
       } else {
-        pushLog('devices', 'Master protection restored', 'Alert output and gear tags actively guarded', 'success');
+        pushLog(
+          'devices',
+          'Master protection restored',
+          'Alert output and gear tags actively guarded',
+          'success',
+        );
       }
       runSafetyNetCheck(Date.now());
     },
@@ -1182,6 +1254,8 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
     },
 
     connectBand: async () => {
+      if (get().physical || get().band.connectionState !== 'disconnected') return;
+      set({ band: INITIAL_BAND });
       await get().transport.connectBand(get().band.id);
       if (get().band.connectionState !== 'connected') return;
       set({ bandFoundNearby: false, lastToastMessage: 'Simulated wristband connected.' });
@@ -1189,7 +1263,69 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
       runSafetyNetCheck(Date.now());
     },
 
+    pairBrowserBand: async () => {
+      const before = get().transport;
+      if (get().band.connectionState !== 'disconnected') return;
+      set((s) => ({ band: { ...s.band, connectionState: 'connecting' } }));
+      try {
+        const physical = await chooseBand();
+        if (before !== get().transport || !physical.device.gatt.connected) {
+          await physical.disconnectBand();
+          throw Error('Device unavailable');
+        }
+        physical.listen(
+          () => get().confirmTopAlert('wristband_tap'),
+          (level) => {
+            if (get().physical === physical)
+              set((s) => ({ band: { ...s.band, batteryPct: level, lastSyncedAtMs: Date.now() } }));
+          },
+          () => {
+            if (get().physical !== physical) return;
+            set({
+              physical: null,
+              activeHaptic: null,
+              band: { ...INITIAL_BAND, disconnectedSinceMs: Date.now() },
+            });
+            dispatchAlertEngine({
+              type: 'BAND_CONNECTION_CHANGED',
+              connectionState: 'disconnected',
+            });
+          },
+          (evt) => {
+            if (get().physical === physical) set({ activeHaptic: evt });
+          },
+        );
+        set({
+          physical,
+          band: {
+            ...INITIAL_BAND,
+            id: physical.device.id,
+            name: physical.device.name || 'Astewrist Band',
+            firmwareVersion: '',
+            connectionState: 'connected',
+            batteryPct: physical.level,
+            lastSyncedAtMs: Date.now(),
+          },
+        });
+        dispatchAlertEngine({ type: 'BAND_CONNECTION_CHANGED', connectionState: 'connected' });
+        pushLog('devices', 'Bluetooth band connected', get().band.name, 'success');
+      } catch (error) {
+        if (before === get().transport) set({ band: INITIAL_BAND });
+        throw error;
+      }
+    },
     disconnectBand: async () => {
+      const physical = get().physical;
+      if (physical) {
+        try {
+          await physical.disconnectBand();
+        } catch {}
+        if (get().physical === physical) {
+          set({ physical: null, activeHaptic: null, band: INITIAL_BAND });
+          dispatchAlertEngine({ type: 'BAND_CONNECTION_CHANGED', connectionState: 'disconnected' });
+        }
+        return;
+      }
       await get().transport.disconnectBand();
     },
 
@@ -1214,10 +1350,10 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           intensityPct: intensity,
           previewOnly: true,
         });
-        await s.transport.sendHapticCommand(patternId, intensity, stage, false);
+        await (s.physical ?? s.transport).sendHapticCommand(patternId, intensity, stage, false);
         previewCleanupTimer = setTimeout(() => {
           if (!getTopActiveAlert(get().alertEngine)) {
-            void get().transport.stopHaptic().catch(() => undefined);
+            void (get().physical ?? get().transport).stopHaptic().catch(() => undefined);
           }
         }, previewDurationMs);
       } else {
@@ -1268,20 +1404,17 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
 
       const status = get().vibrationStatus;
       const usesMotor = targetMode === 'phone_vibrate' || targetMode === 'phone_and_earbuds';
-      const message = usesMotor && status && status !== 'requested'
-        ? t(s.locale, `vibration.${status}`)
-        : toastText ?? `Preview (${modeTag}): ${spec.glyph} (${intensity}% strength)`;
+      const message =
+        usesMotor && status && status !== 'requested'
+          ? t(s.locale, `vibration.${status}`)
+          : (toastText ?? `Preview (${modeTag}): ${spec.glyph} (${intensity}% strength)`);
       set({ lastToastMessage: message });
       return message;
     },
 
     findMyWristband: async () => {
       if (get().band.connectionState !== 'connected') return;
-      await get().previewPattern(
-        'GEAR_GUARD_ALARM',
-        3,
-        'Find My Wristband active — simulated vibration confirmed.',
-      );
+      await get().previewPattern('GEAR_GUARD_ALARM', 3, 'Find My Wristband command sent.');
     },
 
     addGearTag: ({ name, preset, icon, guardMode }) => {
@@ -1321,7 +1454,12 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
         tags: [newTag, ...s.tags],
         lastToastMessage: `${newTag.name} paired successfully. Guarding is now on.`,
       }));
-      pushLog('devices', `Paired tag: ${newTag.name}`, `${resolvedGuard === 'nap_away' ? 'Nap / Away' : 'Leave-Behind'} guard active`, 'success');
+      pushLog(
+        'devices',
+        `Paired tag: ${newTag.name}`,
+        `${resolvedGuard === 'nap_away' ? 'Nap / Away' : 'Leave-Behind'} guard active`,
+        'success',
+      );
       const uid = get().cloudUserId;
       if (uid) {
         void syncTagToCloud(uid, newTag);
@@ -1347,7 +1485,9 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
 
     toggleTagGuarded: (tagId) => {
       set((s) => ({
-        tags: s.tags.map((t) => (t.id === tagId ? { ...t, isGuarded: !t.isGuarded, alarmActive: false } : t)),
+        tags: s.tags.map((t) =>
+          t.id === tagId ? { ...t, isGuarded: !t.isGuarded, alarmActive: false } : t,
+        ),
       }));
       runSafetyNetCheck(Date.now());
     },
@@ -1390,7 +1530,10 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           a.sourceId === tagId,
       );
       if (matchingAlert) {
-        dispatchAlertEngine({ type: 'ACKNOWLEDGE_BY_ID', alertId: matchingAlert.id, ackSource: 'phone_ui' }, nowMs);
+        dispatchAlertEngine(
+          { type: 'ACKNOWLEDGE_BY_ID', alertId: matchingAlert.id, ackSource: 'phone_ui' },
+          nowMs,
+        );
       }
       runSafetyNetCheck(nowMs);
     },
@@ -1426,24 +1569,8 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
         void unlockLocalAlertAudio();
       }
       const id = makeId('session');
-      const initialJob =
-        config.mode === 'build_ml_watch'
-          ? {
-              id: makeId('job'),
-              command: config.watchedCommand || 'python train.py --epochs 50',
-              label: config.title,
-              hostName: 'thinkpad-arch',
-              status: 'running' as const,
-              progressPct: 12,
-              etaSeconds: config.durationMinutes * 60,
-              exitCode: null,
-              errorSummary: null,
-              laptopBatteryPct: 68,
-              startedAtMs: nowMs,
-              lastHeartbeatAtMs: nowMs,
-              endedAtMs: null,
-            }
-          : null;
+      // Build activity comes from paired CLI events, never sample telemetry.
+      const initialJob = config.mode === 'build_ml_watch' ? s0.session.activeJob : null;
 
       const res = sessionReducer(
         createInitialSessionState(),
@@ -1456,7 +1583,11 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
         session: res.state,
         tags: s.tags.map((tag) =>
           tag.preset === 'laptop' || tag.preset === 'bag'
-            ? { ...tag, guardMode: config.autoGuardMode, gracePeriodSec: config.autoGuardMode === 'nap_away' ? 0 : 10 }
+            ? {
+                ...tag,
+                guardMode: config.autoGuardMode,
+                gracePeriodSec: config.autoGuardMode === 'nap_away' ? 0 : 10,
+              }
             : tag,
         ),
         lastToastMessage: `${config.title} started.`,
@@ -1476,7 +1607,10 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
     pauseOrResumeSession: () => {
       const nowMs = Date.now();
       const s = get().session;
-      const evt = s.status === 'paused' ? ({ type: 'RESUME_SESSION' } as const) : ({ type: 'PAUSE_SESSION' } as const);
+      const evt =
+        s.status === 'paused'
+          ? ({ type: 'RESUME_SESSION' } as const)
+          : ({ type: 'PAUSE_SESSION' } as const);
       const res = sessionReducer(s, evt, nowMs);
       set({ session: res.state });
     },
@@ -1579,7 +1713,11 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           nowMs,
         );
         set((s) => ({
-          session: { ...s.session, status: s.session.id ? 'alerting' : s.session.status, currentEscalationStage: 1 },
+          session: {
+            ...s.session,
+            status: s.session.id ? 'alerting' : s.session.status,
+            currentEscalationStage: 1,
+          },
         }));
       } else {
         const nextStage: EscalationStage = top.stage === 1 ? 2 : 3;
@@ -1737,7 +1875,9 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           // Fast-forward grace window for live pitch demos
           set((s) => ({
             tags: s.tags.map((t) =>
-              t.id === tagId ? { ...t, outOfRangeSinceMs: nowMs - (t.gracePeriodSec + 2) * 1000 } : t,
+              t.id === tagId
+                ? { ...t, outOfRangeSinceMs: nowMs - (t.gracePeriodSec + 2) * 1000 }
+                : t,
             ),
           }));
           transport.simulateTagSample(tagId, { rssiDbm: targetRssi });
@@ -1751,7 +1891,9 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
         // Ensure Nap/Away mode so anti-theft triggers immediately during pitch demos
         set((s) => ({
           tags: s.tags.map((t) =>
-            t.id === tagId ? { ...t, guardMode: 'nap_away', isGuarded: true, alarmActive: false } : t,
+            t.id === tagId
+              ? { ...t, guardMode: 'nap_away', isGuarded: true, alarmActive: false }
+              : t,
           ),
         }));
         transport.simulateTagSample(tagId, {
@@ -1800,6 +1942,6 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
   };
 });
 
-export function selectTopAlert(state: PabantayStoreState): AlertItem | null {
+export function selectTopAlert(state: AstewristStoreState): AlertItem | null {
   return getTopActiveAlert(state.alertEngine);
 }
