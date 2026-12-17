@@ -1,3 +1,5 @@
+import { InstallPrompt } from '../../src/components/InstallPrompt';
+import { Dashboard } from '../../src/learning/Dashboard';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -51,6 +53,7 @@ export default function HomeScreen() {
   const toggleProtection = useAstewristStore((s) => s.toggleProtection);
   const restoreProtection = useAstewristStore((s) => s.restoreProtection);
   const safetyNet = useAstewristStore((s) => s.safetyNet);
+  const physical = useAstewristStore((s) => s.physical);
   const band = useAstewristStore((s) => s.band);
   const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
   const toneStyle = useAstewristStore((s) => s.toneStyle);
@@ -61,9 +64,12 @@ export default function HomeScreen() {
   const lastToast = useAstewristStore((s) => s.lastToastMessage);
 
   const needsBand = alertOutputMode === 'wristband' && band.connectionState !== 'connected';
-  const outputLabel = alertOutputMode === 'wristband'
-    ? tr('home.simulatedBand')
-    : tr(`output.${alertOutputMode}Short`);
+  const outputLabel =
+    alertOutputMode === 'wristband'
+      ? physical
+        ? band.name
+        : tr('home.simulatedBand')
+      : tr(`output.${alertOutputMode}Short`);
   const gearSummary = safetyNet.totalGuardedTags
     ? ` · ${safetyNet.nearbyGuardedTags}/${safetyNet.totalGuardedTags} tags nearby`
     : '';
@@ -72,15 +78,14 @@ export default function HomeScreen() {
   const hasActiveSession =
     session.status === 'active' || session.status === 'paused' || session.status === 'alerting';
 
-  const sessionProgressPct =
-    session.activeJob
-      ? session.activeJob.progressPct
-      : session.config
-        ? Math.min(
-            100,
-            Math.round((session.elapsedSec / Math.max(1, session.config.durationMinutes * 60)) * 100),
-          )
-        : 0;
+  const sessionProgressPct = session.activeJob
+    ? session.activeJob.progressPct
+    : session.config
+      ? Math.min(
+          100,
+          Math.round((session.elapsedSec / Math.max(1, session.config.durationMinutes * 60)) * 100),
+        )
+      : 0;
 
   const handleQuickMode = (mode: SessionMode) => {
     const id = quickStartMode(mode);
@@ -93,16 +98,8 @@ export default function HomeScreen() {
       <HapticPulseBanner />
 
       <ScreenScrollView contentContainerStyle={styles.content}>
-        {/* Clean Greeting Header */}
-        <View style={{ gap: 4 }}>
-          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-            {tr('home.greeting')}
-          </Text>
-          <Text style={[TYPE.h1, { color: theme.colors.text }]}>
-            {tr('home.headline')}
-          </Text>
-        </View>
-
+        <Dashboard />
+        {!hasActiveSession && !isLapse && <InstallPrompt />}
         {lastToast ? <ToastBanner message={lastToast} /> : null}
 
         {/* Signature Navy-to-Royal Hero Protection Card */}
@@ -130,26 +127,46 @@ export default function HomeScreen() {
               ]}
             >
               <Ionicons
-                name={needsBand ? 'watch-outline' : isOff || isLapse ? 'shield-outline' : 'shield-checkmark'}
+                name={
+                  needsBand
+                    ? 'watch-outline'
+                    : isOff || isLapse
+                      ? 'shield-outline'
+                      : 'shield-checkmark'
+                }
                 size={22}
                 color="#FFFFFF"
               />
             </View>
             <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
               <Text style={styles.protectionTitle}>
-                {needsBand ? tr('home.noBand') : isOff ? tr('home.protectionOff')
-                  : isLapse ? tr('home.protectionLapse') : tr('home.protected')}
+                {needsBand
+                  ? tr('home.noBand')
+                  : isOff
+                    ? tr('home.protectionOff')
+                    : isLapse
+                      ? tr('home.protectionLapse')
+                      : tr('home.protected')}
               </Text>
               <Text style={styles.protectionSub}>
-                {needsBand ? tr('home.setupHint')
-                  : isOff ? 'Tap power or restore before starting a session.'
-                  : isLapse ? safetyNet.issues[0]?.title
-                  : outputLabel + gearSummary}
+                {needsBand
+                  ? tr('home.setupHint')
+                  : isOff
+                    ? 'Tap power or restore before starting a session.'
+                    : isLapse
+                      ? safetyNet.issues[0]?.title
+                      : outputLabel + gearSummary}
               </Text>
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={needsBand ? tr('home.setupAlerts') : isOff ? 'Enable protection' : 'Pause protection'}
+              accessibilityLabel={
+                needsBand
+                  ? tr('home.setupAlerts')
+                  : isOff
+                    ? 'Enable protection'
+                    : 'Pause protection'
+              }
               onPress={needsBand ? () => router.push('/wristband-settings') : toggleProtection}
               style={({ pressed }) => [styles.powerBtn, nativePressStyle(pressed)]}
             >
@@ -260,38 +277,39 @@ export default function HomeScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.carouselRow}
           >
-            {SESSION_MODES.map(
-              (mode) => (
-                <Pressable
-                  key={mode}
-                  {...webDataSet({ scrollItem: 'snap' })}
-                  accessibilityRole="button"
-                  onPress={() => handleQuickMode(mode)}
-                  style={({ pressed }) => [
-                    styles.modeTile,
-                    {
-                      backgroundColor: theme.colors.surface,
-                      borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
-                      borderWidth: theme.mode === 'dark' ? 1 : 0,
-                    },
-                    nativePressStyle(pressed),
-                  ]}
+            {SESSION_MODES.map((mode) => (
+              <Pressable
+                key={mode}
+                {...webDataSet({ scrollItem: 'snap' })}
+                accessibilityRole="button"
+                onPress={() => handleQuickMode(mode)}
+                style={({ pressed }) => [
+                  styles.modeTile,
+                  {
+                    backgroundColor: theme.colors.surface,
+                    borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
+                    borderWidth: theme.mode === 'dark' ? 1 : 0,
+                  },
+                  nativePressStyle(pressed),
+                ]}
+              >
+                <View style={[styles.modeTileIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons name={getModeIconName(mode)} size={18} color={theme.colors.primary} />
+                </View>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.modeTileTitle, { color: theme.colors.text }]}
                 >
-                  <View style={[styles.modeTileIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                    <Ionicons name={getModeIconName(mode)} size={18} color={theme.colors.primary} />
-                  </View>
-                  <Text numberOfLines={1} style={[styles.modeTileTitle, { color: theme.colors.text }]}>
-                    {tr(`mode.${mode}`)}
-                  </Text>
-                  <Text
-                    numberOfLines={2}
-                    style={[styles.modeTileSub, { color: theme.colors.textSecondary }]}
-                  >
-                    {tr(`mode.${mode}.desc`)}
-                  </Text>
-                </Pressable>
-              ),
-            )}
+                  {tr(`mode.${mode}`)}
+                </Text>
+                <Text
+                  numberOfLines={2}
+                  style={[styles.modeTileSub, { color: theme.colors.textSecondary }]}
+                >
+                  {tr(`mode.${mode}.desc`)}
+                </Text>
+              </Pressable>
+            ))}
           </ScrollView>
         </View>
 
@@ -305,7 +323,11 @@ export default function HomeScreen() {
           <Card style={styles.groupedCard}>
             {loading && !tags.length && <LoadingSkeleton shape="rows" count={2} />}
             {!loading && !tags.length && (
-              <ListRow title={tr('home.noTags')} onPress={() => router.push('/(tabs)/gear')} showChevron />
+              <ListRow
+                title={tr('home.noTags')}
+                onPress={() => router.push('/(tabs)/gear')}
+                showChevron
+              />
             )}
             {tags.slice(0, 3).map((tag, idx) => (
               <React.Fragment key={tag.id}>
@@ -316,7 +338,9 @@ export default function HomeScreen() {
                   onPress={() => router.push(`/gear/${tag.id}` as never)}
                   showChevron
                   leading={
-                    <View style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}>
+                    <View
+                      style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}
+                    >
                       <GearIcon icon={tag.icon} size={17} color={theme.colors.primary} />
                     </View>
                   }
@@ -339,7 +363,9 @@ export default function HomeScreen() {
             <ListRow
               title={
                 alertOutputMode === 'wristband'
-                  ? tr('home.simulatedBand')
+                  ? physical
+                    ? band.name
+                    : tr('home.simulatedBand')
                   : tr(`output.${alertOutputMode}`)
               }
               subtitle={
@@ -376,9 +402,7 @@ export default function HomeScreen() {
                     }
                     size={18}
                     color={
-                      alertOutputMode === 'wristband'
-                        ? theme.colors.primary
-                        : theme.colors.amber
+                      alertOutputMode === 'wristband' ? theme.colors.primary : theme.colors.amber
                     }
                   />
                 </View>
@@ -434,7 +458,11 @@ export default function HomeScreen() {
               showChevron
               leading={
                 <View style={[styles.rowIconTile, { backgroundColor: theme.colors.successBg }]}>
-                  <Ionicons name="shield-checkmark-outline" size={18} color={theme.colors.success} />
+                  <Ionicons
+                    name="shield-checkmark-outline"
+                    size={18}
+                    color={theme.colors.success}
+                  />
                 </View>
               }
             />

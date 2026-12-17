@@ -1,3 +1,8 @@
+import { useJournal } from '../learning/Journal';
+import { day, key, record, type Level, type Saved } from '../learning/model';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useRef } from 'react';
+
 import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import {
@@ -8,55 +13,166 @@ import {
   useAppTheme,
   useT,
 } from '../components/ui';
+import { webDataSet } from '../theme/responsive';
 import { TYPE } from '../theme/tokens';
 import { matches, shuffled, type ReviewCard, type Lesson, type Activity } from './decks';
 import { Matching } from './Matching';
 import { LectureLink, LibraryAccess } from './LectureLink';
 
-type Props = { scope: Lesson[]; mode: Activity; onBack: () => void };
-export function Study({ scope, mode, onBack }: Props) {
-  if (mode === 'match') return <Matching items={scope.flatMap((l) => l.checks)} onBack={onBack} />;
-  return <Questions scope={scope} mode={mode} onBack={onBack} />;
+type Props = {
+  scope: Lesson[];
+  mode: Activity;
+  onBack: () => void;
+  items?: ReviewCard[];
+  label?: string;
+  minutes?: number;
+  daily?: boolean;
+  saved?: Saved;
+};
+export function Study(props: Props) {
+  const { scope, mode, onBack, saved } = props;
+  if (mode === 'match')
+    return <Matching items={scope.flatMap((l) => l.checks)} onBack={onBack} saved={saved} />;
+  return <Questions {...props} />;
 }
-function Questions({ scope, mode, onBack }: Props) {
-  const quiz = mode === 'quiz';
-  const typed = mode === 'recall';
-  const graded = quiz || typed;
-  const all = scope.flatMap((l) => (quiz || mode === 'cards' ? l.cards : l.checks));
-  const round = (items: ReviewCard[]) =>
-    mode === 'guide'
-      ? items
-      : shuffled(items).map((item) => ({ ...item, choices: shuffled(item.choices) }));
-  const [draft, setDraft] = useState('');
-  const [hint, setHint] = useState(false);
+function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }: Props) {
+  const { data, update } = useJournal();
+  const params = useLocalSearchParams<Record<string, string>>();
+  const router = useRouter();
   const { colors } = useAppTheme();
   const tr = useT();
-
-  const [deck, setDeck] = useState(() => round(all));
-  const [index, setIndex] = useState(0);
-  const [answer, setAnswer] = useState('');
-  const [missed, setMissed] = useState<ReviewCard[]>([]);
+  const title =
+    label ??
+    scope[0].source.code + ' · ' + (scope.length === 1 ? scope[0].title : tr('review.all'));
+  const quiz = mode === 'quiz' || mode === 'truth';
+  const typed = mode === 'recall';
+  const graded = quiz || typed;
+  const [all] = useState(
+    () =>
+      items ??
+      scope.flatMap((l) => ((quiz && mode !== 'truth') || mode === 'cards' ? l.cards : l.checks)),
+  );
+  const [end, setEnd] = useState(
+    () => saved?.end ?? (minutes ? Date.now() + minutes * 60000 : undefined),
+  );
+  const [seconds, setSeconds] = useState(() =>
+    end ? Math.max(0, Math.ceil((end - Date.now()) / 1000)) : 0,
+  );
+  function prepare(items: ReviewCard[]) {
+    return items.map((item) => {
+      if (mode !== 'truth') return { ...item, choices: shuffled(item.choices) };
+      const proposed = item.choices[(item.question.length + item.lecture.id) % 2];
+      return {
+        ...item,
+        question: item.question + '\n\n“' + proposed + '”',
+        answer: proposed === item.answer ? 'True' : 'False',
+        choices: ['True', 'False'],
+        why: item.answer + ' — ' + item.why,
+      };
+    });
+  }
+  const [deck, setDeck] = useState(() =>
+    prepare(saved ? all : mode === 'guide' || daily ? all : shuffled(all)),
+  );
+  const [index, setIndex] = useState(saved?.index ?? 0);
+  const [answer, setAnswer] = useState(saved?.answer ?? '');
+  const [draft, setDraft] = useState(saved?.draft ?? '');
+  const [hint, setHint] = useState(false);
+  const [level, setLevel] = useState<Level>(saved?.confidence ?? 'Medium');
+  const [missed, setMissed] = useState(() =>
+    deck.filter((c) => saved?.missed.includes(key(original(c)))),
+  );
+  const startX = useRef(0);
   const card = deck[index];
-  const retry = (items: ReviewCard[]) => {
-    setDeck(round(items));
+  const correct = card && (typed ? matches(answer, card.answer) : answer === card.answer);
+  const current = scope.find((l) => l.id === card?.lecture.id);
+  function original(c: ReviewCard) {
+    return mode === 'truth'
+      ? all.find((x) => x.lecture.id === c.lecture.id && c.question.startsWith(x.question + '\n'))!
+      : c;
+  }
+  const id = card ? key(original(card)) : '';
+  const submit = () => {
+    if (draft.trim() && !answer) setAnswer(draft.trim());
+  };
+  const retry = (pool: ReviewCard[]) => {
+    setDeck(
+      prepare(
+        mode === 'guide' || daily
+          ? pool.map((c) => (all.includes(c) ? c : original(c)))
+          : shuffled(pool.map((c) => (all.includes(c) ? c : original(c)))),
+      ),
+    );
+    setMissed([]);
     setIndex(0);
     setAnswer('');
     setDraft('');
     setHint(false);
-    setMissed([]);
+    setLevel('Medium');
+    if (minutes) {
+      setEnd(Date.now() + minutes * 60000);
+      setSeconds(minutes * 60);
+    }
+  };
+  const finish = (wrong: ReviewCard[]) => {
+    setMissed(wrong);
+    setIndex(deck.length);
+    update((j) => ({
+      saved: undefined,
+      daily: daily ? day() : j.daily,
+      results: [
+        { at: Date.now(), label: title, right: deck.length - wrong.length, total: deck.length },
+        ...j.results,
+      ].slice(0, 300),
+    }));
   };
   const next = (again: boolean) => {
-    if (again) setMissed([...missed, card]);
-    setIndex(index + 1);
-    setAnswer('');
-    setDraft('');
-    setHint(false);
+    const wrong = again ? [...missed, card] : missed;
+    update((j) => record(j, original(card), !again, again ? 'Hard' : level));
+    if (index + 1 === deck.length) finish(wrong);
+    else {
+      setMissed(wrong);
+      setIndex(index + 1);
+      setAnswer('');
+      setDraft('');
+      setHint(false);
+      setLevel('Medium');
+    }
   };
-  const correct = card && (typed ? matches(answer, card.answer) : answer === card.answer);
-  const current = scope.find((l) => l.id === card?.lecture.id);
-  const submit = () => {
-    if (draft.trim() && !answer) setAnswer(draft.trim());
-  };
+  useEffect(() => {
+    if (!card) return;
+    const { resume: _, ...route } = params;
+    const snapshot: Saved = {
+      params: route,
+      title,
+      ids: deck.map((c) => key(original(c))),
+      index,
+      missed: missed.map((c) => key(original(c))),
+      end,
+      answer,
+      draft,
+      confidence: level,
+    };
+    update(() => ({ saved: snapshot }));
+  }, [deck, index, answer, draft, level, end, missed]);
+  useEffect(() => {
+    if (!end || !card) return;
+    const tick = () => setSeconds(Math.max(0, Math.ceil((end - Date.now()) / 1000)));
+    tick();
+    const timer = setInterval(tick, 500);
+    return () => clearInterval(timer);
+  }, [end, card]);
+  useEffect(() => {
+    if (!end || seconds || !card) return;
+    const pending = deck.slice(index + (answer ? 1 : 0));
+    // Unanswered questions count against the exam score but earn no practice XP.
+    if (answer) update((j) => record(j, original(card), correct, level));
+    finish([...missed, ...(answer && !correct ? [card] : []), ...pending]);
+  }, [seconds, end]);
+  const toggleStar = () =>
+    update((j) => ({
+      stars: j.stars.includes(id) ? j.stars.filter((x) => x !== id) : [...j.stars, id],
+    }));
   return (
     <ScreenScrollView key={index} bottomSafeArea contentContainerStyle={{ padding: 16, gap: 16 }}>
       {!card ? (
@@ -80,6 +196,11 @@ function Questions({ scope, mode, onBack }: Props) {
         </>
       ) : (
         <>
+          {end && (
+            <Text style={[TYPE.h3, { color: colors.focusRing }]}>
+              Exam · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')} left
+            </Text>
+          )}
           <SectionHeader title={tr(`review.${mode}`) + ' · ' + (index + 1) + ' / ' + deck.length} />
           <View style={{ height: 5, borderRadius: 5, backgroundColor: colors.surfaceMuted }}>
             <View
@@ -92,148 +213,212 @@ function Questions({ scope, mode, onBack }: Props) {
             />
           </View>
           <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-            {current?.number} · {current?.title}
+            {current ? current.number + ' · ' + current.title : card.lecture.title}
             {card.pages ? ' · p. ' + card.pages : ''}
           </Text>
-          <Card style={{ gap: 16 }}>
-            <Text style={[TYPE.h2, { color: colors.text }]}>{card.question}</Text>
-            {mode === 'guide' &&
-              (!answer ? (
-                <TextInput
-                  multiline
-                  accessibilityLabel={tr('review.explain')}
-                  placeholder={tr('review.explain')}
-                  placeholderTextColor={colors.textMuted}
-                  value={draft}
-                  onChangeText={setDraft}
-                  style={[
-                    TYPE.bodyM,
-                    {
-                      fontSize: 16,
-                      minHeight: 94,
-                      textAlignVertical: 'top',
-                      padding: 12,
-                      borderRadius: 12,
-                      borderWidth: 1,
-                      borderColor: colors.borderStrong,
-                      color: colors.text,
-                    },
-                  ]}
-                />
-              ) : draft.trim() ? (
-                <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
-                  {tr('review.input')} · {draft.trim()}
-                </Text>
-              ) : null)}
-            {typed && !answer && (
-              <>
-                <TextInput
-                  accessibilityLabel={tr('review.input')}
-                  placeholder={tr('review.input')}
-                  placeholderTextColor={colors.textMuted}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  value={draft}
-                  onChangeText={setDraft}
-                  onSubmitEditing={submit}
-                  returnKeyType="done"
-                  style={[
-                    TYPE.bodyM,
-                    {
-                      fontSize: 16,
-                      color: colors.text,
-                      minHeight: 48,
-                      borderColor: colors.borderStrong,
-                      borderRadius: 12,
-                      borderWidth: 1,
-                      paddingHorizontal: 12,
-                    },
-                  ]}
-                />
-                <ActionButton
-                  label={tr('review.check')}
-                  disabled={!draft.trim()}
-                  onPress={submit}
-                />
-                {hint ? (
-                  <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
-                    {card.answer.replace(/(\S)\S*/g, (w) => w[0] + '•'.repeat(w.length - 1))}
-                  </Text>
-                ) : (
-                  <ActionButton
-                    label={tr('review.hint')}
-                    variant="ghost"
-                    onPress={() => setHint(true)}
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <ActionButton
+              compact
+              variant="secondary"
+              style={{ flex: 1 }}
+              icon={data.stars.includes(id) ? 'bookmark' : 'bookmark-outline'}
+              label={data.stars.includes(id) ? 'Saved' : 'Save'}
+              onPress={toggleStar}
+            />
+            {!end && (
+              <ActionButton
+                compact
+                variant="secondary"
+                style={{ flex: 1 }}
+                icon="bulb-outline"
+                label="Tutor"
+                onPress={() =>
+                  router.push({
+                    pathname: '/learning',
+                    params: { page: 'tutor', topic: original(card).answer },
+                  })
+                }
+              />
+            )}
+          </View>
+          <View
+            {...webDataSet({ studyCard: 'true' })}
+            onTouchStart={(e) => {
+              startX.current = e.nativeEvent.pageX;
+            }}
+            onTouchEnd={(e) => {
+              if (mode !== 'cards') return;
+              const dx = e.nativeEvent.pageX - startX.current;
+              if (Math.abs(dx) > 64) {
+                if (answer) next(dx < 0);
+                else setAnswer(card.answer);
+              }
+            }}
+          >
+            <Card style={{ gap: 16 }}>
+              <Text style={[TYPE.h2, { color: colors.text }]}>{card.question}</Text>
+              {mode === 'guide' &&
+                (!answer ? (
+                  <TextInput
+                    multiline
+                    accessibilityLabel={tr('review.explain')}
+                    placeholder={tr('review.explain')}
+                    placeholderTextColor={colors.textMuted}
+                    value={draft}
+                    onChangeText={setDraft}
+                    style={[
+                      TYPE.bodyM,
+                      {
+                        fontSize: 16,
+                        minHeight: 94,
+                        textAlignVertical: 'top',
+                        padding: 12,
+                        borderRadius: 12,
+                        borderWidth: 1,
+                        borderColor: colors.borderStrong,
+                        color: colors.text,
+                      },
+                    ]}
                   />
-                )}
-                <ActionButton
-                  label={tr('review.show')}
-                  variant="secondary"
-                  onPress={() => setAnswer(' ')}
-                />
-              </>
-            )}
-            {quiz &&
-              card.choices.map((choice) => {
-                const right = !!answer && choice === card.answer;
-                const wrong = answer === choice && !right;
-                return (
-                  <Pressable
-                    key={choice}
-                    accessibilityRole="button"
-                    disabled={!!answer}
-                    onPress={() => setAnswer(choice)}
-                    style={({ pressed }) => ({
-                      padding: 14,
-                      borderRadius: 12,
-                      borderWidth: 1,
-                      opacity: pressed ? 0.7 : 1,
-                      backgroundColor: right
-                        ? colors.successBg
-                        : wrong
-                          ? colors.dangerBg
-                          : colors.canvas,
-                      borderColor: right
-                        ? colors.successBorder
-                        : wrong
-                          ? colors.dangerBorder
-                          : colors.borderStrong,
-                    })}
-                  >
-                    <Text
-                      style={[
-                        TYPE.bodyM,
-                        {
-                          color: right
-                            ? colors.successText
-                            : wrong
-                              ? colors.dangerText
-                              : colors.text,
-                        },
-                      ]}
-                    >
-                      {right ? '✓ ' : wrong ? '✕ ' : ''}
-                      {choice}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            {!!answer && (
-              <View accessibilityLiveRegion="polite" style={{ gap: 6 }}>
-                {graded && (
-                  <Text
-                    style={[TYPE.h3, { color: correct ? colors.successText : colors.dangerText }]}
-                  >
-                    {tr(correct ? 'review.correct' : 'review.wrong')}
+                ) : draft.trim() ? (
+                  <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
+                    {tr('review.input')} · {draft.trim()}
                   </Text>
-                )}
-                {(!quiz || !correct) && (
-                  <Text style={[TYPE.h3, { color: colors.text }]}>{card.answer}</Text>
-                )}
-                <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>{card.why}</Text>
+                ) : null)}
+              {typed && !answer && (
+                <>
+                  <TextInput
+                    accessibilityLabel={tr('review.input')}
+                    placeholder={tr('review.input')}
+                    placeholderTextColor={colors.textMuted}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    value={draft}
+                    onChangeText={setDraft}
+                    onSubmitEditing={submit}
+                    returnKeyType="done"
+                    style={[
+                      TYPE.bodyM,
+                      {
+                        fontSize: 16,
+                        color: colors.text,
+                        minHeight: 48,
+                        borderColor: colors.borderStrong,
+                        borderRadius: 12,
+                        borderWidth: 1,
+                        paddingHorizontal: 12,
+                      },
+                    ]}
+                  />
+                  <ActionButton
+                    label={tr('review.check')}
+                    disabled={!draft.trim()}
+                    onPress={submit}
+                  />
+                  {hint ? (
+                    <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
+                      {card.answer.replace(/(\S)\S*/g, (w) => w[0] + '•'.repeat(w.length - 1))}
+                    </Text>
+                  ) : (
+                    <ActionButton
+                      label={tr('review.hint')}
+                      variant="ghost"
+                      onPress={() => setHint(true)}
+                    />
+                  )}
+                  <ActionButton
+                    label={tr('review.show')}
+                    variant="secondary"
+                    onPress={() => setAnswer(' ')}
+                  />
+                </>
+              )}
+              {quiz &&
+                card.choices.map((choice) => {
+                  const right = !!answer && choice === card.answer;
+                  const wrong = answer === choice && !right;
+                  return (
+                    <Pressable
+                      key={choice}
+                      accessibilityRole="button"
+                      disabled={!!answer}
+                      onPress={() => setAnswer(choice)}
+                      style={({ pressed }) => ({
+                        padding: 14,
+                        borderRadius: 12,
+                        borderWidth: 1,
+                        opacity: pressed ? 0.7 : 1,
+                        backgroundColor: right
+                          ? colors.successBg
+                          : wrong
+                            ? colors.dangerBg
+                            : colors.canvas,
+                        borderColor: right
+                          ? colors.successBorder
+                          : wrong
+                            ? colors.dangerBorder
+                            : colors.borderStrong,
+                      })}
+                    >
+                      <Text
+                        style={[
+                          TYPE.bodyM,
+                          {
+                            color: right
+                              ? colors.successText
+                              : wrong
+                                ? colors.dangerText
+                                : colors.text,
+                          },
+                        ]}
+                      >
+                        {right ? '✓ ' : wrong ? '✕ ' : ''}
+                        {choice}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              {!!answer && (
+                <View accessibilityLiveRegion="polite" style={{ gap: 6 }}>
+                  {graded && (
+                    <Text
+                      style={[TYPE.h3, { color: correct ? colors.successText : colors.dangerText }]}
+                    >
+                      {tr(correct ? 'review.correct' : 'review.wrong')}
+                    </Text>
+                  )}
+                  {(!quiz || !correct) && (
+                    <Text style={[TYPE.h3, { color: colors.text }]}>{card.answer}</Text>
+                  )}
+                  <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>{card.why}</Text>
+                </View>
+              )}
+            </Card>
+          </View>
+          {mode === 'cards' && (
+            <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+              {answer
+                ? 'Swipe left to revisit or right for got it.'
+                : 'Swipe to reveal the answer.'}
+            </Text>
+          )}
+          {answer !== '' && (
+            <View style={{ gap: 6 }}>
+              <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>How did that feel?</Text>
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                {(['Hard', 'Medium', 'Easy'] as const).map((v) => (
+                  <ActionButton
+                    key={v}
+                    label={v}
+                    compact
+                    style={{ flex: 1 }}
+                    variant={level === v ? 'primary' : 'secondary'}
+                    onPress={() => setLevel(v)}
+                  />
+                ))}
               </View>
-            )}
-          </Card>
+            </View>
+          )}
           {!graded && !answer && (
             <ActionButton label={tr('review.show')} onPress={() => setAnswer(card.answer)} />
           )}
@@ -259,9 +444,13 @@ function Questions({ scope, mode, onBack }: Props) {
                   />
                 </View>
               )}
-              <SectionHeader title={tr('review.source')} />
-              <LectureLink lecture={card.lecture} />
-              <LibraryAccess />
+              {card.lecture.files.length > 0 && (
+                <>
+                  <SectionHeader title={tr('review.source')} />
+                  <LectureLink lecture={card.lecture} />
+                  <LibraryAccess />
+                </>
+              )}
             </>
           )}
         </>

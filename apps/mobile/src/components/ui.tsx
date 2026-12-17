@@ -500,14 +500,12 @@ export function AppHeader({
   showBack = false,
   onBack,
   hideBell = false,
-  hideDemo = false,
   hideThemeToggle = false,
 }: {
   title?: string;
   showBack?: boolean;
   onBack?: () => void;
   hideBell?: boolean;
-  hideDemo?: boolean;
   hideThemeToggle?: boolean;
 }) {
   const theme = useAppTheme();
@@ -517,13 +515,11 @@ export function AppHeader({
   const { isUltraNarrow } = useResponsiveLayout();
   const themeMode = useAstewristStore((s) => s.themeMode);
   const setThemeMode = useAstewristStore((s) => s.setThemeMode);
-  const demoModeEnabled = useAstewristStore((s) => (!!s.cloudUserId || s.guestMode) && s.demoModeEnabled);
-  const setDemoDrawerOpen = useAstewristStore((s) => s.setDemoDrawerOpen);
   const topAlert = useAstewristStore(selectTopAlert);
 
   const handleBellPress = () => {
     if (!topAlert) {
-      router.push('/alerts/session-alert');
+      router.push('/learning?page=news');
       return;
     }
     if (topAlert.sourceType === 'gear') {
@@ -596,34 +592,6 @@ export function AppHeader({
       </View>
 
       <View style={styles.headerActions}>
-        {demoModeEnabled && !hideDemo ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Open Demo Mode Controls"
-            hitSlop={4}
-            onPress={() => setDemoDrawerOpen(true)}
-            style={({ pressed }) => [
-              styles.demoChip,
-              {
-                backgroundColor: theme.colors.warmSurface,
-                borderColor: theme.colors.warmBorder,
-                opacity: pressed ? 0.8 : 1,
-              },
-              nativePressStyle(pressed),
-            ]}
-          >
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.demoChipText,
-                { color: theme.mode === 'dark' ? '#FFD199' : '#9F4D08' },
-              ]}
-            >
-              Demo
-            </Text>
-          </Pressable>
-        ) : null}
-
         {!hideThemeToggle ? (
           <Pressable
             accessibilityRole="button"
@@ -1101,19 +1069,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     flexShrink: 0,
-  },
-  demoChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    minHeight: 36,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-  },
-  demoChipText: {
-    fontFamily: FONTS.bold,
-    fontSize: 11.5,
   },
   iconBtn: {
     width: 40,

@@ -246,9 +246,7 @@ export default function OnboardingIntroScreen() {
               {tr('brand.filipinoLine')}
             </Text>
 
-            <Text style={[TYPE.h1, { color: theme.colors.text }]}>
-              {tr(slide.titleKey)}
-            </Text>
+            <Text style={[TYPE.h1, { color: theme.colors.text }]}>{tr(slide.titleKey)}</Text>
 
             <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
               {tr(slide.bodyKey)}
@@ -256,6 +254,14 @@ export default function OnboardingIntroScreen() {
           </View>
 
           <View {...webDataSet({ safeArea: 'footer' })} style={styles.footerActions}>
+            {isLast && (
+              <ActionButton
+                compact
+                variant="ghost"
+                label="How to use Astewrist"
+                onPress={() => router.push('/learning?page=tour&deck=intro')}
+              />
+            )}
             <ActionButton
               label={isLast ? tr('onboarding.getStarted') : tr('onboarding.continue')}
               icon="arrow-forward"

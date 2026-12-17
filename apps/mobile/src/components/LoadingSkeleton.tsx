@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Platform, View, type DimensionValue } from 'react-native';
 import { useAppTheme, useT } from './ui';
 
-type Shape = 'profile' | 'rows' | 'pairing' | 'form' | 'button';
+type Shape = 'header' | 'profile' | 'rows' | 'pairing' | 'form' | 'button';
 
 export function LoadingSkeleton({ shape, count = 3 }: { shape: Shape; count?: number }) {
   const { colors } = useAppTheme();
@@ -51,6 +51,17 @@ export function LoadingSkeleton({ shape, count = 3 }: { shape: Shape; count?: nu
         alignItems: shape === 'profile' ? 'center' : 'stretch',
       }}
     >
+      {shape === 'header' && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          {block(36, 36, 11)}
+          <View style={{ flex: 1, gap: 7 }}>
+            {block('54%', 15)}
+            {block('80%', 10)}
+          </View>
+          {block(38, 38, 12)}
+          {block(38, 38, 12)}
+        </View>
+      )}
       {shape === 'profile' && (
         <>
           {block(80, 80, 26)}

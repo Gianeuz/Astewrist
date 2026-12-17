@@ -1,3 +1,6 @@
+import { useLocalSearchParams } from 'expo-router';
+import { useJournal } from '../learning/Journal';
+import { key, record, type Saved } from '../learning/model';
 import React, { useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import {
@@ -15,17 +18,62 @@ function rounds(items: ReviewCard[]) {
   return matchGroups(items).map((questions) => ({ questions, terms: shuffled(questions) }));
 }
 
-export function Matching({ items, onBack }: { items: ReviewCard[]; onBack: () => void }) {
+export function Matching({
+  items,
+  onBack,
+  saved,
+}: {
+  saved?: Saved;
+  items: ReviewCard[];
+  onBack: () => void;
+}) {
   const { colors } = useAppTheme();
   const tr = useT();
-  const [sets, setSets] = useState(() => rounds(items));
-  const [index, setIndex] = useState(0);
+  const { update } = useJournal();
+  const params = useLocalSearchParams<Record<string, string>>();
+  const [sets, setSets] = useState(() => {
+    if (!saved?.groups) return rounds(items);
+    const pool = saved.ids.map((id) => items.find((c) => key(c) === id)!);
+    return saved.groups.map((size) => {
+      const questions = pool.splice(0, size);
+      return { questions, terms: shuffled(questions) };
+    });
+  });
+  const [index, setIndex] = useState(saved?.index ?? 0);
   const [selected, select] = useState<{ item: ReviewCard; side: 'question' | 'answer' }>();
-  const [done, setDone] = useState<ReviewCard[]>([]);
-  const [missed, setMissed] = useState<ReviewCard[]>([]);
+  const [done, setDone] = useState(() => items.filter((c) => saved?.matched?.includes(key(c))));
+  const [missed, setMissed] = useState(() => items.filter((c) => saved?.missed?.includes(key(c))));
   const [wrong, setWrong] = useState<ReviewCard>();
   const set = sets[index];
   const total = sets.reduce((n, s) => n + s.questions.length, 0);
+  React.useEffect(() => {
+    const { resume: _, ...route } = params;
+    if (set)
+      update(() => ({
+        saved: {
+          params: route,
+          title: set.questions[0].lecture.code + ' · Match pairs',
+          ids: sets.flatMap((s) => s.questions.map(key)),
+          groups: sets.map((s) => s.questions.length),
+          index,
+          matched: done.map(key),
+          missed: missed.map(key),
+        },
+      }));
+    else
+      update((j) => ({
+        saved: undefined,
+        results: [
+          {
+            label: items[0].lecture.code + ' · Match pairs',
+            at: Date.now(),
+            right: total - missed.length,
+            total,
+          },
+          ...j.results,
+        ].slice(0, 300),
+      }));
+  }, [index, sets, done, missed]);
   const reset = (pool: ReviewCard[]) => {
     setSets(rounds(pool));
     setIndex(0);
@@ -47,6 +95,7 @@ export function Matching({ items, onBack }: { items: ReviewCard[]; onBack: () =>
       select({ item: question, side: 'question' });
       return;
     }
+    update((j) => record(j, item, !missed.includes(item)));
     setDone([...done, item]);
     select(undefined);
   };

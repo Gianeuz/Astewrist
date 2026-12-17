@@ -1,3 +1,5 @@
+import { Ambience } from '../src/learning/Ambience';
+import { JournalProvider } from '../src/learning/Journal';
 import '../src/theme/controls.css';
 import React, { useEffect, useLayoutEffect } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
@@ -119,34 +121,42 @@ export default function RootLayout() {
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
           <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
           <MobileFrame>
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: { backgroundColor: theme.colors.canvas },
-                animation: 'slide_from_right',
-              }}
-            >
-              <Stack.Screen name="index" />
-              <Stack.Protected guard={!canUseApp}>
-                <Stack.Screen name="welcome" />
-              </Stack.Protected>
-              <Stack.Protected guard={!userId}>
-                <Stack.Screen name="login" />
-              </Stack.Protected>
-              <Stack.Protected guard={canUseApp}>
-                <Stack.Screen name="(onboarding)" />
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="active-session/[id]" />
-                <Stack.Screen name="alerts/gear-alert" />
-                <Stack.Screen name="alerts/safety-net" />
-                <Stack.Screen name="alerts/session-alert" />
-                <Stack.Screen name="gear/[id]" />
-                <Stack.Screen name="wristband-settings" />
-                <Stack.Screen name="reviewer" />
-                <Stack.Screen name="design-system" />
-              </Stack.Protected>
-            </Stack>
-            {canUseApp && <DemoControlDeck />}
+            <JournalProvider key={userId ?? 'local'} uid={userId}>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: theme.colors.canvas },
+                  animation: 'slide_from_right',
+                }}
+              >
+                <Stack.Screen name="index" />
+                <Stack.Protected guard={!canUseApp}>
+                  <Stack.Screen name="welcome" />
+                </Stack.Protected>
+                <Stack.Protected guard={!userId}>
+                  <Stack.Screen name="login" />
+                </Stack.Protected>
+                <Stack.Protected guard={canUseApp}>
+                  <Stack.Screen name="(onboarding)" />
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="active-session/[id]" />
+                  <Stack.Screen name="alerts/gear-alert" />
+                  <Stack.Screen name="alerts/safety-net" />
+                  <Stack.Screen name="alerts/session-alert" />
+                  <Stack.Screen name="gear/[id]" />
+                  <Stack.Screen name="wristband-settings" />
+                  <Stack.Screen name="reviewer" />
+                  <Stack.Screen name="learning" />
+                  <Stack.Screen name="design-system" />
+                </Stack.Protected>
+              </Stack>
+              {canUseApp && (
+                <>
+                  <Ambience />
+                  <DemoControlDeck />
+                </>
+              )}
+            </JournalProvider>
           </MobileFrame>
         </SafeAreaProvider>
       ) : null}
