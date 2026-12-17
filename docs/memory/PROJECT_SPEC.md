@@ -1,13 +1,13 @@
-# Pabantay — Product Specification & UX Guidelines
+# Astewrist — Product Specification & UX Guidelines
 
 > Read this file when building features, copy, UI components, or demo scenarios.
 
 ## Brand Identity
-- **Name:** **Pabantay** (inspired by *"Pre, pabantay muna."* — a reliable digital seatmate for CS students).
+- **Name:** **Astewrist** — a digital seatmate for CS students. Filipino line “Kasama mo sa bawat puyat.”
 - **Tagline:** *"A smarter way to code, stay sharp, and guard your setup."*
 - **Target Context:** CS student capstone/thesis interactive prototype expandable to physical ESP32/nRF52 BLE hardware.
 - **Logo palette:** Navy `#102653`, blue signal arcs and an ice-blue laptop display. The app UI retains its existing theme colors.
-- **Brand Assets:** Stored in `logos/` and copied to `apps/mobile/assets/` (`pabantay_app_icon.png`, `pabantay_main_logo.png`, `pabantay_dark.png`, `pabantay_horizontal.png`, `icon.png`, `favicon.png`).
+- **Brand Assets:** Stored in `logos/` and copied to `apps/mobile/assets/` (`astewrist_app_icon.png`, `astewrist_main_logo.png`, `astewrist_dark.png`, `astewrist_horizontal.png`, `icon.png`, `favicon.png`).
 
 ## 3 Core Pillars
 1. **Smart Session & Job Alerts**
@@ -17,7 +17,7 @@
      - `Deep Work` (default) — 50-minute focus sessions with eye breaks and hydration nudges.
      - `Quiz/Exam` — Silent timed checkpoints & submission countdowns for quiet labs/exams.
      - `Overnight` — Power-nap wake-up + hard sleep-cutoff reminders.
-     - `Build` — CLI/webhook hook (`pabantay run python train.py`) alerting on finishing, completion, or crash/OOM.
+     - `Build` — CLI/webhook hook (`astewrist run python train.py`) alerting on finishing, completion, or crash/OOM.
 2. **Setup & Essentials Guard**
    - BLE gear presets: `Laptop`, `Charger`, `USB/SSD`, `Bag`, `ID/Keys`, plus `Custom` (e.g., Tumbler, HDMI Dongle, Arduino Kit).
    - Proximity states: `Near`, `Drifting`, `Too far`, `Disconnected` (with battery % + last-seen time/location).
@@ -49,13 +49,23 @@
 - **Palette (`apps/mobile/src/theme/tokens.ts`):**
   - **Light Mode:** Crisp `#FFFFFF` canvas, flat `#F8F9FE` neutral cards, `#EAF2FF` active/selected tints, `#E8E9F1`/`#D4D6DD` hairline dividers, Royal Blue `#006FFD` primary accent.
   - **Navy Dark Mode (default):** Deep Midnight Navy `#0A1224` canvas, `#111C36` surfaces, `#172647` muted fills, `#1F3259` hairline borders, Luminous Sky Blue `#3B8BFF` primary accent.
-  - **Haptic / Alert Accent:** Pabantay Amber `#FE9E38` (light) / `#FFA94D` (dark) reserved strictly for haptic pulses, alert escalation highlights, Find/Wake CTAs, and Demo Mode pill.
+  - **Haptic / Alert Accent:** Astewrist Amber `#FE9E38` (light) / `#FFA94D` (dark) reserved strictly for haptic pulses, alert escalation highlights, Find/Wake CTAs, and Demo Mode pill.
 - **Theme Switching:** Navy Dark Mode default + quick Light/Navy Dark toggle button in `AppHeader` and `Settings`.
 - **Languages:** EN / FIL runtime toggle (`packages/core/src/i18n/translations.ts`).
 - **Typography & Spacing:** `Inter` (400/500/600/700/800) + `JetBrains Mono` (code/GATT/CLI), Figma type scale (`H1 24`, `H2 18`, `H3 16`, `H4 14`, `Body M 14`, `Body S 12`), 8px spacing rhythm, 12px button/input radius, 16px flat card radius, ≥44px touch targets.
 - **Accessibility:** Status pills pair **tinted badge + label (+ optional icon)** with zero circular dots; 16px input font size prevents iOS Safari auto-zoom.
 - **Navigation:** 5-screen Onboarding (full-bleed hero + thin segmented progress bar + step bar) → 5-Tab Bar (`Home` | `Start Session` | `My Gear` | `Activity Log` | `Settings`).
-- **Pitch / Demo Mode:** Built-in **Demo Control Deck** (`DemoControlDeck.tsx`) triggers wristband taps, escalating alerts, tag drift/motion, disconnects, and simulated CLI job events without physical hardware.
+- **Pitch / Demo Mode:** Settings → Open Demo Mode is the sole entry point. The **Demo Control Deck** (`DemoControlDeck.tsx`) triggers wristband taps, escalating alerts, tag drift/motion, disconnects, and simulated CLI job events without physical hardware.
 
 ## Study Reviewer
 Home and Start Session open seven third-year second-semester subjects. Choose a single lesson or all lessons. The 56 groups have 459 ordered checkpoints with page ranges, optional written responses, typed recall with hints and pair matching. Flashcards and quizzes also include the original 56 questions. Retry missed items or matching sets. Guests can study and search lecture titles. Reading PDFs requires a verified CvSU account.
+
+Students can bookmark lessons and questions, resume one activity, practice missed and due cards, rate confidence, and try true/false, daily or timed practice. Study tools include account-local progress, deadlines, XP, recommendations and custom question sets from TXT, TSV or pasted text. The tutor uses cards and an available on-device browser model, falling back to matched notes. Private PDFs remain online only.
+
+Deep Work supports optional focus blocks with separate break time. Overnight supports check-ins. The active timer is available inside Reviewer. Rain, café and brown noise are synthetic loops. Quiz/Exam stays silent.
+
+### Phone installation
+Mobile browsers offer a Home card outside active sessions and safety lapses. Dismiss for seven days or use Settings → Help & Guides → Add to Home Screen at any time before installation. The browser controls installation. Manual instructions cover Android Chrome and iPhone Safari.
+
+### App guide
+Settings groups How to use Astewrist and Replay Onboarding Walkthrough under Help & Guides above Demo Mode. Study tools and the last onboarding slide also open the guide. Expand topics independently for numbered instructions. Feature shortcuts are available after setup.

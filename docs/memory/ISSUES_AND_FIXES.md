@@ -33,3 +33,6 @@
 
 ## Phantom band and SSH alerts (2026-12-17)
 - The store and simulated transport started connected with fake readings. A running sample job timed out after 45 seconds. Initialize from the disconnected transport and idle session. Keep sample tags opt-in and ignore legacy sample IDs on cloud hydration.
+
+## Blank scene on first tab visit
+Expo Router web can render an empty scene before the tab bundle arrives. The tab navigator sets sceneStyle and wraps its children in TabLoading. Call useTabReady() at the top of each new tab screen to remove the skeleton on mount.

@@ -1,64 +1,93 @@
-# Pabantay
+# Astewrist
 
-> *"Pre, pabantay muna."* — **A smarter way to code, stay sharp, and guard your setup.**
+*Kasama mo sa bawat puyat.*
 
-Pabantay is a mobile app + wearable haptic wristband (**Pabantay Band**) + BLE gear tag companion (with a lightweight `pabantay` CLI/webhook wrapper) designed specifically for Computer Science students during late-night coding, quiet computer labs, exams, cafes, and hackathons.
+Astewrist is a mobile and web app for computer science students. Set a focus timer, review a lesson, or get an alert when a build finishes. You can use phone vibration, earbud tones, or a simulated wristband without buying hardware.
 
-## Core Pillars
+[Open the live app](https://pabantay.vercel.app) · [CLI guide](packages/cli/README.md) · [Architecture](docs/memory/ARCHITECTURE.md)
 
-1. **Smart Session & Job Alerts** — Adaptive escalating wristband vibrations (gentle pulse → stronger pulse → continuous buzz) with hands-free **wristband tap-to-confirm** across four CS modes:
-   - **Deep Work:** Pomodoro focus blocks, 20-20-20 eye breaks, and hydration nudges.
-   - **Lab / Exam:** 100% silent timed checkpoints and submission countdowns.
-   - **Hackathon / Overnight:** Power-nap wake-up + hard sleep-cutoff reminders.
-   - **Build / ML Watch:** `pabantay run <cmd>` alerts on finishing, completion, crash/OOM, or lost heartbeat.
-2. **Setup & Essentials Guard** — BLE proximity tracking (`Near`, `Drifting`, `Too far`, `Disconnected`) with **Leave-Behind Mode** and high-sensitivity **Nap / Away Mode** for laptops, chargers, USB/SSDs, bags, ID/keys, and custom gear.
-3. **Safety Net** — Monitors the protection system itself: wristband disconnects, band/tag/laptop low battery, and stalled SSH/CLI job heartbeats, backed by a filterable **Activity Log** (`All`, `Sessions`, `Jobs`, `Alerts`, `Devices`).
+> The live deployment still uses the Pabantay name and domain. This README describes the Astewrist version in this workspace.
 
-## Monorepo Architecture
+## Run locally
 
-```text
-pabantay/
-├── apps/
-│   └── mobile/          # Expo (React Native + Web) companion app with Demo Mode
-├── packages/
-│   ├── core/            # Pure TS Zod schemas, 6 haptic patterns, EN/FIL i18n & 4 state machines
-│   └── ble/             # HardwareTransport interface, SimulatedBleTransport & Phase 4 BLE stub
-└── vitest.config.mts    # Monorepo Vitest configuration
-```
-
-## Quick Start
+Use Node.js 22.22.1 and npm. From the repository root, run the following commands.
 
 ```bash
-# Install all workspace dependencies
 npm install
-
-# Run unit tests (state machines & BLE simulator)
-npm test
-
-# Run strict TypeScript typechecks across all workspaces
-npm run typecheck
-
-# Launch Pabantay in Web browser (with built-in Pitch / Demo Simulation Mode)
 npm run dev:web
-
-# Or launch Expo Dev Server for Android / iOS Expo Go
-npm run dev:mobile
 ```
 
-## Distinct Wristband Haptic Patterns ("Know every buzz")
+Open the URL printed by Expo. For Android or iOS development, run `npm run dev:mobile` instead.
 
-| Pattern | Event | Glyph |
-| :--- | :--- | :--- |
-| `WELLNESS_NUDGE` | 20-20-20 eye break / hydration | `• •` |
-| `TIMER_JOB_WAKEUP` | Lab checkpoint / nap wake-up / job finishing | `• ◦ • ◦ ◦` |
-| `JOB_CRASH_ERROR` | Build error / Python exception / CUDA OOM | `! ! !` |
-| `GEAR_GUARD_ALARM` | Gear moved (Nap/Away) or left behind | `≈≈≈≈≈` |
-| `LOW_BATTERY` | Band, tag, or laptop `< 20%` | `• •` |
-| `CONNECTION_LOST` | Band disconnected or SSH/CLI heartbeat lost | `————` |
+### Try it without an account or wristband
 
-## Roadmap
+1. Choose **Skip for now** on the welcome screen. Guest activity clears when you sign in or close the app.
+2. On **Home**, select **Set up alerts** and choose phone vibration, earbuds, or the simulated band.
+3. Open **Start Session**, choose **Deep Work**, enter a session name, and start the timer. Keep the app open for alerts.
+4. To explore gear alerts, go to **Settings → Open Demo Mode → Load sample tags**. Check **My Gear** for the tags and **Activity Log** for events.
 
-- **Phase 0 & Phase 1 (Implemented):** Monorepo scaffold, tested state machines (`@pabantay/core`), simulated BLE abstraction (`@pabantay/ble`), and complete Expo mobile/web prototype with Light + High-Contrast Dark Mode, EN/FIL toggle, custom Pabantay brand assets, and Pitch/Demo Control Deck.
-- **Phase 2 (Implemented):** Cloud Supabase backend (`pabantay_*` schema with strict RLS, 3 deployed Edge Functions: `pabantay-cli-pair`, `pabantay-job-events`, `pabantay-heartbeat-sweep`), plus Auth, persistence, live 6-digit CLI pairing, and Supabase Realtime Broadcast/Postgres Changes wired into the mobile app.
-- **Phase 3 (Next):** `pabantay` Node/TS CLI wrapper (`pabantay pair`, `pabantay run <cmd>`, heartbeats & OOM detection).
-- **Phase 4 (Hardware Extension):** Expo Dev Build + `react-native-ble-plx` (`RealBleTransport`) for ESP32/nRF52 wristband & BLE gear tags.
+For an in-app walkthrough, open **Settings → Help & Guides → How to use Astewrist**.
+
+## Session modes
+
+| Mode | What you can do |
+| --- | --- |
+| Deep Work | Schedule focus blocks, eye breaks, and hydration reminders. |
+| Quiz/Exam | Set quiet checkpoints and a submission countdown. |
+| Overnight | Plan a power nap, check-ins, and a sleep cutoff. |
+| Build | Follow a paired laptop command and receive completion, failure, or missed heartbeat alerts. |
+
+## Study tools
+
+Open **Reviewer** from Home or Start Session to study seven third-year, second-semester subjects. Practice with flashcards, typed recall, matching, and quizzes. Use **Study tools** to revisit missed questions, bookmark material, schedule reviews, and take mock exams.
+
+Signed-in study progress is saved on the current device. Private lecture PDFs require a verified account and a network connection.
+
+## Accounts and build alerts
+
+Guest mode works without Supabase credentials. To enable accounts, copy [the environment template](apps/mobile/.env.example) to `apps/mobile/.env` if that file does not already exist. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for the configured project, then restart Expo. Keep the local file out of Git.
+
+Sign in with a verified `@cvsu.edu.ph` address. In **Settings**, generate a live six-digit CLI pairing code. From the repository root, replace `<code>` with those digits and run the following commands.
+
+```bash
+npm exec --offline -- astewrist pair <code>
+npm exec --offline -- astewrist status
+npm exec --offline -- astewrist run npm test
+```
+
+The last command runs the test suite and reports its status to the app. The CLI sends the hostname, executable name, job ID, heartbeats, and exit status. Arguments and terminal output stay on the laptop. The npm flag uses the locally installed CLI. Pairing and event delivery still require a network connection.
+
+See the [CLI guide](packages/cli/README.md) for global installation and revocation. Automated CLI tests use mocked responses. Live pairing still needs end-to-end verification.
+
+## Wristband and gear
+
+The app starts with the band disconnected and no sample gear. Gear proximity and motion are simulated. Web Bluetooth pairing is available for compatible bands, but physical tap, battery, vibration, and stop behavior still need device testing. Native BLE support is pending.
+
+| Alert | Pattern | Rhythm |
+| --- | --- | --- |
+| Eye break or hydration | `WELLNESS_NUDGE` | `• •` |
+| Timer, wake-up, or job update | `TIMER_JOB_WAKEUP` | `• ◦ • ◦ ◦` |
+| Job failure | `JOB_CRASH_ERROR` | `! ! !` |
+| Gear moved or left behind | `GEAR_GUARD_ALARM` | `≈≈≈≈≈` |
+| Low battery | `LOW_BATTERY` | `• •` |
+| Band disconnect or lost heartbeat | `CONNECTION_LOST` | `————` |
+
+## Development
+
+| Directory | Responsibility |
+| --- | --- |
+| [apps/mobile](apps/mobile) | Expo Router screens, web app, study tools, and device services |
+| [packages/core](packages/core) | Shared types, session logic, haptic patterns, and English and Filipino translations |
+| [packages/ble](packages/ble) | Bluetooth protocol, simulator, and native transport stub |
+| [packages/cli](packages/cli) | Laptop pairing, command execution, and job status |
+| [supabase](supabase) | Database migrations and Edge Functions |
+
+Run checks from the workspace root.
+
+```bash
+npm test
+npm run typecheck
+npm run build:web
+```
+
+The web export goes to `apps/mobile/dist/`. The Vercel project is named `astewrist`. Existing Supabase objects, login callbacks, and saved data keys retain their Pabantay identifiers for compatibility.

@@ -1,9 +1,9 @@
-# Pabantay — Infrastructure, Deployment & Commands
+# Astewrist — Infrastructure, Deployment & Commands
 
 > Read this file when working with Git, Supabase, Vercel, environment variables, or builds. **Never store secret keys or tokens in this file.**
 
 ## GitHub Repository
-- **Remote:** `https://github.com/Gianeuz/Pabantay.git`
+- **Remote:** `https://github.com/Gianeuz/Astewrist.git`
 - **Local Workspace:** `/home/gianeuz/Documents/pabantay`
 - **Default Branch:** `main` (Vercel auto-deploys from `main`).
 
@@ -12,7 +12,7 @@
 - **Project:** `Gianeuz's Project` — ref `ginpooevqszyhvwvnqct`
 - **Base URL:** `https://ginpooevqszyhvwvnqct.supabase.co`
 - **CRITICAL Isolation Rule:** This project is shared with the user's earlier **Pagising** app (due to the 2-project free-tier limit). **NEVER modify or drop Pagising tables** (`profiles`, `user_settings`, `wristbands`, `protected_tags`, `saved_places`, `trips`, `safety_logs`).
-- **Pabantay Tables (all RLS-enabled via `(select auth.uid())`):**
+- **Astewrist Tables (all RLS-enabled via `(select auth.uid())`):**
   - `pabantay_profiles`, `pabantay_devices`, `pabantay_sessions`, `pabantay_jobs`, `pabantay_alerts`, `pabantay_activity_logs`, `pabantay_cli_pairing_codes`, `pabantay_cli_tokens`.
 - **Realtime Publications:** `pabantay_jobs`, `pabantay_alerts`, `pabantay_activity_logs`, plus broadcast channel `pabantay:user:<uid>`.
 - **Deployed Edge Functions:**
@@ -27,8 +27,9 @@
 
 ## Vercel Deployment
 - **Account / Team:** user `gianeuz`, team `team_hXdPozaxssVBooU46CsNGkLN`
-- **Project:** `pabantay` (`prj_1W9vZmvfkDsy4ozWaIgLmsBr8YPF`), Node `22.x`
+- **Project:** `astewrist` (`prj_1W9vZmvfkDsy4ozWaIgLmsBr8YPF`), Node `22.x`
 - **Live URLs:** `https://pabantay.vercel.app` (alias `https://pabantay-gian-59b8.vercel.app`)
+- Dec 17 — GitHub and Vercel project renamed. Vercel link still displays Pabantay but repo ID matches Astewrist. Only pabantay.vercel.app is configured. Keep the current login callback until the new domain is active and allowed in Supabase.
 - **Build Config (`vercel.json`):**
   - `installCommand`: `npm install`
   - `buildCommand`: `npm run build:web`
@@ -55,5 +56,5 @@ npm run build:web         # Static web export to apps/mobile/dist
 - **Local Tooling:** Node `v22.22.1`, npm `9.2.0`, git `2.56.1`. No global `pnpm` or `vercel` CLI installed (use `vercel-plugin_vercel` MCP for Vercel operations).
 
 ## Private reviewer library
-- Created private PDF-only bucket `pabantay_reviewer` with prefix `third-year-second-sem/`. Applied 0003 directly to add the authenticated CvSU read policy scoped to this bucket, prefix and own Pabantay profile. No client write policy.
+- Created private PDF-only bucket `pabantay_reviewer` with prefix `third-year-second-sem/`. Applied 0003 directly to add the authenticated CvSU read policy scoped to this bucket, prefix and own Astewrist profile. No client write policy.
 - 61 titles, 941 pages, 62 objects. The 82-page COSC 95 compilation was split into two 41-page files under the upload limit. Originals are excluded from Git and the Expo export.
