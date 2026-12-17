@@ -135,6 +135,7 @@ export default function RootLayout() {
                 </Stack.Protected>
                 <Stack.Protected guard={!userId}>
                   <Stack.Screen name="login" />
+                  <Stack.Screen name="admin" />
                 </Stack.Protected>
                 <Stack.Protected guard={canUseApp}>
                   <Stack.Screen name="(onboarding)" />
@@ -146,6 +147,7 @@ export default function RootLayout() {
                   <Stack.Screen name="gear/[id]" />
                   <Stack.Screen name="wristband-settings" />
                   <Stack.Screen name="reviewer" />
+                  <Stack.Screen name="exam" />
                   <Stack.Screen name="learning" />
                   <Stack.Screen name="design-system" />
                 </Stack.Protected>

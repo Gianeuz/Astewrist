@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { createContext, useCallback, useContext, useState } from 'react';
 import { Linking, Platform, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { ActionButton, useAppTheme, useT } from '../components/ui';
 import { useAstewristStore } from '../store/useAstewristStore';
 import { getSupabaseClient } from '../services/supabase';
@@ -28,16 +28,23 @@ function showPageSkeleton(tab: Window, colors: AstewristTheme['colors'], label: 
   }
 }
 
+const PdfContext = createContext<{
+  approved: boolean;
+  request?: (file: string) => void;
+  refresh: () => void;
+} | null>(null);
+
 export function LectureLink({ lecture }: { lecture: Lecture }) {
   const tr = useT();
   const { colors } = useAppTheme();
   const uid = useAstewristStore((s) => s.cloudUserId);
+  const access = useContext(PdfContext);
   const [opening, setOpening] = useState('');
   const [failed, setFailed] = useState(false);
 
   const open = async (file: string) => {
     const client = getSupabaseClient();
-    if (!uid || !client || opening) return;
+    if (!access?.approved || !uid || !client || opening) return;
     setOpening(file);
     setFailed(false);
     // Reserve the tab during the click so mobile browsers don't block it after signing.
@@ -45,9 +52,9 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
     if (tab) tab.opener = null;
     try {
       if (tab) showPageSkeleton(tab, colors, lecture.code + ' · PDF · ' + tr('auth.pending'));
-      const { data, error } = await client.storage
-        .from('pabantay_reviewer')
-        .createSignedUrl('third-year-second-sem/' + file, 300);
+      const { data, error } = await client.functions.invoke('pabantay-reviewer-pdf', {
+        body: { file },
+      });
       if (error || !data?.signedUrl || uid !== useAstewristStore.getState().cloudUserId) {
         throw new Error('Lecture unavailable');
       }
@@ -57,6 +64,7 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
     } catch {
       tab?.close();
       setFailed(true);
+      access.refresh();
     } finally {
       setOpening('');
     }
@@ -70,7 +78,22 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
       </Text>
       {opening ? (
         <LoadingSkeleton shape="button" />
-      ) : uid ? (
+      ) : uid && access?.request ? (
+        <View style={{ gap: 8 }}>
+          {lecture.files.map((file, i) => (
+            <ActionButton
+              key={file}
+              variant="secondary"
+              icon="send-outline"
+              label={
+                tr('pdf.request') +
+                (lecture.files.length > 1 ? ' · ' + tr('review.part') + ' ' + (i + 1) : '')
+              }
+              onPress={() => access.request?.(file)}
+            />
+          ))}
+        </View>
+      ) : uid && access?.approved ? (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {lecture.files.map((file, i) => (
             <ActionButton
@@ -87,7 +110,7 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
           ))}
         </View>
       ) : null}
-      {failed && (
+      {failed && access?.approved && (
         <Text accessibilityRole="alert" style={[TYPE.bodyS, { color: colors.dangerText }]}>
           {tr('review.error')}
         </Text>
@@ -96,21 +119,76 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
   );
 }
 
-export function LibraryAccess() {
+export function LibraryAccess({ children }: React.PropsWithChildren) {
+  const uid = useAstewristStore((s) => s.cloudUserId);
+  return (
+    <AccessGate key={uid ?? 'guest'} uid={uid}>
+      {children}
+    </AccessGate>
+  );
+}
+
+function AccessGate({ uid, children }: React.PropsWithChildren<{ uid: string | null }>) {
   const tr = useT();
   const { colors } = useAppTheme();
   const router = useRouter();
-  const uid = useAstewristStore((s) => s.cloudUserId);
-  if (uid) return null;
+  const [status, setStatus] = useState(uid ? 'loading' : 'guest');
+  const check = useCallback(
+    async (file?: string) => {
+      if (!uid || uid !== useAstewristStore.getState().cloudUserId) return;
+      setStatus('loading');
+      try {
+        const client = getSupabaseClient();
+        const result = file
+          ? await client?.rpc('pabantay_request_pdf', { filename: file })
+          : await client?.rpc('pabantay_pdf_status', { request_access: false });
+        setStatus(result?.data ?? 'error');
+      } catch {
+        setStatus('error');
+      }
+    },
+    [uid],
+  );
+  useFocusEffect(
+    useCallback(() => {
+      void check();
+    }, [check]),
+  );
+  const approved = status === 'approved';
   return (
-    <View style={{ gap: 10 }}>
-      <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>{tr('review.locked')}</Text>
-      <ActionButton
-        icon="lock-closed-outline"
-        variant="secondary"
-        label={tr('auth.login')}
-        onPress={() => router.push('/login')}
-      />
-    </View>
+    <PdfContext.Provider
+      value={{
+        approved,
+        request: status === 'none' ? check : undefined,
+        refresh: () => void check(),
+      }}
+    >
+      {status === 'loading' ? (
+        <LoadingSkeleton shape="button" />
+      ) : (
+        !approved && (
+          <View style={{ gap: 10 }}>
+            <Text
+              accessibilityLiveRegion="polite"
+              style={[TYPE.bodyM, { color: colors.textSecondary }]}
+            >
+              {tr('pdf.' + status)}
+            </Text>
+            {status !== 'none' && (
+              <ActionButton
+                icon={uid ? 'refresh' : 'lock-closed-outline'}
+                variant="secondary"
+                label={tr(uid ? 'pdf.check' : 'auth.login')}
+                onPress={() => (uid ? void check() : router.push('/login'))}
+              />
+            )}
+          </View>
+        )
+      )}
+      {uid && (approved || status === 'none') && (
+        <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>{tr('pdf.notice')}</Text>
+      )}
+      {children}
+    </PdfContext.Provider>
   );
 }

@@ -41,7 +41,13 @@ For an in-app walkthrough, open **Settings → Help & Guides → How to use Aste
 
 Open **Reviewer** from Home or Start Session to study seven third-year, second-semester subjects. Practice with flashcards, typed recall, matching, and quizzes. Use **Study tools** to revisit missed questions, bookmark material, schedule reviews, and take mock exams.
 
-Signed-in study progress is saved on the current device. Private lecture PDFs require a verified account and a network connection.
+Select **Reviewer → Build an exam** to mix subjects and lessons, hand-pick questions, use imported notes or write a blank exam. **Try visual problems** generates editable bar charts and weighted graphs. In the preview, edit questions, change their order, set a passing score and choose instant feedback or grading after submission. Set minutes to zero for untimed practice. Select **Save exam** to reuse the paper.
+
+You can flag items and jump between questions. Timers continue while away. Written work uses a self-check against a marking guide. Results show accuracy by format, explanations and a retry for missed items. One unfinished custom exam can resume separately from normal Reviewer practice. Saved exams and attempts are temporary for guests.
+
+Signed-in study progress is saved on the current device. Private lecture PDFs require a verified CvSU account, an internet connection and admin approval. In any lesson, select **Request PDF access**. Choose the PDF you want to open. One request covers the entire library. The admin can see the requested filename and the file and time for each link issued after approval. Use **Check status** after approval.
+
+The administrator opens **☰ → PDF access** to approve, deny or revoke access. Denied and revoked requests stay in the list for reconsideration. Revocation prevents new links. Existing links expire after 60 seconds and saved files remain available.
 
 ## Accounts and build alerts
 

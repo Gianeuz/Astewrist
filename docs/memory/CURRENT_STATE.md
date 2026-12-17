@@ -1,13 +1,13 @@
 # Astewrist — Current State
 
 > **Read this file FIRST at the start of every conversation.** Kept intentionally compact (<90 lines) for minimal token usage.
-> Last Updated: 2026-12-17
+> Last Updated: 2026-12-18
 
 ## Status Summary
 - **Project:** **Astewrist** (*"Kasama mo sa bawat puyat."* — *"A smarter way to code, stay sharp, and guard your setup."*) — CS student capstone project (Expo mobile/web app + BLE haptic band/tag simulator + Supabase realtime backend + local CLI wrapper).
-- **Repo:** `https://github.com/Gianeuz/Astewrist.git` (local `/home/gianeuz/Documents/pabantay`; remote main at `e2b2167`).
+- **Repo:** `https://github.com/Gianeuz/Astewrist.git` (local `/home/gianeuz/Documents/astewrist`; local origin/main at `099ac2b`).
 - **Live Production Web App:** `https://pabantay.vercel.app` (Vercel project `astewrist`, auto-deploys from `main`).
-- **Cloud Backend:** Supabase project `ginpooevqszyhvwvnqct` (`pabantay_*` tables + 3 active Edge Functions).
+- **Cloud Backend:** Supabase project `ginpooevqszyhvwvnqct` (`pabantay_*` tables + 4 active Edge Functions).
 
 ## Roadmap Progress
 - [x] **Architecture & Plan** — Approved; diagrams & specs captured in `docs/memory/`.
@@ -17,22 +17,24 @@
 - [ ] **Phase 3 (local)** — Node CLI pair/run/status implemented and mock tested. Live pairing, notify/demo and richer progress reporting remain.
 - [ ] **Phase 4: Real BLE Hardware** — Expo Dev Build + `react-native-ble-plx` ESP32/nRF52 integration in `packages/ble/src/real-ble-transport.ts`.
 
-- **Reviewer:** Home and Start Session share the Reviewer shortcut for seven third-year second-semester subjects. 56 lesson groups, 459 guided checkpoints, 515 flashcard and quiz prompts, typed recall, matching and 61 lecture PDFs. Private Storage is live. Reviewer, auth and branding are committed at f4b1246 on feat/student-reviewer-and-auth.
+- **Reviewer:** Home and Start Session share the Reviewer shortcut for seven third-year second-semester subjects. 56 lesson groups, 459 guided checkpoints, 515 flashcard and quiz prompts, typed recall, matching and 61 lecture PDFs. Private Storage requires per-student admin approval. Backend live, student requests and admin PDF access menu await UI deployment. Old clients cannot open PDFs. Reviewer, auth and branding are committed at f4b1246 on feat/student-reviewer-and-auth.
 - **Launch (local):** Navy logos, 192/512 web icons and a one-time animated terminal and signal intro on web/native. Physical Android launch pending.
 - **Wristband:** Starts disconnected with no sample job, logs or gear. Use Set up alerts to connect the simulated band or choose phone/earbuds. Use Settings → Open Demo Mode → Load sample tags. Demo is absent from the shared header.
 - **Session picker:** Four cards in a 2×2 grid. Deep Work (default), Quiz/Exam, Overnight and Build. Start Session requires a custom name. Home quick starts retain presets.
 - **Account access (local):** Launch → /welcome → verified CvSU login/signup or Skip for now. Guests go directly to Home with temporary local data. Restored users skip login. Completion is stored per user on this device. Forgot password uses the /login web callback. Chrome checks used mocked auth.
 
+- **Admin** — Live admin dashboard RPC with searchable account status, email and last sign-in. New Astewrist signup marker pending deployment. Shared login routes authorized admins to /admin and confirmed CvSU students to the app. Accounts opens profile details and up to 50 synced records via live 0006. PDF access cards include the request source and five recent links. Live 0007 and signer record future links only. Chrome verified locally. UI awaits deployment. No physical device attached.
 - **Loading (local):** Web tab skeletons cover first-load route downloads. Theme-aware skeletons during account, gear, log, pairing, recovery and PDF link requests. Reduced motion supported.
 - **Theme:** Navy dark by default from launch. Existing saved light preferences are respected. CLI pairing and Build command panels now follow the theme. Web controls use bundled controls.css for instant colors, including Home cards and header. A manual choice wins over cloud refreshes for the current session.
 
 - **Phone installation (local)** — Home reminder and Settings → Help & Guides → Add to Home Screen. Android install prompt or manual steps, Safari instructions, seven-day dismissal.
 - **App guide (local)** — Settings → Help & Guides → How to use Astewrist opens seven expandable topics. Also available from Study tools and the last onboarding slide.
+- **Custom exams (local)** — Reviewer → Build an exam. Ten formats, editable chart and graph problems, saved exams, one resumable attempt, timed practice, answer review and retry. English controls. Guest data is temporary.
 - **Study tools (local)** — Home and Reviewer link to a study journal with one resume point, missed questions, bookmarks, spaced review, challenges, mock exams, analytics, planner, profile, offline shell, imports and tutor. Signed-in data stays on this device. Guests use memory only.
 - **Focus (local)** — Mini timer, configurable breaks, sounds, overnight check-ins, summaries and Web Bluetooth band pairing. Simulated gear remains available.
 
 ## Active Next Step
-Local branch `feat/astewrist-study-focus-and-device-tools` starts at e2b2167. Nine commits prepared for 133 changes in `.git/astewrist-commits.py`. User runs commits and push. Preview checks exact file contents.
+PR #12 merged at 099ac2b. Admin, PDF approvals and custom exams prepared on feat/admin-pdf-access-and-exam-builder. User handles commit and push.
 Validate paired CLI events and physical GATT tap, battery, haptic and stop behavior on Android. Web and Android exports pass. Native BLE still pending.
 
 ## Open Notes / Watchouts
@@ -48,7 +50,7 @@ Validate paired CLI events and physical GATT tap, battery, haptic and stop behav
 - **Sibling / Cross-Tool Handoff:** Full Antigravity-to-ChatGPT memory snapshot saved in `docs/memory/CHATGPT_HANDOFF.md`. Sibling Antigravity conversation `"Pabantay Phase 3: CLI Wrapper & Deploy"` also exists in the workspace.
 
 ## Quick Commands
-- `npm test` — Run all Vitest suites (`54/54` passing).
+- `npm test` — Run all Vitest suites (`64/64` passing).
 - `npm run typecheck` — TypeScript check across all workspaces.
 - `npm run dev:web` / `npm run dev:mobile` — Local Expo dev server for browser or Expo Go. Run from repo root after `npm install`.
 - `npm run build:web` — Production Expo web export (`apps/mobile/dist`).

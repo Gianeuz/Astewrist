@@ -3,7 +3,7 @@ import { Text, TextInput, View } from 'react-native';
 import { ActionButton, Card, useAppTheme } from '../components/ui';
 import { TYPE } from '../theme/tokens';
 import { type ReviewCard } from '../reviewer/decks';
-import { LectureLink } from '../reviewer/LectureLink';
+import { LectureLink, LibraryAccess } from '../reviewer/LectureLink';
 import { key } from './model';
 
 type LocalModel = {
@@ -147,7 +147,7 @@ export function Tutor({ topic, items }: { topic: string; items: ReviewCard[] }) 
             </Text>
           </View>
           {c.lecture.files.length > 0 ? (
-            <LectureLink lecture={c.lecture} />
+            <LibraryAccess><LectureLink lecture={c.lecture} /></LibraryAccess>
           ) : (
             <Text style={{ color: colors.textMuted }}>{c.lecture.title}</Text>
           )}

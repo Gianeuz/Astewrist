@@ -496,6 +496,7 @@ export function ActionButton({
 }
 
 export function AppHeader({
+  leadingAction,
   title,
   showBack = false,
   onBack,
@@ -503,6 +504,7 @@ export function AppHeader({
   hideThemeToggle = false,
 }: {
   title?: string;
+  leadingAction?: React.ReactNode;
   showBack?: boolean;
   onBack?: () => void;
   hideBell?: boolean;
@@ -546,7 +548,7 @@ export function AppHeader({
       ]}
     >
       <View style={styles.brandRow}>
-        {showBack ? (
+        {leadingAction ?? (showBack ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Go back"
@@ -567,7 +569,7 @@ export function AppHeader({
             style={styles.brandBadge}
             resizeMode="cover"
           />
-        )}
+        ))}
 
         <View style={styles.brandCopy}>
           <Text

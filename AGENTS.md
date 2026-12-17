@@ -4,7 +4,7 @@ description: Astewrist workspace rules, low-token memory protocol, and non-negot
 
 # Astewrist — Agent Instructions & Memory Protocol
 
-This file is automatically loaded on every conversation in `/home/gianeuz/Documents/pabantay`. Follow this memory protocol strictly so new conversations stay in sync while minimizing token usage.
+This file is automatically loaded on every conversation in `/home/gianeuz/Documents/astewrist`. Follow this memory protocol strictly so new conversations stay in sync while minimizing token usage.
 
 ## 1. Conversation Startup Protocol (Read First — Low Token Rule)
 1. **ALWAYS read `docs/memory/CURRENT_STATE.md` FIRST** before exploring files or running commands.

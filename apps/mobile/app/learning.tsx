@@ -302,6 +302,7 @@ export default function Learning() {
           )}
           {page === 'exam' && (
             <>
+              <ActionButton label="Build a custom exam" icon="options-outline" onPress={() => router.push('/exam')} />
               <Text style={tx}>
                 Mixed questions from all seven subjects. One minute per question. The clock keeps
                 running if you leave. Unanswered questions count as missed when time runs out.

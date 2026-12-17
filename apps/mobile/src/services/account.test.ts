@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isRecoveryCallback, isCvsuEmail, isVerifiedCvsuUser, needsConfirmation } from './account';
+import { accountRole, isRecoveryCallback, isCvsuEmail, isVerifiedCvsuUser, needsConfirmation } from './account';
 
 describe('Astewrist account eligibility', () => {
   it('accepts the exact university domain, including mixed case', () => {
@@ -40,5 +40,24 @@ describe('password recovery links', () => {
     expect(isRecoveryCallback('/login', '#type=signup')).toBe(false);
     expect(isRecoveryCallback('/login', '')).toBe(false);
     expect(isRecoveryCallback('/home', '#type=recovery')).toBe(false);
+  });
+});
+
+describe('main login roles', () => {
+  const verified = { email: 'user@example.org', email_confirmed_at: '2026-12-18' };
+  const app_metadata = { pabantay_admin: true };
+
+  it('requires a verified identity and server-assigned admin role', () => {
+    expect(accountRole({ ...verified, app_metadata })).toBe('admin');
+    expect(accountRole({ email: verified.email, app_metadata })).toBeNull();
+    expect(accountRole({ ...verified, app_metadata: { pabantay_admin: 'true' } })).toBeNull();
+    const selfAssigned = { ...verified, user_metadata: app_metadata };
+    expect(accountRole(selfAssigned)).toBeNull();
+  });
+
+  it('keeps university accounts on the confirmed student path', () => {
+    const email = 'student@cvsu.edu.ph';
+    expect(accountRole({ email })).toBeNull();
+    expect(accountRole({ ...verified, email })).toBe('student');
   });
 });

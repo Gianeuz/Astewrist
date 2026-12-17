@@ -3,7 +3,7 @@
 > **Purpose:** Portable, self-contained project memory & conversation history exported from Antigravity so you can upload this file to ChatGPT (or paste it into a ChatGPT Project / new chat) and continue seamlessly with full context.
 >
 > **Last Synced:** 2026-12-16
-> **Repo:** `https://github.com/Gianeuz/Pabantay.git` (local workspace: `/home/gianeuz/Documents/pabantay`)
+> **Repo:** `https://github.com/Gianeuz/Astewrist.git` (local workspace: `/home/gianeuz/Documents/astewrist`)
 > **Production Web App:** `https://pabantay.vercel.app` (auto-deploys from `main`)
 
 ---
