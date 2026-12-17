@@ -1,23 +1,34 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import { useAppTheme } from '../components/ui';
 import { Animated, Platform, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { webDataSet } from '../theme/responsive';
+
+const threshold = 64;
+const canCommit = (dx: number, dy: number) =>
+  Math.abs(dx) > threshold && Math.abs(dx) > Math.abs(dy);
 
 type Drag = { x: number; y: number; horizontal: boolean };
 
 export function SwipeCard({
   children,
+  revealed,
   onSwipe,
 }: {
   children: React.ReactNode;
+  revealed: boolean;
   onSwipe?: (left: boolean) => void;
 }) {
+  const { colors } = useAppTheme();
+  const [cue, setCue] = useState<'left' | 'right' | null>(null);
   const drag = useRef<Drag | null>(null);
   const offset = useRef(new Animated.Value(0)).current;
   const reduced = useReducedMotion();
 
   const reset = () => {
     drag.current = null;
+    setCue(null);
     if (reduced) return offset.setValue(0);
     Animated.spring(offset, {
       toValue: 0,
@@ -31,6 +42,19 @@ export function SwipeCard({
 
   return (
     <View {...webDataSet({ studyCard: 'true' })}>
+      {cue && (
+        <View
+          pointerEvents="none"
+          aria-hidden
+          style={{ position: 'absolute', top: 18, [cue === 'left' ? 'right' : 'left']: 14 }}
+        >
+          <Ionicons
+            name={!revealed ? 'eye-outline' : cue === 'left' ? 'refresh' : 'checkmark-circle'}
+            size={28}
+            color={!revealed ? colors.primary : cue === 'left' ? colors.amber : colors.successText}
+          />
+        </View>
+      )}
       {!onSwipe ? (
         children
       ) : (
@@ -55,9 +79,12 @@ export function SwipeCard({
             }
             // Follow the finger to the grading threshold, then soften the pull.
             if (!reduced) {
+              setCue(canCommit(dx, dy) ? (dx < 0 ? 'left' : 'right') : null);
               const distance = Math.abs(dx);
               offset.setValue(
-                distance <= 64 ? dx : Math.sign(dx) * (64 + Math.sqrt(distance - 64) * 2),
+                distance <= threshold
+                  ? dx
+                  : Math.sign(dx) * (threshold + Math.sqrt(distance - threshold) * 2),
               );
             }
           }}
@@ -69,7 +96,7 @@ export function SwipeCard({
             reset();
             if (!touch || !start.horizontal || e.touches.length) return;
             const dx = touch.pageX - start.x;
-            if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(touch.pageY - start.y)) {
+            if (canCommit(dx, touch.pageY - start.y)) {
               onSwipe(dx < 0);
             }
           }}

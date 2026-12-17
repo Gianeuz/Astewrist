@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActionButton, AppHeader, Card, ScreenScrollView, useAppTheme } from '../src/components/ui';
+import { AppHeader, Card, ScreenScrollView, useAppTheme } from '../src/components/ui';
 import { useJournal } from '../src/learning/Journal';
 import { cards } from '../src/reviewer/decks';
 import { useAstewristStore } from '../src/store/useAstewristStore';
@@ -110,6 +110,7 @@ export default function Exam() {
       )}
       <ScreenScrollView
         bottomSafeArea
+        animateStep
         key={screen}
         contentContainerStyle={{ padding: 18, gap: 14 }}
       >

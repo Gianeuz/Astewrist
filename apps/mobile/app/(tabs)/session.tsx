@@ -15,7 +15,7 @@ import { ReviewerShortcut } from '../../src/reviewer/ReviewerShortcut';
 import type { GuardMode } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle } from '../../src/theme/responsive';
-import { SESSION_MODES, type SelectableMode } from '../../src/sessionModes';
+import { DURATION_OPTIONS, SESSION_MODES, type SelectableMode } from '../../src/sessionModes';
 import {
   ActionButton,
   AppHeader,
@@ -29,8 +29,6 @@ import {
 } from '../../src/components/ui';
 import { getModeIconName } from '../../src/components/GearIcons';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
-
-const DURATIONS = ['25', '50', '90', '120'] as const;
 
 const DEFAULT_MINUTES: Record<SelectableMode, number> = {
   deep_work: 50,
@@ -118,7 +116,7 @@ export default function StartSessionTab() {
         <View style={{ gap: 4 }}>
           <Text style={[TYPE.h1, { color: theme.colors.text }]}>Start a session</Text>
           <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-            Choose a mode and Astewrist adapts escalating wrist haptics automatically.
+            {tr('session.instructions')}
           </Text>
         </View>
 
@@ -154,7 +152,7 @@ export default function StartSessionTab() {
                 <Pressable
                   key={m}
                   accessibilityRole="radio"
-                  accessibilityState={{ checked: active }}
+                  aria-checked={active}
                   onPress={() => handleModeChange(m)}
                   style={({ pressed }) => [
                     styles.modeCard,
@@ -213,7 +211,7 @@ export default function StartSessionTab() {
         </View>
 
         {mode !== 'lab_exam' && (
-          <Card style={{ gap: 14 }}>
+          <Card key={mode} animateIn style={{ gap: 14 }}>
             {mode === 'deep_work' && (
               <>
                 {options('Pomodoro · focus block', [0, 15, 25, 40], focus, setFocus)}
@@ -247,7 +245,7 @@ export default function StartSessionTab() {
         )}
         {/* CLI / Webhook Command Box */}
         {mode === 'build_ml_watch' ? (
-          <Card style={{ gap: 8 }}>
+          <Card animateIn style={{ gap: 8 }}>
             <Text style={[TYPE.h4, { color: theme.colors.text }]}>
               CLI / Webhook command to watch
             </Text>
@@ -292,9 +290,9 @@ export default function StartSessionTab() {
           <View style={{ gap: 8 }}>
             <Text style={[TYPE.h4, { color: theme.colors.text }]}>Target duration</Text>
             <SegmentedControl
-              value={String(durationMinutes) as (typeof DURATIONS)[number]}
+              value={String(durationMinutes)}
               onChange={(val) => setDurationMinutes(Number(val))}
-              options={DURATIONS.map((mins) => ({ value: mins, label: `${mins}m` }))}
+              options={DURATION_OPTIONS}
             />
           </View>
 

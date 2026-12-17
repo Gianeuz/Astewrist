@@ -1,11 +1,89 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ActionButton, ScreenScrollView, useAppTheme, useT } from '../src/components/ui';
+import {
+  ActionButton, Card, Countdown, ScreenScrollView, SegmentedControl, useAppTheme, useT,
+} from '../src/components/ui';
 import { useAstewristStore } from '../src/store/useAstewristStore';
-import { FONTS, TYPE } from '../src/theme/tokens';
+import { webDataSet } from '../src/theme/responsive';
+import { DURATION_OPTIONS } from '../src/sessionModes';
+import { RADII, SPACING, TYPE } from '../src/theme/tokens';
+
+// The preview never starts a tracked session or triggers device alerts.
+function TimerPreview() {
+  const { colors } = useAppTheme();
+  const tr = useT();
+  const focused = useIsFocused();
+  const [minutes, setMinutes] = useState('25');
+  const [seconds, setSeconds] = useState(25 * 60);
+  const [end, setEnd] = useState<number | null>(null);
+  const total = Number(minutes) * 60;
+  const playLabel = end ? 'landing.pause' : seconds > 0 && seconds < total ? 'landing.resume' : 'landing.try';
+
+  useEffect(() => {
+    if (!end) return;
+    if (!focused) {
+      setEnd(null);
+      return;
+    }
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      setSeconds(left);
+      if (!left) setEnd(null);
+    };
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [end, focused]);
+
+  function reset(value: string) {
+    setEnd(null);
+    setMinutes(value);
+    setSeconds(Number(value) * 60);
+  }
+
+  return (
+    <Card style={styles.preview}>
+      <View style={styles.row}>
+        <Ionicons name="timer-outline" size={18} color={colors.accent} />
+        <Text style={[TYPE.h4, { color: colors.text }]}>{tr('landing.preview')}</Text>
+      </View>
+      <View key={minutes} {...webDataSet({ motion: 'step' })}>
+        <Countdown seconds={seconds} color={colors.text} />
+      </View>
+      <SegmentedControl
+        options={DURATION_OPTIONS}
+        value={minutes}
+        onChange={(value) => { if (value !== minutes) reset(value); }}
+      />
+      <View style={styles.row}>
+        <ActionButton
+          style={{ flex: 1 }}
+          variant="secondary"
+          icon={end ? 'pause' : 'play'}
+          label={tr(playLabel)}
+          onPress={() => {
+            if (end) {
+              setSeconds(Math.max(0, Math.ceil((end - Date.now()) / 1000)));
+              setEnd(null);
+            } else {
+              if (!seconds) setSeconds(total);
+              setEnd(Date.now() + (seconds || total) * 1000);
+            }
+          }}
+        />
+        <ActionButton
+          variant="ghost"
+          label={tr('landing.reset')}
+          icon="refresh-outline"
+          disabled={!end && seconds === total}
+          onPress={() => reset(minutes)}
+        />
+      </View>
+    </Card>
+  );
+}
 
 export default function Landing() {
   const router = useRouter();
@@ -17,50 +95,37 @@ export default function Landing() {
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.canvas }}>
       <ScreenScrollView contentContainerStyle={styles.content}>
         <View style={styles.panel}>
-          <View style={styles.hero}>
-            <View style={[styles.orbit, { borderColor: colors.border }]} accessible={false}>
-              <View style={[styles.inner, { backgroundColor: colors.primarySoft }]}>
-                <Image source={require('../assets/astewrist_app_icon.png')} style={styles.logo} />
-              </View>
-              {(['timer-outline', 'shield-checkmark-outline', 'terminal-outline'] as const).map(
-                (icon, i) => (
-                  <View
-                    key={icon}
-                    style={[
-                      styles.badge,
-                      [styles.left, styles.top, styles.right][i],
-                      { backgroundColor: colors.surface, borderColor: colors.borderStrong },
-                    ]}
-                  >
-                    <Ionicons name={icon} color={colors.primary} size={19} />
-                  </View>
-                ),
-              )}
-            </View>
-            <Text accessibilityRole="header" style={[styles.name, { color: colors.text }]}>
-              {tr('brand.name')}
-            </Text>
-            <Text style={[TYPE.bodyL, styles.copy, { color: colors.textSecondary }]}>
-              {tr('landing.intro')}
-            </Text>
+          <View style={styles.row}>
+            <Image source={require('../assets/astewrist_app_icon.png')} style={styles.logo} />
+            <Text style={[TYPE.h3, { color: colors.text }]}>{tr('brand.name')}</Text>
           </View>
-          <View style={styles.actions}>
+          <View style={{ gap: SPACING.sm }}>
+            <Text accessibilityRole="header" style={[TYPE.display, { color: colors.text }]}>
+              {tr('landing.title')}
+            </Text>
+            <Text style={[TYPE.bodyL, { color: colors.textSecondary }]}>{tr('landing.intro')}</Text>
+          </View>
+          <TimerPreview />
+          <View style={{ gap: SPACING.sm }}>
             {configured ? (
               <>
-                <ActionButton label={tr('auth.login')} onPress={() => router.push('/login')} />
                 <ActionButton
                   label={tr('auth.signup')}
-                  variant="secondary"
+                  icon="person-add-outline"
                   onPress={() => router.push({ pathname: '/login', params: { mode: 'signup' } })}
                 />
+                <View style={styles.row}>
+                  <ActionButton style={{ flex: 1 }} label={tr('auth.login')} variant="secondary" onPress={() => router.push('/login')} />
+                  <ActionButton style={{ flex: 1 }} label={tr('auth.skip')} variant="ghost" onPress={continueAsGuest} />
+                </View>
               </>
             ) : (
-              <Text style={[TYPE.bodyM, styles.copy, { color: colors.textSecondary }]}>
-                {tr('auth.unavailable')}
-              </Text>
+              <>
+                <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>{tr('auth.unavailable')}</Text>
+                <ActionButton label={tr('auth.skip')} onPress={continueAsGuest} />
+              </>
             )}
-            <ActionButton label={tr('auth.skip')} variant="ghost" onPress={continueAsGuest} />
-            <Text style={[TYPE.bodyS, styles.copy, { color: colors.textSecondary }]}>
+            <Text style={[TYPE.bodyS, { color: colors.textSecondary, textAlign: 'center' }]}>
               {tr('auth.guestNote')}
             </Text>
           </View>
@@ -71,33 +136,9 @@ export default function Landing() {
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, alignItems: 'center', padding: 24 },
-  panel: { flexGrow: 1, width: '100%', maxWidth: 400, justifyContent: 'center', gap: 36 },
-  hero: { alignItems: 'center', gap: 12 },
-  orbit: {
-    width: 202,
-    height: 202,
-    borderRadius: 101,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginVertical: 12,
-  },
-  inner: { padding: 18, borderRadius: 80 },
-  logo: { width: 112, height: 112 },
-  badge: {
-    position: 'absolute',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  left: { left: -17, top: 58 },
-  top: { top: -6, right: 30 },
-  right: { bottom: 12, right: 7 },
-  name: { fontFamily: FONTS.extrabold, fontSize: 32, letterSpacing: 2 },
-  copy: { textAlign: 'center', maxWidth: 310, alignSelf: 'center' },
-  actions: { gap: 10 },
+  content: { flexGrow: 1, alignItems: 'center', padding: SPACING.md, paddingVertical: SPACING.lg },
+  panel: { flexGrow: 1, width: '100%', maxWidth: 400, justifyContent: 'center', gap: SPACING.lg },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACING.sm },
+  logo: { width: 34, height: 34 },
+  preview: { gap: 12, borderRadius: RADII.card + SPACING.md, padding: SPACING.md },
 });

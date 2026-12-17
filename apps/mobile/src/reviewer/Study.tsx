@@ -1,3 +1,4 @@
+import { webDataSet } from '../theme/responsive';
 import { useJournal } from '../learning/Journal';
 import { day, key, record, type Level, type Saved } from '../learning/model';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -239,6 +240,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
             )}
           </View>
           <SwipeCard
+            revealed={!!answer}
             onSwipe={
               mode === 'cards'
                 ? (left) => (answer ? next(left) : setAnswer(card.answer))
@@ -330,6 +332,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
                   return (
                     <Pressable
                       key={choice}
+                      {...webDataSet({ glass: 'tile', ...(answer === choice ? { motion: 'selected' } : {}) })}
                       accessibilityRole="button"
                       disabled={!!answer}
                       onPress={() => setAnswer(choice)}
@@ -369,7 +372,11 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
                   );
                 })}
               {!!answer && (
-                <View accessibilityLiveRegion="polite" style={{ gap: 6 }}>
+                <View
+                  {...webDataSet({ motion: 'panel' })}
+                  accessibilityLiveRegion="polite"
+                  style={{ gap: 6 }}
+                >
                   {graded && (
                     <Text
                       style={[TYPE.h3, { color: correct ? colors.successText : colors.dangerText }]}

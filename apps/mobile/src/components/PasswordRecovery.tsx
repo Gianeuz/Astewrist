@@ -262,6 +262,7 @@ export function PasswordRecovery({
                   label={tr(
                     busy ? 'auth.pending' : changing ? 'auth.savePassword' : 'auth.sendReset',
                   )}
+                  loading={busy}
                   disabled={disabled}
                   onPress={submit}
                 />

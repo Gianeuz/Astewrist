@@ -1,3 +1,4 @@
+import { changeTheme } from '../theme/changeTheme';
 import { chooseBand, type BrowserBand } from '../services/browserBand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { accountRole, emailRedirectTo, isCvsuEmail, needsConfirmation } from '../services/account';
@@ -1130,7 +1131,7 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
     grantPermission: (key) => set((s) => ({ permissions: { ...s.permissions, [key]: true } })),
     setThemeMode: (themeMode) => {
       themeChosenLocally = true;
-      set({ themeMode });
+      changeTheme(() => set({ themeMode }));
     },
     setLocale: (locale) => set({ locale }),
 

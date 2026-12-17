@@ -16,6 +16,7 @@ import { authenticateAdmin, useAdminSession } from '../src/services/adminSession
 import { PasswordRecovery } from '../src/components/PasswordRecovery';
 import { getSupabaseClient, recoveryPage } from '../src/services/supabase';
 import { useAstewristStore } from '../src/store/useAstewristStore';
+import { webDataSet } from '../src/theme/responsive';
 import { FONTS, RADII, SPACING, TYPE } from '../src/theme/tokens';
 
 export default function LoginScreen() {
@@ -151,7 +152,11 @@ export default function LoginScreen() {
           <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}>
             <Ionicons name="person-circle-outline" size={36} color={colors.primary} />
           </View>
-          <Text style={[TYPE.h1, { color: colors.text }]}>
+          <Text
+            key={mode}
+            {...webDataSet({ motion: 'step' })}
+            style={[TYPE.h1, { color: colors.text }]}
+          >
             {tr(signup ? 'auth.signup' : 'auth.welcome')}
           </Text>
           <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
@@ -250,6 +255,7 @@ export default function LoginScreen() {
                     </Text>
                   )}
                   <ActionButton
+                    loading={sending}
                     label={tr(sending ? 'auth.pending' : 'auth.resend')}
                     variant="secondary"
                     icon="mail-outline"
@@ -259,7 +265,8 @@ export default function LoginScreen() {
                 </View>
               )}
               <ActionButton
-                label={tr(busy ? 'auth.pending' : signup ? 'auth.signup' : 'auth.login')}
+                loading={busy && !sending}
+                label={tr(busy && !sending ? 'auth.pending' : signup ? 'auth.signup' : 'auth.login')}
                 icon={signup ? 'person-add-outline' : 'log-in-outline'}
                 disabled={disabled}
                 onPress={submit}

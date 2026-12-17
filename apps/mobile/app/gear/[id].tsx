@@ -242,7 +242,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   metricVal: {
-    fontFamily: FONTS.mono,
+    fontFamily: FONTS.bold,
+    fontVariant: ['tabular-nums'],
     fontSize: 15,
   },
   rowWrap: {

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Platform, View, type DimensionValue } from 'react-native';
+import { webDataSet } from '../theme/responsive';
 import { useAppTheme, useT } from './ui';
 
 type Shape = 'header' | 'profile' | 'rows' | 'pairing' | 'form' | 'button';
@@ -9,11 +10,13 @@ export function LoadingSkeleton({ shape, count = 3 }: { shape: Shape; count?: nu
   const tr = useT();
   const opacity = useRef(new Animated.Value(1)).current;
   useEffect(() => {
+    // CSS handles the web pulse without running JS on every frame.
+    if (Platform.OS === 'web') return;
     const timing = (toValue: number) =>
       Animated.timing(opacity, {
         toValue,
         duration: 750,
-        useNativeDriver: Platform.OS !== 'web',
+        useNativeDriver: true,
         isInteraction: false,
       });
     const pulse = Animated.loop(Animated.sequence([timing(0.5), timing(1)]));
@@ -40,6 +43,7 @@ export function LoadingSkeleton({ shape, count = 3 }: { shape: Shape; count?: nu
   );
   return (
     <Animated.View
+      {...webDataSet({ motion: 'skeleton' })}
       accessible
       accessibilityLabel={tr('auth.pending')}
       aria-busy={true}

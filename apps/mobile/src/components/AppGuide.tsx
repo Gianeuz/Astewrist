@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ActionButton, Card, useAppTheme } from './ui';
+import { webDataSet } from '../theme/responsive';
 import { TYPE } from '../theme/tokens';
 
 const topics = [
@@ -112,7 +113,10 @@ function GuideTopic({ topic, setup }: { topic: (typeof topics)[number]; setup: b
         />
       </Pressable>
       {expanded && (
-        <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 14 }}>
+        <View
+          {...webDataSet({ motion: 'step' })}
+          style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 14 }}
+        >
           {topic.steps.map((step, i) => (
             <View key={step} style={{ flexDirection: 'row', gap: 10 }}>
               <Text style={[TYPE.h4, { color: colors.focusRing }]}>{i + 1}.</Text>

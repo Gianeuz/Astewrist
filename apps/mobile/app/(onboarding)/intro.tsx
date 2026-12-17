@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, useResponsiveLayout, webDataSet } from '../../src/theme/responsive';
-import { ActionButton, ScreenScrollView, useAppTheme, useT } from '../../src/components/ui';
+import { ActionButton, ScreenScrollView, ThemeToggleIcon, useAppTheme, useT } from '../../src/components/ui';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 const SLIDES = [
@@ -137,11 +137,7 @@ export default function OnboardingIntroScreen() {
                   nativePressStyle(pressed),
                 ]}
               >
-                <Ionicons
-                  name={themeMode === 'dark' ? 'sunny-outline' : 'moon-outline'}
-                  size={17}
-                  color={themeMode === 'dark' ? theme.colors.amber : theme.colors.primary}
-                />
+                <ThemeToggleIcon size={17} />
               </Pressable>
 
               <Pressable
@@ -182,6 +178,8 @@ export default function OnboardingIntroScreen() {
             </View>
 
             <View
+              key={slideIdx}
+              {...webDataSet({ motion: 'step' })}
               style={[
                 styles.featurePill,
                 {
@@ -225,10 +223,12 @@ export default function OnboardingIntroScreen() {
                     style={styles.barHitbox}
                   >
                     <View
+                      {...webDataSet({ motion: 'dot' })}
                       style={[
                         styles.progressBar,
                         {
-                          width: active ? 28 : 14,
+                          width: 28,
+                          transform: [{ scaleX: active ? 1 : 0.5 }],
                           backgroundColor: active
                             ? theme.colors.primary
                             : theme.mode === 'dark'
@@ -246,11 +246,12 @@ export default function OnboardingIntroScreen() {
               {tr('brand.filipinoLine')}
             </Text>
 
-            <Text style={[TYPE.h1, { color: theme.colors.text }]}>{tr(slide.titleKey)}</Text>
-
-            <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
-              {tr(slide.bodyKey)}
-            </Text>
+            <View key={slideIdx} {...webDataSet({ motion: 'step' })} style={{ gap: 12 }}>
+              <Text style={[TYPE.h1, { color: theme.colors.text }]}>{tr(slide.titleKey)}</Text>
+              <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
+                {tr(slide.bodyKey)}
+              </Text>
+            </View>
           </View>
 
           <View {...webDataSet({ safeArea: 'footer' })} style={styles.footerActions}>

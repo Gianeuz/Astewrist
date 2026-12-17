@@ -1,3 +1,4 @@
+import { SlidingTabBar } from '../../src/components/SlidingTabBar';
 import { TabLoading } from '../../src/components/TabLoading';
 import React from 'react';
 import { Platform, StyleSheet } from 'react-native';
@@ -9,25 +10,34 @@ import { useAppTheme, useT } from '../../src/components/ui';
 import { useResponsiveLayout } from '../../src/components/MobileFrame';
 
 export default function TabsLayout() {
+  const [warmTabs, setWarmTabs] = React.useState(false);
   const theme = useAppTheme();
   const tr = useT();
   const insets = useSafeAreaInsets();
   const { isCompactWidth, isUltraNarrow } = useResponsiveLayout();
 
   const nativeBottomInset = Math.max(8, insets.bottom);
-  const active = theme.mode === 'dark' ? '#92CCFF' : '#0053BC';
-  const inactive = theme.mode === 'dark' ? '#BDCCE6' : '#475771';
+  const dark = theme.mode === 'dark';
+  const active = Platform.OS === 'web' ? theme.colors.text : dark ? '#92CCFF' : '#0053BC';
+  const inactive = Platform.OS === 'web' ? theme.colors.textSecondary : dark ? '#BDCCE6' : '#475771';
 
   return (
     <Tabs
+      tabBar={(props) => <SlidingTabBar {...props} />}
       screenLayout={
         Platform.OS === 'web'
-          ? ({ route, children }) => <TabLoading name={route.name}>{children}</TabLoading>
+          ? ({ route, children }) => (
+              <TabLoading name={route.name} onReady={setWarmTabs}>
+                {children}
+              </TabLoading>
+            )
           : undefined
       }
       screenOptions={{
         sceneStyle: { backgroundColor: theme.colors.canvas },
         headerShown: false,
+        // Defer the other tab bundles until the initial screen has painted.
+        lazy: !warmTabs,
         tabBarLabelPosition: 'below-icon',
         tabBarActiveTintColor: active,
         tabBarInactiveTintColor: inactive,
