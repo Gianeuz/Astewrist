@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { ReviewerShortcut } from '../../src/reviewer/ReviewerShortcut';
 import type { GuardMode } from '@pabantay/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle } from '../../src/theme/responsive';
@@ -93,6 +94,8 @@ export default function StartSessionTab() {
             Choose a mode and Pabantay adapts escalating wrist haptics automatically.
           </Text>
         </View>
+
+        <ReviewerShortcut />
 
         {/* Session Title Input */}
         <View style={{ gap: 6 }}>
@@ -196,12 +199,12 @@ export default function StartSessionTab() {
               style={[
                 styles.codeBox,
                 {
-                  backgroundColor: theme.mode === 'dark' ? '#080F1E' : '#0F1A33',
+                  backgroundColor: theme.colors.codeSurface,
                   borderColor: theme.colors.border,
                 },
               ]}
             >
-              <Text style={[styles.codePrefix, { color: theme.colors.amber }]}>
+              <Text style={[styles.codePrefix, { color: theme.mode === 'dark' ? theme.colors.amber : theme.colors.primaryPressed }]}>
                 $ pabantay run
               </Text>
               <TextInput
@@ -211,8 +214,8 @@ export default function StartSessionTab() {
                 autoCorrect={false}
                 returnKeyType="done"
                 placeholder="python train.py --epochs 50"
-                placeholderTextColor="#6F85B0"
-                style={styles.codeInput}
+                placeholderTextColor={theme.colors.textSecondary}
+                style={[styles.codeInput, { color: theme.colors.text }]}
               />
             </View>
             <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
@@ -360,7 +363,6 @@ const styles = StyleSheet.create({
   },
   codeInput: {
     width: '100%',
-    color: '#F4F7FF',
     fontFamily: FONTS.mono,
     fontSize: 16,
     minHeight: 40,

@@ -6,6 +6,7 @@
 - **Name:** **Pabantay** (inspired by *"Pre, pabantay muna."* — a reliable digital seatmate for CS students).
 - **Tagline:** *"A smarter way to code, stay sharp, and guard your setup."*
 - **Target Context:** CS student capstone/thesis interactive prototype expandable to physical ESP32/nRF52 BLE hardware.
+- **Logo palette:** Navy `#102653`, blue signal arcs and an ice-blue laptop display. The app UI retains its existing theme colors.
 - **Brand Assets:** Stored in `logos/` and copied to `apps/mobile/assets/` (`pabantay_app_icon.png`, `pabantay_main_logo.png`, `pabantay_dark.png`, `pabantay_horizontal.png`, `icon.png`, `favicon.png`).
 
 ## 3 Core Pillars
@@ -44,14 +45,17 @@
 - **No-Wristband Safety Net:** Choosing Phone Vibration / Earbuds Toot suppresses wristband-disconnect lapses while keeping Gear Tag, laptop battery, and SSH/CLI heartbeat watchdogs active.
 
 ## UX & Design System (Figma Mobile Prototyping Kit + Midnight Navy Dark Mode)
-- **Guest Settings:** Show No profile yet and a sign-up invitation with secondary login. Only authenticated users see account information.
+- **Authentication:** After launch, offer verified CvSU accounts or Skip for now. Guests go to Home and can sign in from Settings. Guest activity is temporary. Returning sessions bypass the landing page. Forgot password sends a reset link to a CvSU address and opens the web password form.
 - **Palette (`apps/mobile/src/theme/tokens.ts`):**
-  - **Light Mode (default):** Crisp `#FFFFFF` canvas, flat `#F8F9FE` neutral cards, `#EAF2FF` active/selected tints, `#E8E9F1`/`#D4D6DD` hairline dividers, Royal Blue `#006FFD` primary accent.
-  - **Navy Dark Mode:** Deep Midnight Navy `#0A1224` canvas, `#111C36` surfaces, `#172647` muted fills, `#1F3259` hairline borders, Luminous Sky Blue `#3B8BFF` primary accent.
+  - **Light Mode:** Crisp `#FFFFFF` canvas, flat `#F8F9FE` neutral cards, `#EAF2FF` active/selected tints, `#E8E9F1`/`#D4D6DD` hairline dividers, Royal Blue `#006FFD` primary accent.
+  - **Navy Dark Mode (default):** Deep Midnight Navy `#0A1224` canvas, `#111C36` surfaces, `#172647` muted fills, `#1F3259` hairline borders, Luminous Sky Blue `#3B8BFF` primary accent.
   - **Haptic / Alert Accent:** Pabantay Amber `#FE9E38` (light) / `#FFA94D` (dark) reserved strictly for haptic pulses, alert escalation highlights, Find/Wake CTAs, and Demo Mode pill.
-- **Theme Switching:** Light Mode default + quick Light/Navy Dark toggle button in `AppHeader` and `Settings`.
+- **Theme Switching:** Navy Dark Mode default + quick Light/Navy Dark toggle button in `AppHeader` and `Settings`.
 - **Languages:** EN / FIL runtime toggle (`packages/core/src/i18n/translations.ts`).
 - **Typography & Spacing:** `Inter` (400/500/600/700/800) + `JetBrains Mono` (code/GATT/CLI), Figma type scale (`H1 24`, `H2 18`, `H3 16`, `H4 14`, `Body M 14`, `Body S 12`), 8px spacing rhythm, 12px button/input radius, 16px flat card radius, ≥44px touch targets.
 - **Accessibility:** Status pills pair **tinted badge + label (+ optional icon)** with zero circular dots; 16px input font size prevents iOS Safari auto-zoom.
 - **Navigation:** 5-screen Onboarding (full-bleed hero + thin segmented progress bar + step bar) → 5-Tab Bar (`Home` | `Start Session` | `My Gear` | `Activity Log` | `Settings`).
 - **Pitch / Demo Mode:** Built-in **Demo Control Deck** (`DemoControlDeck.tsx`) triggers wristband taps, escalating alerts, tag drift/motion, disconnects, and simulated CLI job events without physical hardware.
+
+## Study Reviewer
+Home and Start Session open seven third-year second-semester subjects. Choose a single lesson or all lessons. The 56 groups have 459 ordered checkpoints with page ranges, optional written responses, typed recall with hints and pair matching. Flashcards and quizzes also include the original 56 questions. Retry missed items or matching sets. Guests can study and search lecture titles. Reading PDFs requires a verified CvSU account.

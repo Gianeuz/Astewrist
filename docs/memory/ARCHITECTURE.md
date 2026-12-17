@@ -25,7 +25,8 @@
   - `ble.test.ts` — 2 unit tests.
 - `apps/mobile/` (`@pabantay/mobile`):
   - `app/` — Expo Router routes (**NOT** `src/app/`):
-    - `login.tsx` — optional email login and signup shared by intro and Settings.
+    - `welcome.tsx` — signed-out landing page. In-memory guestMode opens local routes without a cloud identity. Guest state resets before account attachment.
+    - `login.tsx` — optional CvSU login, signup, resend and Forgot password. PasswordRecovery uses the existing /login recovery fragment with a separate memory-only session. Root Stack.Protected admits signed-in users and explicit guests to local screens. AsyncStorage remembers onboarding completion per user. The app and Edge Functions import the eligibility check from supabase/functions/_shared/cvsu.ts.
     - `(onboarding)/`: `intro.tsx`, `permissions.tsx`, `pair-band.tsx`, `pair-tags.tsx`, `buzz-patterns.tsx`.
     - `(tabs)/`: `home.tsx`, `session.tsx`, `gear.tsx`, `log.tsx`, `settings.tsx`.
     - Modals & details: `active-session/[id].tsx`, `gear/[id].tsx`, `wristband-settings.tsx`, `alerts/session-alert.tsx`, `alerts/gear-alert.tsx`, `alerts/safety-net.tsx`, `design-system.tsx`.
@@ -56,3 +57,11 @@
   - Pair: `POST https://ginpooevqszyhvwvnqct.supabase.co/functions/v1/pabantay-cli-pair`
   - Events: `POST https://ginpooevqszyhvwvnqct.supabase.co/functions/v1/pabantay-job-events` (`Authorization: Bearer pbt_...`)
 - Event types: `started`, `progress`, `heartbeat`, `finishing`, `completed`, `crashed`, `heartbeat_lost`.
+
+### Launch screen
+- Web starts in `public/index.html`. `LaunchIntro.web.tsx` dismisses it when fonts settle. Web and native share the five 512px `public/launch-*.png` layers from `logos/pabantay_app_icon.svg`. Keep the layers and manifest icons in sync with this SVG.
+- Native uses `LaunchIntro.tsx` with Expo-compatible Reanimated and Worklets. The root layout owns the intro so navigation never replays it.
+
+## Reviewer
+- `apps/mobile/app/reviewer.tsx` uses course, lesson (primary PDF ID or all) and mode parameters. Ordered checkpoints live in `lessons.ts`. `decks.ts` groups combined and alternate PDFs with the primary lessons. `src/reviewer/catalog.json` holds stable lecture IDs and object names. `decks.ts` links questions to those IDs. Keep IDs stable when adding materials.
+- `LectureLink.tsx` requests five-minute signed links on demand. Session scores live only in the current study screen.

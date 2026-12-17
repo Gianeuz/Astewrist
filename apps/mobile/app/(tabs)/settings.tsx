@@ -278,13 +278,13 @@ export default function SettingsTab() {
               style={[
                 styles.codeDisplay,
                 {
-                  backgroundColor: theme.mode === 'dark' ? '#080F1E' : '#0F1A33',
+                  backgroundColor: theme.colors.codeSurface,
                   borderColor: theme.colors.border,
                 },
               ]}
             >
               <View style={styles.rowBetween}>
-                <Text selectable style={styles.pairCode}>
+                <Text selectable style={[styles.pairCode, { color: theme.colors.focusRing }]}>
                   {cliPairingCode.slice(0, 3)} {cliPairingCode.slice(3)}
                 </Text>
                 <StatusPill
@@ -292,7 +292,7 @@ export default function SettingsTab() {
                   variant={cliCodeIsLive ? 'success' : 'neutral'}
                 />
               </View>
-              <Text selectable style={styles.cliCmd}>
+              <Text selectable style={[styles.cliCmd, { color: theme.colors.textSecondary }]}>
                 $ pabantay pair {cliPairingCode} && pabantay run python train.py
               </Text>
             </View>
@@ -505,13 +505,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   pairCode: {
-    color: '#6FBAFF',
     fontFamily: FONTS.mono,
     fontSize: 22,
     letterSpacing: 3,
   },
   cliCmd: {
-    color: '#A8B9DC',
     fontFamily: FONTS.mono,
     fontSize: 11,
     lineHeight: 16,

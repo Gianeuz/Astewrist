@@ -1,6 +1,6 @@
 import '../src/theme/controls.css';
 import React, { useEffect, useLayoutEffect } from 'react';
-import { ActivityIndicator, Platform, useWindowDimensions, View } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
@@ -14,12 +14,18 @@ import {
 } from '@expo-google-fonts/inter';
 import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono';
 import { usePabantayStore } from '../src/store/usePabantayStore';
+import { isRecoveryCallback } from '../src/services/account';
 import { unlockLocalAlertAudio } from '../src/services/haptics';
 import { getTheme } from '../src/theme/tokens';
 import { isDesktopChassisViewport, MobileFrame } from '../src/components/MobileFrame';
+import { LaunchIntro } from '../src/components/LaunchIntro';
 import { DemoControlDeck } from '../src/components/DemoControlDeck';
 
 export default function RootLayout() {
+  const userId = usePabantayStore((s) => s.cloudUserId);
+  const guest = usePabantayStore((s) => s.guestMode);
+  const canUseApp = !!userId || guest;
+  const authReady = usePabantayStore((s) => s.authReady);
   const themeMode = usePabantayStore((s) => s.themeMode);
   const initializeTransportListeners = usePabantayStore((s) => s.initializeTransportListeners);
   const initCloudAuth = usePabantayStore((s) => s.initCloudAuth);
@@ -27,7 +33,7 @@ export default function RootLayout() {
   const { width, height } = useWindowDimensions();
   const theme = getTheme(themeMode);
 
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,
@@ -36,18 +42,31 @@ export default function RootLayout() {
     JetBrainsMono_500Medium,
   });
 
+  useEffect(() => initCloudAuth(), [initCloudAuth]);
+
+  // Opening a recovery link in an existing /login tab only changes the fragment.
+  // Restart with the isolated recovery client before Supabase reads that link.
   useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const handleLink = () => {
+      const { pathname, hash } = window.location;
+      if (isRecoveryCallback(pathname, hash)) window.location.reload();
+    };
+    window.addEventListener('hashchange', handleLink);
+    return () => window.removeEventListener('hashchange', handleLink);
+  }, []);
+
+  useEffect(() => {
+    if (!canUseApp) return;
     const cleanupTransport = initializeTransportListeners();
-    const cleanupCloud = initCloudAuth();
     const interval = setInterval(() => {
       tick();
     }, 1000);
     return () => {
       cleanupTransport();
-      cleanupCloud();
       clearInterval(interval);
     };
-  }, [initializeTransportListeners, initCloudAuth, tick]);
+  }, [initializeTransportListeners, canUseApp, userId, tick]);
 
   // Unlock browser Web Audio on the first user gesture so live timer/Realtime earbud cues play reliably
   useEffect(() => {
@@ -93,34 +112,45 @@ export default function RootLayout() {
     }
   }, [themeMode, theme.colors.canvas, theme.colors.webBackdrop, width, height]);
 
-  if (!fontsLoaded) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: theme.colors.canvas,
-        }}
-      >
-        <ActivityIndicator size="large" color={theme.colors.primary} />
-      </View>
-    );
-  }
-
+  const ready = authReady && (fontsLoaded || !!fontError);
   return (
-    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
-      <MobileFrame>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: theme.colors.canvas },
-            animation: 'slide_from_right',
-          }}
-        />
-        <DemoControlDeck />
-      </MobileFrame>
-    </SafeAreaProvider>
+    <>
+      {ready ? (
+        <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+          <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
+          <MobileFrame>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: theme.colors.canvas },
+                animation: 'slide_from_right',
+              }}
+            >
+              <Stack.Screen name="index" />
+              <Stack.Protected guard={!canUseApp}>
+                <Stack.Screen name="welcome" />
+              </Stack.Protected>
+              <Stack.Protected guard={!userId}>
+                <Stack.Screen name="login" />
+              </Stack.Protected>
+              <Stack.Protected guard={canUseApp}>
+                <Stack.Screen name="(onboarding)" />
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="active-session/[id]" />
+                <Stack.Screen name="alerts/gear-alert" />
+                <Stack.Screen name="alerts/safety-net" />
+                <Stack.Screen name="alerts/session-alert" />
+                <Stack.Screen name="gear/[id]" />
+                <Stack.Screen name="wristband-settings" />
+                <Stack.Screen name="reviewer" />
+                <Stack.Screen name="design-system" />
+              </Stack.Protected>
+            </Stack>
+            {canUseApp && <DemoControlDeck />}
+          </MobileFrame>
+        </SafeAreaProvider>
+      ) : null}
+      <LaunchIntro ready={ready} />
+    </>
   );
 }

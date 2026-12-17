@@ -14,7 +14,7 @@
     "android": {
       "package": "com.pabantay.app",
       "adaptiveIcon": {
-        "backgroundColor": "#1C6387",
+        "backgroundColor": "#102653",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

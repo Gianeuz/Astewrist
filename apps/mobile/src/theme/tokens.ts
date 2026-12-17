@@ -4,6 +4,7 @@ export interface PabantayTheme {
   mode: ThemeMode;
   colors: {
     canvas: string;
+    codeSurface: string;
     webBackdrop: string;
     surface: string;
     surfaceMuted: string;
@@ -62,6 +63,7 @@ export const LIGHT_THEME: PabantayTheme = {
   mode: 'light',
   colors: {
     canvas: '#FFFFFF',
+    codeSurface: '#FFFFFF',
     webBackdrop: '#EEF2FA',
     surface: '#F8F9FE',
     surfaceMuted: '#EFF2FA',
@@ -105,6 +107,7 @@ export const DARK_THEME: PabantayTheme = {
   mode: 'dark',
   colors: {
     canvas: '#0A1224',
+    codeSurface: '#080F1E',
     webBackdrop: '#050914',
     surface: '#111C36',
     surfaceMuted: '#172647',

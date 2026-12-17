@@ -1,3 +1,4 @@
+import { isVerifiedCvsuUser } from "../_shared/cvsu.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -48,6 +49,8 @@ async function resolveUserFromAuth(
       .maybeSingle();
 
     if (!tok || tok.revoked_at) return null;
+    const { data: owner } = await admin.auth.admin.getUserById(tok.user_id);
+    if (!isVerifiedCvsuUser(owner?.user)) return null;
     await admin
       .from("pabantay_cli_tokens")
       .update({ last_used_at: new Date().toISOString() })
@@ -57,7 +60,7 @@ async function resolveUserFromAuth(
   }
 
   const { data: userRes } = await admin.auth.getUser(raw);
-  if (!userRes?.user) return null;
+  if (!userRes?.user || !isVerifiedCvsuUser(userRes.user)) return null;
   return { userId: userRes.user.id, authKind: "jwt" };
 }
 

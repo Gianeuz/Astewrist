@@ -11,16 +11,25 @@ import {
   useAppTheme,
   useT,
 } from '../src/components/ui';
+import { emailRedirectTo, isCvsuEmail } from '../src/services/account';
+import { PasswordRecovery } from '../src/components/PasswordRecovery';
+import { getSupabaseClient, recoveryPage } from '../src/services/supabase';
 import { usePabantayStore } from '../src/store/usePabantayStore';
 import { FONTS, RADII, SPACING, TYPE } from '../src/theme/tokens';
 
 export default function LoginScreen() {
-  const router = useRouter();
   const tr = useT();
+  const router = useRouter();
+  const guest = usePabantayStore((s) => s.guestMode);
+  const continueAsGuest = usePabantayStore((s) => s.continueAsGuest);
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const { colors } = useAppTheme();
   const configured = usePabantayStore((s) => s.cloudConfigured);
-  const userId = usePabantayStore((s) => s.cloudUserId);
-  const busy = usePabantayStore((s) => s.cloudStatus === 'connecting');
+  const [forgot, setForgot] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [resent, setResent] = useState(false);
+  const [cooldown, setCooldown] = useState(false);
+  const busy = usePabantayStore((s) => s.cloudStatus === 'connecting') || sending;
   const params = useLocalSearchParams<{ mode?: string }>();
   const [mode, setMode] = useState<'login' | 'signup'>(
     params.mode === 'signup' ? 'signup' : 'login',
@@ -31,7 +40,9 @@ export default function LoginScreen() {
   const [confirm, setConfirm] = useState(false);
   const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const signup = mode === 'signup';
-  const disabled = !configured || busy || !email.trim() || password.length < (signup ? 6 : 1);
+  const address = email.trim().toLowerCase();
+  const valid = isCvsuEmail(address);
+  const disabled = !configured || busy || !valid || password.length < (signup ? 6 : 1);
   const inputStyle = [
     styles.input,
     {
@@ -42,27 +53,52 @@ export default function LoginScreen() {
   ];
 
   useEffect(() => {
-    if (!userId) return;
-    const store = usePabantayStore.getState();
-    if (store.hasCompletedOnboarding && router.canGoBack()) {
-      router.back();
-    } else {
-      store.completeOnboarding();
-      router.replace('/(tabs)/home');
+    if (!cooldown) return;
+    const timer = setTimeout(() => setCooldown(false), 60000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
+
+  const resend = async () => {
+    const client = getSupabaseClient();
+    if (!client || !valid || busy || cooldown) return;
+    setSending(true);
+    setError('');
+    setResent(false);
+    try {
+      const result = await client.auth.resend({
+        type: 'signup',
+        email: address,
+        options: { emailRedirectTo },
+      });
+      if (result.error) {
+        setError(tr(result.error.status === 429 ? 'auth.wait' : 'auth.retry'));
+      } else {
+        setResent(true);
+        setCooldown(true);
+      }
+    } catch {
+      setError(tr('auth.retry'));
+    } finally {
+      setSending(false);
     }
-  }, [router, userId]);
+  };
 
   const submit = async () => {
     if (disabled) return;
     setError('');
     setConfirm(false);
+    setResent(false);
     const store = usePabantayStore.getState();
     try {
       if (signup) await store.signUpCloud(email, password);
-      else await store.signInCloud(email, password);
+      else if ((await store.signInCloud(email, password)) === 'confirm') {
+        setConfirm(true);
+        return;
+      }
       const { cloudError, cloudUserId } = usePabantayStore.getState();
       if (cloudError) setError(cloudError);
       else if (signup && !cloudUserId) {
+        setCooldown(true);
         setPassword('');
         setMode('login');
         setConfirm(true);
@@ -73,17 +109,24 @@ export default function LoginScreen() {
     }
   };
 
+  if (configured && (forgot || recoveryPage)) {
+    return (
+      <PasswordRecovery
+        initialEmail={email}
+        onBack={(address) => {
+          setEmail(address);
+          setForgot(false);
+        }}
+      />
+    );
+  }
+
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: colors.canvas }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <AppHeader
-        showBack
-        hideBell
-        title="Pabantay"
-        onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-      />
+      <AppHeader showBack hideBell hideDemo title="Pabantay" onBack={goBack} />
       <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <View style={styles.panel}>
           <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}>
@@ -116,7 +159,12 @@ export default function LoginScreen() {
                 <TextInput
                   accessibilityLabel={tr('auth.email')}
                   value={email}
-                  onChangeText={setEmail}
+                  onChangeText={(value) => {
+                    setEmail(value);
+                    setError('');
+                    setConfirm(false);
+                    setResent(false);
+                  }}
                   editable={!busy}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -124,10 +172,23 @@ export default function LoginScreen() {
                   keyboardType="email-address"
                   returnKeyType="next"
                   onSubmitEditing={() => passwordRef.current?.focus()}
-                  placeholder="student@university.edu"
+                  placeholder="student@cvsu.edu.ph"
                   placeholderTextColor={colors.textMuted}
                   style={inputStyle}
                 />
+                {!valid && (
+                  <Text
+                    accessibilityLiveRegion="polite"
+                    style={[
+                      TYPE.bodyS,
+                      {
+                        color: address.includes('@') ? colors.dangerText : colors.textSecondary,
+                      },
+                    ]}
+                  >
+                    {tr('auth.domain')}
+                  </Text>
+                )}
               </View>
               <View style={styles.field}>
                 <Text style={[TYPE.bodyS, { color: colors.text }]}>{tr('auth.password')}</Text>
@@ -157,9 +218,26 @@ export default function LoginScreen() {
                 </Text>
               )}
               {confirm && (
-                <Text accessibilityLiveRegion="polite" style={[TYPE.bodyS, { color: colors.text }]}>
-                  {tr('auth.confirm')}
-                </Text>
+                <View style={styles.field}>
+                  <Text
+                    accessibilityLiveRegion="polite"
+                    style={[TYPE.bodyS, { color: colors.text }]}
+                  >
+                    {tr(resent ? 'auth.resent' : 'auth.confirm')}
+                  </Text>
+                  {cooldown && (
+                    <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                      {tr('auth.wait')}
+                    </Text>
+                  )}
+                  <ActionButton
+                    label={tr(sending ? 'auth.pending' : 'auth.resend')}
+                    variant="secondary"
+                    icon="mail-outline"
+                    disabled={busy || cooldown || !valid}
+                    onPress={resend}
+                  />
+                </View>
               )}
               <ActionButton
                 label={tr(busy ? 'auth.pending' : signup ? 'auth.signup' : 'auth.login')}
@@ -167,8 +245,32 @@ export default function LoginScreen() {
                 disabled={disabled}
                 onPress={submit}
               />
+              {!signup && (
+                <ActionButton
+                  label={tr('auth.forgot')}
+                  compact
+                  variant="ghost"
+                  disabled={busy}
+                  onPress={() => {
+                    setError('');
+                    setConfirm(false);
+                    setPassword('');
+                    setForgot(true);
+                  }}
+                />
+              )}
             </Card>
           )}
+          <ActionButton
+            label={tr('auth.skip')}
+            variant="ghost"
+            disabled={busy}
+            onPress={() => {
+              if (guest) return goBack();
+              continueAsGuest();
+              router.replace('/');
+            }}
+          />
         </View>
       </ScreenScrollView>
     </KeyboardAvoidingView>
