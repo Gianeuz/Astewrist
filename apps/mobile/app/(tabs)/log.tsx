@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -28,6 +29,7 @@ const FILTERS: Array<{ id: FilterType; labelKey: string }> = [
 ];
 
 export default function ActivityLogTab() {
+  const loading = usePabantayStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();
   const logs = usePabantayStore((s) => s.activityLogs);
@@ -98,7 +100,9 @@ export default function ActivityLogTab() {
           ))}
         </ScrollView>
 
-        {filtered.length === 0 ? (
+        {loading && !filtered.length ? (
+          <LoadingSkeleton shape="rows" count={4} />
+        ) : filtered.length === 0 ? (
           <View style={styles.emptyWrap}>
             <View style={[styles.emptyIconTile, { backgroundColor: theme.colors.primarySoft }]}>
               <Ionicons name="albums-outline" size={30} color={theme.colors.primary} />

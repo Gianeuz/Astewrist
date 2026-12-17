@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -49,6 +50,7 @@ function proximityVariant(state: ProximityState): PillVariant {
 }
 
 export default function MyGearTab() {
+  const loading = usePabantayStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
@@ -83,7 +85,7 @@ export default function MyGearTab() {
           <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
             <Text style={[TYPE.h1, { color: theme.colors.text }]}>My Gear</Text>
             <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-              {tags.length ? `${guardedCount} guarded · ${nearCount} nearby` : tr('home.noTags')}
+              {loading ? tr('auth.pending') : tags.length ? `${guardedCount} guarded · ${nearCount} nearby` : tr('home.noTags')}
             </Text>
           </View>
           <ActionButton
@@ -178,6 +180,7 @@ export default function MyGearTab() {
 
         {/* Figma Horizontal Card Stack */}
         <View style={{ gap: 12 }}>
+          {loading && !tags.length && <LoadingSkeleton shape="rows" />}
           {tags.map((tag) => (
             <Pressable
               key={tag.id}

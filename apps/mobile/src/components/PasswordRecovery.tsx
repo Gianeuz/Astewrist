@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from './LoadingSkeleton';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -171,7 +172,7 @@ export function PasswordRecovery({
                         : 'auth.resetHelp',
                 )}
           </Text>
-          {step !== 'checking' && (
+          {step === 'checking' ? <Card outlined><LoadingSkeleton shape="form" /></Card> : (
             <Card outlined style={{ gap: 14 }}>
               {step === 'request' && (
                 <View style={{ gap: 6 }}>

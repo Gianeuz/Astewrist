@@ -244,6 +244,8 @@ export interface PabantayStoreState {
   continueAsGuest: () => void;
   authReady: boolean;
   cloudConfigured: boolean;
+  loadingSnapshot: boolean;
+  loadingPairingCode: boolean;
   cloudStatus: 'offline_demo' | 'connecting' | 'connected';
   cloudUserId: string | null;
   cloudEmail: string | null;
@@ -641,6 +643,8 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
     },
     authReady: false,
     cloudConfigured: isSupabaseConfigured(),
+    loadingSnapshot: false,
+    loadingPairingCode: false,
     cloudStatus: 'offline_demo',
     cloudUserId: null,
     cloudEmail: null,
@@ -798,6 +802,8 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           authReady: true,
           hasCompletedOnboarding: onboarded,
           cloudStatus: 'connecting',
+          loadingSnapshot: true,
+          loadingPairingCode: true,
           cloudUserId: userId,
           cloudEmail: email,
           cloudError: null,
@@ -805,18 +811,24 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           studentCourse: state.cloudUserId === userId ? state.studentCourse : '',
         }));
         const s = get();
-        await ensureCloudProfile(userId, {
-          displayName: s.profileName,
-          studentCourse: s.studentCourse,
-          locale: s.locale,
-          theme: s.themeMode,
-          vibrationStrength: s.vibrationStrengthPct,
-          phoneFallbackEnabled: s.phoneFallbackEnabled,
-          protectionEnabled: s.protectionEnabled,
-        });
+        try {
+          await ensureCloudProfile(userId, {
+            displayName: s.profileName,
+            studentCourse: s.studentCourse,
+            locale: s.locale,
+            theme: s.themeMode,
+            vibrationStrength: s.vibrationStrengthPct,
+            phoneFallbackEnabled: s.phoneFallbackEnabled,
+            protectionEnabled: s.protectionEnabled,
+          });
 
-        if (get().cloudUserId !== userId) return;
-        await get().refreshCloudSnapshot();
+          if (get().cloudUserId !== userId) return;
+          await get().refreshCloudSnapshot();
+        } catch {
+          if (get().cloudUserId === userId) set({ cloudError: 'Could not load account data.' });
+        } finally {
+          if (get().cloudUserId === userId) set({ loadingSnapshot: false });
+        }
         if (get().cloudUserId !== userId) return;
 
         unsubscribeRealtime?.();
@@ -858,7 +870,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           // Keep existing fallback code if edge function unreachable
         }
 
-        if (get().cloudUserId === userId) set({ cloudStatus: 'connected' });
+        if (get().cloudUserId === userId) set({ cloudStatus: 'connected', loadingPairingCode: false });
       };
 
       const detachUser = (leavingGuest = false) => {
@@ -1137,9 +1149,13 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
     setDemoModeEnabled: (enabled) => set({ demoModeEnabled: enabled }),
     setDemoDrawerOpen: (open) => set({ demoDrawerOpen: open }),
     regenerateCliPairingCode: async () => {
-      if (get().cloudUserId) {
+      const { cloudUserId, loadingPairingCode } = get();
+      if (loadingPairingCode) return;
+      if (cloudUserId) {
+        set({ loadingPairingCode: true });
         try {
           const live = await createLiveCliPairingCode();
+          if (get().cloudUserId !== cloudUserId) return;
           set({
             cliPairingCode: live.code,
             cliCodeExpiresAt: live.expiresAt,
@@ -1148,9 +1164,12 @@ export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
           });
           return;
         } catch (err) {
+          if (get().cloudUserId !== cloudUserId) return;
           set({
             cloudError: err instanceof Error ? err.message : 'Failed to mint pairing code',
           });
+        } finally {
+          if (get().cloudUserId === cloudUserId) set({ loadingPairingCode: false });
         }
       }
       set({ cliPairingCode: generate6DigitCode(), cliCodeIsLive: false });

@@ -17,12 +17,13 @@
 - [ ] **Phase 3: `packages/cli` (`@pabantay/cli`) — NEXT UP** — Node/TS CLI wrapper (`pabantay pair`, `pabantay run <cmd>`, `pabantay notify`, `pabantay demo`, `pabantay status`).
 - [ ] **Phase 4: Real BLE Hardware** — Expo Dev Build + `react-native-ble-plx` ESP32/nRF52 integration in `packages/ble/src/real-ble-transport.ts`.
 
-- **Reviewer:** Home and Start Session share the Reviewer shortcut for seven third-year second-semester subjects. 56 lesson groups, 459 guided checkpoints, 515 flashcard and quiz prompts, typed recall, matching and 61 lecture PDFs. Private Storage is live. Reviewer, auth and branding changes await user commit and merge.
+- **Reviewer:** Home and Start Session share the Reviewer shortcut for seven third-year second-semester subjects. 56 lesson groups, 459 guided checkpoints, 515 flashcard and quiz prompts, typed recall, matching and 61 lecture PDFs. Private Storage is live. Reviewer, auth and branding are committed at f4b1246 on feat/student-reviewer-and-auth.
 - **Launch (local):** Navy logos, 192/512 web icons and a one-time animated terminal and signal intro on web/native. Physical Android launch pending.
 - **Wristband:** Starts disconnected with no sample job, logs or gear. Use Set up alerts to connect the simulated band or choose phone/earbuds. Demo → Load sample tags is opt-in.
 - **Session picker:** Four cards in a 2×2 grid. Deep Work (default), Quiz/Exam, Overnight and Build. Start Session requires a custom name. Home quick starts retain presets.
 - **Account access (local):** Launch → /welcome → verified CvSU login/signup or Skip for now. Guests go directly to Home with temporary local data. Restored users skip login. Completion is stored per user on this device. Forgot password uses the /login web callback. Chrome checks used mocked auth.
 
+- **Loading (local):** Theme-aware skeletons during account, gear, log, pairing, recovery and PDF link requests. Reduced motion supported.
 - **Theme:** Navy dark by default from launch. Existing saved light preferences are respected. CLI pairing and Build command panels now follow the theme. Web controls use bundled controls.css for instant colors, including Home cards and header. A manual choice wins over cloud refreshes for the current session.
 
 ## Active Next Step
