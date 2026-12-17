@@ -1,0 +1,552 @@
+[
+  {
+    "id": 0,
+    "code": "COSC 106",
+    "title": "COSC 106 L1 History of Game Development",
+    "pages": 14,
+    "files": [
+      "cosc-106-00.pdf"
+    ]
+  },
+  {
+    "id": 1,
+    "code": "COSC 106",
+    "title": "COSC 106 L2 Platforms and Player Modes",
+    "pages": 10,
+    "files": [
+      "cosc-106-01.pdf"
+    ]
+  },
+  {
+    "id": 2,
+    "code": "COSC 106",
+    "title": "COSC 106 L3 Goals and Genres",
+    "pages": 13,
+    "files": [
+      "cosc-106-02.pdf"
+    ]
+  },
+  {
+    "id": 3,
+    "code": "COSC 106",
+    "title": "COSC 106 L4 Creating a Narrative - Story and Character Development",
+    "pages": 9,
+    "files": [
+      "cosc-106-03.pdf"
+    ]
+  },
+  {
+    "id": 4,
+    "code": "COSC 90",
+    "title": "COSC 90 L1 Introduction to Design and Analysis of Algorithms",
+    "pages": 8,
+    "files": [
+      "cosc-90-04.pdf"
+    ]
+  },
+  {
+    "id": 5,
+    "code": "COSC 90",
+    "title": "COSC 90 L2 Time Complexity",
+    "pages": 9,
+    "files": [
+      "cosc-90-05.pdf"
+    ]
+  },
+  {
+    "id": 6,
+    "code": "COSC 90",
+    "title": "COSC 90A - Lecture #10",
+    "pages": 35,
+    "files": [
+      "cosc-90-06.pdf"
+    ]
+  },
+  {
+    "id": 7,
+    "code": "COSC 90",
+    "title": "COSC 90A - Lecture #5",
+    "pages": 16,
+    "files": [
+      "cosc-90-07.pdf"
+    ]
+  },
+  {
+    "id": 8,
+    "code": "COSC 90",
+    "title": "COSC 90A - Lecture #6",
+    "pages": 38,
+    "files": [
+      "cosc-90-08.pdf"
+    ]
+  },
+  {
+    "id": 9,
+    "code": "COSC 90",
+    "title": "COSC 90A - Lecture #7",
+    "pages": 63,
+    "files": [
+      "cosc-90-09.pdf"
+    ]
+  },
+  {
+    "id": 10,
+    "code": "COSC 90",
+    "title": "COSC 90A - Lecture #8",
+    "pages": 30,
+    "files": [
+      "cosc-90-10.pdf"
+    ]
+  },
+  {
+    "id": 11,
+    "code": "COSC 90",
+    "title": "COSC 90A - Lecture #9",
+    "pages": 32,
+    "files": [
+      "cosc-90-11.pdf"
+    ]
+  },
+  {
+    "id": 12,
+    "code": "COSC 95",
+    "title": "AfterMidterm-Lecture1-4_Complete",
+    "pages": 82,
+    "files": [
+      "cosc-95-12-1.pdf",
+      "cosc-95-12-2.pdf"
+    ]
+  },
+  {
+    "id": 13,
+    "code": "COSC 95",
+    "title": "CFG Notes",
+    "pages": 2,
+    "files": [
+      "cosc-95-13.pdf"
+    ]
+  },
+  {
+    "id": 14,
+    "code": "COSC 95",
+    "title": "COSC 95 AM L1 Semantic Analysis in Compiler Design",
+    "pages": 7,
+    "files": [
+      "cosc-95-14.pdf"
+    ]
+  },
+  {
+    "id": 15,
+    "code": "COSC 95",
+    "title": "COSC 95 AM L2 Run-Time Environment in Compiler Design",
+    "pages": 19,
+    "files": [
+      "cosc-95-15.pdf"
+    ]
+  },
+  {
+    "id": 16,
+    "code": "COSC 95",
+    "title": "COSC 95 AM L3 Intermediate Code Generation and Code Generation - ICG and Optimization",
+    "pages": 21,
+    "files": [
+      "cosc-95-16.pdf"
+    ]
+  },
+  {
+    "id": 17,
+    "code": "COSC 95",
+    "title": "COSC 95 AM L4 Intermediate Code Generation and Code Generation",
+    "pages": 20,
+    "files": [
+      "cosc-95-17.pdf"
+    ]
+  },
+  {
+    "id": 18,
+    "code": "COSC 95",
+    "title": "COSC 95 L1 Introduction of Programming Languages",
+    "pages": 13,
+    "files": [
+      "cosc-95-18.pdf"
+    ]
+  },
+  {
+    "id": 19,
+    "code": "COSC 95",
+    "title": "COSC 95 L2 Lexical Analysis Phases",
+    "pages": 17,
+    "files": [
+      "cosc-95-19.pdf"
+    ]
+  },
+  {
+    "id": 20,
+    "code": "COSC 95",
+    "title": "COSC 95 L3 Syntax Analysis Phase",
+    "pages": 13,
+    "files": [
+      "cosc-95-20.pdf"
+    ]
+  },
+  {
+    "id": 21,
+    "code": "COSC 95",
+    "title": "COSC 95 L4 Semantic Analyzer",
+    "pages": 5,
+    "files": [
+      "cosc-95-21.pdf"
+    ]
+  },
+  {
+    "id": 22,
+    "code": "COSC 95",
+    "title": "Midterms_COSC95ALecture",
+    "pages": 93,
+    "files": [
+      "cosc-95-22.pdf"
+    ]
+  },
+  {
+    "id": 23,
+    "code": "DCIT 60",
+    "title": "DCIT 60 L1 Orientation and the CvSU Research",
+    "pages": 11,
+    "files": [
+      "dcit-60-23.pdf"
+    ]
+  },
+  {
+    "id": 24,
+    "code": "DCIT 60",
+    "title": "DCIT 60 L2 Academic Writing Style",
+    "pages": 12,
+    "files": [
+      "dcit-60-24.pdf"
+    ]
+  },
+  {
+    "id": 25,
+    "code": "DCIT 60",
+    "title": "DCIT 60 L3 Introduction about Research",
+    "pages": 10,
+    "files": [
+      "dcit-60-25.pdf"
+    ]
+  },
+  {
+    "id": 26,
+    "code": "DCIT 60",
+    "title": "DCIT 60 L4 Choosing and Evaluating Research Topics",
+    "pages": 16,
+    "files": [
+      "dcit-60-26.pdf"
+    ]
+  },
+  {
+    "id": 27,
+    "code": "DCIT 60",
+    "title": "DCIT 60 L4.2 Choosing and Evaluating Research Topics - CvSU Thematic Areas, SDGs, etc",
+    "pages": 11,
+    "files": [
+      "dcit-60-27.pdf"
+    ]
+  },
+  {
+    "id": 28,
+    "code": "DCIT 60",
+    "title": "DCIT 60 L5 CvSU Forms and Styles - Typing Mechanics",
+    "pages": 19,
+    "files": [
+      "dcit-60-28.pdf"
+    ]
+  },
+  {
+    "id": 29,
+    "code": "DCIT 60",
+    "title": "DCIT 60 L5.2 CvSU Forms and Styles - CvSU Thematic Areas, SDGs, etc",
+    "pages": 12,
+    "files": [
+      "dcit-60-29.pdf"
+    ]
+  },
+  {
+    "id": 30,
+    "code": "DCIT 60",
+    "title": "DCIT 60 L6.1 Undergraduate Thesis - Introduction",
+    "pages": 8,
+    "files": [
+      "dcit-60-30.pdf"
+    ]
+  },
+  {
+    "id": 31,
+    "code": "DCIT 60",
+    "title": "DCIT 60 L6.2 Data Gathering and Sampling Methods",
+    "pages": 7,
+    "files": [
+      "dcit-60-31.pdf"
+    ]
+  },
+  {
+    "id": 32,
+    "code": "DCIT 60",
+    "title": "DCIT 60 L7 Related Literature and Studies",
+    "pages": 16,
+    "files": [
+      "dcit-60-32.pdf"
+    ]
+  },
+  {
+    "id": 33,
+    "code": "DCIT 60",
+    "title": "DCIT 60 L8 Undergraduate Thesis - Methodology",
+    "pages": 18,
+    "files": [
+      "dcit-60-33.pdf"
+    ]
+  },
+  {
+    "id": 34,
+    "code": "DCIT 60",
+    "title": "Examples-CvSu forms and Styles",
+    "pages": 18,
+    "files": [
+      "dcit-60-34.pdf"
+    ]
+  },
+  {
+    "id": 35,
+    "code": "GNED 09",
+    "title": "GNED 09 L1 Kursong Rizal",
+    "pages": 7,
+    "files": [
+      "gned-09-35.pdf"
+    ]
+  },
+  {
+    "id": 36,
+    "code": "GNED 09",
+    "title": "GNED 09 L2 Ang Pilipinas Noong ika-19 na Dantaon at ang Kabataan ni Rizal",
+    "pages": 5,
+    "files": [
+      "gned-09-36.pdf"
+    ]
+  },
+  {
+    "id": 37,
+    "code": "GNED 09",
+    "title": "GNED 09 L3 Edukasyon ni Rizal (Sekondarya at Kolehiyo)",
+    "pages": 7,
+    "files": [
+      "gned-09-37.pdf"
+    ]
+  },
+  {
+    "id": 38,
+    "code": "GNED 09",
+    "title": "GNED 09 L4 - L6 Video Lessons",
+    "pages": 20,
+    "files": [
+      "gned-09-38.pdf"
+    ]
+  },
+  {
+    "id": 39,
+    "code": "GNED 09",
+    "title": "GNED 09 L4 Barcelona - Berlin (Video Lesson 1)",
+    "pages": 7,
+    "files": [
+      "gned-09-39.pdf"
+    ]
+  },
+  {
+    "id": 40,
+    "code": "GNED 09",
+    "title": "GNED 09 L5 Noli - Hongkong (Video Lesson 2)",
+    "pages": 6,
+    "files": [
+      "gned-09-40.pdf"
+    ]
+  },
+  {
+    "id": 41,
+    "code": "GNED 09",
+    "title": "GNED 09 L6 Japan - Pangitain ng Kamatayan (Video Lesson 3)",
+    "pages": 8,
+    "files": [
+      "gned-09-41.pdf"
+    ]
+  },
+  {
+    "id": 42,
+    "code": "ITEC 85",
+    "title": "ITEC 85 L10 Physical and Endpoint Security",
+    "pages": 7,
+    "files": [
+      "itec-85-42.pdf"
+    ]
+  },
+  {
+    "id": 43,
+    "code": "ITEC 85",
+    "title": "ITEC 85 L2 Introduction to Information Security",
+    "pages": 5,
+    "files": [
+      "itec-85-43.pdf"
+    ]
+  },
+  {
+    "id": 44,
+    "code": "ITEC 85",
+    "title": "ITEC 85 L3 The Need for Security (Threats and Attacks)",
+    "pages": 6,
+    "files": [
+      "itec-85-44.pdf"
+    ]
+  },
+  {
+    "id": 45,
+    "code": "ITEC 85",
+    "title": "ITEC 85 L4 Legal, Ethical, and Professional Issues",
+    "pages": 6,
+    "files": [
+      "itec-85-45.pdf"
+    ]
+  },
+  {
+    "id": 46,
+    "code": "ITEC 85",
+    "title": "ITEC 85 L5 Risk Management",
+    "pages": 6,
+    "files": [
+      "itec-85-46.pdf"
+    ]
+  },
+  {
+    "id": 47,
+    "code": "ITEC 85",
+    "title": "ITEC 85 L6.1 Planning for Security - Policies & Standards",
+    "pages": 4,
+    "files": [
+      "itec-85-47.pdf"
+    ]
+  },
+  {
+    "id": 48,
+    "code": "ITEC 85",
+    "title": "ITEC 85 L6.2 Planning for Security - Security Models and Frameworks",
+    "pages": 4,
+    "files": [
+      "itec-85-48.pdf"
+    ]
+  },
+  {
+    "id": 49,
+    "code": "ITEC 85",
+    "title": "ITEC 85 L7 Firewalls and VPNs",
+    "pages": 5,
+    "files": [
+      "itec-85-49.pdf"
+    ]
+  },
+  {
+    "id": 50,
+    "code": "ITEC 85",
+    "title": "ITEC 85 L8 Security Monitoring and Detection",
+    "pages": 5,
+    "files": [
+      "itec-85-50.pdf"
+    ]
+  },
+  {
+    "id": 51,
+    "code": "ITEC 85",
+    "title": "ITEC 85 L9.1 Cryptopology (PPT)",
+    "pages": 13,
+    "files": [
+      "itec-85-51.pdf"
+    ]
+  },
+  {
+    "id": 52,
+    "code": "ITEC 85",
+    "title": "ITEC 85 L9.1 Cryptopology PPT",
+    "pages": 13,
+    "files": [
+      "itec-85-52.pdf"
+    ]
+  },
+  {
+    "id": 53,
+    "code": "ITEC 85",
+    "title": "ITEC 85 L9.2 Cryptology — Enhanced Step-by-Step Examples (Document)",
+    "pages": 12,
+    "files": [
+      "itec-85-53.pdf"
+    ]
+  },
+  {
+    "id": 54,
+    "code": "ITEC 85",
+    "title": "Lesson 9 - Cryptology Document",
+    "pages": 8,
+    "files": [
+      "itec-85-54.pdf"
+    ]
+  },
+  {
+    "id": 55,
+    "code": "MATH 4",
+    "title": "MATH 4 L1 The Statistical Process (Identification)",
+    "pages": 10,
+    "files": [
+      "math-4-55.pdf"
+    ]
+  },
+  {
+    "id": 56,
+    "code": "MATH 4",
+    "title": "MATH 4 L2 Sampling Techniques (Collection)",
+    "pages": 11,
+    "files": [
+      "math-4-56.pdf"
+    ]
+  },
+  {
+    "id": 57,
+    "code": "MATH 4",
+    "title": "MATH 4 L2.5 Analyzing Research",
+    "pages": 5,
+    "files": [
+      "math-4-57.pdf"
+    ]
+  },
+  {
+    "id": 58,
+    "code": "MATH 4",
+    "title": "MATH 4 L3 Tests of Relationship or Association",
+    "pages": 18,
+    "files": [
+      "math-4-58.pdf"
+    ]
+  },
+  {
+    "id": 59,
+    "code": "MATH 4",
+    "title": "MATH 4 L4 Tests of Significant Differences & Effectiveness (Impact)",
+    "pages": 9,
+    "files": [
+      "math-4-59.pdf"
+    ]
+  },
+  {
+    "id": 60,
+    "code": "MATH 4",
+    "title": "MATH 4 L5 Repeated Measures ANOVA & Two-Way ANOVA",
+    "pages": 7,
+    "files": [
+      "math-4-60.pdf"
+    ]
+  }
+]

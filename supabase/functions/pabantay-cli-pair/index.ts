@@ -1,3 +1,4 @@
+import { isVerifiedCvsuUser } from "../_shared/cvsu.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -70,6 +71,9 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Invalid user session" }, 401);
     }
 
+    if (!isVerifiedCvsuUser(userRes.user)) {
+      return json({ error: "A verified @cvsu.edu.ph account is required." }, 403);
+    }
     const userId = userRes.user.id;
     const code = generate6DigitCode();
     const expiresAt = new Date(Date.now() + 10 * 60_000).toISOString();
@@ -111,6 +115,10 @@ Deno.serve(async (req: Request) => {
 
     if (fetchErr || !row) {
       return json({ error: "Invalid pairing code" }, 404);
+    }
+    const { data: owner } = await admin.auth.admin.getUserById(row.user_id);
+    if (!isVerifiedCvsuUser(owner?.user)) {
+      return json({ error: "A verified @cvsu.edu.ph account is required." }, 403);
     }
     if (row.consumed_at) {
       return json({ error: "Pairing code already used" }, 409);

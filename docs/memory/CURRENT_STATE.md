@@ -5,7 +5,7 @@
 
 ## Status Summary
 - **Project:** **Pabantay** (*"Pre, pabantay muna."* — *"A smarter way to code, stay sharp, and guard your setup."*) — CS student capstone project (Expo mobile/web app + BLE haptic band/tag simulator + Supabase realtime backend + upcoming CLI wrapper).
-- **Repo:** `https://github.com/Gianeuz/Pabantay.git` (local `/home/gianeuz/Documents/pabantay`; PR #7 merged into `origin/main` at `07f634f`, local `main` at `0ff2295`).
+- **Repo:** `https://github.com/Gianeuz/Pabantay.git` (local `/home/gianeuz/Documents/pabantay`; PR #9 merged into main at `bad75a6`, deployed to production).
 - **Live Production Web App:** `https://pabantay.vercel.app` (Vercel project `pabantay`, auto-deploys from `main`).
 - **Cloud Backend:** Supabase project `ginpooevqszyhvwvnqct` (`pabantay_*` tables + 3 active Edge Functions).
 
@@ -17,11 +17,13 @@
 - [ ] **Phase 3: `packages/cli` (`@pabantay/cli`) — NEXT UP** — Node/TS CLI wrapper (`pabantay pair`, `pabantay run <cmd>`, `pabantay notify`, `pabantay demo`, `pabantay status`).
 - [ ] **Phase 4: Real BLE Hardware** — Expo Dev Build + `react-native-ble-plx` ESP32/nRF52 integration in `packages/ble/src/real-ble-transport.ts`.
 
+- **Reviewer:** Home and Start Session share the Reviewer shortcut for seven third-year second-semester subjects. 56 lesson groups, 459 guided checkpoints, 515 flashcard and quiz prompts, typed recall, matching and 61 lecture PDFs. Private Storage is live. Reviewer, auth and branding changes await user commit and merge.
+- **Launch (local):** Navy logos, 192/512 web icons and a one-time animated terminal and signal intro on web/native. Physical Android launch pending.
 - **Wristband:** Starts disconnected with no sample job, logs or gear. Use Set up alerts to connect the simulated band or choose phone/earbuds. Demo → Load sample tags is opt-in.
 - **Session picker:** Four cards in a 2×2 grid. Deep Work (default), Quiz/Exam, Overnight and Build. Start Session requires a custom name. Home quick starts retain presets.
-- **Account access:** Optional email login and signup at /login from Intro and Settings. Guests see No profile yet in Settings, with Create account and Log in. No sample identity. Chrome checks used mocked auth. Physical phone QA pending.
+- **Account access (local):** Launch → /welcome → verified CvSU login/signup or Skip for now. Guests go directly to Home with temporary local data. Restored users skip login. Completion is stored per user on this device. Forgot password uses the /login web callback. Chrome checks used mocked auth.
 
-- **Theme:** Web controls use bundled controls.css for instant colors, including Home cards and header. A manual choice wins over cloud refreshes for the current session.
+- **Theme:** Navy dark by default from launch. Existing saved light preferences are respected. CLI pairing and Build command panels now follow the theme. Web controls use bundled controls.css for instant colors, including Home cards and header. A manual choice wins over cloud refreshes for the current session.
 
 ## Active Next Step
 1. Start **Phase 3 (`packages/cli`)**:
@@ -29,8 +31,7 @@
    - Wire `@pabantay/cli` into root `typecheck` and `test` scripts.
 
 ## Open Notes / Watchouts
-- **Git handoff:** Suggested branch `feat/auth-and-mobile-ui` from main. Review the existing mobile tsconfig include changes before committing all.
-- **Signup review (Dec 17):** Supabase email signup enabled, confirmation required. Local signup screen untracked. Verify email redirects and authenticated writes before release. Sign-out leaves gear/logs in memory and another account can inherit them.
+- **Signup review (Dec 17):** Supabase email signup enabled, confirmation required. Login route and guest prompt verified in production bundle. The /login redirect is allowed. Eight restrictive policies and both user-facing Edge Function checks are live. Landing and new auth forms await web deployment. Verify inbox delivery and signed-in writes. Local sign-out now resets account state.
 - **Android browser vibration:** Direct 600ms test, request status and visible-tab retry for repeating alerts. Mock verified only. Physical Android test pending.
 - **My Gear demo:** Proximity and motion use simulated samples. The SSH heartbeat alert is separate from tag proximity.
 - **Vercel Deployment Protection:** Default team `ssoProtection` (`all_except_custom_domains`) is enabled on `pabantay.vercel.app`; user can toggle it off in Vercel Dashboard for public capstone demos.
@@ -39,7 +40,7 @@
 - **Sibling / Cross-Tool Handoff:** Full Antigravity-to-ChatGPT memory snapshot saved in `docs/memory/CHATGPT_HANDOFF.md`. Sibling Antigravity conversation `"Pabantay Phase 3: CLI Wrapper & Deploy"` also exists in the workspace.
 
 ## Quick Commands
-- `npm test` — Run all Vitest suites (`21/21` passing).
+- `npm test` — Run all Vitest suites (`46/46` passing).
 - `npm run typecheck` — TypeScript check across all workspaces.
 - `npm run dev:web` / `npm run dev:mobile` — Local Expo dev server for browser or Expo Go. Run from repo root after `npm install`.
 - `npm run build:web` — Production Expo web export (`apps/mobile/dist`).

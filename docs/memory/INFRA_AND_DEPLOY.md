@@ -22,7 +22,8 @@
 - **Local Supabase CLI:** `/home/gianeuz/.supabase/bin/supabase` (also managed via `supabase_mcp`).
 
 ## Signup verification
-- 2026-12-17 read-only check confirmed Supabase email signup enabled with email confirmation required. Confirm production redirect allow-list and test a real signup before release.
+- 2026-12-17 added and verified the exact redirect https://pabantay.vercel.app/login for signup and resend. Shared site default unchanged. Email confirmation required. Real inbox delivery and SMTP configuration unverified.
+- Applied 0002_pabantay_cvsu_access.sql directly via linked SQL, outside the shared migration history. All eight restrictive policies verified. Avoid replaying it or pushing unrelated migrations. Both pabantay-cli-pair and pabantay-job-events v2 active. Shared Auth remains available to other apps.
 
 ## Vercel Deployment
 - **Account / Team:** user `gianeuz`, team `team_hXdPozaxssVBooU46CsNGkLN`
@@ -52,3 +53,7 @@ npm run dev:mobile        # Expo mobile dev server
 npm run build:web         # Static web export to apps/mobile/dist
 ```
 - **Local Tooling:** Node `v22.22.1`, npm `9.2.0`, git `2.56.1`. No global `pnpm` or `vercel` CLI installed (use `vercel-plugin_vercel` MCP for Vercel operations).
+
+## Private reviewer library
+- Created private PDF-only bucket `pabantay_reviewer` with prefix `third-year-second-sem/`. Applied 0003 directly to add the authenticated CvSU read policy scoped to this bucket, prefix and own Pabantay profile. No client write policy.
+- 61 titles, 941 pages, 62 objects. The 82-page COSC 95 compilation was split into two 41-page files under the upload limit. Originals are excluded from Git and the Expo export.

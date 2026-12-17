@@ -41,7 +41,6 @@ export default function OnboardingIntroScreen() {
   const insets = useSafeAreaInsets();
   const { isCompactWidth, isShortHeight } = useResponsiveLayout();
   const completeOnboarding = usePabantayStore((s) => s.completeOnboarding);
-  const signedIn = usePabantayStore((s) => !!s.cloudUserId);
   const locale = usePabantayStore((s) => s.locale);
   const setLocale = usePabantayStore((s) => s.setLocale);
   const themeMode = usePabantayStore((s) => s.themeMode);
@@ -262,14 +261,6 @@ export default function OnboardingIntroScreen() {
               icon="arrow-forward"
               onPress={handleNext}
             />
-            {!signedIn && (
-              <ActionButton
-                label={tr('auth.login')}
-                icon="log-in-outline"
-                variant="ghost"
-                onPress={() => router.push('/login')}
-              />
-            )}
           </View>
         </View>
       </ScreenScrollView>

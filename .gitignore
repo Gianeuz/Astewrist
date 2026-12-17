@@ -34,3 +34,6 @@ supabase/.branches/
 Thumbs.db
 *.log
 npm-debug.log*
+
+# Private reviewer source material (hosted separately in Supabase Storage)
+/[[]3.2] Third Year - Second Sem/

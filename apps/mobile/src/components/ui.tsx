@@ -500,12 +500,14 @@ export function AppHeader({
   showBack = false,
   onBack,
   hideBell = false,
+  hideDemo = false,
   hideThemeToggle = false,
 }: {
   title?: string;
   showBack?: boolean;
   onBack?: () => void;
   hideBell?: boolean;
+  hideDemo?: boolean;
   hideThemeToggle?: boolean;
 }) {
   const theme = useAppTheme();
@@ -515,7 +517,7 @@ export function AppHeader({
   const { isUltraNarrow } = useResponsiveLayout();
   const themeMode = usePabantayStore((s) => s.themeMode);
   const setThemeMode = usePabantayStore((s) => s.setThemeMode);
-  const demoModeEnabled = usePabantayStore((s) => s.demoModeEnabled);
+  const demoModeEnabled = usePabantayStore((s) => (!!s.cloudUserId || s.guestMode) && s.demoModeEnabled);
   const setDemoDrawerOpen = usePabantayStore((s) => s.setDemoDrawerOpen);
   const topAlert = usePabantayStore(selectTopAlert);
 
@@ -594,7 +596,7 @@ export function AppHeader({
       </View>
 
       <View style={styles.headerActions}>
-        {demoModeEnabled ? (
+        {demoModeEnabled && !hideDemo ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Open Demo Mode Controls"

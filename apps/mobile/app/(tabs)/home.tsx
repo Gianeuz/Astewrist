@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { ReviewerShortcut } from '../../src/reviewer/ReviewerShortcut';
 import type { ProximityState, SessionMode } from '@pabantay/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, webDataSet } from '../../src/theme/responsive';
@@ -241,6 +242,8 @@ export default function HomeScreen() {
             />
           )}
         </Card>
+
+        <ReviewerShortcut />
 
         {/* Quick Launch Horizontal Carousel (Figma Events/Vertical Cards feel) */}
         <View style={{ gap: 12 }}>

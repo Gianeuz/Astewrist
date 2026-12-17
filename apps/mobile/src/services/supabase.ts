@@ -1,3 +1,4 @@
+import { isRecoveryCallback } from './account';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
@@ -47,6 +48,10 @@ const webStorageAdapter = {
   },
 };
 
+const loginPage =
+  Platform.OS === 'web' && typeof window !== 'undefined' && window.location.pathname === '/login';
+export const recoveryPage = loginPage && isRecoveryCallback(window.location.pathname, window.location.hash);
+
 let cachedClient: SupabaseClient | null = null;
 
 export function getSupabaseClient(): SupabaseClient | null {
@@ -54,10 +59,15 @@ export function getSupabaseClient(): SupabaseClient | null {
   if (!cachedClient) {
     cachedClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
       auth: {
-        storage: Platform.OS === 'web' ? webStorageAdapter : AsyncStorage,
-        autoRefreshToken: true,
-        persistSession: true,
-        detectSessionInUrl: false,
+        // Never reuse, overwrite or broadcast a regular session for a password reset.
+        ...(recoveryPage
+          ? { storageKey: 'pabantay-recovery', autoRefreshToken: false, persistSession: false }
+          : {
+              storage: Platform.OS === 'web' ? webStorageAdapter : AsyncStorage,
+              autoRefreshToken: true,
+              persistSession: true,
+            }),
+        detectSessionInUrl: loginPage,
       },
     });
   }
@@ -156,7 +166,7 @@ export async function fetchCloudSnapshot(userId: string): Promise<CloudSnapshot>
         displayName: profileRes.data.display_name,
         studentCourse: profileRes.data.student_course,
         locale: (profileRes.data.locale === 'fil' ? 'fil' : 'en') as Locale,
-        theme: (profileRes.data.theme === 'dark' ? 'dark' : 'light') as ThemeMode,
+        theme: (profileRes.data.theme === 'light' ? 'light' : 'dark') as ThemeMode,
         vibrationStrength: profileRes.data.vibration_strength ?? 75,
         phoneFallbackEnabled: profileRes.data.phone_fallback_enabled ?? true,
         protectionEnabled: profileRes.data.protection_enabled ?? true,

@@ -5,6 +5,105 @@
 ---
 
 ## 2026-12-17 — Git handoff
+- Checked pending changes on feat/auth-and-mobile-ui.
+- Suggested feat/student-reviewer-and-auth for the combined reviewer, account and branding changes.
+- Verified the stage-all dry run excludes private PDFs, local environment and generated web output.
+- Left branch creation, staging, commit and push to the user.
+
+## 2026-12-17 — Lesson activities across all seven subjects
+- Organized 61 PDFs into 56 lesson groups in lessons.ts and decks.ts, preserving source numbering and attaching five combined or alternate PDFs.
+- Added 459 original checkpoints and retained the 56 existing prompts for quizzes and flashcards. Page ranges are study guides, with no claim of exhaustive coverage of each slide.
+- Updated reviewer.tsx, Study.tsx, Matching.tsx and EN/FIL strings for lesson selection, guided reflection, typed answers, hints and matching retries.
+- Passed 46 tests, typecheck, lint and web export. Phone-width Chrome checks covered five modes, lesson search, whole-subject study, light and dark themes and mocked private PDF opening. Local only.
+
+## 2026-12-17 — CLI light mode
+- Fixed the hardcoded dark panel in Settings → Connect Laptop CLI and the Build session command input.
+- Added a shared code surface color and used themed pairing and command text.
+- Verified dark → light → dark switching and the light Build input in Chrome at phone width.
+- Passed 43 tests, lint, typecheck and web export. Local changes only.
+
+
+## 2026-12-17 — Reviewer on Start Session
+- Shared ReviewerShortcut between Home and Start Session above the session name field.
+- Kept the four mode choices unchanged.
+- Chrome at 375px returned to the draft with its name, Quiz/Exam and 25m intact.
+- Passed 43 tests, lint, typecheck and web export. Local changes only.
+
+
+## 2026-12-17 — Home Reviewer shortcut
+- Fixed the book icon touching the card edge by reusing the Home grouped-card spacing and 36px icon tile.
+- Shortened the English subtitle so it fits the reference width.
+- Checked Chrome at 320px and 402px in light and dark modes and opened the Reviewer.
+- Passed 43 tests, typecheck, lint and web export. Local changes only.
+
+
+## 2026-12-17 — Third Year · Second Semester Reviewer
+- User selected flashcards, quizzes and private Supabase PDFs for verified CvSU accounts. Added Home shortcut, protected reviewer route, catalog, study controls and tests.
+- 56 questions across seven subjects with explanations, source links and missed-question retries. Guests can study without PDF access.
+- Created private pabantay_reviewer storage, applied 0003 directly. Uploaded 61 PDF titles as 62 objects, verified by downloading and comparing bytes. Ignored the original folder in Git.
+- Verified anonymous access denial and a temporary PDF link. Chrome passed study controls and a mocked signed-in PDF flow. Real student login untested.
+- Passed 43 tests, lint, typecheck and web/Android exports. Web app not deployed.
+
+
+## 2026-12-17 — Landing page and optional guest access
+- Added /welcome after launch, with Log in, Create account and Skip for now. Skip also appears on both account forms.
+- Guest mode enables local timers, gear and demo controls. Guest state clears on login or reload. Removed automatic gear upload on empty account hydration.
+- Fixed a blank screen by letting the stack register the next screens before redirecting. Returning users still bypass the landing page.
+- Chrome phone viewport checks covered Skip from all three screens, Settings login, signup, session restoration, logout and password reset with mocked auth. All 34 tests, lint, typecheck and web export passed.
+- No deployment. Exclude the unrelated untracked school directory when staging.
+
+
+## 2026-12-17 — Forgot password
+- Added English and Filipino reset requests from login, CvSU validation, cooldown and matching new password fields.
+- Reused the approved /login callback with an isolated, nonpersistent Supabase client. A reset link never starts normal cloud sync.
+- Mocked Chrome verified same-tab and new-tab recovery, blocked invalid domains and expired links, mismatched passwords, update and login return.
+- Passed 34 tests, typecheck, lint and web export. No real recovery emails or password changes. Web deployment pending.
+
+
+## 2026-12-17 — Require authentication at startup
+- Root Expo Router guards keep all app routes and demo controls behind verified CvSU login. Removed the login back button and the redundant onboarding login option.
+- Wait for initial session restoration before dismissing the intro. AsyncStorage remembers completed onboarding by account on this device.
+- Stop active playback, unsubscribe and reset gear, logs and session state on logout or account change. Logout applies to this device.
+- Chrome phone viewport with mocked auth passed root and direct link checks, signup, resend, login, Skip, restored Home, logout and Back. Passed 33 tests, typecheck, lint and web export.
+- Changes local. Real inbox and physical phone checks pending.
+
+
+## 2026-12-17 — CvSU accounts and email confirmation
+- Login, signup and resend require the exact @cvsu.edu.ph domain. Restored sessions require confirmed university email. Added EN/FIL instructions and resend with cooldown.
+- Found localhost as the shared default. Added only the approved production /login URL and verified confirmation remains enabled.
+- Applied 0002 directly to the eight Pabantay tables. Verified restrictive policies and deployed the two user-facing Edge Functions with verified account checks.
+- Local PostgreSQL tests checked ownership and blocked non-CvSU reads and writes. All 33 tests, typecheck, lint, web build and mocked Chrome auth flow passed.
+- No real email sent. Web changes await merge and production deployment. Check custom SMTP for external delivery.
+
+
+## 2026-12-17 — Default to navy dark
+- Set dark as the store default and missing profile theme fallback. Kept explicit light preferences.
+- Matched the HTML shell, launch animation, manifest and preview GIF to midnight navy.
+- Chrome phone viewport verified dark launch under both system schemes and toggling light and back to dark.
+- Passed 21 tests, typecheck, lint and web export.
+
+
+## 2026-12-17 — Navy brand and animated mark
+- Updated all five SVG sources, PNG exports, web and native icons, and manifest to navy and blue.
+- Web CSS and native Reanimated share five launch layers. The prompt appears, cursor blinks once and signal arcs rise in sequence.
+- Chrome frame checks caught a reduced-motion specificity issue. After correction the test counted zero entrance animations with reduced motion, six otherwise. Both reached onboarding.
+- Added a looping preview GIF to logos. Passed 21 tests, typecheck, lint and web/Android exports. Physical Android testing pending.
+
+
+## 2026-12-17 — Launch artwork and intro
+- The original PNG was 1024px, but the exported favicon topped out at 48px.
+- Added web manifest, PNG icons and an HTML intro that starts before JavaScript loads.
+- Added a native Reanimated intro in the root layout. Both respect reduced motion.
+- Passed 21 tests, typecheck, lint, web export and Android bundle export. Chrome at 3× loaded 512px artwork and reached onboarding with both motion settings.
+- Physical Android launch and deployment pending.
+
+## 2026-12-17 — Production deployment timing
+- Verified PR #9 merge bad75a6 completed on Vercel in about 2m 13s from clone.
+- No previous build cache was available. npm installed 619 packages in 37s.
+- Expo bundled 1,123 modules in 80s. Deployment took about 3s.
+- Confirmed production serves the login route and guest prompt. No configuration changes.
+
+## 2026-12-17 — Git handoff
 - Suggested `feat/auth-and-mobile-ui` for account access and mobile UI changes.
 - Checked Git status on main and confirmed the new login route is untracked.
 - Verified Git ignores mobile .env, dist output and .expo settings.

@@ -1,3 +1,5 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { emailRedirectTo, isCvsuEmail, isVerifiedCvsuUser, needsConfirmation } from '../services/account';
 import { create } from 'zustand';
 import type { VibrationStatus } from '../services/webVibration';
 import {
@@ -49,6 +51,7 @@ import {
   ensureCloudProfile,
   fetchCloudSnapshot,
   getSupabaseClient,
+  recoveryPage,
   insertLogInCloud,
   isSupabaseConfigured,
   recordSessionStartInCloud,
@@ -61,15 +64,17 @@ import {
 
 const nowSeed = Date.now();
 
-export const simulatedTransport = new SimulatedBleTransport({
+const createTransport = () => new SimulatedBleTransport({
   scanDelayMs: 650,
   initialConnected: false,
 });
 
+const onboardingKey = (id: string) => 'pabantay:onboarding:' + id;
+
 const INITIAL_BAND: BandDevice = {
   id: 'pabantay-band-sim-01',
   name: 'Pabantay Band',
-  connectionState: simulatedTransport.getConnectionState(),
+  connectionState: 'disconnected',
   batteryPct: 0,
   rssiDbm: 0,
   lastSyncedAtMs: 0,
@@ -235,6 +240,9 @@ export interface PabantayStoreState {
   activityLogs: ActivityLogEntry[];
 
   // Cloud & Supabase Realtime State
+  guestMode: boolean;
+  continueAsGuest: () => void;
+  authReady: boolean;
   cloudConfigured: boolean;
   cloudStatus: 'offline_demo' | 'connecting' | 'connected';
   cloudUserId: string | null;
@@ -248,7 +256,7 @@ export interface PabantayStoreState {
   // Lifecycle & Preferences Actions
   initializeTransportListeners: () => () => void;
   initCloudAuth: () => () => void;
-  signInCloud: (email: string, password: string) => Promise<void>;
+  signInCloud: (email: string, password: string) => Promise<'confirm' | void>;
   signUpCloud: (email: string, password: string, displayName?: string) => Promise<void>;
   signOutCloud: () => Promise<void>;
   refreshCloudSnapshot: () => Promise<void>;
@@ -389,7 +397,7 @@ const INITIAL_SAFETY_NET = evaluateSafetyNet({
   cooldowns: {},
 }).summary;
 
-export const usePabantayStore = create<PabantayStoreState>((set, get) => {
+export const usePabantayStore = create<PabantayStoreState>((set, get, api) => {
   // A manual choice takes priority over delayed profile reads and token refreshes.
   let themeChosenLocally = false;
   let unsubscribeRealtime: (() => void) | null = null;
@@ -611,7 +619,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
 
   return {
     hasCompletedOnboarding: false,
-    themeMode: 'light',
+    themeMode: 'dark',
     locale: 'en',
     profileName: '',
     studentCourse: '',
@@ -626,6 +634,12 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     cliPairingCode: '482915',
     permissions: { location: false, bluetooth: false, notifications: false },
 
+    guestMode: false,
+    continueAsGuest: () => {
+      if (get().cloudUserId || recoveryPage || get().cloudStatus === 'connecting') return;
+      set({ guestMode: true, hasCompletedOnboarding: true, cloudError: null });
+    },
+    authReady: false,
     cloudConfigured: isSupabaseConfigured(),
     cloudStatus: 'offline_demo',
     cloudUserId: null,
@@ -636,7 +650,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     cliCodeIsLive: false,
     pairedCliHosts: [],
 
-    transport: simulatedTransport,
+    transport: createTransport(),
     band: INITIAL_BAND,
     bandFoundNearby: false,
     tags: [],
@@ -768,13 +782,21 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     initCloudAuth: () => {
       const client = getSupabaseClient();
       if (!client) {
-        set({ cloudConfigured: false, cloudStatus: 'offline_demo' });
+        set({ authReady: true, cloudConfigured: false, cloudStatus: 'offline_demo' });
         return () => undefined;
       }
 
-      const attachUser = async (userId: string, email: string | null, displayName: unknown) => {
+      // Only the password form may consume an emailed recovery session.
+      if (recoveryPage) {
+        set({ authReady: true });
+        return () => undefined;
+      }
+
+      const attachUser = async (userId: string, email: string | null, displayName: unknown, onboarded: boolean) => {
         const name = typeof displayName === 'string' ? displayName.trim() : '';
         set((state) => ({
+          authReady: true,
+          hasCompletedOnboarding: onboarded,
           cloudStatus: 'connecting',
           cloudUserId: userId,
           cloudEmail: email,
@@ -800,6 +822,7 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
         unsubscribeRealtime?.();
         unsubscribeRealtime = subscribeToPabantayRealtime(userId, {
           onCliJobEvent: (payload) => {
+            if (get().cloudUserId !== userId) return;
             const nowMs = Date.now();
             const res = sessionReducer(
               get().session,
@@ -810,12 +833,14 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
             applySessionEffects(res.effects, nowMs);
           },
           onRemoteLogInserted: (entry) => {
+            if (get().cloudUserId !== userId) return;
             set((curr) => {
               if (curr.activityLogs.some((item) => item.id === entry.id)) return curr;
               return { activityLogs: [entry, ...curr.activityLogs].slice(0, 80) };
             });
           },
           onStatusChange: (status) => {
+            if (get().cloudUserId !== userId) return;
             set({ realtimeStatus: status });
           },
         });
@@ -836,40 +861,48 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
         if (get().cloudUserId === userId) set({ cloudStatus: 'connected' });
       };
 
-      const detachUser = () => {
-        if (get().cloudUserId) themeChosenLocally = false;
+      const detachUser = (leavingGuest = false) => {
+        const { cloudUserId, transport, themeMode, locale } = get();
+        if (!cloudUserId && !leavingGuest) {
+          set({ authReady: true, cloudStatus: 'offline_demo' });
+          return;
+        }
+        themeChosenLocally = false;
         unsubscribeRealtime?.();
         unsubscribeRealtime = null;
-        set({
-          cloudStatus: 'offline_demo',
-          cloudUserId: null,
-          cloudEmail: null,
-          profileName: '',
-          studentCourse: '',
-          realtimeStatus: 'IDLE',
-          cliCodeIsLive: false,
-          cliCodeExpiresAt: null,
-          pairedCliHosts: [],
-        });
+        clearPreviewTimer();
+        stopLocalAlertOutput();
+        void transport.stopHaptic().catch(() => undefined);
+        void transport.disconnectBand().catch(() => undefined);
+        // Reset account-owned data and simulated devices before another login.
+        set({ ...api.getInitialState(), transport: createTransport(), authReady: true, themeMode, locale });
       };
 
-      void client.auth.getSession().then(({ data }) => {
-        const user = data.session?.user;
-        if (user) {
-          void attachUser(user.id, user.email ?? null, user.user_metadata?.display_name);
-        }
-      });
-
+      // Ignore pending storage reads after a sign-out or account switch.
+      let revision = 0;
       const { data: authSub } = client.auth.onAuthStateChange((_event, session) => {
-        if (session?.user) {
-          const { user } = session;
-          void attachUser(user.id, user.email ?? null, user.user_metadata?.display_name);
-        } else {
+        const current = ++revision;
+        const user = session?.user;
+        if (!user || !isVerifiedCvsuUser(user)) {
           detachUser();
+          if (user) {
+            set({ cloudError: t(get().locale, isCvsuEmail(user.email) ? 'auth.confirm' : 'auth.domain') });
+          }
+          return;
         }
+        if (get().cloudUserId === user.id) return;
+        if (get().cloudUserId) detachUser();
+        void AsyncStorage.getItem(onboardingKey(user.id))
+          .catch(() => null)
+          .then((saved) => {
+            if (revision !== current) return;
+            if (get().guestMode) detachUser(true);
+            void attachUser(user.id, user.email ?? null, user.user_metadata?.display_name, saved === '1');
+          });
       });
 
       return () => {
+        revision++;
         authSub.subscription.unsubscribe();
         unsubscribeRealtime?.();
         unsubscribeRealtime = null;
@@ -877,13 +910,21 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     },
 
     signInCloud: async (email, password) => {
+      if (!isCvsuEmail(email.trim())) {
+        set({ cloudError: t(get().locale, 'auth.domain') });
+        return;
+      }
       const client = getSupabaseClient();
       if (!client) return;
       set({ cloudStatus: 'connecting', cloudError: null });
       const { error } = await client.auth.signInWithPassword({
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         password,
       });
+      if (error && needsConfirmation(error)) {
+        set({ cloudStatus: 'offline_demo', cloudError: null });
+        return 'confirm';
+      }
       if (error) {
         set({ cloudStatus: 'offline_demo', cloudError: error.message });
       } else {
@@ -892,13 +933,20 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     },
 
     signUpCloud: async (email, password, displayName) => {
+      if (!isCvsuEmail(email.trim())) {
+        set({ cloudError: t(get().locale, 'auth.domain') });
+        return;
+      }
       const client = getSupabaseClient();
       if (!client) return;
       set({ cloudStatus: 'connecting', cloudError: null });
       const { data, error } = await client.auth.signUp({
-        email: email.trim(),
+        email: email.trim().toLowerCase(),
         password,
-        options: displayName?.trim() ? { data: { display_name: displayName.trim() } } : undefined,
+        options: {
+          emailRedirectTo,
+          data: displayName?.trim() ? { display_name: displayName.trim() } : undefined,
+        },
       });
       if (error) {
         set({ cloudStatus: 'offline_demo', cloudError: error.message });
@@ -915,8 +963,8 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
     signOutCloud: async () => {
       const client = getSupabaseClient();
       if (!client) return;
-      await client.auth.signOut();
-      set({ lastToastMessage: 'Signed out — running in local Demo Mode.' });
+      const { error } = await client.auth.signOut({ scope: 'local' });
+      if (error) set({ cloudError: error.message });
     },
 
     refreshCloudSnapshot: async () => {
@@ -938,11 +986,6 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
         activityLogs: snap.logs.length > 0 ? snap.logs : s.activityLogs,
         pairedCliHosts: snap.cliHosts,
       }));
-      // Never upload sample gear when signing into an empty account.
-      if (!savedTags.length) {
-        const paired = get().tags.filter((tag) => !demoTagIds.has(tag.id));
-        await Promise.all(paired.map((tag) => syncTagToCloud(uid, tag)));
-      }
     },
 
     revokeCliHost: async (tokenId) => {
@@ -996,8 +1039,16 @@ export const usePabantayStore = create<PabantayStoreState>((set, get) => {
       runSafetyNetCheck(nowMs);
     },
 
-    completeOnboarding: () => set({ hasCompletedOnboarding: true }),
-    resetOnboarding: () => set({ hasCompletedOnboarding: false }),
+    completeOnboarding: () => {
+      const id = get().cloudUserId;
+      if (id) void AsyncStorage.setItem(onboardingKey(id), '1').catch(() => undefined);
+      set({ hasCompletedOnboarding: true });
+    },
+    resetOnboarding: () => {
+      const id = get().cloudUserId;
+      if (id) void AsyncStorage.removeItem(onboardingKey(id)).catch(() => undefined);
+      set({ hasCompletedOnboarding: false });
+    },
     grantPermission: (key) =>
       set((s) => ({ permissions: { ...s.permissions, [key]: true } })),
     setThemeMode: (themeMode) => {
