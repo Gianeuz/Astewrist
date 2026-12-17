@@ -11,10 +11,24 @@
     <meta name="theme-color" content="#0A1224" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Astewrist" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="/astewrist-navy-192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/astewrist-navy-512.png" />
     <link rel="apple-touch-icon" href="/astewrist-navy-192.png" />
+    <script>
+      // Chrome can offer installation before the user reaches Home.
+      window.addEventListener('beforeinstallprompt', function (event) {
+        if (!/Android/i.test(navigator.userAgent)) return;
+        event.preventDefault();
+        window.astewristInstallPrompt = event;
+      });
+      window.addEventListener('appinstalled', function () {
+        window.astewristInstallPrompt = null;
+        window.astewristInstalled = true;
+        try { localStorage.setItem('pabantay:installed', '1'); } catch {}
+      });
+    </script>
     <title>%WEB_TITLE%</title>
     <style id="expo-reset">
       :root {
