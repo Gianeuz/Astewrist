@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Unauthorized. Provide a valid pbt_ CLI token or user JWT." }, 401);
   }
 
-  // GET -> CLI `pabantay status` check
+  // GET -> CLI `astewrist status` check
   if (req.method === "GET") {
     const { data: activeJobs } = await admin
       .from("pabantay_jobs")
