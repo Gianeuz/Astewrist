@@ -4,8 +4,29 @@ import { useRouter } from 'expo-router';
 import { ActionButton, useAppTheme, useT } from '../components/ui';
 import { usePabantayStore } from '../store/usePabantayStore';
 import { getSupabaseClient } from '../services/supabase';
-import { TYPE } from '../theme/tokens';
+import { LoadingSkeleton } from '../components/LoadingSkeleton';
+import { TYPE, type PabantayTheme } from '../theme/tokens';
 import type { Lecture } from './decks';
+
+// The reserved tab is foregrounded on mobile before the signed link arrives.
+function showPageSkeleton(tab: Window, colors: PabantayTheme['colors'], label: string) {
+  const doc = tab.document;
+  doc.title = label;
+  const viewport = doc.createElement('meta');
+  viewport.name = 'viewport';
+  viewport.content = 'width=device-width, initial-scale=1';
+  doc.head.append(viewport);
+  doc.body.style.cssText = `background:${colors.canvas};color:${colors.text};font:16px system-ui;margin:24px auto;padding:0 16px;max-width:680px`;
+  const page = doc.createElement('main');
+  page.setAttribute('aria-busy', 'true');
+  page.style.cssText = `margin-top:16px;padding:24px;background:${colors.surface};border-radius:16px;min-height:70vh`;
+  doc.body.append(label, page);
+  for (const width of [54, 34, 100, 94, 97, 75, 100, 96, 82, 64]) {
+    const line = doc.createElement('div');
+    line.style.cssText = `width:${width}%;height:${page.childElementCount ? 13 : 28}px;background:${colors.borderStrong};border-radius:6px;margin-bottom:${width === 34 || width === 75 ? 36 : 14}px`;
+    page.append(line);
+  }
+}
 
 export function LectureLink({ lecture }: { lecture: Lecture }) {
   const tr = useT();
@@ -23,6 +44,7 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
     const tab = Platform.OS === 'web' ? window.open('about:blank', '_blank') : null;
     if (tab) tab.opener = null;
     try {
+      if (tab) showPageSkeleton(tab, colors, lecture.code + ' · PDF · ' + tr('auth.pending'));
       const { data, error } = await client.storage
         .from('pabantay_reviewer')
         .createSignedUrl('third-year-second-sem/' + file, 300);
@@ -46,7 +68,9 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
       <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
         {lecture.code} · PDF · {lecture.pages} pp.
       </Text>
-      {uid ? (
+      {opening ? (
+        <LoadingSkeleton shape="button" />
+      ) : uid ? (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {lecture.files.map((file, i) => (
             <ActionButton
@@ -55,13 +79,8 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
               variant="secondary"
               style={{ flex: 1 }}
               icon="open-outline"
-              disabled={!!opening}
               label={
-                opening === file
-                  ? tr('auth.pending')
-                  : lecture.files.length === 1
-                    ? tr('review.open')
-                    : tr('review.part') + ' ' + (i + 1)
+                lecture.files.length === 1 ? tr('review.open') : tr('review.part') + ' ' + (i + 1)
               }
               onPress={() => void open(file)}
             />

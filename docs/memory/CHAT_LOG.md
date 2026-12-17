@@ -4,6 +4,12 @@
 
 ---
 
+## 2026-12-17 — Skeleton loading
+- Added shared LoadingSkeleton for Home gear, My Gear, Activity Log, Settings, password recovery and Reviewer PDF buttons. The reserved PDF tab shows a themed page placeholder.
+- Tracked snapshot and pairing requests separately in usePabantayStore. Guest and local lesson screens stay instant.
+- Verified delayed mocked cloud, pairing, password recovery and PDF signing in phone-width Chrome, including theme switching, aria-busy and reduced motion.
+- All 46 tests, lint, typecheck and web build passed. Local changes on feat/student-reviewer-and-auth.
+
 ## 2026-12-17 — Git handoff
 - Checked pending changes on feat/auth-and-mobile-ui.
 - Suggested feat/student-reviewer-and-auth for the combined reviewer, account and branding changes.

@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -41,6 +42,7 @@ function proximityVariant(state: ProximityState): PillVariant {
 }
 
 export default function HomeScreen() {
+  const loading = usePabantayStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
@@ -301,7 +303,8 @@ export default function HomeScreen() {
             onAction={() => router.push('/(tabs)/gear')}
           />
           <Card style={styles.groupedCard}>
-            {!tags.length && (
+            {loading && !tags.length && <LoadingSkeleton shape="rows" count={2} />}
+            {!loading && !tags.length && (
               <ListRow title={tr('home.noTags')} onPress={() => router.push('/(tabs)/gear')} showChevron />
             )}
             {tags.slice(0, 3).map((tag, idx) => (

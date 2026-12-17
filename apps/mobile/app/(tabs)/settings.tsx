@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React from 'react';
 import {
   Pressable,
@@ -28,6 +29,7 @@ import {
 import { usePabantayStore } from '../../src/store/usePabantayStore';
 
 export default function SettingsTab() {
+  const loading = usePabantayStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
@@ -45,6 +47,7 @@ export default function SettingsTab() {
   const toneStyle = usePabantayStore((s) => s.toneStyle);
   const phoneFallbackEnabled = usePabantayStore((s) => s.phoneFallbackEnabled);
   const setPhoneFallbackEnabled = usePabantayStore((s) => s.setPhoneFallbackEnabled);
+  const pairing = usePabantayStore((s) => s.loadingPairingCode);
   const cliPairingCode = usePabantayStore((s) => s.cliPairingCode);
   const cliCodeIsLive = usePabantayStore((s) => s.cliCodeIsLive);
   const pairedCliHosts = usePabantayStore((s) => s.pairedCliHosts);
@@ -73,39 +76,41 @@ export default function SettingsTab() {
         <View style={styles.profileHero}>
           {signedIn ? (
             <>
-              <View style={styles.avatarOuter}>
-                <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
-                  {profileName ? (
-                    <Text style={[styles.avatarText, { color: theme.colors.primary }]}>
-                      {profileName.slice(0, 2).toUpperCase()}
-                    </Text>
-                  ) : (
-                    <Ionicons name="person-outline" size={32} color={theme.colors.primary} />
+              {loading ? <LoadingSkeleton shape="profile" /> : (<>
+                <View style={styles.avatarOuter}>
+                  <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
+                    {profileName ? (
+                      <Text style={[styles.avatarText, { color: theme.colors.primary }]}>
+                        {profileName.slice(0, 2).toUpperCase()}
+                      </Text>
+                    ) : (
+                      <Ionicons name="person-outline" size={32} color={theme.colors.primary} />
+                    )}
+                  </View>
+                  {cloudStatus === 'connected' && (
+                    <View
+                      style={[
+                        styles.avatarBadge,
+                        { backgroundColor: theme.colors.success, borderColor: theme.colors.canvas },
+                      ]}
+                    >
+                      <Ionicons name="cloud-done" size={12} color="#FFFFFF" />
+                    </View>
                   )}
                 </View>
-                {cloudStatus === 'connected' && (
-                  <View
-                    style={[
-                      styles.avatarBadge,
-                      { backgroundColor: theme.colors.success, borderColor: theme.colors.canvas },
-                    ]}
-                  >
-                    <Ionicons name="cloud-done" size={12} color="#FFFFFF" />
-                  </View>
+                {!!profileName && (
+                  <Text style={[TYPE.h2, { color: theme.colors.text }]}>{profileName}</Text>
                 )}
-              </View>
-              {!!profileName && (
-                <Text style={[TYPE.h2, { color: theme.colors.text }]}>{profileName}</Text>
-              )}
-              <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>{cloudEmail}</Text>
-              <StatusPill
-                label={
-                  cloudStatus !== 'connected'
-                    ? tr('auth.pending')
-                    : realtimeStatus === 'SUBSCRIBED' ? 'Realtime Live' : 'Cloud Synced'
-                }
-                variant={cloudStatus === 'connected' ? 'success' : 'neutral'}
-              />
+                <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>{cloudEmail}</Text>
+                <StatusPill
+                  label={
+                    cloudStatus !== 'connected'
+                      ? tr('auth.pending')
+                      : realtimeStatus === 'SUBSCRIBED' ? 'Realtime Live' : 'Cloud Synced'
+                  }
+                  variant={cloudStatus === 'connected' ? 'success' : 'neutral'}
+                />
+              </>)}
               <View style={styles.profileActionRow}>
                 <ActionButton
                   label="Test Cloud Webhook"
@@ -125,7 +130,7 @@ export default function SettingsTab() {
               </View>
             </>
           ) : cloudStatus === 'connecting' ? (
-            <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>{tr('auth.pending')}</Text>
+            <LoadingSkeleton shape="profile" />
           ) : (
             <>
               <View style={[styles.guestIcon, { backgroundColor: theme.colors.primarySoft }]}>
@@ -254,13 +259,14 @@ export default function SettingsTab() {
             <View style={styles.rowBetween}>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                  {cliCodeIsLive
+                  {pairing ? tr('auth.pending') : cliCodeIsLive
                     ? 'Live 10-min pairing code backed by Supabase Edge Function'
                     : 'Sign in above for a live code (demo code shown)'}
                 </Text>
               </View>
               <Pressable
                 accessibilityRole="button"
+                disabled={pairing}
                 accessibilityLabel="Generate new pairing code"
                 hitSlop={4}
                 onPress={() => void regenerateCliPairingCode()}
@@ -283,18 +289,20 @@ export default function SettingsTab() {
                 },
               ]}
             >
-              <View style={styles.rowBetween}>
-                <Text selectable style={[styles.pairCode, { color: theme.colors.focusRing }]}>
-                  {cliPairingCode.slice(0, 3)} {cliPairingCode.slice(3)}
+              {pairing ? <LoadingSkeleton shape="pairing" /> : (<>
+                <View style={styles.rowBetween}>
+                  <Text selectable style={[styles.pairCode, { color: theme.colors.focusRing }]}>
+                    {cliPairingCode.slice(0, 3)} {cliPairingCode.slice(3)}
+                  </Text>
+                  <StatusPill
+                    label={cliCodeIsLive ? 'Live' : 'Demo'}
+                    variant={cliCodeIsLive ? 'success' : 'neutral'}
+                  />
+                </View>
+                <Text selectable style={[styles.cliCmd, { color: theme.colors.textSecondary }]}>
+                  $ pabantay pair {cliPairingCode} && pabantay run python train.py
                 </Text>
-                <StatusPill
-                  label={cliCodeIsLive ? 'Live' : 'Demo'}
-                  variant={cliCodeIsLive ? 'success' : 'neutral'}
-                />
-              </View>
-              <Text selectable style={[styles.cliCmd, { color: theme.colors.textSecondary }]}>
-                $ pabantay pair {cliPairingCode} && pabantay run python train.py
-              </Text>
+              </>)}
             </View>
 
             {pairedCliHosts.length > 0 ? (
