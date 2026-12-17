@@ -7,12 +7,7 @@ import type {
 } from '../schemas/domain';
 
 export type SessionLifecycleStatus =
-  | 'idle'
-  | 'active'
-  | 'paused'
-  | 'alerting'
-  | 'completed'
-  | 'ended_early';
+  'idle' | 'active' | 'paused' | 'alerting' | 'completed' | 'ended_early';
 
 export interface ActiveSessionState {
   id: string | null;
@@ -24,6 +19,8 @@ export interface ActiveSessionState {
   totalPausedMs: number;
   elapsedSec: number;
   remainingSec: number;
+  breakSec?: number;
+  blockSec?: number;
   currentEscalationStage: EscalationStage | null;
   lastEyeBreakAtMs: number | null;
   lastHydrationAtMs: number | null;
@@ -103,7 +100,12 @@ export function sessionReducer(
 
   switch (event.type) {
     case 'START_SESSION': {
-      const durationMs = event.config.durationMinutes * 60_000;
+      const { durationMinutes, focusBlockMin, breakMin } = event.config;
+      const rests =
+        focusBlockMin && breakMin
+          ? Math.floor((durationMinutes - 1) / focusBlockMin) * breakMin
+          : 0;
+      const durationMs = (durationMinutes + rests) * 60_000;
       const nextState: ActiveSessionState = {
         id: event.id,
         status: 'active',
@@ -152,6 +154,10 @@ export function sessionReducer(
           status: 'active',
           pausedAtMs: null,
           totalPausedMs: state.totalPausedMs + pausedDelta,
+          lastEyeBreakAtMs:
+            state.lastEyeBreakAtMs === null ? null : state.lastEyeBreakAtMs + pausedDelta,
+          lastHydrationAtMs:
+            state.lastHydrationAtMs === null ? null : state.lastHydrationAtMs + pausedDelta,
           targetEndAtMs: state.targetEndAtMs + pausedDelta,
         },
         effects,
@@ -171,8 +177,7 @@ export function sessionReducer(
         ...state,
         startedAtMs: state.startedAtMs - shiftMs,
         targetEndAtMs: state.targetEndAtMs - shiftMs,
-        lastEyeBreakAtMs:
-          state.lastEyeBreakAtMs !== null ? state.lastEyeBreakAtMs - shiftMs : null,
+        lastEyeBreakAtMs: state.lastEyeBreakAtMs !== null ? state.lastEyeBreakAtMs - shiftMs : null,
         lastHydrationAtMs:
           state.lastHydrationAtMs !== null ? state.lastHydrationAtMs - shiftMs : null,
       };
@@ -190,21 +195,59 @@ export function sessionReducer(
         return { state, effects };
       }
 
-      const elapsedSec = Math.max(
+      const wall = Math.max(
         0,
         Math.floor((nowMs - state.startedAtMs - state.totalPausedMs) / 1000),
       );
-      const remainingSec = Math.max(0, Math.ceil((state.targetEndAtMs - nowMs) / 1000));
+      const focus = (state.config.focusBlockMin ?? 0) * 60;
+      const rest = (state.config.breakMin ?? 0) * 60;
+      const cycle = focus + rest;
+      const total = state.config.durationMinutes * 60;
+      const position = cycle ? wall % cycle : 0;
+      const elapsedSec = Math.min(
+        total,
+        focus && rest ? Math.floor(wall / cycle) * focus + Math.min(position, focus) : wall,
+      );
+      const remainingSec = total - elapsedSec;
+      const breakSec = focus && rest && remainingSec && position >= focus ? cycle - position : 0;
+      const blockSec = focus ? Math.min(remainingSec, Math.max(0, focus - position)) : remainingSec;
       const remainingMin = remainingSec / 60;
 
       let nextState: ActiveSessionState = {
         ...state,
         elapsedSec,
         remainingSec,
+        breakSec,
+        blockSec,
       };
 
+      const check = (state.config.checkInMin ?? 0) * 60;
+      const wakeCheck =
+        state.config.mode === 'hackathon_overnight' &&
+        check &&
+        remainingSec > state.config.leadStage1Min * 60 &&
+        Math.floor(elapsedSec / check) > Math.floor(state.elapsedSec / check);
+      if (remainingSec && (Boolean(breakSec) !== Boolean(state.breakSec) || wakeCheck)) {
+        nextState.status = 'alerting';
+        effects.push({
+          type: 'TRIGGER_ALERT',
+          patternId: 'WELLNESS_NUDGE',
+          title: wakeCheck ? 'Overnight check-in' : breakSec ? 'Pomodoro break' : 'Back to focus',
+          subtitle: wakeCheck
+            ? 'Check your energy and rest if you feel tired.'
+            : breakSec
+              ? 'Step away until the next focus block.'
+              : 'Your next focus block has started.',
+          confirmLabel: wakeCheck ? "I'm awake" : 'Got it',
+          initialStage: 1,
+          sourceType: 'session',
+          sourceId: state.id,
+        });
+      }
+      if (breakSec) return { state: nextState, effects };
+
       // Mode 1: Deep Work periodic eye-break (20-20-20) and hydration nudges
-      if (state.config.mode === 'deep_work' && remainingSec > 60) {
+      if (state.config.mode === 'deep_work' && !focus && remainingSec > 60) {
         const eyeIntervalMs = state.config.eyeBreakIntervalMin * 60_000;
         if (state.lastEyeBreakAtMs !== null && nowMs - state.lastEyeBreakAtMs >= eyeIntervalMs) {
           nextState = { ...nextState, lastEyeBreakAtMs: nowMs, status: 'alerting' };
@@ -247,7 +290,11 @@ export function sessionReducer(
             ? 'Checkpoint noted'
             : 'Break taken';
 
-      if (!nextState.triggeredStage1 && remainingMin <= state.config.leadStage1Min) {
+      if (
+        remainingSec &&
+        !nextState.triggeredStage1 &&
+        remainingMin <= state.config.leadStage1Min
+      ) {
         nextState = {
           ...nextState,
           status: 'alerting',
@@ -266,7 +313,11 @@ export function sessionReducer(
         });
       }
 
-      if (!nextState.triggeredStage2 && remainingMin <= state.config.leadStage2Min) {
+      if (
+        remainingSec &&
+        !nextState.triggeredStage2 &&
+        remainingMin <= state.config.leadStage2Min
+      ) {
         nextState = {
           ...nextState,
           status: 'alerting',
@@ -276,7 +327,11 @@ export function sessionReducer(
         effects.push({ type: 'ADVANCE_ALERT_STAGE', stage: 2 });
       }
 
-      if (!nextState.triggeredStage3 && remainingMin <= state.config.leadStage3Min) {
+      if (
+        remainingSec &&
+        !nextState.triggeredStage3 &&
+        remainingMin <= state.config.leadStage3Min
+      ) {
         nextState = {
           ...nextState,
           status: 'alerting',
@@ -286,6 +341,19 @@ export function sessionReducer(
         effects.push({ type: 'ADVANCE_ALERT_STAGE', stage: 3 });
       }
 
+      if (remainingSec === 0 && state.remainingSec > 0) {
+        nextState.status = 'alerting';
+        effects.push({
+          type: 'TRIGGER_ALERT',
+          patternId: 'TIMER_JOB_WAKEUP',
+          title: state.config.title + ' · Time is up',
+          subtitle: 'Your target time has elapsed.',
+          confirmLabel: 'Done',
+          initialStage: 3,
+          sourceType: 'session',
+          sourceId: state.id + '-end',
+        });
+      }
       if (remainingSec === 0 && state.config.mode !== 'hackathon_overnight') {
         nextState = { ...nextState, status: 'completed' };
         effects.push({
@@ -319,7 +387,8 @@ export function sessionReducer(
         label: p.label ?? existing?.label ?? p.command,
         hostName: p.hostName,
         status: statusMap[p.event],
-        progressPct: p.progressPct ?? existing?.progressPct ?? (p.event === 'job.completed' ? 100 : 0),
+        progressPct:
+          p.progressPct ?? existing?.progressPct ?? (p.event === 'job.completed' ? 100 : 0),
         etaSeconds: p.etaSeconds ?? existing?.etaSeconds ?? null,
         exitCode: p.exitCode ?? existing?.exitCode ?? null,
         errorSummary: p.errorSummary ?? existing?.errorSummary ?? null,
@@ -346,7 +415,11 @@ export function sessionReducer(
           severity: 'info',
         });
       } else if (p.event === 'job.finishing') {
-        nextState = { ...nextState, status: state.id ? 'alerting' : state.status, currentEscalationStage: 1 };
+        nextState = {
+          ...nextState,
+          status: state.id ? 'alerting' : state.status,
+          currentEscalationStage: 1,
+        };
         effects.push({
           type: 'TRIGGER_ALERT',
           patternId: 'TIMER_JOB_WAKEUP',
@@ -358,7 +431,11 @@ export function sessionReducer(
           sourceId: updatedJob.id,
         });
       } else if (p.event === 'job.completed') {
-        nextState = { ...nextState, status: state.id ? 'alerting' : state.status, currentEscalationStage: 2 };
+        nextState = {
+          ...nextState,
+          status: state.id ? 'alerting' : state.status,
+          currentEscalationStage: 2,
+        };
         effects.push({
           type: 'TRIGGER_ALERT',
           patternId: 'TIMER_JOB_WAKEUP',
@@ -377,12 +454,18 @@ export function sessionReducer(
           severity: 'success',
         });
       } else if (p.event === 'job.crashed') {
-        nextState = { ...nextState, status: state.id ? 'alerting' : state.status, currentEscalationStage: 3 };
+        nextState = {
+          ...nextState,
+          status: state.id ? 'alerting' : state.status,
+          currentEscalationStage: 3,
+        };
         effects.push({
           type: 'TRIGGER_ALERT',
           patternId: 'JOB_CRASH_ERROR',
           title: `Job crashed: ${updatedJob.label}`,
-          subtitle: updatedJob.errorSummary ?? `Exit code ${updatedJob.exitCode ?? 1} on ${updatedJob.hostName}`,
+          subtitle:
+            updatedJob.errorSummary ??
+            `Exit code ${updatedJob.exitCode ?? 1} on ${updatedJob.hostName}`,
           confirmLabel: 'Checking error',
           initialStage: 3,
           sourceType: 'job',
@@ -404,7 +487,8 @@ export function sessionReducer(
       if (state.status !== 'alerting') return { state, effects };
       const isFinalWakeup = state.remainingSec === 0;
       const nextStatus: SessionLifecycleStatus = isFinalWakeup ? 'completed' : 'active';
-      const viaText = event.via === 'wristband_tap' ? 'Wristband tap acknowledged.' : 'Confirmed on phone.';
+      const viaText =
+        event.via === 'wristband_tap' ? 'Wristband tap acknowledged.' : 'Confirmed on phone.';
       return {
         state: {
           ...state,

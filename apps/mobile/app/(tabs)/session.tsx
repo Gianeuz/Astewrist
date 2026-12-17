@@ -52,6 +52,27 @@ export default function StartSessionTab() {
   const [leadPreset, setLeadPreset] = useState<'standard' | 'tight'>('standard');
   const [watchedCmd, setWatchedCmd] = useState('python train.py --epochs 50');
 
+  const [focus, setFocus] = useState(0);
+  const [rest, setRest] = useState(5);
+  const [check, setCheck] = useState(10);
+  const [sound, setSound] = useState<'Off' | 'Rain' | 'Café' | 'Brown noise'>('Off');
+  const options = (label: string, values: number[], current: number, set: (v: number) => void) => (
+    <View style={{ gap: 8 }}>
+      <Text style={[TYPE.bodyM, { color: theme.colors.text }]}>{label}</Text>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {values.map((n) => (
+          <ActionButton
+            compact
+            key={n}
+            label={n ? n + 'm' : 'Off'}
+            style={{ flex: 1 }}
+            variant={current === n ? 'primary' : 'secondary'}
+            onPress={() => set(n)}
+          />
+        ))}
+      </View>
+    </View>
+  );
   const handleModeChange = (next: SelectableMode) => {
     setMode(next);
     setDurationMinutes(DEFAULT_MINUTES[next]);
@@ -64,6 +85,10 @@ export default function StartSessionTab() {
     const id = startSession({
       mode,
       title: sessionName,
+      focusBlockMin: mode === 'deep_work' && focus ? focus : undefined,
+      breakMin: mode === 'deep_work' && focus ? rest : undefined,
+      checkInMin: mode === 'hackathon_overnight' && check ? check : undefined,
+      sound: mode !== 'lab_exam' && sound !== 'Off' ? sound : undefined,
       durationMinutes,
       eyeBreakIntervalMin: 20,
       hydrationIntervalMin: 45,
@@ -111,8 +136,7 @@ export default function StartSessionTab() {
               styles.input,
               {
                 color: theme.colors.text,
-                backgroundColor:
-                  theme.mode === 'dark' ? theme.colors.surface : theme.colors.canvas,
+                backgroundColor: theme.mode === 'dark' ? theme.colors.surface : theme.colors.canvas,
                 borderColor: theme.colors.borderStrong,
               },
             ]}
@@ -163,10 +187,7 @@ export default function StartSessionTab() {
                     </View>
                     {active ? (
                       <View
-                        style={[
-                          styles.selectedCheck,
-                          { backgroundColor: theme.colors.primary },
-                        ]}
+                        style={[styles.selectedCheck, { backgroundColor: theme.colors.primary }]}
                       >
                         <Ionicons name="checkmark" size={12} color="#FFFFFF" />
                       </View>
@@ -189,6 +210,39 @@ export default function StartSessionTab() {
           </View>
         </View>
 
+        {mode !== 'lab_exam' && (
+          <Card style={{ gap: 14 }}>
+            {mode === 'deep_work' && (
+              <>
+                {options('Pomodoro · focus block', [0, 15, 25, 40], focus, setFocus)}
+                {!!focus && (
+                  <>
+                    {options('Rest between blocks', [3, 5, 10, 15], rest, setRest)}
+                    <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                      {Math.floor((durationMinutes - 1) / focus)} breaks ·{' '}
+                      {durationMinutes + Math.floor((durationMinutes - 1) / focus) * rest} min
+                      including rests
+                    </Text>
+                  </>
+                )}
+              </>
+            )}
+            {mode === 'hackathon_overnight' &&
+              options('Check in every', [0, 5, 10, 15], check, setCheck)}
+            <Text style={[TYPE.bodyM, { color: theme.colors.text }]}>Background sound</Text>
+            <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+              {(['Off', 'Rain', 'Café', 'Brown noise'] as const).map((v) => (
+                <ActionButton
+                  key={v}
+                  compact
+                  label={v}
+                  variant={sound === v ? 'primary' : 'secondary'}
+                  onPress={() => setSound(v)}
+                />
+              ))}
+            </View>
+          </Card>
+        )}
         {/* CLI / Webhook Command Box */}
         {mode === 'build_ml_watch' ? (
           <Card style={{ gap: 8 }}>
@@ -204,7 +258,14 @@ export default function StartSessionTab() {
                 },
               ]}
             >
-              <Text style={[styles.codePrefix, { color: theme.mode === 'dark' ? theme.colors.amber : theme.colors.primaryPressed }]}>
+              <Text
+                style={[
+                  styles.codePrefix,
+                  {
+                    color: theme.mode === 'dark' ? theme.colors.amber : theme.colors.primaryPressed,
+                  },
+                ]}
+              >
                 $ astewrist run
               </Text>
               <TextInput
@@ -236,9 +297,7 @@ export default function StartSessionTab() {
           </View>
 
           <View style={{ gap: 8 }}>
-            <Text style={[TYPE.h4, { color: theme.colors.text }]}>
-              Escalating wake-up lead
-            </Text>
+            <Text style={[TYPE.h4, { color: theme.colors.text }]}>Escalating wake-up lead</Text>
             <SegmentedControl
               value={leadPreset}
               onChange={setLeadPreset}
@@ -252,9 +311,7 @@ export default function StartSessionTab() {
 
         {/* Setup Guard Mode Radio Cards (Figma Subscription Plans style) */}
         <View style={{ gap: 10 }}>
-          <Text style={[TYPE.h4, { color: theme.colors.text }]}>
-            Gear guard during session
-          </Text>
+          <Text style={[TYPE.h4, { color: theme.colors.text }]}>Gear guard during session</Text>
           <OptionCard
             title="Leave-Behind Mode"
             subtitle="Alerts if you walk away from your desk leaving gear behind"
