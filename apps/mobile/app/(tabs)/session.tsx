@@ -1,3 +1,4 @@
+import { useTabReady } from '../../src/components/TabLoading';
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -39,6 +40,7 @@ const DEFAULT_MINUTES: Record<SelectableMode, number> = {
 };
 
 export default function StartSessionTab() {
+  useTabReady();
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();

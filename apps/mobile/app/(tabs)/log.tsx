@@ -1,3 +1,4 @@
+import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -29,6 +30,7 @@ const FILTERS: Array<{ id: FilterType; labelKey: string }> = [
 ];
 
 export default function ActivityLogTab() {
+  useTabReady();
   const loading = useAstewristStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();

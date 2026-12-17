@@ -1,5 +1,6 @@
 import { InstallPrompt } from '../../src/components/InstallPrompt';
 import { Dashboard } from '../../src/learning/Dashboard';
+import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -44,6 +45,7 @@ function proximityVariant(state: ProximityState): PillVariant {
 }
 
 export default function HomeScreen() {
+  useTabReady();
   const loading = useAstewristStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();

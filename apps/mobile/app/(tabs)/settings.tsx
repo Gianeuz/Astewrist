@@ -1,6 +1,7 @@
 import { InstallPrompt } from '../../src/components/InstallPrompt';
 import { useJournal } from '../../src/learning/Journal';
 import { Image } from 'react-native';
+import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
@@ -26,6 +27,7 @@ import {
 import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 export default function SettingsTab() {
+  useTabReady();
   const loading = useAstewristStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();

@@ -1,3 +1,4 @@
+import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React, { useState } from 'react';
 import {
@@ -50,6 +51,7 @@ function proximityVariant(state: ProximityState): PillVariant {
 }
 
 export default function MyGearTab() {
+  useTabReady();
   const loading = useAstewristStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();
