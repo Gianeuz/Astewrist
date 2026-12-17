@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
   ActionButton,
@@ -12,6 +12,7 @@ import {
   useT,
 } from '../src/components/ui';
 import { emailRedirectTo, isCvsuEmail } from '../src/services/account';
+import { authenticateAdmin, useAdminSession } from '../src/services/adminSession';
 import { PasswordRecovery } from '../src/components/PasswordRecovery';
 import { getSupabaseClient, recoveryPage } from '../src/services/supabase';
 import { useAstewristStore } from '../src/store/useAstewristStore';
@@ -20,6 +21,7 @@ import { FONTS, RADII, SPACING, TYPE } from '../src/theme/tokens';
 export default function LoginScreen() {
   const tr = useT();
   const router = useRouter();
+  const navigation = useNavigation();
   const guest = useAstewristStore((s) => s.guestMode);
   const continueAsGuest = useAstewristStore((s) => s.continueAsGuest);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -41,7 +43,8 @@ export default function LoginScreen() {
   const passwordRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const signup = mode === 'signup';
   const address = email.trim().toLowerCase();
-  const valid = isCvsuEmail(address);
+  const university = isCvsuEmail(address);
+  const valid = signup ? university : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address);
   const disabled = !configured || busy || !valid || password.length < (signup ? 6 : 1);
   const inputStyle = [
     styles.input,
@@ -60,7 +63,7 @@ export default function LoginScreen() {
 
   const resend = async () => {
     const client = getSupabaseClient();
-    if (!client || !valid || busy || cooldown) return;
+    if (!client || !university || busy || cooldown) return;
     setSending(true);
     setError('');
     setResent(false);
@@ -91,7 +94,21 @@ export default function LoginScreen() {
     const store = useAstewristStore.getState();
     try {
       if (signup) await store.signUpCloud(email, password);
-      else if ((await store.signInCloud(email, password)) === 'confirm') {
+      else if (!university) {
+        setSending(true);
+        const session = await authenticateAdmin(address, password);
+        setPassword('');
+        if (!navigation.isFocused()) {
+          void session?.client.auth.signOut({ scope: 'local' });
+          return;
+        }
+        if (!session) {
+          setError(tr('auth.denied'));
+          return;
+        }
+        useAdminSession.setState({ session });
+        router.replace('/admin');
+      } else if ((await store.signInCloud(email, password)) === 'confirm') {
         setConfirm(true);
         return;
       }
@@ -106,6 +123,8 @@ export default function LoginScreen() {
     } catch {
       useAstewristStore.setState({ cloudStatus: 'offline_demo' });
       setError(tr('auth.retry'));
+    } finally {
+      setSending(false);
     }
   };
 
@@ -172,11 +191,11 @@ export default function LoginScreen() {
                   keyboardType="email-address"
                   returnKeyType="next"
                   onSubmitEditing={() => passwordRef.current?.focus()}
-                  placeholder="student@cvsu.edu.ph"
+                  placeholder={signup ? 'student@cvsu.edu.ph' : tr('auth.email')}
                   placeholderTextColor={colors.textMuted}
                   style={inputStyle}
                 />
-                {!valid && (
+                {signup && !valid && (
                   <Text
                     accessibilityLiveRegion="polite"
                     style={[

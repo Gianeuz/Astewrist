@@ -65,7 +65,16 @@
 
 ## Reviewer
 - `apps/mobile/app/reviewer.tsx` uses course, lesson (primary PDF ID or all) and mode parameters. Ordered checkpoints live in `lessons.ts`. `decks.ts` groups combined and alternate PDFs with the primary lessons. `src/reviewer/catalog.json` holds stable lecture IDs and object names. `decks.ts` links questions to those IDs. Keep IDs stable when adding materials.
-- `LectureLink.tsx` requests five-minute signed links on demand.
+- `LibraryAccess` checks or requests access via pabantay_pdf_status for lessons, study sources and tutor. Only the server-side pabantay-reviewer-pdf signer issues 60-second links after checking the verified student session and approval. The dashboard returns pdfRequests via the guarded summary. pabantay_pdf_decide validates the same admin and expected state, storing the deciding user and timestamp.
 - `app/learning.tsx` hosts tools, planner, profile, the app guide (page=tour), notifications and study routes. `src/learning/Journal.tsx` scopes AsyncStorage to the signed-in user. Guest journals are temporary. Stable keys use lecture ID and question text. There is one active review snapshot.
 - `scripts/offline.mjs` generates the production web service worker from a public asset allowlist. No signed links or account responses enter this cache. The tutor searches bundled and imported cards locally.
 - `src/services/browserBand.ts` provides optional Web Bluetooth pairing. Tap bytes 1/2 and a zero-intensity stop frame need device confirmation. The native BLE transport remains a stub.
+
+## Exam builder
+- The protected /exam route uses src/exam for generation, custom editing, SVG diagrams, play and scoring. Optional Journal.papers and Journal.examAttempt use existing per-account device storage and remain separate from Journal.saved.
+- Finish records the score in Journal.results. Attempted questions mapped to a single original card also update spaced review marks. Edited, grouped and visual questions do not modify original card marks. The timer stores an absolute deadline. No PDF files or cloud writes are required.
+
+## Admin dashboard
+The main login routes verified CvSU users through the student store. Other email logins use an isolated memory-only client and require a confirmed user, the server-assigned pabantay_admin role and a successful dashboard RPC before /admin opens. Direct visits without a session redirect to /login. Registration and student recovery remain CvSU-only. Blur, sign-out or ten minutes without a successful refresh clears the screen. The authenticated-only pabantay_admin_dashboard RPC checks the pinned Auth user ID, confirmed email, app metadata, password method and current session. It returns totals and a read-only directory with email, name, verification or restriction status and last Auth sign-in. Includes the admin, Astewrist profiles and CvSU signups with the self-reported pabantay_signup marker. The marker grants no access. Older signups without profiles or markers cannot be attributed.
+
+Account cards call pabantay_admin_account on demand. The RPC verifies the caller through the internal admin summary and checks exact directory membership before loading profile dates, course, PDF state, counts and the 50 most recent synced records. The timeline includes current record snapshots alongside log events and is not an exhaustive audit trail. The account timeline also includes requested PDF filenames and server-recorded link issuance. The PDF queue shows five recent links per account. The catalog maps each filename to the title and part. No local study sync.

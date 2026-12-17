@@ -26,6 +26,8 @@ export type Saved = {
   groups?: number[];
 };
 export type Journal = {
+  papers?: import('../exam/model').Paper[];
+  examAttempt?: import('../exam/model').Attempt;
   goal: number;
   name: string;
   course: string;

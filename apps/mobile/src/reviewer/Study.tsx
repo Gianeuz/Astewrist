@@ -447,8 +447,9 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
               {card.lecture.files.length > 0 && (
                 <>
                   <SectionHeader title={tr('review.source')} />
-                  <LectureLink lecture={card.lecture} />
-                  <LibraryAccess />
+                  <LibraryAccess>
+                    <LectureLink lecture={card.lecture} />
+                  </LibraryAccess>
                 </>
               )}
             </>

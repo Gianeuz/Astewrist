@@ -33,6 +33,8 @@ const topics = [
     icon: 'calendar-outline',
     steps: [
       'In Study tools, open Study plan. Choose a daily goal, add an exam name and date, select a subject and tap Add deadline.',
+      'In Reviewer, tap Build an exam. Choose a preset, hand-pick prompts or try visual problems. Preview the questions to edit them, set the timer and save your exam.',
+      'After submitting, compare written responses with the marking guide. Check your results and retry the questions you missed.',
       'Practice a recommended lesson or take a timed Mock exam. The clock keeps running if you leave.',
       'Open Mistake bank to retry missed questions or Due for review to revisit older material.',
     ],
@@ -78,7 +80,7 @@ const topics = [
     steps: [
       'Guest progress is temporary. To save future study progress on this device, log in from Settings before practicing.',
       'For a new account, use your @cvsu.edu.ph email, follow the confirmation link and log in.',
-      'With a verified account and an internet connection, open a lesson in Reviewer and tap a lecture PDF.',
+      'With a verified CvSU account, open a lesson in Reviewer and tap Request PDF access. Once the admin approves, tap Check status to open PDFs online.',
     ],
     action: 'Open Settings',
     route: '/(tabs)/settings',

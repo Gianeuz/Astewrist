@@ -58,11 +58,14 @@
 - **Pitch / Demo Mode:** Settings → Open Demo Mode is the sole entry point. The **Demo Control Deck** (`DemoControlDeck.tsx`) triggers wristband taps, escalating alerts, tag drift/motion, disconnects, and simulated CLI job events without physical hardware.
 
 ## Study Reviewer
-Home and Start Session open seven third-year second-semester subjects. Choose a single lesson or all lessons. The 56 groups have 459 ordered checkpoints with page ranges, optional written responses, typed recall with hints and pair matching. Flashcards and quizzes also include the original 56 questions. Retry missed items or matching sets. Guests can study and search lecture titles. Reading PDFs requires a verified CvSU account.
+Home and Start Session open seven third-year second-semester subjects. Choose a single lesson or all lessons. The 56 groups have 459 ordered checkpoints with page ranges, optional written responses, typed recall with hints and pair matching. Flashcards and quizzes also include the original 56 questions. Retry missed items or matching sets. Guests can study and search lecture titles. Reading PDFs requires a verified CvSU account and one admin approval per student for the entire library. Admins can deny, revoke or reconsider a request. The request identifies the selected file. Students see a notice about filename and link issuance logging. Approval still covers all PDFs. Other study activities remain available.
 
 Students can bookmark lessons and questions, resume one activity, practice missed and due cards, rate confidence, and try true/false, daily or timed practice. Study tools include account-local progress, deadlines, XP, recommendations and custom question sets from TXT, TSV or pasted text. The tutor uses cards and an available on-device browser model, falling back to matched notes. Private PDFs remain online only.
 
 Deep Work supports optional focus blocks with separate break time. Overnight supports check-ins. The active timer is available inside Reviewer. Rain, café and brown noise are synthetic loops. Quiz/Exam stays silent.
+
+### Custom exams
+Students can start from blank, a preset or a filtered selection of lessons, prompts and imported notes. Ten formats include self-graded written responses and numerical problems. Editable bar charts cover mean, median, range and sum. Weighted graphs cover shortest path and minimum spanning tree. Each question counts for one point. Timers continue away from the screen. Users can save, copy and modify exams and retry missed items.
 
 ### Phone installation
 Mobile browsers offer a Home card outside active sessions and safety lapses. Dismiss for seven days or use Settings → Help & Guides → Add to Home Screen at any time before installation. The browser controls installation. Manual instructions cover Android Chrome and iPhone Safari.

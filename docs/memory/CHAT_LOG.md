@@ -4,6 +4,78 @@
 
 ---
 
+## 2026-12-18 — Commit preparation
+- Confirmed local HEAD and origin/main both point to PR #12 merge 099ac2b.
+- Created feat/admin-pdf-access-and-exam-builder for the 40 changed files.
+- Checked file list, whitespace and common secret patterns. No matching secrets found.
+- Prepared a single commit message for the user. No automatic commit or push.
+
+## 2026-12-18 — Interactive custom exam builder
+- Added /exam and src/exam, a Reviewer banner, course and lesson shortcuts, subject progress bars and a Mock exam shortcut.
+- Added ten question formats, searchable selection, blank papers, editable questions, presets, timer, flags, grading, accuracy charts and retry. Six generated visual exercises use editable bar charts and weighted graphs.
+- Extended device journals with saved papers and an independent attempt. Updated the guide, README, spec and architecture.
+- 64 tests passed, along with typecheck, web and Android exports and diff check. Chrome at 375px with mocked auth verified custom writing, visuals, hand selection, timing, persistence and retries. No phone connected. Local only.
+
+## 2026-12-18 — Reviewer PDF filenames
+- Deployed 0007 and signer logging with a final approval check. File-specific request buttons preserve library-wide approval.
+- Added titles, filenames, split parts and timestamps to PDF access and account activity. Student notice and README updated. No historical backfill.
+- Rollback SQL verified link recording, both admin queries and revoked access denial. Live unauthorized signing returned 403.
+- 56 tests, typecheck and web export passed. Chrome verified simulated split PDF and file request flows. Real approved download, physical device and web deployment pending.
+
+## 2026-12-18 — Account profile and activity
+- Added selectable Accounts cards, AdminAccountDetails, EN/FIL labels and a return path preserving directory search.
+- Applied 0006 directly. Anonymous, simulated non-admin and outside-directory lookups denied. No new tracking.
+- Chrome at 375px with live data verified missing fields, timeline, refresh, filtered return, account switching and sign-out.
+- 56 tests, typecheck, web export and diff check passed. UI deployment and physical device check pending.
+
+## 2026-12-18 — PDF library approval
+- Applied 0005 to enforce default-deny PDF access. Deployed the 60-second link signer. Old clients cannot sign files directly.
+- Added requests and status checks to lessons, study and tutor. Admin drawer supports approval, denial and revocation. Updated guide and README.
+- Rolled back live SQL tests covering request, blocked self-approval, denial, approval and revocation. Confirmed direct signing blocked and signer returned 403 without approval.
+- Chrome verified live empty queue and mocked student/admin states. 56 tests, typecheck and web export passed. Real approved PDF opening and physical phone QA pending.
+
+## 2026-12-18 — Admin side navigation
+- Added a menu button through the optional AppHeader leading action and an in-frame admin drawer.
+- Split Overview and Accounts. Moved sign-out to the drawer. Added EN/FIL labels.
+- Checked navigation, Escape, outside tap, search, refresh and sign-out at 375px in Chrome. No physical phone attached.
+- 56 tests, typecheck and web export passed. Local UI pending deployment.
+
+## 2026-12-18 — Shared login and role routing
+- Removed separate admin sign-in UI. Login uses accountRole and adminSession with the existing server-side RPC guard.
+- Kept CvSU confirmation, resend, registration and recovery. No manual approval queue exists.
+- Chrome verified live admin login, directory, refresh, sign-out and direct route redirect. Mocked unconfirmed CvSU flow and checked non-CvSU signup restriction.
+- 56 tests, typecheck and web export passed. Local changes only.
+
+## 2026-12-18 — Admin account directory
+- Extended and reapplied 0004 with account status and last sign-in. Anonymous requests denied.
+- Added searchable account cards and EN/FIL labels. Updated signup metadata for future pending accounts. Older unmarked registrations without profiles are excluded.
+- Chrome at 375px verified two live accounts, search, empty results, refresh and logout.
+- 54 tests, typecheck and web export passed. UI and signup marker await deployment.
+
+## 2026-12-18 — Single-account admin dashboard
+- Created the requested Supabase Auth account and applied 0004 directly. No student policy changes.
+- Added /admin, a login shortcut and EN/FIL labels. The dashboard shows six aggregate counts with refresh and sign-out.
+- Verified live admin success, anonymous denial, wrong password rejection, simulated mismatched UID denial and revoked session denial.
+- 54 tests, typecheck, web export and Chrome at 375px passed. Web UI pending deployment and phone QA.
+
+## 2026-12-18 — Workspace rename complete
+- Confirmed the renamed folder at `/home/gianeuz/Documents/astewrist`.
+- Updated AGENTS.md, current state, infrastructure notes and the handoff header.
+- Verified the Astewrist Git remote and corrected the handoff repository link.
+- Checked for old workspace paths and whitespace errors. Documentation only.
+
+## 2026-12-18 — Local folder and chat continuity
+- Discussed moving the local project to Documents/astewrist.
+- Folder and Git configuration unchanged.
+- Codex may filter saved chats by directory. CLI supports searching across folders.
+- Project memory travels with the folder. Refresh active path references after the move.
+
+## 2026-12-18 — PR #12 merge troubleshooting
+- User reported a GitHub server error while confirming the merge.
+- Confirmed nine commits pushed through 5caa5c0. PR open, mergeable and conflict-free at check time.
+- CodeRabbit in progress, main unprotected, merge commits enabled. Cause unconfirmed.
+- No merge or push performed. Provided a CLI retry pinned to the reviewed head.
+
 ## 2026-12-17 — Feature commit plan
 - Created feat/astewrist-study-focus-and-device-tools and fast-forwarded to origin/main at e2b2167 with identical file tree.
 - Prepared a local Python CLI for nine conventional commits with descriptions. No commits, staging in the real index or push.

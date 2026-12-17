@@ -4,7 +4,7 @@
 
 ## GitHub Repository
 - **Remote:** `https://github.com/Gianeuz/Astewrist.git`
-- **Local Workspace:** `/home/gianeuz/Documents/pabantay`
+- **Local Workspace:** `/home/gianeuz/Documents/astewrist`
 - **Default Branch:** `main` (Vercel auto-deploys from `main`).
 
 ## Supabase Backend
@@ -23,6 +23,8 @@
 
 ## Signup verification
 - 2026-12-17 added and verified the exact redirect https://pabantay.vercel.app/login for signup and resend. Shared site default unchanged. Email confirmation required. Real inbox delivery and SMTP configuration unverified.
+- Applied 0006_pabantay_admin_account.sql directly after 0005. Its read-only lookup depends on the internal admin summary.
+- Applied 0004_pabantay_admin_dashboard.sql directly and reapplied with directory support on Dec 18. The provisioned Auth account has server-managed pabantay_admin metadata. Account recreation requires updating the pinned UUID in the RPC.
 - Applied 0002_pabantay_cvsu_access.sql directly via linked SQL, outside the shared migration history. All eight restrictive policies verified. Avoid replaying it or pushing unrelated migrations. Both pabantay-cli-pair and pabantay-job-events v2 active. Shared Auth remains available to other apps.
 
 ## Vercel Deployment
@@ -56,5 +58,6 @@ npm run build:web         # Static web export to apps/mobile/dist
 - **Local Tooling:** Node `v22.22.1`, npm `9.2.0`, git `2.56.1`. No global `pnpm` or `vercel` CLI installed (use `vercel-plugin_vercel` MCP for Vercel operations).
 
 ## Private reviewer library
-- Created private PDF-only bucket `pabantay_reviewer` with prefix `third-year-second-sem/`. Applied 0003 directly to add the authenticated CvSU read policy scoped to this bucket, prefix and own Astewrist profile. No client write policy.
+- Applied 0007 directly and redeployed pabantay-reviewer-pdf. The verified caller RPC returns the approved reader ID. Only the service role can record an issuance through pabantay_record_pdf_link. No signed URL is stored. Older requests have no source file.
+- Created private PDF-only bucket `pabantay_reviewer` with prefix `third-year-second-sem/`. Applied 0005 after 0004 directly. It renames the original dashboard RPC to an internal summary and replaces the 0003 Storage read policy with server-only signing. Do not replay 0003 or 0004. Deployed pabantay-reviewer-pdf with caller JWT validation through PostgREST. No direct client reads or writes.
 - 61 titles, 941 pages, 62 objects. The 82-page COSC 95 compilation was split into two 41-page files under the upload limit. Originals are excluded from Git and the Expo export.

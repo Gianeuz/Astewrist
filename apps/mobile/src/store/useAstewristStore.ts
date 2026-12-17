@@ -1,6 +1,6 @@
 import { chooseBand, type BrowserBand } from '../services/browserBand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { emailRedirectTo, isCvsuEmail, isVerifiedCvsuUser, needsConfirmation } from '../services/account';
+import { accountRole, emailRedirectTo, isCvsuEmail, needsConfirmation } from '../services/account';
 import { create } from 'zustand';
 import type { VibrationStatus } from '../services/webVibration';
 import {
@@ -951,7 +951,7 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
       const { data: authSub } = client.auth.onAuthStateChange((_event, session) => {
         const current = ++revision;
         const user = session?.user;
-        if (!user || !isVerifiedCvsuUser(user)) {
+        if (!user || accountRole(user) !== 'student') {
           detachUser();
           if (user) {
             set({
@@ -1020,7 +1020,10 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
         password,
         options: {
           emailRedirectTo,
-          data: displayName?.trim() ? { display_name: displayName.trim() } : undefined,
+          data: {
+            pabantay_signup: true,
+            ...(displayName?.trim() ? { display_name: displayName.trim() } : {}),
+          },
         },
       });
       if (error) {

@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.pabantay-heartbeat-sweep]
 verify_jwt = true
+
+[functions.pabantay-reviewer-pdf]
+verify_jwt = false

@@ -1,3 +1,4 @@
+import { Bar, ExamBanner } from '../src/exam/Widgets';
 import { useJournal } from '../src/learning/Journal';
 import { coverage, key } from '../src/learning/model';
 import { StudyLinks, MiniTimer } from '../src/learning/Dashboard';
@@ -38,7 +39,7 @@ export default function ReviewerScreen() {
   const [saved] = useState(() =>
     resume &&
     data.saved?.params.course === course &&
-      data.saved?.params.lesson === lesson &&
+    data.saved?.params.lesson === lesson &&
     data.saved?.params.mode === mode &&
     data.saved?.ids.every((id) => cards.some((c) => key(c) === id))
       ? data.saved
@@ -54,12 +55,7 @@ export default function ReviewerScreen() {
   const study = activities.find(([name]) => name === mode)?.[0];
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas }}>
-      <AppHeader
-        title={subject?.[0] ?? tr('review.title')}
-        showBack
-        onBack={back}
-        hideBell
-      />
+      <AppHeader title={subject?.[0] ?? tr('review.title')} showBack onBack={back} hideBell />
       <MiniTimer />
       {study && subject ? (
         <Study
@@ -85,6 +81,7 @@ export default function ReviewerScreen() {
                 {subjects.length} {tr('review.subjects')} · {cards.length} {tr('review.cards')} ·{' '}
                 {lectures.length} PDFs
               </Text>
+              <ExamBanner />
               <StudyLinks />
               {subjects.map(([code, name, icon]) => (
                 <Pressable
@@ -110,6 +107,12 @@ export default function ReviewerScreen() {
                         %
                       </Text>
                       <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>{name}</Text>
+                      <Bar
+                        value={coverage(
+                          data,
+                          cards.filter((c) => c.lecture.code === code),
+                        )}
+                      />
                     </View>
                     <Ionicons name="chevron-forward" size={17} color={colors.textMuted} />
                   </Card>
@@ -143,6 +146,12 @@ function Course({ code, title }: { code: Subject; title: string }) {
     <>
       <Text style={[TYPE.h2, { color: colors.text }]}>{title}</Text>
       <ActionButton icon="layers-outline" label={tr('review.all')} onPress={() => open('all')} />
+      <ActionButton
+        icon="options-outline"
+        variant="secondary"
+        label="Build a subject exam"
+        onPress={() => router.push({ pathname: '/exam', params: { course: code } })}
+      />
       <SectionHeader title={tr('review.lessons') + ' · ' + list.length} />
       <TextInput
         accessibilityLabel={tr('review.search')}
@@ -270,6 +279,17 @@ function Activities({
           }
         />
       )}
+      <ActionButton
+        label="Customize an exam"
+        icon="options-outline"
+        variant="secondary"
+        onPress={() =>
+          router.push({
+            pathname: '/exam',
+            params: { course: code, lesson: String(selected?.id ?? 'all') },
+          })
+        }
+      />
       {activities.map(([mode, icon]) => {
         const count = active.reduce(
           (n, l) => n + (mode === 'quiz' || mode === 'cards' ? l.cards : l.checks).length,
@@ -291,12 +311,13 @@ function Activities({
         );
       })}
       <SectionHeader title={tr('review.pdf') + ' · ' + files.length} />
-      <LibraryAccess />
-      {files.map((lecture) => (
-        <Card key={lecture.id}>
-          <LectureLink lecture={lecture} />
-        </Card>
-      ))}
+      <LibraryAccess>
+        {files.map((lecture) => (
+          <Card key={lecture.id}>
+            <LectureLink lecture={lecture} />
+          </Card>
+        ))}
+      </LibraryAccess>
     </>
   );
 }
