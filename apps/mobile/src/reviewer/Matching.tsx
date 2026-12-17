@@ -1,3 +1,4 @@
+import { webDataSet } from '../theme/responsive';
 import { useLocalSearchParams } from 'expo-router';
 import { useJournal } from '../learning/Journal';
 import { key, record, type Saved } from '../learning/model';
@@ -125,7 +126,7 @@ export function Matching({
       </ScreenScrollView>
     );
   return (
-    <ScreenScrollView key={index} bottomSafeArea contentContainerStyle={{ padding: 16, gap: 12 }}>
+    <ScreenScrollView animateStep key={index} bottomSafeArea contentContainerStyle={{ padding: 16, gap: 12 }}>
       <SectionHeader title={tr('review.match') + ' · ' + (index + 1) + ' / ' + sets.length} />
       <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>{tr('review.directions')}</Text>
       {set.questions.map((q, i) => {
@@ -134,6 +135,7 @@ export function Matching({
         return (
           <Pressable
             key={q.question}
+            {...webDataSet({ glass: 'tile', ...(active ? { motion: 'selected' } : {}) })}
             accessibilityRole="button"
             accessibilityState={{ selected: active, disabled: paired }}
             disabled={paired}

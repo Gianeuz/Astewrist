@@ -5,16 +5,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { ProximityState } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
-import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
+  Countdown,
   HairlineDivider,
   HapticPulseBanner,
   ListRow,
   ScreenScrollView,
   SectionHeader,
+  SessionProgress,
   StatusPill,
   ToastBanner,
   formatDuration,
@@ -40,7 +41,6 @@ export default function ActiveSessionScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
-  const { isCompactWidth } = useResponsiveLayout();
 
   const session = useAstewristStore((s) => s.session);
   const tags = useAstewristStore((s) => s.tags);
@@ -76,6 +76,8 @@ export default function ActiveSessionScreen() {
         ? tr('action.checkingError')
         : tr('action.breakTaken'));
 
+  const showTotalRemaining = Boolean(activeJob || session.breakSec || session.blockSec);
+
   const handleEndSession = () => {
     endSession();
     router.replace('/learning?page=stats');
@@ -96,16 +98,11 @@ export default function ActiveSessionScreen() {
               {config?.title ?? 'No Active Session'}
             </Text>
           </View>
-          <StatusPill
-            label={
-              session.status === 'paused'
-                ? 'Paused'
-                : needsBand
-                  ? tr('status.disconnected')
-                  : tr('status.protected')
-            }
-            variant={needsBand || session.status === 'paused' ? 'warning' : 'success'}
-          />
+          {session.status === 'paused' ? (
+            <StatusPill label="Paused" variant="warning" />
+          ) : activeJob && needsBand ? (
+            <StatusPill label={tr('status.disconnected')} variant="warning" />
+          ) : null}
         </View>
 
         {/* Live Telemetry Hero Card */}
@@ -115,7 +112,6 @@ export default function ActiveSessionScreen() {
           end={{ x: 1, y: 1 }}
           style={styles.telemetryHero}
         >
-          <View style={styles.heroRing} />
           {activeJob ? (
             <View style={{ gap: 12 }}>
               <View style={styles.cliBadgeRow}>
@@ -125,14 +121,12 @@ export default function ActiveSessionScreen() {
                     {activeJob.hostName}
                   </Text>
                 </View>
-                <View style={styles.cliBadge}>
-                  <Ionicons name="battery-half-outline" size={13} color="#FFFFFF" />
-                  <Text style={styles.cliBadgeText}>
-                    {activeJob.laptopBatteryPct == null
-                      ? activeJob.hostName
-                      : `Laptop ${activeJob.laptopBatteryPct}%`}
-                  </Text>
-                </View>
+                {activeJob.laptopBatteryPct != null && (
+                  <View style={styles.cliBadge}>
+                    <Ionicons name="battery-half-outline" size={13} color="#FFFFFF" />
+                    <Text style={styles.cliBadgeText}>Laptop {activeJob.laptopBatteryPct}%</Text>
+                  </View>
+                )}
               </View>
               <Text selectable style={styles.heroCmd} numberOfLines={3}>
                 $ {activeJob.command}
@@ -157,14 +151,15 @@ export default function ActiveSessionScreen() {
             <View style={styles.timerHeroBody}>
               <Text style={styles.heroTimerLabel}>
                 {session.breakSec
-                  ? 'POMODORO BREAK'
+                  ? 'Pomodoro break'
                   : config?.focusBlockMin
-                    ? 'FOCUS BLOCK'
-                    : 'TIME REMAINING'}
+                    ? 'Focus block'
+                    : 'Time remaining'}
               </Text>
-              <Text style={[styles.heroTimerValue, isCompactWidth && styles.heroTimerValueCompact]}>
-                {formatDuration(session.breakSec || session.blockSec || session.remainingSec)}
-              </Text>
+              <Countdown
+                seconds={session.breakSec || session.blockSec || session.remainingSec}
+                color="#FFFFFF"
+              />
               <Text style={[styles.heroSubStat, { textAlign: 'center' }]}>
                 {needsBand
                   ? tr('home.noBand')
@@ -183,38 +178,27 @@ export default function ActiveSessionScreen() {
             Waiting for a paired laptop. Run your command with astewrist run.
           </Text>
         )}
-        <ActionButton
-          icon="book-outline"
-          label="Open Reviewer"
-          onPress={() => router.push('/reviewer')}
-        />
         {/* Progress & Session Controls Card */}
-        <Card style={{ gap: 14 }}>
+        <Card style={{ gap: 14, borderRadius: RADII.button + SPACING.md }}>
           <View style={styles.rowBetween}>
             <View style={{ gap: 2 }}>
-              <Text style={[TYPE.caption, { color: theme.colors.textMuted }]}>REMAINING</Text>
+              <Text style={[TYPE.caption, { color: theme.colors.textMuted }]}>
+                {showTotalRemaining ? 'Session remaining' : 'Elapsed'}
+              </Text>
               <Text style={[styles.metricValue, { color: theme.colors.text }]}>
-                {formatDuration(session.remainingSec)}
+                {formatDuration(showTotalRemaining ? session.remainingSec : session.elapsedSec)}
               </Text>
             </View>
             <View style={{ alignItems: 'flex-end', gap: 2 }}>
-              <Text style={[TYPE.caption, { color: theme.colors.textMuted }]}>PROGRESS</Text>
+              <Text style={[TYPE.caption, { color: theme.colors.textMuted }]}>Progress</Text>
               <Text style={[styles.metricValue, { color: theme.colors.text }]}>{progressPct}%</Text>
             </View>
           </View>
 
-          <View style={[styles.progressTrack, { backgroundColor: theme.colors.surfaceMuted }]}>
-            <View
-              style={[
-                styles.progressFill,
-                {
-                  width: `${Math.max(8, progressPct)}%`,
-                  backgroundColor:
-                    activeJob?.status === 'crashed' ? theme.colors.danger : theme.colors.primary,
-                },
-              ]}
-            />
-          </View>
+          <SessionProgress
+            percent={progressPct}
+            crashed={activeJob?.status === 'crashed'}
+          />
 
           <View style={styles.rowWrap}>
             <ActionButton
@@ -227,8 +211,11 @@ export default function ActiveSessionScreen() {
                       ? 'Resume'
                       : 'Pause'
               }
-              icon={session.status === 'paused' ? 'play-outline' : 'pause-outline'}
-              variant="secondary"
+              icon={
+                session.status === 'paused' ? 'play' :
+                session.status === 'alerting' ? 'checkmark-outline' :
+                session.status === 'completed' ? 'stats-chart-outline' : 'pause'
+              }
               compact
               style={styles.flexBtn}
               onPress={
@@ -260,6 +247,13 @@ export default function ActiveSessionScreen() {
             )}
           </View>
         </Card>
+
+        <ActionButton
+          icon="book-outline"
+          variant="secondary"
+          label="Open Reviewer"
+          onPress={() => router.push('/reviewer')}
+        />
 
         {/* Alert Stages Escalation Card (Amber Haptic Highlight) */}
         <Card tone="warm" style={{ gap: 12 }}>
@@ -449,16 +443,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
   },
-  heroRing: {
-    position: 'absolute',
-    top: -48,
-    right: -32,
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    borderWidth: 16,
-    borderColor: 'rgba(255, 255, 255, 0.09)',
-  },
   cliBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -470,7 +454,7 @@ const styles = StyleSheet.create({
   },
   cliBadgeText: {
     color: '#FFFFFF',
-    fontFamily: FONTS.mono,
+    fontFamily: FONTS.semibold,
     fontSize: 11,
   },
   heroCmd: {
@@ -480,7 +464,8 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   heroBigStat: {
-    color: '#FEEE95',
+    color: '#8FFFE6',
+    fontVariant: ['tabular-nums'],
     fontFamily: FONTS.extrabold,
     fontSize: 32,
   },
@@ -495,31 +480,13 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   heroTimerLabel: {
-    color: 'rgba(255,255,255,0.78)',
-    fontFamily: FONTS.semibold,
-    fontSize: 11,
-    letterSpacing: 1,
-  },
-  heroTimerValue: {
     color: '#FFFFFF',
-    fontFamily: FONTS.mono,
-    fontSize: 40,
-  },
-  heroTimerValueCompact: {
-    fontSize: 32,
+    ...TYPE.h4,
   },
   metricValue: {
+    fontVariant: ['tabular-nums'],
     fontFamily: FONTS.bold,
     fontSize: 18,
-  },
-  progressTrack: {
-    height: 7,
-    borderRadius: 4,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: 4,
   },
   stageRow: {
     flexDirection: 'row',

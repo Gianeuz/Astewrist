@@ -1,10 +1,9 @@
 import { InstallPrompt } from '../../src/components/InstallPrompt';
-import { Dashboard } from '../../src/learning/Dashboard';
+import { Dashboard, StudyLinks } from '../../src/learning/Dashboard';
 import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ReviewerShortcut } from '../../src/reviewer/ReviewerShortcut';
@@ -20,6 +19,7 @@ import {
   ListRow,
   ScreenScrollView,
   SectionHeader,
+  SessionProgress,
   StatusPill,
   ToastBanner,
   formatDuration,
@@ -101,47 +101,44 @@ export default function HomeScreen() {
 
       <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
         <Dashboard />
-        {!hasActiveSession && !isLapse && <InstallPrompt />}
         {lastToast ? <ToastBanner message={lastToast} /> : null}
 
-        {/* Signature Navy-to-Royal Hero Protection Card */}
-        <LinearGradient
-          colors={
-            isOff || isLapse
-              ? theme.mode === 'dark'
-                ? ['#3A1826', '#5E2034', '#85293E']
-                : ['#8D1E2E', '#B92536', '#ED3241']
-              : theme.colors.heroGradient
-          }
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.heroCard}
-        >
-          <View style={styles.heroAccentRing} />
+        <View style={{ gap: SPACING.sm }}>
+          <Text accessibilityRole="header" style={[TYPE.h2, { color: theme.colors.text }]}>
+            {hasActiveSession && session.config ? session.config.title : tr('home.startFirstSession')}
+          </Text>
+          <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary, fontVariant: ['tabular-nums'] }]}>
+            {hasActiveSession && session.config
+              ? session.activeJob
+                ? `${session.activeJob.progressPct}% · ${session.activeJob.hostName} · ${session.activeJob.status.replace('_', ' ')}`
+                : `${formatDuration(session.remainingSec)} left · ${tr(`mode.${session.config.mode}`)}`
+              : tr('home.sessionHint')}
+          </Text>
+          {hasActiveSession && (
+            <SessionProgress
+              percent={sessionProgressPct}
+              crashed={session.activeJob?.status === 'crashed'}
+            />
+          )}
+          <ActionButton
+            label={tr(hasActiveSession ? 'home.openActiveSession' : 'action.startSession')}
+            icon={hasActiveSession ? 'timer-outline' : 'play'}
+            style={{ minHeight: 54, marginTop: SPACING.xs }}
+            onPress={() => hasActiveSession
+              ? router.push(`/active-session/${session.id}` as never)
+              : router.push('/(tabs)/session')}
+          />
+        </View>
+
+        <Card tone={isOff || isLapse ? 'warm' : 'default'} style={{ gap: SPACING.sm }}>
           <View style={styles.protectionRow}>
-            <View
-              style={[
-                styles.shieldTile,
-                {
-                  backgroundColor:
-                    isOff || isLapse ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.18)',
-                },
-              ]}
-            >
-              <Ionicons
-                name={
-                  needsBand
-                    ? 'watch-outline'
-                    : isOff || isLapse
-                      ? 'shield-outline'
-                      : 'shield-checkmark'
-                }
-                size={22}
-                color="#FFFFFF"
-              />
-            </View>
-            <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-              <Text style={styles.protectionTitle}>
+            <Ionicons
+              name={needsBand ? 'watch-outline' : isOff || isLapse ? 'shield-outline' : 'shield-checkmark-outline'}
+              size={24}
+              color={isOff || isLapse ? theme.colors.warningText : theme.colors.actionText}
+            />
+            <View style={{ flex: 1, gap: SPACING.xs }}>
+              <Text style={[TYPE.h4, { color: theme.colors.text }]}>
                 {needsBand
                   ? tr('home.noBand')
                   : isOff
@@ -150,7 +147,7 @@ export default function HomeScreen() {
                       ? tr('home.protectionLapse')
                       : tr('home.protected')}
               </Text>
-              <Text style={styles.protectionSub}>
+              <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
                 {needsBand
                   ? tr('home.setupHint')
                   : isOff
@@ -163,108 +160,33 @@ export default function HomeScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={
-                needsBand
-                  ? tr('home.setupAlerts')
-                  : isOff
-                    ? 'Enable protection'
-                    : 'Pause protection'
+                needsBand ? tr('home.setupAlerts') : isOff ? 'Enable protection' : 'Pause protection'
               }
               onPress={needsBand ? () => router.push('/wristband-settings') : toggleProtection}
               style={({ pressed }) => [styles.powerBtn, nativePressStyle(pressed)]}
             >
               <Ionicons
-                name={needsBand ? 'chevron-forward' : 'power'}
-                size={19}
-                color={isOff || isLapse ? theme.colors.danger : '#0B4DC9'}
+                name={needsBand ? 'chevron-forward' : 'power-outline'}
+                size={20}
+                color={theme.colors.actionText}
               />
             </Pressable>
           </View>
-
-          {!needsBand && (isOff || isLapse) ? (
+          {!needsBand && (isOff || isLapse) && (
             <ActionButton
               label={tr('home.restoreProtection')}
               variant="amber"
               compact
               onPress={() => void restoreProtection()}
             />
-          ) : null}
-        </LinearGradient>
-
-        {/* Active Session / Start Card */}
-        <Card style={{ gap: 14 }}>
-          <View style={styles.rowBetween}>
-            <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-              <StatusPill
-                label={hasActiveSession ? 'Active Session' : 'Ready to Focus'}
-                variant={hasActiveSession ? 'primary' : 'neutral'}
-                icon={hasActiveSession ? 'pulse-outline' : 'sparkles-outline'}
-              />
-              <Text style={[TYPE.h3, { color: theme.colors.text, marginTop: 2 }]}>
-                {hasActiveSession && session.config
-                  ? session.config.title
-                  : tr('home.startFirstSession')}
-              </Text>
-              <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                {hasActiveSession && session.config
-                  ? session.activeJob
-                    ? `${session.activeJob.progressPct}% · ${session.activeJob.hostName} · ${session.activeJob.status.replace('_', ' ')}`
-                    : `${formatDuration(session.remainingSec)} left · ${tr(`mode.${session.config.mode}`)}`
-                  : SESSION_MODES.map((mode) => tr(`mode.${mode}`)).join(' · ')}
-              </Text>
-            </View>
-            <View
-              style={[
-                styles.modeIconTile,
-                {
-                  backgroundColor: hasActiveSession
-                    ? theme.colors.warmSurface
-                    : theme.colors.primarySoft,
-                },
-              ]}
-            >
-              <Ionicons
-                name={
-                  hasActiveSession && session.config
-                    ? getModeIconName(session.config.mode)
-                    : 'terminal-outline'
-                }
-                size={20}
-                color={hasActiveSession ? theme.colors.amber : theme.colors.primary}
-              />
-            </View>
-          </View>
-
-          {hasActiveSession ? (
-            <>
-              <View style={[styles.progressTrack, { backgroundColor: theme.colors.surfaceMuted }]}>
-                <View
-                  style={[
-                    styles.progressFill,
-                    {
-                      width: `${Math.max(8, sessionProgressPct)}%`,
-                      backgroundColor:
-                        session.activeJob?.status === 'crashed'
-                          ? theme.colors.danger
-                          : theme.colors.primary,
-                    },
-                  ]}
-                />
-              </View>
-              <ActionButton
-                label={tr('home.openActiveSession')}
-                onPress={() => router.push(`/active-session/${session.id}` as never)}
-              />
-            </>
-          ) : (
-            <ActionButton
-              label={tr('action.startSession')}
-              icon="play"
-              onPress={() => router.push('/(tabs)/session')}
-            />
           )}
         </Card>
 
-        <ReviewerShortcut />
+        <View style={{ gap: SPACING.sm }}>
+          <ReviewerShortcut />
+          <StudyLinks />
+        </View>
+        {!hasActiveSession && !isLapse && <InstallPrompt />}
 
         {/* Quick Launch Horizontal Carousel (Figma Events/Vertical Cards feel) */}
         <View style={{ gap: 12 }}>
@@ -290,7 +212,7 @@ export default function HomeScreen() {
                   {
                     backgroundColor: theme.colors.surface,
                     borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
-                    borderWidth: theme.mode === 'dark' ? 1 : 0,
+                    borderWidth: 1,
                   },
                   nativePressStyle(pressed),
                 ]}
@@ -483,75 +405,17 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
     gap: 20,
   },
-  heroCard: {
-    borderRadius: RADII.lg,
-    padding: 18,
-    gap: 14,
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  heroAccentRing: {
-    position: 'absolute',
-    top: -48,
-    right: -32,
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    borderWidth: 16,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-  },
   protectionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  shieldTile: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  protectionTitle: {
-    color: '#FFFFFF',
-    fontFamily: FONTS.extrabold,
-    fontSize: 16,
-  },
-  protectionSub: {
-    color: 'rgba(255,255,255,0.85)',
-    fontFamily: FONTS.regular,
-    fontSize: 12,
-    lineHeight: 16,
-  },
   powerBtn: {
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
     borderRadius: 14,
-    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  rowBetween: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  modeIconTile: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  progressTrack: {
-    height: 7,
-    borderRadius: 4,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: 4,
   },
   carouselRow: {
     gap: 10,

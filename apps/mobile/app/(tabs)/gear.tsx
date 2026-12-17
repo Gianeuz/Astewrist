@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { GearPreset, GuardMode, ProximityState } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
-import { nativePressStyle } from '../../src/theme/responsive';
+import { nativePressStyle, webDataSet } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
@@ -102,7 +102,7 @@ export default function MyGearTab() {
         {lastToast ? <ToastBanner message={lastToast} /> : null}
 
         {adding ? (
-          <Card outlined style={{ gap: 14 }}>
+          <Card animateIn outlined style={{ gap: 14 }}>
             <Text style={[TYPE.h3, { color: theme.colors.text }]}>Pair new BLE tag</Text>
 
             <View style={{ gap: 6 }}>
@@ -208,6 +208,7 @@ export default function MyGearTab() {
           {tags.map((tag) => (
             <Pressable
               key={tag.id}
+              {...webDataSet({ glass: 'tile' })}
               accessibilityRole="button"
               onPress={() => router.push(`/gear/${tag.id}` as never)}
               style={({ pressed }) => [
@@ -215,7 +216,7 @@ export default function MyGearTab() {
                 {
                   backgroundColor: theme.colors.surface,
                   borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
-                  borderWidth: theme.mode === 'dark' ? 1 : 0,
+                  borderWidth: 1,
                 },
                 nativePressStyle(pressed),
               ]}

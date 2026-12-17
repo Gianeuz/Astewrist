@@ -1,4 +1,5 @@
 import React from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
 import {
   Modal,
   Platform,
@@ -19,6 +20,7 @@ import { ActionButton, SegmentedControl, StatusPill, useAppTheme } from './ui';
 
 export function DemoControlDeck() {
   const theme = useAppTheme();
+  const reduced = useReducedMotion();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const open = useAstewristStore((s) => s.demoDrawerOpen);
@@ -55,7 +57,7 @@ export function DemoControlDeck() {
     <Modal
       visible={open}
       transparent
-      animationType="slide"
+      animationType={Platform.OS === 'web' || reduced ? 'fade' : 'slide'}
       onRequestClose={() => setOpen(false)}
     >
       <View style={styles.backdrop}>
@@ -65,7 +67,7 @@ export function DemoControlDeck() {
           onPress={() => setOpen(false)}
         />
         <View
-          {...webDataSet({ safeArea: 'sheet' })}
+          {...webDataSet({ safeArea: 'sheet', deck: open ? 'open' : 'closed' })}
           style={[
             styles.sheet,
             {
@@ -115,7 +117,7 @@ export function DemoControlDeck() {
                 {
                   backgroundColor: theme.colors.surface,
                   borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
-                  borderWidth: theme.mode === 'dark' ? 1 : 0,
+                  borderWidth: 1,
                 },
               ]}
             >
@@ -201,7 +203,7 @@ export function DemoControlDeck() {
                 {
                   backgroundColor: theme.colors.surface,
                   borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
-                  borderWidth: theme.mode === 'dark' ? 1 : 0,
+                  borderWidth: 1,
                 },
               ]}
             >
@@ -239,7 +241,7 @@ export function DemoControlDeck() {
                 {
                   backgroundColor: theme.colors.surface,
                   borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
-                  borderWidth: theme.mode === 'dark' ? 1 : 0,
+                  borderWidth: 1,
                 },
               ]}
             >
@@ -299,7 +301,7 @@ export function DemoControlDeck() {
                 {
                   backgroundColor: theme.colors.surface,
                   borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
-                  borderWidth: theme.mode === 'dark' ? 1 : 0,
+                  borderWidth: 1,
                 },
               ]}
             >

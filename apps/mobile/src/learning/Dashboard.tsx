@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View, AccessibilityInfo, Platform } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { webDataSet } from '../theme/responsive';
 import Svg, { Circle } from 'react-native-svg';
@@ -52,7 +53,7 @@ export function Ring({ value }: { value: number }) {
           cy={38}
           r={32}
           fill="none"
-          stroke={colors.primary}
+          stroke={colors.accent}
           strokeWidth={6}
           strokeLinecap="round"
           strokeDasharray={[201.06, 201.06]}
@@ -102,6 +103,7 @@ export function StudyLinks() {
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <ActionButton
           label="Study tools"
+          variant="secondary"
           compact
           style={{ flex: 1 }}
           onPress={() => router.push('/learning')}
@@ -152,14 +154,17 @@ export function Dashboard() {
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           <Ring value={Math.min(100, percent(minutes, data.goal))} />
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={[TYPE.bodyS, { color: colors.focusRing }]}>Today's focus goal →</Text>
-            <Text style={[TYPE.h2, { color: colors.text }]}>
+            <Text style={[TYPE.h4, { color: colors.accent }]}>Today’s focus goal</Text>
+            <Text style={[TYPE.h1, { color: colors.text, fontVariant: ['tabular-nums'] }]}>
               {minutes} / {data.goal} min
             </Text>
-            <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-              {s.streak} day streak · {s.tries ? s.accuracy + '% accuracy' : 'Level ' + s.level}
-            </Text>
+            {(s.streak > 0 || s.tries > 0) && (
+              <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                {s.streak} day streak · {s.tries ? s.accuracy + '% accuracy' : 'Level ' + s.level}
+              </Text>
+            )}
           </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
         </Card>
       </Pressable>
       {last && (
@@ -176,7 +181,6 @@ export function Dashboard() {
           </Text>
         </Pressable>
       )}
-      <StudyLinks />
     </View>
   );
 }

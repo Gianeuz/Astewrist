@@ -356,6 +356,7 @@ export default function AdminScreen() {
             />
           )}
           <ScreenScrollView
+            animateStep
             key={account?.email ?? section}
             bottomSafeArea
             contentContainerStyle={styles.content}

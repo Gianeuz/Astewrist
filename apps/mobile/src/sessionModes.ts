@@ -9,3 +9,8 @@ export const SESSION_MODES = [
 ] as const satisfies readonly SessionMode[];
 
 export type SelectableMode = (typeof SESSION_MODES)[number];
+
+export const DURATION_OPTIONS = ['25', '50', '90', '120'].map((value) => ({
+  value,
+  label: value + 'm',
+}));

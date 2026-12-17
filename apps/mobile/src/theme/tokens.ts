@@ -19,6 +19,7 @@ export interface AstewristTheme {
     primarySoft: string;
     primaryTextOn: string;
     actionText: string;
+    accent: string;
     secondary: string;
     amber: string;
     amberPressed: string;
@@ -46,14 +47,14 @@ export interface AstewristTheme {
 }
 
 export const PALETTE = {
-  royalBlue: '#006FFD',
-  skyBlue: '#3B8BFF',
+  royalBlue: '#075CD5',
+  skyBlue: '#438FFF',
   navyDeep: '#0A1224',
   navySurface: '#111C36',
   iceBlue: '#EAF2FF',
   amberOrange: '#FE9E38',
   // Legacy aliases retained so external imports never break
-  oceanTeal: '#006FFD',
+  oceanTeal: '#075CD5',
   oceanTealDark: '#0C2356',
   steelBlue: '#6FBAFF',
   butterYellow: '#FEEE95',
@@ -72,12 +73,13 @@ export const LIGHT_THEME: AstewristTheme = {
     border: '#E8E9F1',
     borderStrong: '#D4D6DD',
     text: '#1F2024',
-    textSecondary: '#71727A',
-    textMuted: '#8F9098',
-    primary: '#006FFD',
+    textSecondary: '#505B70',
+    textMuted: '#606B80',
+    primary: '#075CD5',
     primaryPressed: '#0056CC',
     primarySoft: '#EAF2FF',
     actionText: '#0055C5',
+    accent: '#006E63',
     primaryTextOn: '#FFFFFF',
     secondary: '#2897FF',
     amber: '#FE9E38',
@@ -85,7 +87,7 @@ export const LIGHT_THEME: AstewristTheme = {
     amberTextOn: '#1F2024',
     warmSurface: '#FFF6EB',
     warmBorder: '#FAD4A6',
-    focusRing: '#006FFD',
+    focusRing: '#075CD5',
     danger: '#ED3241',
     dangerBg: '#FFE2E5',
     dangerBorder: '#FFB3BC',
@@ -117,13 +119,14 @@ export const DARK_THEME: AstewristTheme = {
     border: '#1F3259',
     borderStrong: '#2E467A',
     text: '#F4F7FF',
-    textSecondary: '#A8B9DC',
-    textMuted: '#6F85B0',
-    primary: '#3B8BFF',
+    textSecondary: '#BCCBE6',
+    textMuted: '#94A9CC',
+    primary: '#438FFF',
     primaryPressed: '#2573EB',
     primarySoft: '#162C59',
     actionText: '#83C5FF',
-    primaryTextOn: '#FFFFFF',
+    accent: '#55DFC8',
+    primaryTextOn: '#04152E',
     secondary: '#6FBAFF',
     amber: '#FFA94D',
     amberPressed: '#F0902B',
@@ -178,6 +181,19 @@ export const FONTS = {
 } as const;
 
 export const TYPE = {
+  display: {
+    fontFamily: FONTS.extrabold,
+    fontSize: 32,
+    lineHeight: 37,
+    letterSpacing: -0.8,
+  },
+  countdown: {
+    fontFamily: FONTS.bold,
+    fontVariant: ['tabular-nums'] as 'tabular-nums'[],
+    fontSize: 52,
+    lineHeight: 62,
+    letterSpacing: -1,
+  },
   h1: {
     fontFamily: FONTS.extrabold,
     fontSize: 24,

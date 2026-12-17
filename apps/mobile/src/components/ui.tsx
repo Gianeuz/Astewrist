@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import {
   AccessibilityInfo,
+  ActivityIndicator,
   Animated,
   Image,
   Platform,
@@ -14,11 +15,12 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { SlideTrack } from './SlideTrack';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HAPTIC_PATTERNS, buildToneSchedule, t } from '@astewrist/core';
-import { FONTS, RADII, SPACING, TYPE, getTheme } from '../theme/tokens';
+import { DARK_THEME, FONTS, LIGHT_THEME, RADII, SPACING, TYPE, getTheme } from '../theme/tokens';
 import { nativePressStyle, useResponsiveLayout, webDataSet } from '../theme/responsive';
 import { selectTopAlert, useAstewristStore } from '../store/useAstewristStore';
 
@@ -36,18 +38,24 @@ export function ScreenScrollView({
   children,
   bottomSafeArea = false,
   tabScreen = false,
+  animateStep = false,
   contentContainerStyle,
   ...rest
 }: ScrollViewProps & {
   bottomSafeArea?: boolean;
   tabScreen?: boolean;
+  animateStep?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const nativeExtraBottom = bottomSafeArea && Platform.OS !== 'web' ? insets.bottom : 0;
 
   return (
     <ScrollView
-      {...webDataSet({ scroll: 'vertical', ...(tabScreen ? { tabScreen: 'true' } : {}) })}
+      {...webDataSet({
+        scroll: 'vertical',
+        ...(tabScreen ? { tabScreen: 'true' } : {}),
+        ...(animateStep ? { motion: 'step' } : {}),
+      })}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={[
@@ -61,6 +69,28 @@ export function ScreenScrollView({
         <View {...webDataSet({ safeArea: 'bottom-spacer' })} />
       ) : null}
     </ScrollView>
+  );
+}
+
+export function SessionProgress({ percent, crashed }: { percent: number; crashed: boolean }) {
+  const { colors } = useAppTheme();
+  const value = Math.min(100, Math.max(0, percent));
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: value }}
+      style={{ height: 7, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.surfaceMuted }}
+    >
+      <View
+        {...webDataSet({ motion: 'progress' })}
+        style={{
+          height: '100%',
+          borderRadius: 4,
+          backgroundColor: crashed ? colors.danger : colors.primary,
+          transform: [{ translateX: `${value - 100}%` }],
+        }}
+      />
+    </View>
   );
 }
 
@@ -84,11 +114,13 @@ export function Card({
   style,
   tone = 'default',
   outlined = false,
+  animateIn = false,
 }: {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   tone?: 'default' | 'tinted' | 'warm' | 'danger' | 'primary';
   outlined?: boolean;
+  animateIn?: boolean;
 }) {
   const theme = useAppTheme();
   const bg =
@@ -119,17 +151,16 @@ export function Card({
                 ? theme.colors.border
                 : 'transparent';
 
-  const borderWidth =
-    outlined || tone === 'warm' || tone === 'danger' || theme.mode === 'dark' ? 1 : 0;
-
   return (
     <View
+      {...webDataSet({ surface: 'card', ...(animateIn ? { motion: 'panel' } : {}) })}
       style={[
         styles.card,
         {
           backgroundColor: bg,
           borderColor,
-          borderWidth,
+          // Reserve the same space when the light theme uses a transparent border.
+          borderWidth: 1,
         },
         style,
       ]}
@@ -250,7 +281,7 @@ export function OptionCard({
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      aria-checked={selected}
       onPress={onPress}
       style={({ pressed }) => [
         styles.optionCard,
@@ -315,62 +346,70 @@ export function SegmentedControl<T extends string>({
     borderRadius: RADII.button,
   };
   return (
-    <View
-      style={[
-        styles.segmentTrack,
-        slide && { gap: 0 },
-        {
-          backgroundColor: theme.colors.surfaceMuted,
-          borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
-          borderWidth: theme.mode === 'dark' ? 1 : 0,
-        },
-      ]}
+    <SlideTrack
+      selected={index}
+      count={options.length}
+      onSelect={(next) => onChange(options[next].value)}
     >
-      {slide && (
-        <View pointerEvents="none" style={{ position: 'absolute', inset: 4 }}>
-          <View
-            {...webDataSet({ segmentIndicator: 'true' })}
-            style={[
-              selection,
-              {
-                height: '100%',
-                width: `${100 / options.length}%`,
-                transform: [{ translateX: `${index * 100}%` }],
-              },
-            ]}
-          />
-        </View>
-      )}
-      {options.map((opt) => {
-        const active = opt.value === value;
-        return (
-          <Pressable
-            key={opt.value}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            onPress={() => onChange(opt.value)}
-            style={({ pressed }) => [
-              styles.segmentItem,
-              active && !slide && selection,
-              pressed && !active && { opacity: 0.75 },
-            ]}
-          >
-            <Text
-              numberOfLines={1}
+      <View
+        {...webDataSet({ segments: 'true' })}
+        style={[
+          styles.segmentTrack,
+          slide && { gap: 0 },
+          {
+            backgroundColor: theme.colors.surfaceMuted,
+            borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
+            borderWidth: 1,
+          },
+        ]}
+      >
+        {slide && (
+          <View pointerEvents="none" style={{ position: 'absolute', inset: 4 }}>
+            <View
+              {...webDataSet({ segmentIndicator: 'true' })}
               style={[
-                styles.segmentLabel,
+                selection,
                 {
-                  color: active ? theme.colors.text : theme.colors.textSecondary,
-                  fontFamily: active ? FONTS.bold : FONTS.semibold,
+                  height: '100%',
+                  width: `${100 / options.length}%`,
+                  transform: [{ translateX: `${index * 100}%` }],
                 },
               ]}
+            />
+          </View>
+        )}
+        {options.map((opt) => {
+          const active = opt.value === value;
+          return (
+            <Pressable
+              key={opt.value}
+              accessibilityRole="button"
+              aria-pressed={active}
+              accessibilityState={{ selected: active }}
+              onPress={() => onChange(opt.value)}
+              style={({ pressed }) => [
+                styles.segmentItem,
+                active && !slide && selection,
+                pressed && !active && { opacity: 0.75 },
+              ]}
             >
-              {opt.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.segmentLabel,
+                  {
+                    color: active ? theme.colors.text : theme.colors.textSecondary,
+                    fontFamily: active ? FONTS.bold : FONTS.semibold,
+                  },
+                ]}
+              >
+                {opt.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </SlideTrack>
   );
 }
 
@@ -430,6 +469,7 @@ export function ActionButton({
   variant = 'primary',
   icon,
   disabled = false,
+  loading = false,
   compact = false,
   style,
 }: {
@@ -438,6 +478,7 @@ export function ActionButton({
   variant?: 'primary' | 'amber' | 'secondary' | 'outline' | 'danger' | 'ghost';
   icon?: keyof typeof Ionicons.glyphMap;
   disabled?: boolean;
+  loading?: boolean;
   compact?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -463,7 +504,7 @@ export function ActionButton({
       pressed: theme.colors.surfaceMuted,
       fg: theme.colors.actionText,
       border: theme.mode === 'dark' ? theme.colors.border : 'transparent',
-      borderWidth: theme.mode === 'dark' ? 1 : 0,
+      borderWidth: 1,
     },
     outline: {
       bg: 'transparent',
@@ -491,8 +532,11 @@ export function ActionButton({
   return (
     <Pressable
       accessibilityRole="button"
+      {...(variant !== 'ghost' ? webDataSet({ glass: 'control' }) : {})}
       accessibilityLabel={label}
-      disabled={disabled}
+      accessibilityState={{ busy: loading }}
+      aria-busy={loading}
+      disabled={disabled || loading}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
@@ -501,18 +545,41 @@ export function ActionButton({
           backgroundColor: pressed ? palette.pressed : palette.bg,
           borderColor: palette.border,
           borderWidth: palette.borderWidth,
-          opacity: disabled ? 0.5 : 1,
+          opacity: disabled && !loading ? 0.5 : 1,
         },
         nativePressStyle(pressed),
         Platform.OS === 'web' && ({ outlineColor: theme.colors.focusRing } as ViewStyle),
         style,
       ]}
     >
-      {icon ? <Ionicons name={icon} size={16} color={palette.fg} /> : null}
+      {loading ? (
+        <ActivityIndicator size="small" color={palette.fg} />
+      ) : icon ? (
+        <Ionicons name={icon} size={16} color={palette.fg} />
+      ) : null}
       <Text style={[styles.buttonText, compact && styles.buttonTextCompact, { color: palette.fg }]}>
         {label}
       </Text>
     </Pressable>
+  );
+}
+
+export function ThemeToggleIcon({ size = 18 }: { size?: number }) {
+  const dark = useAppTheme().mode === 'dark';
+  const sun = <Ionicons name="sunny-outline" size={size} color={DARK_THEME.colors.amber} />;
+  const moon = <Ionicons name="moon-outline" size={size} color={LIGHT_THEME.colors.primary} />;
+  if (Platform.OS !== 'web') return dark ? sun : moon;
+
+  // Keep both layers mounted so a second tap can reverse the motion in place.
+  return (
+    <View aria-hidden pointerEvents="none" style={{ width: size, height: size }}>
+      <View {...webDataSet({ themeIcon: 'sun' })} style={StyleSheet.absoluteFill}>
+        {sun}
+      </View>
+      <View {...webDataSet({ themeIcon: 'moon' })} style={StyleSheet.absoluteFill}>
+        {moon}
+      </View>
+    </View>
   );
 }
 
@@ -535,7 +602,6 @@ export function AppHeader({
   const tr = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { isUltraNarrow } = useResponsiveLayout();
   const themeMode = useAstewristStore((s) => s.themeMode);
   const setThemeMode = useAstewristStore((s) => s.setThemeMode);
   const topAlert = useAstewristStore(selectTopAlert);
@@ -572,6 +638,7 @@ export function AppHeader({
         {leadingAction ?? (showBack ? (
           <Pressable
             accessibilityRole="button"
+            {...webDataSet({ glass: 'back' })}
             accessibilityLabel="Go back"
             onPress={onBack ?? (() => router.back())}
             hitSlop={6}
@@ -602,15 +669,7 @@ export function AppHeader({
           >
             {title ?? tr('brand.name')}
           </Text>
-          {!title && !showBack && !isUltraNarrow ? (
-            <Text
-              numberOfLines={1}
-              ellipsizeMode="tail"
-              style={[styles.brandSub, { color: theme.colors.textSecondary }]}
-            >
-              {tr('brand.subtitle')}
-            </Text>
-          ) : null}
+
         </View>
       </View>
 
@@ -634,11 +693,7 @@ export function AppHeader({
               nativePressStyle(pressed),
             ]}
           >
-            <Ionicons
-              name={themeMode === 'dark' ? 'sunny-outline' : 'moon-outline'}
-              size={18}
-              color={themeMode === 'dark' ? theme.colors.amber : theme.colors.primary}
-            />
+            <ThemeToggleIcon />
           </Pressable>
         ) : null}
 
@@ -687,10 +742,10 @@ export function HapticPulseBanner() {
   const isActive = Boolean(activeHaptic || localPlayback);
 
   useEffect(() => {
-    if (!isActive) return;
+    if (!isActive || Platform.OS === 'web') return;
     const timing = (toValue: number) =>
       Animated.timing(pulse, {
-        toValue, duration: 280, useNativeDriver: Platform.OS !== 'web', isInteraction: false,
+        toValue, duration: 280, useNativeDriver: true, isInteraction: false,
       });
     const loop = Animated.loop(Animated.sequence([timing(1), timing(0.45)]));
     let mounted = true;
@@ -786,7 +841,7 @@ export function HapticPulseBanner() {
         },
       ]}
     >
-      <Animated.View style={{ opacity: pulse }}>
+      <Animated.View {...webDataSet({ motion: 'alert-icon' })} style={{ opacity: pulse }}>
         <Ionicons name={iconName} size={18} color={theme.colors.amber} />
       </Animated.View>
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -831,7 +886,10 @@ export function ToastBanner({
   const border = tone === 'warning' ? theme.colors.warningBorder : theme.colors.successBorder;
 
   return (
-    <View style={[styles.toast, { backgroundColor: bg, borderColor: border }]}>
+    <View
+      {...webDataSet({ motion: 'notice' })}
+      style={[styles.toast, { backgroundColor: bg, borderColor: border }]}
+    >
       <Ionicons
         name={tone === 'warning' ? 'alert-circle-outline' : 'checkmark-circle-outline'}
         size={16}
@@ -860,6 +918,7 @@ export function ChipButton({
   const theme = useAppTheme();
   return (
     <Pressable
+      {...webDataSet({ glass: 'control', ...(active ? { motion: 'selected' } : {}) })}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       hitSlop={4}
@@ -883,14 +942,14 @@ export function ChipButton({
         <Ionicons
           name={icon}
           size={13}
-          color={active ? '#FFFFFF' : theme.colors.actionText}
+          color={active ? theme.colors.primaryTextOn : theme.colors.actionText}
         />
       ) : null}
       <Text
         style={[
           styles.chipText,
           uppercase && styles.chipTextUppercase,
-          { color: active ? '#FFFFFF' : theme.colors.actionText },
+          { color: active ? theme.colors.primaryTextOn : theme.colors.actionText },
         ]}
       >
         {label}
@@ -907,6 +966,24 @@ export function formatRelativeTime(timestampMs: number): string {
   const diffHr = Math.floor(diffMin / 60);
   if (diffHr < 24) return `${diffHr}h ago`;
   return 'Yesterday';
+}
+
+export function Countdown({ seconds, color }: { seconds: number; color: string }) {
+  const { isCompactWidth } = useResponsiveLayout();
+  return (
+    <Text
+      accessibilityRole="timer"
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      style={[
+        TYPE.countdown,
+        { color, textAlign: 'center' },
+        seconds >= 3600 && isCompactWidth && { fontSize: 40 },
+      ]}
+    >
+      {formatDuration(seconds)}
+    </Text>
+  );
 }
 
 export function formatDuration(seconds: number): string {
@@ -1019,6 +1096,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   segmentLabel: {
+    fontVariant: ['tabular-nums'],
     fontSize: 12,
   },
   pill: {
@@ -1101,10 +1179,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     letterSpacing: -0.2,
   },
-  brandSub: {
-    fontFamily: FONTS.regular,
-    fontSize: 11,
-  },
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1132,8 +1206,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   hapticMeta: {
-    fontFamily: FONTS.mono,
-    fontSize: 10,
+    fontFamily: FONTS.medium,
+    fontSize: 11,
     marginTop: 1,
   },
   hapticTapBtn: {

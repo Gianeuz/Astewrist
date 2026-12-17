@@ -1,3 +1,4 @@
+import { screenLayout, useStackAnimation } from '../src/components/PageMotion';
 import { Ambience } from '../src/learning/Ambience';
 import { JournalProvider } from '../src/learning/Journal';
 import '../src/theme/controls.css';
@@ -33,6 +34,7 @@ export default function RootLayout() {
   const initCloudAuth = useAstewristStore((s) => s.initCloudAuth);
   const tick = useAstewristStore((s) => s.tick);
   const { width, height } = useWindowDimensions();
+  const animation = useStackAnimation();
   const theme = getTheme(themeMode);
 
   const [fontsLoaded, fontError] = useFonts({
@@ -124,10 +126,11 @@ export default function RootLayout() {
           <MobileFrame>
             <JournalProvider key={userId ?? 'local'} uid={userId}>
               <Stack
+                screenLayout={screenLayout}
                 screenOptions={{
+                  animation,
                   headerShown: false,
                   contentStyle: { backgroundColor: theme.colors.canvas },
-                  animation: 'slide_from_right',
                 }}
               >
                 <Stack.Screen name="index" />
