@@ -5,6 +5,8 @@ const sounds = {
   Rain: require('../../assets/audio/rain.mp3'),
   Café: require('../../assets/audio/cafe.mp3'),
   'Brown noise': require('../../assets/audio/brown.mp3'),
+  'Pink noise': require('../../assets/audio/pink_noise.mp3'),
+  'White noise': require('../../assets/audio/white_noise.mp3'),
 };
 export function Ambience() {
   const sound = useAstewristStore((s) => s.session.config?.sound);
@@ -22,8 +24,13 @@ function Loop({ sound, playing }: { sound: keyof typeof sounds; playing: boolean
   useEffect(() => {
     player.loop = true;
     player.volume = 0.5;
-    if (playing) player.play();
-    else player.pause();
+    if (playing) {
+      try {
+        player.play();
+      } catch {
+        // Playback is unlocked from the session-start button on web.
+      }
+    } else player.pause();
   }, [player, playing]);
   return null;
 }

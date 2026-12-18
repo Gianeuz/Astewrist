@@ -51,7 +51,7 @@ html {
   --glass-selection: rgba(0, 104, 255, 0.13);
   --glass-shadow: rgba(19, 49, 99, 0.18);
   --dock-height: 64px;
-  --dock-gap: 10px;
+  --dock-gap: 16px;
 }
 html[data-theme='dark'] {
   --card-glint: rgba(202, 227, 255, 0.055);
@@ -99,6 +99,10 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
   background-color: var(--track-fill);
   border: 1px solid var(--track-border);
   border-radius: var(--dock-radius);
+  box-shadow:
+    inset 0 1px var(--glass-highlight),
+    0 8px 18px -6px var(--glass-shadow),
+    0 3px 7px -4px rgba(0, 0, 0, 0.24);
   height: var(--dock-height);
   padding: var(--dock-pad);
   margin: 0 var(--dock-gap) calc(var(--dock-gap) + var(--safe-bottom));

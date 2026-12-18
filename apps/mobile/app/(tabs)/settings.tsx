@@ -72,7 +72,10 @@ export default function SettingsTab() {
       <HapticPulseBanner />
 
       <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
-        {lastToast ? <ToastBanner message={lastToast} /> : null}
+        {lastToast &&
+        lastToast !== 'Signed in — Supabase Cloud Sync & Realtime active.' ? (
+          <ToastBanner message={lastToast} />
+        ) : null}
         {cloudError ? <ToastBanner message={cloudError} tone="warning" /> : null}
 
         <View style={styles.profileHero}>
@@ -87,29 +90,16 @@ export default function SettingsTab() {
                       {student.photo ? (
                         <Image
                           source={{ uri: student.photo }}
-                          style={{ width: 80, height: 80, borderRadius: 26 }}
+                          style={{ width: 96, height: 96, borderRadius: 32 }}
                         />
                       ) : profileName ? (
                         <Text style={[styles.avatarText, { color: theme.colors.primary }]}>
                           {profileName.slice(0, 2).toUpperCase()}
                         </Text>
                       ) : (
-                        <Ionicons name="person-outline" size={32} color={theme.colors.primary} />
+                        <Ionicons name="person-outline" size={40} color={theme.colors.primary} />
                       )}
                     </View>
-                    {cloudStatus === 'connected' && (
-                      <View
-                        style={[
-                          styles.avatarBadge,
-                          {
-                            backgroundColor: theme.colors.success,
-                            borderColor: theme.colors.canvas,
-                          },
-                        ]}
-                      >
-                        <Ionicons name="cloud-done" size={12} color="#FFFFFF" />
-                      </View>
-                    )}
                   </View>
                   {!!profileName && (
                     <Text style={[TYPE.h2, { color: theme.colors.text }]}>{profileName}</Text>
@@ -117,16 +107,6 @@ export default function SettingsTab() {
                   <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
                     {cloudEmail}
                   </Text>
-                  <StatusPill
-                    label={
-                      cloudStatus !== 'connected'
-                        ? tr('auth.pending')
-                        : realtimeStatus === 'SUBSCRIBED'
-                          ? 'Realtime Live'
-                          : 'Cloud Synced'
-                    }
-                    variant={cloudStatus === 'connected' ? 'success' : 'neutral'}
-                  />
                 </>
               )}
               {!!student.course && (
@@ -140,23 +120,18 @@ export default function SettingsTab() {
                 label="Edit profile"
                 onPress={() => router.push('/learning?page=profile')}
               />
-              <View style={styles.profileActionRow}>
-                <ActionButton
-                  label="Test Cloud Webhook"
-                  icon="cloud-upload-outline"
-                  variant="primary"
-                  compact
-                  style={styles.flexActionBtn}
-                  onPress={() => void testCloudJobRoundtrip()}
-                />
-                <ActionButton
-                  label="Sign out"
-                  icon="log-out-outline"
-                  variant="secondary"
-                  compact
-                  onPress={() => void signOutCloud()}
-                />
-              </View>
+                  <View style={{ alignSelf: 'center', marginTop: 2 }}>
+                    <StatusPill
+                      label={
+                        cloudStatus !== 'connected'
+                          ? tr('auth.pending')
+                          : realtimeStatus === 'SUBSCRIBED'
+                            ? 'Realtime Live'
+                            : 'Cloud Synced'
+                      }
+                      variant={cloudStatus === 'connected' ? 'success' : 'neutral'}
+                    />
+                  </View>
             </>
           ) : cloudStatus === 'connecting' ? (
             <LoadingSkeleton shape="profile" />
@@ -374,6 +349,21 @@ export default function SettingsTab() {
                 ))}
               </View>
             ) : null}
+
+            {signedIn && (
+              <View style={{ gap: 6, marginTop: 4 }}>
+                <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                  Sends a sample job crash to your cloud alerts and activity log.
+                </Text>
+                <ActionButton
+                  label="Send test crash event"
+                  icon="cloud-upload-outline"
+                  variant="secondary"
+                  compact
+                  onPress={() => void testCloudJobRoundtrip()}
+                />
+              </View>
+            )}
           </Card>
         </View>
 
@@ -471,6 +461,17 @@ export default function SettingsTab() {
             />
           </Card>
         )}
+
+        {signedIn && (
+          <View style={{ marginTop: SPACING.sm }}>
+            <ActionButton
+              label="Sign out"
+              icon="log-out-outline"
+              variant="secondary"
+              onPress={() => void signOutCloud()}
+            />
+          </View>
+        )}
       </ScreenScrollView>
     </View>
   );
@@ -480,40 +481,29 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
     paddingHorizontal: SPACING.md,
-    paddingTop: 18,
+    paddingTop: 14,
     paddingBottom: 32,
-    gap: 20,
+    gap: 16,
   },
   profileHero: {
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 6,
+    paddingVertical: 4,
   },
   avatarOuter: {
     position: 'relative',
-    marginBottom: 6,
+    marginBottom: 2,
   },
   avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 28,
+    width: 96,
+    height: 96,
+    borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontFamily: FONTS.extrabold,
-    fontSize: 26,
-  },
-  avatarBadge: {
-    position: 'absolute',
-    right: -2,
-    bottom: -2,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    borderWidth: 2.5,
-    alignItems: 'center',
-    justifyContent: 'center',
+    fontSize: 30,
   },
   guestIcon: {
     width: 64,
@@ -525,17 +515,6 @@ const styles = StyleSheet.create({
   },
   guestCopy: { textAlign: 'center', maxWidth: 300 },
   guestActions: { width: '100%', gap: 4, marginTop: 10 },
-  profileActionRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    width: '100%',
-    marginTop: 8,
-  },
-  flexActionBtn: {
-    flexGrow: 1,
-    minWidth: 160,
-  },
   groupedCard: {
     paddingVertical: 4,
     paddingHorizontal: 14,

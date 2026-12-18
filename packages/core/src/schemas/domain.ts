@@ -155,7 +155,7 @@ export const SessionConfigSchema = z.object({
   focusBlockMin: z.number().int().min(5).max(60).optional(),
   breakMin: z.number().int().min(1).max(20).optional(),
   checkInMin: z.number().int().min(5).max(60).optional(),
-  sound: z.enum(['Rain','Café','Brown noise']).optional(),
+  sound: z.enum(['Rain','Café','Brown noise','Pink noise','White noise']).optional(),
   /** Deep Work: 20-20-20 eye break & hydration intervals */
   eyeBreakIntervalMin: z.number().int().min(5).max(60).default(20),
   hydrationIntervalMin: z.number().int().min(15).max(120).default(45),

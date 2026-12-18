@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
-import { Linking, Platform, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
+import { File, Paths } from 'expo-file-system';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ActionButton, useAppTheme, useT } from '../components/ui';
 import { useAstewristStore } from '../store/useAstewristStore';
@@ -55,12 +56,25 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
       const { data, error } = await client.functions.invoke('pabantay-reviewer-pdf', {
         body: { file },
       });
-      if (error || !data?.signedUrl || uid !== useAstewristStore.getState().cloudUserId) {
+      if (error || !data || uid !== useAstewristStore.getState().cloudUserId) {
         throw new Error('Lecture unavailable');
       }
-      if (tab) tab.location.replace(data.signedUrl);
-      else if (Platform.OS === 'web') window.location.assign(data.signedUrl);
-      else await Linking.openURL(data.signedUrl);
+      if (Platform.OS === 'web') {
+        const pdf = data instanceof Blob
+          ? data
+          : new Blob([data as BlobPart], { type: 'application/pdf' });
+        const pdfUrl = URL.createObjectURL(pdf);
+        if (tab) {
+          tab.addEventListener('pagehide', () => URL.revokeObjectURL(pdfUrl), { once: true });
+          tab.location.replace(pdfUrl);
+        } else {
+          window.location.assign(pdfUrl);
+        }
+      } else {
+        const pdfFile = new File(Paths.cache, `pabantay-${file}`);
+        await pdfFile.write(await data.arrayBuffer());
+        await pdfFile.preview();
+      }
     } catch {
       tab?.close();
       setFailed(true);
