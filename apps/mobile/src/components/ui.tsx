@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { SlideTrack } from './SlideTrack';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HAPTIC_PATTERNS, buildToneSchedule, t } from '@astewrist/core';
 import { DARK_THEME, FONTS, LIGHT_THEME, RADII, SPACING, TYPE, getTheme } from '../theme/tokens';
@@ -880,6 +880,17 @@ export function ToastBanner({
   tone?: 'success' | 'warning';
 }) {
   const theme = useAppTheme();
+  const focused = useIsFocused();
+  const isGlobalToast = useAstewristStore((s) => !!message && s.lastToastMessage === message);
+  const clearToast = useAstewristStore((s) => s.clearToast);
+  useEffect(() => {
+    if (!focused || !isGlobalToast) return;
+    const timer = setTimeout(clearToast, 4000);
+    return () => {
+      clearTimeout(timer);
+      if (useAstewristStore.getState().lastToastMessage === message) clearToast();
+    };
+  }, [focused, isGlobalToast, message, clearToast]);
   if (!message) return null;
   const bg = tone === 'warning' ? theme.colors.warningBg : theme.colors.successBg;
   const fg = tone === 'warning' ? theme.colors.warningText : theme.colors.successText;

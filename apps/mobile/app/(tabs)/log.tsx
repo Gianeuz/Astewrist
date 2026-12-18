@@ -1,7 +1,7 @@
 import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { ActivityLogCategory } from '@astewrist/core';
 import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
@@ -82,17 +82,28 @@ export default function ActivityLogTab() {
           </Text>
         </View>
 
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={{ flexGrow: 1, gap: 6 }}
+        >
           {FILTERS.map((f) => (
             <ChipButton
               key={f.id}
-              style={{ flexBasis: 84, flexGrow: 1, justifyContent: 'center' }}
+              style={{
+                flexGrow: 1,
+                flexShrink: 0,
+                minWidth: 44,
+                paddingHorizontal: 5,
+                justifyContent: 'center',
+              }}
               label={tr(f.labelKey)}
               active={filter === f.id}
               onPress={() => setFilter(f.id)}
             />
           ))}
-        </View>
+        </ScrollView>
 
         {loading && !filtered.length ? (
           <LoadingSkeleton shape="rows" count={4} />

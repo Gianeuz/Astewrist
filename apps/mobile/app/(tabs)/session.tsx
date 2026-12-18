@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ReviewerShortcut } from '../../src/reviewer/ReviewerShortcut';
+import { MiniTimer } from '../../src/learning/Dashboard';
 import type { GuardMode } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle } from '../../src/theme/responsive';
@@ -28,6 +29,7 @@ import {
   useT,
 } from '../../src/components/ui';
 import { getModeIconName } from '../../src/components/GearIcons';
+import { unlockEarbudAudio } from '../../src/services/audio-tones';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 const DEFAULT_MINUTES: Record<SelectableMode, number> = {
@@ -55,7 +57,7 @@ export default function StartSessionTab() {
   const [focus, setFocus] = useState(0);
   const [rest, setRest] = useState(5);
   const [check, setCheck] = useState(10);
-  const [sound, setSound] = useState<'Off' | 'Rain' | 'Café' | 'Brown noise'>('Off');
+  const [sound, setSound] = useState<'Off' | 'Rain' | 'Café' | 'Brown noise' | 'Pink noise' | 'White noise'>('Off');
   const options = (label: string, values: number[], current: number, set: (v: number) => void) => (
     <View style={{ gap: 8 }}>
       <Text style={[TYPE.bodyM, { color: theme.colors.text }]}>{label}</Text>
@@ -82,6 +84,7 @@ export default function StartSessionTab() {
 
   const handleStart = () => {
     if (!sessionName) return;
+    void unlockEarbudAudio();
     const id = startSession({
       mode,
       title: sessionName,
@@ -111,6 +114,7 @@ export default function StartSessionTab() {
     >
       <AppHeader />
       <HapticPulseBanner />
+      <MiniTimer />
 
       <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
         <View style={{ gap: 4 }}>
@@ -231,7 +235,7 @@ export default function StartSessionTab() {
               options('Check in every', [0, 5, 10, 15], check, setCheck)}
             <Text style={[TYPE.bodyM, { color: theme.colors.text }]}>Background sound</Text>
             <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-              {(['Off', 'Rain', 'Café', 'Brown noise'] as const).map((v) => (
+              {(['Off', 'Rain', 'Café', 'Brown noise', 'Pink noise', 'White noise'] as const).map((v) => (
                 <ActionButton
                   key={v}
                   compact
