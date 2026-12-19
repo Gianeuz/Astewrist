@@ -6,8 +6,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
   en: {
     'brand.name': 'ASTEWRIST',
     'brand.subtitle': 'Digital seatmate for CS students',
-    'brand.tagline': 'A smarter way to code, stay sharp, and guard your setup.',
-    'brand.filipinoLine': '"Kasama mo sa bawat puyat."',
+    'brand.tagline': 'Focus on what matters.',
 
     'auth.skip': 'Skip for now',
     'admin.title': 'Admin dashboard',
@@ -401,8 +400,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
   fil: {
     'brand.name': 'ASTEWRIST',
     'brand.subtitle': 'Digital seatmate ng mga CS student',
-    'brand.tagline': 'Mas matalinong paraan mag-code, manatiling gising, at bantayan ang gamit mo.',
-    'brand.filipinoLine': '"Kasama mo sa bawat puyat."',
+    'brand.tagline': 'Focus on what matters.',
 
     'auth.skip': 'Laktawan muna',
     'admin.title': 'Dashboard ng admin',

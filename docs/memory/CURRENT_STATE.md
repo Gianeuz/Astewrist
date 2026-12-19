@@ -1,10 +1,10 @@
 # Astewrist — Current State
 
 > **Read this file FIRST at the start of every conversation.** Kept intentionally compact (<90 lines) for minimal token usage.
-> Last Updated: 2026-12-18
+> Last Updated: 2026-12-19
 
 ## Status Summary
-- **Project:** **Astewrist** (*"Kasama mo sa bawat puyat."* — *"A smarter way to code, stay sharp, and guard your setup."*) — CS student capstone project (Expo mobile/web app + BLE haptic band/tag simulator + Supabase realtime backend + local CLI wrapper).
+- **Project:** **Astewrist** — CS student capstone project (Expo mobile/web app + BLE haptic band/tag simulator + Supabase realtime backend + local CLI wrapper).
 - **Repo:** `https://github.com/Gianeuz/Astewrist.git` (local `/home/gianeuz/Documents/astewrist`; local origin/main at `099ac2b`).
 - **Live Production Web App:** `https://pabantay.vercel.app` (Vercel project `astewrist`, auto-deploys from `main`).
 - **Cloud Backend:** Supabase project `ginpooevqszyhvwvnqct` (`pabantay_*` tables + 4 active Edge Functions).
@@ -32,9 +32,10 @@
 - **Custom exams (local)** — Reviewer → Build an exam. Ten formats, editable chart and graph problems, saved exams, one resumable attempt, timed practice, answer review and retry. English controls. Guest data is temporary.
 - **Study tools (local)** — Home and Reviewer link to a study journal with one resume point, missed questions, bookmarks, spaced review, challenges, mock exams, analytics, planner, profile, offline shell, imports and tutor. Signed-in data stays on this device. Guests use memory only.
 - **Focus (local)** — Mini timer, configurable breaks, sounds, overnight check-ins, summaries and Web Bluetooth band pairing. Simulated gear remains available.
+- **Brand and commercial (local)** — “Focus on what matters.” is final in English and Filipino mode. Onboarding displays it as live text. The 102-second Remotion film includes 34 captures, a Web Bluetooth pairing and nap demo at 0:24–0:36, original music, synthetic English narration and captions. The wearable is simulated and needs Astewrist BLE support. See `commercial/README.md` for 4K120 and 1080p24 exports in ignored `commercial/out/`.
 
 ## Active Next Step
-PR #12 merged at 099ac2b. Admin, PDF approvals and custom exams prepared on feat/admin-pdf-access-and-exam-builder. User handles commit and push.
+Friend test prepared on feat/mobile-ui-audio-and-pdf-protection at 9b580ab. See docs/feedback-form.md and scripts/create-feedback-form.gs. Google account access unavailable here. Run the script once, preview the draft and publish for the tester. User handles commit and push.
 Validate paired CLI events and physical GATT tap, battery, haptic and stop behavior on Android. Web and Android exports pass. Native BLE still pending.
 
 ## Open Notes / Watchouts
@@ -47,6 +48,7 @@ Validate paired CLI events and physical GATT tap, battery, haptic and stop behav
 - **Vercel Deployment Protection:** Default team `ssoProtection` (`all_except_custom_domains`) is enabled on `pabantay.vercel.app`; user can toggle it off in Vercel Dashboard for public capstone demos.
 - **Host Browser Automation:** Chrome remote debugging (`127.0.0.1:9222`) is not enabled on the user's host, so automated live browser screenshots were skipped (builds verified via `npm run build:web`, `npm test`, `npm run typecheck`, and live Vercel `READY` deploy).
 - **Installed Workspace Skill:** `.agents/skills/mobile-native/SKILL.md` (from `emilkowalski/skills`) for mobile web native feel & QA.
+- **Video tools (local)** — Codex user skills remotion-best-practices, motion-clone, ffmpeg and openai-whisper installed. Whisper CPU CLI in ~/.local/bin uses an isolated environment. The tiny.en model is cached.
 - **Sibling / Cross-Tool Handoff:** Full Antigravity-to-ChatGPT memory snapshot saved in `docs/memory/CHATGPT_HANDOFF.md`. Sibling Antigravity conversation `"Pabantay Phase 3: CLI Wrapper & Deploy"` also exists in the workspace.
 
 ## Quick Commands
