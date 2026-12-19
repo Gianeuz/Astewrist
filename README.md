@@ -1,6 +1,6 @@
 # Astewrist
 
-*Kasama mo sa bawat puyat.*
+**Focus on what matters.**
 
 Astewrist is a mobile and web app for computer science students. Set a focus timer, review a lesson, or get an alert when a build finishes. You can use phone vibration, earbud tones, or a simulated wristband without buying hardware.
 

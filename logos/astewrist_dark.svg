@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
-<style>@import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@500;600;800&amp;display=swap');.w{font-family:'Work Sans','Montserrat','Poppins','DejaVu Sans',Arial,sans-serif;}</style>
+<style>@import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@500;800&amp;display=swap');.w{font-family:'Work Sans','Montserrat','Poppins','DejaVu Sans',Arial,sans-serif;}</style>
 <rect width="800" height="800" fill="#0A1224"/>
 <g transform="translate(400 320) scale(2.6) translate(-117 -110)">
 <path d="M100.9 45.8 A18 18 0 0 1 126.2 48.9" fill="none" stroke="#4195FF" stroke-width="7" stroke-linecap="round"/>
@@ -16,5 +16,5 @@
 <circle cx="70" cy="124" r="4" fill="#4195FF"/>
 </g>
 <text class="w" x="400" y="610" text-anchor="middle" font-size="90" font-weight="800" letter-spacing="4" fill="#FFFFFF">ASTEWRIST</text>
-<text class="w" x="400" y="668" text-anchor="middle" font-size="34" font-weight="500" fill="#91D6FF">Kasama mo sa bawat puyat.</text>
+<text class="w" x="400" y="675" text-anchor="middle" font-size="40" font-weight="500" fill="#91D6FF">Focus on what matters.</text>
 </svg>

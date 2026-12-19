@@ -242,8 +242,8 @@ export default function OnboardingIntroScreen() {
               })}
             </View>
 
-            <Text style={[styles.brandQuote, { color: theme.colors.primary }]}>
-              {tr('brand.filipinoLine')}
+            <Text style={[styles.tagline, { color: theme.colors.primary }]}>
+              {tr('brand.tagline')}
             </Text>
 
             <View key={slideIdx} {...webDataSet({ motion: 'step' })} style={{ gap: 12 }}>
@@ -412,9 +412,9 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
   },
-  brandQuote: {
+  tagline: {
     fontFamily: FONTS.semibold,
-    fontSize: 13,
+    fontSize: 15,
   },
   footerActions: {
     gap: 10,

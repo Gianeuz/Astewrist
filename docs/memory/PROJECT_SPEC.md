@@ -3,11 +3,11 @@
 > Read this file when building features, copy, UI components, or demo scenarios.
 
 ## Brand Identity
-- **Name:** **Astewrist** — a digital seatmate for CS students. Filipino line “Kasama mo sa bawat puyat.”
-- **Tagline:** *"A smarter way to code, stay sharp, and guard your setup."*
+- **Name:** **Astewrist** — a digital seatmate for CS students.
+- **Brand copy:** The final tagline is “Focus on what matters.” in both languages. Use it in the README, onboarding, brand artwork and commercial.
 - **Target Context:** CS student capstone/thesis interactive prototype expandable to physical ESP32/nRF52 BLE hardware.
 - **Logo palette:** Navy `#102653`, blue signal arcs and an ice-blue laptop display. The app UI retains its existing theme colors.
-- **Brand Assets:** Stored in `logos/` and copied to `apps/mobile/assets/` (`astewrist_app_icon.png`, `astewrist_main_logo.png`, `astewrist_dark.png`, `astewrist_horizontal.png`, `icon.png`, `favicon.png`).
+- **Brand Assets:** Stored in `logos/`. The compact square assets omit the embedded line so onboarding can render it once as readable text. App copies live in `apps/mobile/assets/` (`astewrist_app_icon.png`, `astewrist_main_logo.png`, `astewrist_dark.png`, `astewrist_horizontal.png`, `icon.png`, `favicon.png`).
 
 ## 3 Core Pillars
 1. **Smart Session & Job Alerts**

@@ -68,6 +68,8 @@ describe('Haptic patterns & GATT encoding', () => {
 
   it('provides EN and FIL translations', () => {
     expect(t('en', 'brand.name')).toBe('ASTEWRIST');
+    expect(t('en', 'brand.tagline')).toBe('Focus on what matters.');
+    expect(t('fil', 'brand.tagline')).toBe(t('en', 'brand.tagline'));
     expect(t('fil', 'action.imAwake')).toBe('Gising na ako');
     expect(t('en', 'output.earbuds_tone')).toBe('Earbuds Toot');
     expect(t('fil', 'output.phone_vibrate')).toBe('Phone Vibration');

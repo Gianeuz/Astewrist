@@ -4,6 +4,37 @@
 
 ---
 
+## 2026-12-19 — Wearable nap demo and 4K 120 fps commercial
+- Extended the film to 102 seconds. At 0:24–0:36 it shows pairing a compatible Bluetooth wearable, starting an Overnight nap, feeling the five-minute warning and tapping the band to stop it.
+- Added five app captures and an illustrated watch. A mock Web Bluetooth device verified vibration and stop commands. Physical hardware remains untested. No changes to the app or deployment.
+- Updated the music, narration, 24 caption cues and render instructions. Added a resumable 4K export and refreshed the local narrated, instrumental and excerpt videos.
+- Verified all 12,240 frames at 3840 × 2160 and 120 fps, continuous timestamps, full audio/video decode and exact caption timing. The mix measured −15.4 LUFS and −2.1 dB true peak.
+- All 64 tests, workspace type checks and commercial script syntax checks passed.
+
+## 2026-12-19 — Final tagline and English narration
+- User selected “Focus on what matters.” Updated README, onboarding in both languages, brand artwork and the commercial. Compact app logos keep the line separate for readability.
+- Added a locally synthesized Kokoro voice track, 22 timed cues, piano accents and automatic music level changes. The final card reveals the line with the narration.
+- Exported 90-second narrated and music-only videos, a six-second ending, cover and SRT. The narrated master has selectable English captions. Verified full decode, 1080p24, −15.4 LUFS and −1.7 dB true peak. Whisper checked the narration.
+- Chrome verified all three slides in both languages and themes. All 64 tests, workspace type checks, targeted lint checks and web export passed. No deployment.
+
+## 2026-12-19 — Optional commercial tagline
+- Removed the former Filipino line from onboarding, both languages, README and brand notes. Recentered the light and dark SVG logos and regenerated both sets of PNGs.
+- Made the Remotion closing line optional. Replaced the local 90-second master with the clean ending and rendered an alternate six-second clip for review.
+- Chrome verified three slides in both languages and both themes. The exported web bundle and project text contain no former line. Both videos decoded successfully.
+- All 64 tests, workspace type checks and web export passed. Targeted ESLint checks passed on type-stripped code because the system Babel ESLint parser lacks a dependency. No deployment.
+
+## 2026-12-19 — Astewrist commercial
+- Installed remotion-best-practices, motion-clone (last revision before Reanimate), ffmpeg and openai-whisper in the user skill directory. Verified FFmpeg and the isolated Whisper CPU command.
+- Built the editable `commercial/` Remotion project with 29 local guest captures, animated titles and an original score. The story follows a student reviewing for an exam while a laptop job runs.
+- Covered the student tabs, four session modes, reviewer, exam builder, study tools and alert routing. Identified simulated gear and build events. Kept private PDF content and admin data off screen.
+- Rendered `commercial/out/Astewrist.mp4` and `Astewrist-cover.png` locally. Verified 2,160 frames at 1080p24, 90 seconds, stereo AAC, full decode and sampled frames. All 64 tests and workspace type checks passed. App code unchanged.
+
+## 2026-12-19 — Friend feedback form
+- Prepared scripts/create-feedback-form.gs to generate an unpublished Google Form with 54 questions in 11 sections. Email collection and response summaries are off.
+- Included optional feature ratings, open comments, a bug report and a short route for testers who cannot reach Home.
+- Added docs/feedback-form.md with setup instructions, a sample invitation and a testing walkthrough.
+- Checked 33 section paths with a local Forms mock. All 64 tests and workspace typechecks passed. Google account access was unavailable, so no live form was created or shared.
+
 ## 2026-12-18 — Commit preparation
 - Confirmed local HEAD and origin/main both point to PR #12 merge 099ac2b.
 - Created feat/admin-pdf-access-and-exam-builder for the 40 changed files.
@@ -95,7 +126,7 @@
 - No domain, deployment, application or Supabase changes.
 
 ## 2026-12-17 — Astewrist rebrand
-- User chose Astewrist. Updated app, EN/FIL copy, install metadata, launch preview and logo sources. Proposed Filipino line “Kasama mo sa bawat puyat.”
+- User chose Astewrist. Updated app, EN/FIL copy, install metadata, launch preview and logo sources.
 - Renamed workspaces to @astewrist, store and CLI. Kept the previous CLI alias and pairing file.
 - Retained Expo slug, scheme, native IDs, local keys, production URLs and Supabase contracts. No deploy or remote changes.
 - 54 tests, typecheck, web and Android exports passed. Cleared stale Metro metadata and verified web title and icons. Physical install pending.
