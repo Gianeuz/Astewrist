@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  ActionButton, Card, Countdown, ScreenScrollView, SegmentedControl, useAppTheme, useT,
+  ActionButton, AppHeader, Card, Countdown, ScreenScrollView, SegmentedControl, useAppTheme, useT,
 } from '../src/components/ui';
 import { useAstewristStore } from '../src/store/useAstewristStore';
 import { webDataSet } from '../src/theme/responsive';
@@ -92,13 +92,10 @@ export default function Landing() {
   const continueAsGuest = useAstewristStore((s) => s.continueAsGuest);
   const configured = useAstewristStore((s) => s.cloudConfigured);
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.canvas }}>
+    <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: colors.canvas }}>
+      <AppHeader hideBell hideThemeToggle />
       <ScreenScrollView contentContainerStyle={styles.content}>
         <View style={styles.panel}>
-          <View style={styles.row}>
-            <Image source={require('../assets/astewrist_app_icon.png')} style={styles.logo} />
-            <Text style={[TYPE.h3, { color: colors.text }]}>{tr('brand.name')}</Text>
-          </View>
           <View style={{ gap: SPACING.sm }}>
             <Text accessibilityRole="header" style={[TYPE.display, { color: colors.text }]}>
               {tr('landing.title')}
@@ -139,6 +136,5 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, alignItems: 'center', padding: SPACING.md, paddingVertical: SPACING.lg },
   panel: { flexGrow: 1, width: '100%', maxWidth: 400, justifyContent: 'center', gap: SPACING.lg },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACING.sm },
-  logo: { width: 34, height: 34 },
   preview: { gap: 12, borderRadius: RADII.card + SPACING.md, padding: SPACING.md },
 });

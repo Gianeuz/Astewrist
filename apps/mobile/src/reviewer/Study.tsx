@@ -108,8 +108,8 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
     setHint(false);
     setLevel('Medium');
     if (minutes) {
-      setEnd(Date.now() + minutes * 60000);
-      setSeconds(minutes * 60);
+      setEnd(Date.now() + pool.length * 60000);
+      setSeconds(pool.length * 60);
     }
   };
   const finish = (wrong: ReviewCard[]) => {
@@ -211,6 +211,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
             />
           </View>
           <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+            {minutes ? card.lecture.code + ' · ' : ''}
             {current ? current.number + ' · ' + current.title : card.lecture.title}
             {card.pages ? ' · p. ' + card.pages : ''}
           </Text>

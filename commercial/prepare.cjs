@@ -12,7 +12,7 @@ for (const [family, weight] of [
     "public/" + file,
   );
 }
-for (const piece of ["base", "inner", "outer", "cursor", "prompt"]) {
+for (const piece of ["braces", "asterisk"]) {
   const name = "launch-" + piece + ".png";
   copyFileSync("../apps/mobile/public/" + name, "public/" + name);
 }

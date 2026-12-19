@@ -479,7 +479,7 @@ function Brand({ end = false, line }) {
             borderRadius: 53,
           }}
         >
-          {["base", "prompt", "cursor", "inner", "outer"].map((piece, i) => (
+          {["braces", "asterisk"].map((piece, i) => (
             <Img
               key={piece}
               src={staticFile("launch-" + piece + ".png")}

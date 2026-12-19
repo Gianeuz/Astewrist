@@ -36,7 +36,7 @@ const topics = [
       'In Study tools, open Study plan. Choose a daily goal, add an exam name and date, select a subject and tap Add deadline.',
       'In Reviewer, tap Build an exam. Choose a preset, hand-pick prompts or try visual problems. Preview the questions to edit them, set the timer and save your exam.',
       'After submitting, compare written responses with the marking guide. Check your results and retry the questions you missed.',
-      'Practice a recommended lesson or take a timed Mock exam. The clock keeps running if you leave.',
+      'In Mock exam, choose Mixed, Subject or Lesson. Select a question count and tap Start mock exam. The clock keeps running if you leave.',
       'Open Mistake bank to retry missed questions or Due for review to revisit older material.',
     ],
     action: 'Open Study tools',

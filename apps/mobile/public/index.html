@@ -13,9 +13,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Astewrist" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/astewrist-navy-192.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/astewrist-navy-512.png" />
-    <link rel="apple-touch-icon" href="/astewrist-navy-192.png" />
+    <link id="app-favicon" rel="icon" type="image/png" sizes="192x192" href="/astewrist-braces-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/astewrist-braces-180.png" />
     <script>
       // Chrome can offer installation before the user reaches Home.
       window.addEventListener('beforeinstallprompt', function (event) {
@@ -161,7 +160,7 @@
         --safe-left: 0px;
       }
 
-      /* Start before the JS bundle arrives, then fade when the app is ready. */
+      /* Keep the moving mark separate from the fading launch background. */
       #launch {
         position: fixed;
         inset: 0;
@@ -170,39 +169,49 @@
         place-content: center;
         justify-items: center;
         gap: 20px;
-        background: #0A1224;
         color: #fff;
         font: 800 22px system-ui, sans-serif;
         letter-spacing: 0.12em;
+      }
+      #launch .backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: #0A1224;
       }
       #launch .mark {
         display: grid;
         animation: arrive 300ms var(--ease-out) both;
       }
       #launch img { grid-area: 1 / 1; width: 128px; height: 128px; }
-      #launch .prompt { animation: type 150ms var(--ease-out) 160ms both; }
-      #launch .cursor { animation: blink 500ms linear 240ms both; }
-      #launch .inner { animation: transmit 250ms var(--ease-out) 320ms both; }
-      #launch .outer { animation: transmit 250ms var(--ease-out) 400ms both; }
-      #launch span { animation: arrive 250ms var(--ease-out) 240ms both; }
-      @keyframes type {
-        from { opacity: 0; transform: translateX(-4px); }
+      html[data-theme="light"] #launch { color: #102653; }
+      html[data-theme="light"] #launch .backdrop { background: #fff; }
+      html[data-theme="light"] #launch .watch { content: url('/launch-braces-light.png'); }
+      #launch .asterisk { animation: asterisk-in 500ms 140ms both; }
+      #launch span { animation: wordmark-in 550ms var(--ease-out) 140ms both; }
+      /* Enter with the star, then hold the name steady until the slide. */
+      @keyframes wordmark-in {
+        from { opacity: 0; transform: translateY(8px) scale(0.95); }
+        45%, to { opacity: 1; transform: none; }
       }
-      @keyframes blink {
-        0%, 50% { opacity: 0; }
-        15%, 35%, 65%, 100% { opacity: 1; }
+      @keyframes asterisk-in {
+        from {
+          opacity: 0;
+          transform: rotate(-150deg) scale(0.9);
+          animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333);
+        }
+        20% {
+          opacity: 1;
+          transform: rotate(-120deg) scale(0.92);
+          animation-timing-function: cubic-bezier(0.3333, 0.6667, 0.6667, 1);
+        }
+        to { opacity: 1; transform: rotate(0deg) scale(1); }
       }
-      @keyframes transmit {
-        from { opacity: 0; transform: translateY(6px); }
-      }
-      #launch.ready { pointer-events: none; animation: reveal 200ms var(--ease-out) both; }
       @keyframes arrive {
         from { opacity: 0; transform: translateY(8px) scale(0.95); }
       }
-      @keyframes reveal { to { opacity: 0; visibility: hidden; } }
       @media (prefers-reduced-motion: reduce) {
         #launch .mark, #launch .mark img, #launch span { animation: none; }
-        #launch.ready { animation-duration: 100ms; }
       }
     </style>
   </head>
@@ -210,12 +219,10 @@
     <noscript>You need to enable JavaScript to run Astewrist.</noscript>
     <div id="root"></div>
     <div id="launch" aria-hidden="true">
+      <div class="backdrop"></div>
       <div class="mark">
-        <img src="/launch-base.png" alt="" fetchpriority="high" />
-        <img class="prompt" src="/launch-prompt.png" alt="" />
-        <img class="cursor" src="/launch-cursor.png" alt="" />
-        <img class="inner" src="/launch-inner.png" alt="" />
-        <img class="outer" src="/launch-outer.png" alt="" />
+        <img class="watch" src="/launch-braces.png" alt="" fetchpriority="high" />
+        <img class="asterisk" src="/launch-asterisk.png" alt="" fetchpriority="high" />
       </div>
       <span>ASTEWRIST</span>
     </div>

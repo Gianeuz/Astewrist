@@ -38,7 +38,7 @@ export function TabLoading({
           ]}
         >
           <LoadingSkeleton shape="header" />
-          {name === 'settings' && <LoadingSkeleton shape="profile" />}
+          {name === 'settings' && <LoadingSkeleton shape="settingsProfile" />}
           <LoadingSkeleton
             shape={name === 'session' ? 'form' : 'rows'}
             count={name === 'gear' || name === 'log' ? 5 : 3}

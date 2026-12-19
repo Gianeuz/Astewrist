@@ -4,7 +4,7 @@ import { JournalProvider } from '../src/learning/Journal';
 import '../src/theme/controls.css';
 import React, { useEffect, useLayoutEffect } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 import {
@@ -20,11 +20,16 @@ import { useAstewristStore } from '../src/store/useAstewristStore';
 import { isRecoveryCallback } from '../src/services/account';
 import { unlockLocalAlertAudio } from '../src/services/haptics';
 import { getTheme } from '../src/theme/tokens';
+import { syncBrowserThemeColor } from '../src/theme/changeTheme';
 import { isDesktopChassisViewport, MobileFrame } from '../src/components/MobileFrame';
 import { LaunchIntro } from '../src/components/LaunchIntro';
+import { LaunchTarget, type LogoView } from '../src/components/launchMotion';
 import { DemoControlDeck } from '../src/components/DemoControlDeck';
 
 export default function RootLayout() {
+  const launchTarget = React.useRef<LogoView>(null);
+  const [launching, setLaunching] = React.useState(true);
+  const finishLaunch = React.useCallback(() => setLaunching(false), []);
   const userId = useAstewristStore((s) => s.cloudUserId);
   const guest = useAstewristStore((s) => s.guestMode);
   const canUseApp = !!userId || guest;
@@ -36,6 +41,10 @@ export default function RootLayout() {
   const { width, height } = useWindowDimensions();
   const animation = useStackAnimation();
   const theme = getTheme(themeMode);
+  const isIntro = usePathname() === '/intro';
+  const isDesktop = isDesktopChassisViewport(width, height);
+  const browserColor = isDesktop ? theme.colors.webBackdrop : theme.colors.canvas;
+  const statusColor = isIntro && !isDesktop ? theme.colors.primarySoft : browserColor;
 
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
@@ -86,28 +95,17 @@ export default function RootLayout() {
     };
   }, []);
 
-  // Apply browser colors before the first paint of each new theme.
+  // Paint the live page immediately. The browser bar follows the visible crossfade.
   useLayoutEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-    const isDesktopChassis = isDesktopChassisViewport(width, height);
-    const chromeColor = isDesktopChassis ? theme.colors.webBackdrop : theme.colors.canvas;
-
     document.documentElement.style.colorScheme = themeMode;
     document.documentElement.dataset.theme = themeMode;
-    document.documentElement.style.backgroundColor = chromeColor;
-    document.body.style.backgroundColor = chromeColor;
-
-    const themeMetas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
-    if (themeMetas.length > 0) {
-      themeMetas.forEach((meta) => {
-        meta.setAttribute('content', chromeColor);
-      });
-    } else {
-      const meta = document.createElement('meta');
-      meta.name = 'theme-color';
-      meta.content = chromeColor;
-      document.head.appendChild(meta);
+    const favicon = document.querySelector<HTMLLinkElement>('#app-favicon');
+    if (favicon) {
+      favicon.href = themeMode === 'light' ? '/astewrist-braces-light-192.png' : '/astewrist-braces-192.png';
     }
+    document.documentElement.style.backgroundColor = browserColor;
+    document.body.style.backgroundColor = browserColor;
 
     const appleStatus = document.querySelector<HTMLMetaElement>(
       'meta[name="apple-mobile-web-app-status-bar-style"]',
@@ -115,11 +113,12 @@ export default function RootLayout() {
     if (appleStatus) {
       appleStatus.setAttribute('content', themeMode === 'dark' ? 'black-translucent' : 'default');
     }
-  }, [themeMode, theme.colors.canvas, theme.colors.webBackdrop, width, height]);
+    return syncBrowserThemeColor(statusColor);
+  }, [themeMode, browserColor, statusColor]);
 
   const ready = authReady && (fontsLoaded || !!fontError);
   return (
-    <>
+    <LaunchTarget.Provider value={launching ? launchTarget : null}>
       {ready ? (
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
           <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
@@ -128,7 +127,7 @@ export default function RootLayout() {
               <Stack
                 screenLayout={screenLayout}
                 screenOptions={{
-                  animation,
+                  animation: launching ? 'none' : animation,
                   headerShown: false,
                   contentStyle: { backgroundColor: theme.colors.canvas },
                 }}
@@ -166,7 +165,9 @@ export default function RootLayout() {
           </MobileFrame>
         </SafeAreaProvider>
       ) : null}
-      <LaunchIntro ready={ready} />
-    </>
+      {launching && (
+        <LaunchIntro ready={ready} target={isIntro ? null : launchTarget} onFinish={finishLaunch} />
+      )}
+    </LaunchTarget.Provider>
   );
 }
