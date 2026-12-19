@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { create } from 'zustand';
-import { ActionButton, Card, HairlineDivider, ListRow, useAppTheme } from './ui';
+import { ActionButton, BrandMark, Card, HairlineDivider, ListRow, useAppTheme } from './ui';
 import { TYPE } from '../theme/tokens';
 
 interface InstallEvent extends Event {
@@ -103,12 +103,7 @@ export function InstallPrompt({ settings = false }: { settings?: boolean }) {
       onPress={install}
     />
   );
-  const logo = (
-    <Image
-      source={{ uri: '/astewrist-navy-192.png' }}
-      style={{ width: 36, height: 36, borderRadius: 10 }}
-    />
-  );
+  const logo = <BrandMark size={36} />;
 
   if (settings)
     return (

@@ -1,30 +1,82 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
+import {
+  INTRO_MS, REVEAL_MS, SLIDE_MS, logoTransform, waitForHeader, type LaunchProps, type LogoView,
+} from './launchMotion';
 
-export function LaunchIntro({ ready }: { ready: boolean }) {
+export function LaunchIntro({ ready, target, onFinish }: LaunchProps) {
   useEffect(() => {
     if (!__DEV__ && 'serviceWorker' in navigator) {
       void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
     }
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!ready) return;
     const launch = document.getElementById('launch');
-    if (!ready || !launch) return;
-    // Let the logo finish once. Cached and slow launches share the same timeline.
-    const animations = launch.getAnimations?.({ subtree: true }) ?? [];
+    if (!launch) return onFinish();
+
     let disposed = false;
-    const remove = () => launch.remove();
-    const reveal = () => {
-      if (disposed || launch.classList.contains('ready')) return;
-      launch.classList.add('ready');
-      launch.addEventListener('animationend', remove, { once: true });
-      // A browser or accessibility extension may disable CSS animations entirely.
-      if (!launch.getAnimations?.().length) remove();
+    let cancelWait: (() => void) | undefined;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let completed = false;
+    const finish = () => {
+      if (disposed) return;
+      completed = true;
+      onFinish();
     };
-    const fallback = window.setTimeout(reveal, 740);
-    void Promise.allSettled(animations.map((animation) => animation.finished)).then(reveal);
+    const reveal = (node: LogoView | null) => {
+      if (disposed) return;
+      const mark = launch.querySelector<HTMLElement>('.mark');
+      const title = launch.querySelector('span');
+      const backdrop = launch.querySelector<HTMLElement>('.backdrop');
+      const dest = node instanceof HTMLElement ? node.getBoundingClientRect() : null;
+      const fade = [{ opacity: 1 }, { opacity: 0 }];
+      if (!dest?.width || !mark || !title || !backdrop || reduced.matches) {
+        void launch.animate(fade, { duration: 150, fill: 'forwards' }).finished.then(finish, finish);
+        return;
+      }
+
+      const { x, y, scale } = logoTransform(mark.getBoundingClientRect(), dest);
+      const easing = 'cubic-bezier(0.4, 0, 0.2, 1)';
+      title.animate(fade, { duration: 150, fill: 'forwards' });
+      backdrop.animate(fade, {
+        delay: SLIDE_MS - REVEAL_MS, duration: REVEAL_MS, easing, fill: 'forwards',
+      });
+      const slide = mark.animate(
+        [
+          { transform: 'translate(0px, 0px) scale(1)' },
+          { transform: `translate(${x}px, ${y}px) scale(${scale})` },
+        ],
+        { duration: SLIDE_MS, easing, fill: 'forwards' },
+      );
+      void slide.finished.then(finish, finish);
+    };
+
+    if (!launch.animate || document.hidden) {
+      launch.remove();
+      return onFinish();
+    }
+    const entrance = launch.getAnimations({ subtree: true });
+    let started = false;
+    const start = () => {
+      if (disposed || started) return;
+      started = true;
+      if (reduced.matches) reveal(null);
+      else cancelWait = waitForHeader(target, reveal);
+    };
+    const timeout = window.setTimeout(start, INTRO_MS);
+    void Promise.allSettled(entrance.map((a) => a.finished)).then(start);
+    window.addEventListener('resize', finish);
+    reduced.addEventListener('change', finish);
     return () => {
+      // Swap the overlay for the real header in the same React commit.
+      if (completed) launch.remove();
       disposed = true;
-      clearTimeout(fallback);
-      launch.removeEventListener('animationend', remove);
+      clearTimeout(timeout);
+      cancelWait?.();
+      window.removeEventListener('resize', finish);
+      reduced.removeEventListener('change', finish);
     };
-  }, [ready]);
+  }, [ready, target, onFinish]);
   return null;
 }

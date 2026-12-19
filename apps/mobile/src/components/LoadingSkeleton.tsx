@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, Platform, View, type DimensionValue } from
 import { webDataSet } from '../theme/responsive';
 import { useAppTheme, useT } from './ui';
 
-type Shape = 'header' | 'profile' | 'rows' | 'pairing' | 'form' | 'button';
+type Shape = 'header' | 'profile' | 'settingsProfile' | 'rows' | 'pairing' | 'form' | 'button';
 
 export function LoadingSkeleton({ shape, count = 3 }: { shape: Shape; count?: number }) {
   const { colors } = useAppTheme();
@@ -52,7 +52,7 @@ export function LoadingSkeleton({ shape, count = 3 }: { shape: Shape; count?: nu
         opacity,
         width: '100%',
         gap: 12,
-        alignItems: shape === 'profile' ? 'center' : 'stretch',
+        alignItems: shape === 'profile' || shape === 'settingsProfile' ? 'center' : 'stretch',
       }}
     >
       {shape === 'header' && (
@@ -65,6 +65,16 @@ export function LoadingSkeleton({ shape, count = 3 }: { shape: Shape; count?: nu
           {block(38, 38, 12)}
           {block(38, 38, 12)}
         </View>
+      )}
+      {shape === 'settingsProfile' && (
+        <>
+          {block(96, 96, 32)}
+          {block('54%', 20)}
+          <View style={{ alignItems: 'center', gap: 8 }}>
+            {block(136, 44, 12)}
+            {block(94, 22, 12)}
+          </View>
+        </>
       )}
       {shape === 'profile' && (
         <>

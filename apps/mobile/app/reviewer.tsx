@@ -26,11 +26,14 @@ import {
 } from '../src/reviewer/decks';
 import { LectureLink, LibraryAccess } from '../src/reviewer/LectureLink';
 import { Study } from '../src/reviewer/Study';
+import { Arcade, GameLink } from '../src/reviewer/Arcade';
+import { games } from '../src/reviewer/games';
 import { TYPE } from '../src/theme/tokens';
 
 export default function ReviewerScreen() {
   const { data } = useJournal();
-  const { course, mode, lesson, resume } = useLocalSearchParams<{
+  const { course, mode, lesson, resume, game } = useLocalSearchParams<{
+    game?: string;
     resume?: string;
     course?: string;
     mode?: string;
@@ -49,15 +52,40 @@ export default function ReviewerScreen() {
   const router = useRouter();
   const tr = useT();
   const { colors } = useAppTheme();
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/home'));
+  const back = () => {
+    if (router.canGoBack()) return router.back();
+    if (mode === 'games' && game && course)
+      return router.replace({
+        pathname: '/reviewer',
+        params: { course, lesson: lesson ?? 'all', mode },
+      });
+    if (mode === 'games') return router.replace('/reviewer');
+    router.replace('/(tabs)/home');
+  };
   const courseLessons = lessons.filter((l) => l.source.code === course);
   const selected = courseLessons.find((l) => String(l.id) === lesson);
   const study = activities.find(([name]) => name === mode)?.[0];
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas }}>
-      <AppHeader title={subject?.[0] ?? tr('review.title')} showBack onBack={back} hideBell />
+      <AppHeader
+        title={
+          mode === 'games'
+            ? (games.find((g) => g.id === game)?.title ?? 'Lesson games')
+            : (subject?.[0] ?? tr('review.title'))
+        }
+        showBack
+        onBack={back}
+        hideBell
+      />
       <MiniTimer />
-      {study && subject ? (
+      {mode === 'games' ? (
+        <Arcade
+          key={[course, lesson, game].join('/')}
+          scope={selected ? [selected] : courseLessons}
+          gameId={game}
+          back={back}
+        />
+      ) : study && subject ? (
         <Study
           key={course + '/' + lesson + '/' + study}
           scope={selected ? [selected] : courseLessons}
@@ -82,6 +110,7 @@ export default function ReviewerScreen() {
                 {lectures.length} PDFs
               </Text>
               <ExamBanner />
+              <GameLink />
               <StudyLinks />
               {subjects.map(([code, name, icon]) => (
                 <Pressable
@@ -145,6 +174,7 @@ function Course({ code, title }: { code: Subject; title: string }) {
   return (
     <>
       <Text style={[TYPE.h2, { color: colors.text }]}>{title}</Text>
+      <GameLink course={code} />
       <ActionButton icon="layers-outline" label={tr('review.all')} onPress={() => open('all')} />
       <ActionButton
         icon="options-outline"
@@ -264,6 +294,7 @@ function Activities({
         {selected ? tr('review.lesson') + ' ' + selected.number : tr('review.activities')}
       </Text>
       <Text style={[TYPE.h2, { color: colors.text }]}>{selected?.title ?? tr('review.all')}</Text>
+      <GameLink course={code} lesson={String(selected?.id ?? 'all')} />
       {selected && (
         <ActionButton
           compact

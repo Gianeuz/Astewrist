@@ -78,63 +78,61 @@ export default function SettingsTab() {
         ) : null}
         {cloudError ? <ToastBanner message={cloudError} tone="warning" /> : null}
 
-        <View style={styles.profileHero}>
-          {signedIn ? (
+        <View style={[styles.profileHero, signedIn && styles.signedInProfile]}>
+          {(signedIn ? loading : cloudStatus === 'connecting') ? (
+            <LoadingSkeleton shape="settingsProfile" />
+          ) : signedIn ? (
             <>
-              {loading ? (
-                <LoadingSkeleton shape="profile" />
-              ) : (
-                <>
-                  <View style={styles.avatarOuter}>
-                    <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
-                      {student.photo ? (
-                        <Image
-                          source={{ uri: student.photo }}
-                          style={{ width: 96, height: 96, borderRadius: 32 }}
-                        />
-                      ) : profileName ? (
-                        <Text style={[styles.avatarText, { color: theme.colors.primary }]}>
-                          {profileName.slice(0, 2).toUpperCase()}
-                        </Text>
-                      ) : (
-                        <Ionicons name="person-outline" size={40} color={theme.colors.primary} />
-                      )}
-                    </View>
-                  </View>
-                  {!!profileName && (
-                    <Text style={[TYPE.h2, { color: theme.colors.text }]}>{profileName}</Text>
-                  )}
-                  <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+              <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
+                {student.photo ? (
+                  <Image source={{ uri: student.photo }} style={styles.profilePhoto} />
+                ) : profileName ? (
+                  <Text style={[styles.avatarText, { color: theme.colors.primary }]}>
+                    {profileName.slice(0, 2).toUpperCase()}
+                  </Text>
+                ) : (
+                  <Ionicons name="person-outline" size={40} color={theme.colors.primary} />
+                )}
+              </View>
+              <View style={styles.profileDetails}>
+                {!!profileName && (
+                  <Text style={[TYPE.h2, styles.profileLine, { color: theme.colors.text }]}>
+                    {profileName}
+                  </Text>
+                )}
+                {!!cloudEmail && (
+                  <Text style={[TYPE.bodyM, styles.profileLine, { color: theme.colors.textSecondary }]}>
                     {cloudEmail}
                   </Text>
-                </>
-              )}
-              {!!student.course && (
-                <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                  {student.course}
-                </Text>
-              )}
-              <ActionButton
-                compact
-                variant="secondary"
-                label="Edit profile"
-                onPress={() => router.push('/learning?page=profile')}
-              />
-                  <View style={{ alignSelf: 'center', marginTop: 2 }}>
-                    <StatusPill
-                      label={
-                        cloudStatus !== 'connected'
-                          ? tr('auth.pending')
-                          : realtimeStatus === 'SUBSCRIBED'
-                            ? 'Realtime Live'
-                            : 'Cloud Synced'
-                      }
-                      variant={cloudStatus === 'connected' ? 'success' : 'neutral'}
-                    />
-                  </View>
+                )}
+                {!!student.course && (
+                  <Text style={[TYPE.bodyS, styles.profileLine, { color: theme.colors.textSecondary }]}>
+                    {student.course}
+                  </Text>
+                )}
+              </View>
+              <View style={styles.profileActions}>
+                <ActionButton
+                  compact
+                  variant="secondary"
+                  style={styles.editProfile}
+                  label="Edit profile"
+                  onPress={() => router.push('/learning?page=profile')}
+                />
+                <View>
+                  <StatusPill
+                    label={
+                      cloudStatus !== 'connected'
+                        ? tr('auth.pending')
+                        : realtimeStatus === 'SUBSCRIBED'
+                          ? 'Realtime Live'
+                          : 'Cloud Synced'
+                    }
+                    variant={cloudStatus === 'connected' ? 'success' : 'neutral'}
+                  />
+                </View>
+              </View>
             </>
-          ) : cloudStatus === 'connecting' ? (
-            <LoadingSkeleton shape="profile" />
           ) : (
             <>
               <View style={[styles.guestIcon, { backgroundColor: theme.colors.primarySoft }]}>
@@ -236,8 +234,8 @@ export default function SettingsTab() {
               title={tr('settings.alertPref')}
               subtitle={tr('settings.alertPrefSub')}
               leading={
-                <View style={[styles.rowIcon, { backgroundColor: theme.colors.warmSurface }]}>
-                  <Ionicons name="notifications-outline" size={17} color={theme.colors.amber} />
+                <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons name="notifications-outline" size={17} color={theme.colors.primary} />
                 </View>
               }
               trailing={
@@ -490,14 +488,17 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 4,
   },
-  avatarOuter: {
-    position: 'relative',
-    marginBottom: 2,
-  },
+  signedInProfile: { gap: 12, paddingVertical: 8 },
+  profileDetails: { width: '100%', gap: 4 },
+  profileLine: { textAlign: 'center' },
+  profileActions: { alignItems: 'center', gap: 8 },
+  editProfile: { minWidth: 136 },
+  profilePhoto: { width: '100%', height: '100%' },
   avatar: {
     width: 96,
     height: 96,
     borderRadius: 32,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },

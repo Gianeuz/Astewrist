@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, useResponsiveLayout, webDataSet } from '../../src/theme/responsive';
-import { ActionButton, ScreenScrollView, ThemeToggleIcon, useAppTheme, useT } from '../../src/components/ui';
+import { ActionButton, BrandMark, ScreenScrollView, ThemeToggleIcon, useAppTheme, useT } from '../../src/components/ui';
+import { SlideTrack } from '../../src/components/SlideTrack';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
+
+const LANGUAGES = ['en', 'fil'] as const;
 
 const SLIDES = [
   {
@@ -67,56 +69,61 @@ export default function OnboardingIntroScreen() {
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
       <ScreenScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Top Full-Bleed Visual Canvas (Figma Onboarding 240:6278 layout) */}
-        <LinearGradient
-          colors={
-            theme.mode === 'dark'
-              ? ['#0E1C3D', '#132752', '#17326B']
-              : ['#EAF2FF', '#F2F7FF', '#E3EEFF']
-          }
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+        <View
           style={[
             styles.heroCanvas,
             isCompactWidth && styles.heroCanvasCompact,
             isShortHeight && styles.heroCanvasShort,
-            { paddingTop: topInset },
+            { paddingTop: topInset, backgroundColor: theme.colors.primarySoft },
           ]}
         >
           {/* Floating Minimal Top Controls */}
           <View {...webDataSet({ safeArea: 'header' })} style={styles.topControls}>
-            <View
-              style={[
-                styles.langToggle,
-                {
-                  backgroundColor:
-                    theme.mode === 'dark' ? 'rgba(10, 18, 36, 0.55)' : 'rgba(255, 255, 255, 0.85)',
-                  borderColor:
-                    theme.mode === 'dark' ? 'rgba(255, 255, 255, 0.12)' : theme.colors.border,
-                },
-              ]}
+            <SlideTrack
+              selected={LANGUAGES.indexOf(locale)}
+              count={LANGUAGES.length}
+              onSelect={(index) => setLocale(LANGUAGES[index])}
             >
-              {(['en', 'fil'] as const).map((code) => (
-                <Pressable
-                  key={code}
-                  accessibilityRole="button"
-                  onPress={() => setLocale(code)}
-                  style={[
-                    styles.langBtn,
-                    locale === code && { backgroundColor: theme.colors.primary },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.langText,
-                      { color: locale === code ? '#FFFFFF' : theme.colors.textSecondary },
-                    ]}
+              <View
+                {...webDataSet({ segments: 'true' })}
+                style={[
+                  styles.langToggle,
+                  { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+                ]}
+              >
+                <View pointerEvents="none" style={{ position: 'absolute', inset: 3 }}>
+                  <View
+                    {...webDataSet({ segmentIndicator: 'true' })}
+                    style={{
+                      width: '50%',
+                      height: '100%',
+                      borderRadius: RADII.pill,
+                      backgroundColor: theme.colors.primary,
+                      transform: [{ translateX: locale === 'en' ? '0%' : '100%' }],
+                    }}
+                  />
+                </View>
+                {LANGUAGES.map((code) => (
+                  <Pressable
+                    key={code}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: locale === code }}
+                    aria-pressed={locale === code}
+                    onPress={() => setLocale(code)}
+                    style={styles.langBtn}
                   >
-                    {code.toUpperCase()}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+                    <Text
+                      style={[
+                        styles.langText,
+                        { color: locale === code ? '#FFFFFF' : theme.colors.textSecondary },
+                      ]}
+                    >
+                      {code.toUpperCase()}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </SlideTrack>
 
             <View style={styles.topRightActions}>
               <Pressable
@@ -128,12 +135,7 @@ export default function OnboardingIntroScreen() {
                 onPress={() => setThemeMode(themeMode === 'dark' ? 'light' : 'dark')}
                 style={({ pressed }) => [
                   styles.themeCircle,
-                  {
-                    backgroundColor:
-                      theme.mode === 'dark'
-                        ? 'rgba(10, 18, 36, 0.55)'
-                        : 'rgba(255, 255, 255, 0.85)',
-                  },
+                  { backgroundColor: theme.colors.surfaceMuted },
                   nativePressStyle(pressed),
                 ]}
               >
@@ -146,7 +148,7 @@ export default function OnboardingIntroScreen() {
                 hitSlop={6}
                 style={({ pressed }) => [styles.skipTopBtn, pressed && { opacity: 0.7 }]}
               >
-                <Text style={[styles.skipTopText, { color: theme.colors.primary }]}>
+                <Text style={[styles.skipTopText, { color: theme.colors.actionText }]}>
                   {tr('onboarding.skip')}
                 </Text>
               </Pressable>
@@ -155,26 +157,16 @@ export default function OnboardingIntroScreen() {
 
           {/* Centered Brand + Feature Visual */}
           <View style={styles.visualCenter}>
-            <View
-              style={[
-                styles.emblemShell,
-                {
-                  backgroundColor: theme.mode === 'dark' ? '#0A1224' : '#FFFFFF',
-                  borderColor:
-                    theme.mode === 'dark' ? 'rgba(111, 186, 255, 0.22)' : 'rgba(0, 111, 253, 0.1)',
-                },
-              ]}
-            >
-              <Image
-                source={
-                  theme.mode === 'dark'
-                    ? require('../../assets/astewrist_dark.png')
-                    : require('../../assets/astewrist_main_logo.png')
-                }
-                accessibilityLabel="Astewrist Brand Logo"
-                style={styles.emblemLogo}
-                resizeMode="contain"
-              />
+            <View style={styles.emblem}>
+              <BrandMark canvasTile size={isShortHeight ? 76 : 112} />
+              <View style={styles.brandCopy}>
+                <Text style={[TYPE.h3, { color: theme.colors.text, letterSpacing: 1.5 }]}>
+                  {tr('brand.name')}
+                </Text>
+                <Text style={[styles.tagline, { color: theme.colors.actionText }]}>
+                  {tr('brand.tagline')}
+                </Text>
+              </View>
             </View>
 
             <View
@@ -183,10 +175,8 @@ export default function OnboardingIntroScreen() {
               style={[
                 styles.featurePill,
                 {
-                  backgroundColor:
-                    theme.mode === 'dark' ? 'rgba(10, 18, 36, 0.65)' : 'rgba(255, 255, 255, 0.92)',
-                  borderColor:
-                    theme.mode === 'dark' ? 'rgba(111, 186, 255, 0.2)' : theme.colors.border,
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.colors.border,
                 },
               ]}
             >
@@ -198,7 +188,7 @@ export default function OnboardingIntroScreen() {
               </Text>
             </View>
           </View>
-        </LinearGradient>
+        </View>
 
         {/* Bottom Clean Copy + Pagination Dots + CTA */}
         <View
@@ -241,10 +231,6 @@ export default function OnboardingIntroScreen() {
                 );
               })}
             </View>
-
-            <Text style={[styles.tagline, { color: theme.colors.primary }]}>
-              {tr('brand.tagline')}
-            </Text>
 
             <View key={slideIdx} {...webDataSet({ motion: 'step' })} style={{ gap: 12 }}>
               <Text style={[TYPE.h1, { color: theme.colors.text }]}>{tr(slide.titleKey)}</Text>
@@ -314,12 +300,11 @@ const styles = StyleSheet.create({
     padding: 3,
   },
   langBtn: {
-    minWidth: 36,
+    width: 36,
     minHeight: 30,
     borderRadius: RADII.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 9,
   },
   langText: {
     fontFamily: FONTS.bold,
@@ -349,18 +334,13 @@ const styles = StyleSheet.create({
     gap: 18,
     paddingVertical: 12,
   },
-  emblemShell: {
-    width: 148,
-    height: 148,
-    borderRadius: 34,
-    borderWidth: 1,
+  emblem: {
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
+    gap: 10,
   },
-  emblemLogo: {
-    width: 116,
-    height: 116,
+  brandCopy: {
+    alignItems: 'center',
+    gap: 4,
   },
   featurePill: {
     flexDirection: 'row',
@@ -414,7 +394,8 @@ const styles = StyleSheet.create({
   },
   tagline: {
     fontFamily: FONTS.semibold,
-    fontSize: 15,
+    fontSize: 13,
+    textAlign: 'center',
   },
   footerActions: {
     gap: 10,

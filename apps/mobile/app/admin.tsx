@@ -24,6 +24,7 @@ import {
 import {
   ActionButton,
   AppHeader,
+  BrandMark,
   Card,
   ScreenScrollView,
   useAppTheme,
@@ -190,7 +191,7 @@ function AdminDrawer({
         ]}
       >
         <View style={[styles.drawerHeading, { borderBottomColor: colors.border }]}>
-          <Ionicons name="shield-checkmark" color={colors.primary} size={24} />
+          <BrandMark size={28} />
           <Text style={[TYPE.h3, { flex: 1, color: colors.text }]}>Astewrist</Text>
           <Pressable
             ref={closeButton}

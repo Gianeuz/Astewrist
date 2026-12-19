@@ -17,7 +17,8 @@ import {
 } from '../src/components/ui';
 import { TYPE } from '../src/theme/tokens';
 import { useAstewristStore } from '../src/store/useAstewristStore';
-import { cards, lessons, subjects, shuffled } from '../src/reviewer/decks';
+import { cards, lessons, subjects } from '../src/reviewer/decks';
+import { MockExam, mockQuestions, mockScope } from '../src/learning/MockExam';
 import { AppGuide } from '../src/components/AppGuide';
 import { Study } from '../src/reviewer/Study';
 import { useJournal } from '../src/learning/Journal';
@@ -47,12 +48,14 @@ export default function Learning() {
   const {
     page = 'tools',
     size,
+    examSubject,
+    examLesson,
     resume,
     deck,
     topic,
   } = useLocalSearchParams<Record<string, string>>();
   const router = useRouter();
-  const { colors: c } = useAppTheme();
+  const { colors: c, mode } = useAppTheme();
   const { data: j, update } = useJournal();
   const logs = useAstewristStore((s) => s.activityLogs);
   const signed = useAstewristStore((s) => !!s.cloudUserId);
@@ -71,10 +74,12 @@ export default function Learning() {
   const due = pool.filter((x) => j.marks[key(x)]?.due <= Date.now());
   const pinned = lessons.filter((l) => j.stars.includes('lesson:' + l.id));
   const stars = pool.filter((x) => j.stars.includes(key(x)));
-  const amount = [20, 50, 100].includes(Number(size)) ? Number(size) : 20;
+  const exam = page === 'timed' ? mockScope(examSubject, examLesson) : undefined;
   const [saved] = useState(() =>
     resume &&
     j.saved?.params.page === page &&
+    (page !== 'timed' ||
+      (j.saved.params.examSubject === examSubject && j.saved.params.examLesson === examLesson)) &&
     j.saved.ids.every((id) => pool.some((x) => key(x) === id))
       ? j.saved
       : undefined,
@@ -92,8 +97,8 @@ export default function Learning() {
               ? due
               : page === 'custom'
                 ? j.custom.filter((x) => String(x.lecture.id) === deck)
-                : page === 'timed'
-                  ? shuffled(cards).slice(0, amount)
+                : exam
+                  ? mockQuestions(exam, size)
                   : null,
   );
   const go = (page: string, params: Record<string, string> = {}) =>
@@ -203,18 +208,18 @@ export default function Learning() {
       <MiniTimer />
       {items?.length ? (
         <Study
-          scope={lessons}
+          scope={exam?.scope ?? lessons}
           items={items}
           saved={saved}
           label={
-            page === 'timed'
-              ? amount + '-item mock exam'
+            exam
+              ? 'Mock exam · ' + exam.label
               : page === 'custom'
                 ? items[0].lecture.title
                 : titles[page]
           }
           daily={page === 'daily'}
-          minutes={page === 'timed' ? amount : undefined}
+          minutes={exam ? items.length : undefined}
           mode={page === 'daily' || page === 'timed' ? 'quiz' : 'cards'}
           onBack={back}
         />
@@ -225,7 +230,7 @@ export default function Learning() {
               {error}
             </Text>
           )}
-          {items &&
+          {items && !exam &&
             empty(
               page === 'misses'
                 ? 'No missed questions yet.'
@@ -282,7 +287,7 @@ export default function Learning() {
                 />
               </Card>
               <Card>
-                {link('exam', 'timer-outline', '20, 50 or 100 questions')}
+                {link('exam', 'timer-outline', 'Mix subjects or focus on one subject or lesson')}
                 {link('misses', 'refresh-outline', misses.length + ' to revisit')}
                 {link('due', 'calendar-outline', due.length + ' due now')}
                 {link(
@@ -300,22 +305,7 @@ export default function Learning() {
               </Card>
             </>
           )}
-          {page === 'exam' && (
-            <>
-              <ActionButton label="Build a custom exam" icon="options-outline" onPress={() => router.push('/exam')} />
-              <Text style={tx}>
-                Mixed questions from all seven subjects. One minute per question. The clock keeps
-                running if you leave. Unanswered questions count as missed when time runs out.
-              </Text>
-              {[20, 50, 100].map((n) => (
-                <ActionButton
-                  key={n}
-                  label={n + ' questions · ' + n + ' min'}
-                  onPress={() => go('timed', { size: String(n) })}
-                />
-              ))}
-            </>
-          )}
+          {(page === 'exam' || exam) && <MockExam />}
           {page === 'stats' && (
             <>
               <Card tone="tinted" style={{ gap: 10 }}>
@@ -640,19 +630,21 @@ export default function Learning() {
               ))}
               {!!due.length && link('due', 'book-outline', due.length + ' ready for review')}
               {!logs.length && !s.deadlines.length && !due.length && empty('You’re all caught up.')}
-              {logs.map((log) => (
-                <Card key={log.id} style={{ gap: 4 }}>
-                  <Text
-                    style={[TYPE.h3, { color: log.createdAtMs > j.readAt ? c.focusRing : c.text }]}
-                  >
-                    {log.createdAtMs > j.readAt ? '● ' : ''}
-                    {log.title}
-                  </Text>
-                  <Text style={sub}>
-                    {log.subtitle} · {new Date(log.createdAtMs).toLocaleString()}
-                  </Text>
-                </Card>
-              ))}
+              {logs.map((log) => {
+                const unread = log.createdAtMs > j.readAt;
+                const color = mode === 'light' ? '#000000' : unread ? c.focusRing : c.text;
+                return (
+                  <Card key={log.id} style={{ gap: 4 }}>
+                    <Text style={[TYPE.h3, { color }]}>
+                      {unread && <Text style={{ color: c.focusRing }}>● </Text>}
+                      {log.title}
+                    </Text>
+                    <Text style={sub}>
+                      {log.subtitle} · {new Date(log.createdAtMs).toLocaleString()}
+                    </Text>
+                  </Card>
+                );
+              })}
             </>
           )}
           {page === 'tour' && <AppGuide setup={deck === 'intro'} onBack={back} />}

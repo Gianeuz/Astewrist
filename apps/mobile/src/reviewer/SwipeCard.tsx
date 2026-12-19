@@ -15,16 +15,35 @@ export function SwipeCard({
   children,
   revealed,
   onSwipe,
+  sorting = false,
 }: {
   children: React.ReactNode;
   revealed: boolean;
   onSwipe?: (left: boolean) => void;
+  sorting?: boolean;
 }) {
   const { colors } = useAppTheme();
   const [cue, setCue] = useState<'left' | 'right' | null>(null);
   const drag = useRef<Drag | null>(null);
   const offset = useRef(new Animated.Value(0)).current;
   const reduced = useReducedMotion();
+  const leftCue = cue === 'left';
+  const icon = sorting
+    ? leftCue
+      ? 'arrow-back-circle'
+      : 'arrow-forward-circle'
+    : !revealed
+      ? 'eye-outline'
+      : leftCue
+        ? 'refresh'
+        : 'checkmark-circle';
+  const cueColor = sorting
+    ? colors.focusRing
+    : !revealed
+      ? colors.primary
+      : leftCue
+        ? colors.amber
+        : colors.successText;
 
   const reset = () => {
     drag.current = null;
@@ -48,11 +67,7 @@ export function SwipeCard({
           aria-hidden
           style={{ position: 'absolute', top: 18, [cue === 'left' ? 'right' : 'left']: 14 }}
         >
-          <Ionicons
-            name={!revealed ? 'eye-outline' : cue === 'left' ? 'refresh' : 'checkmark-circle'}
-            size={28}
-            color={!revealed ? colors.primary : cue === 'left' ? colors.amber : colors.successText}
-          />
+          <Ionicons name={icon} size={28} color={cueColor} />
         </View>
       )}
       {!onSwipe ? (

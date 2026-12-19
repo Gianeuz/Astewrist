@@ -3,11 +3,12 @@
 > Read this file when building features, copy, UI components, or demo scenarios.
 
 ## Brand Identity
+- **Launch** — The watch appears in the center and the star turns into place. The mark shrinks and slides into the upper-left logo as the page appears. Welcome and Home share the same header position. Subsequent navigation skips the intro.
 - **Name:** **Astewrist** — a digital seatmate for CS students.
 - **Brand copy:** The final tagline is “Focus on what matters.” in both languages. Use it in the README, onboarding, brand artwork and commercial.
 - **Target Context:** CS student capstone/thesis interactive prototype expandable to physical ESP32/nRF52 BLE hardware.
-- **Logo palette:** Navy `#102653`, blue signal arcs and an ice-blue laptop display. The app UI retains its existing theme colors.
-- **Brand Assets:** Stored in `logos/`. The compact square assets omit the embedded line so onboarding can render it once as readable text. App copies live in `apps/mobile/assets/` (`astewrist_app_icon.png`, `astewrist_main_logo.png`, `astewrist_dark.png`, `astewrist_horizontal.png`, `icon.png`, `favicon.png`).
+- **Final logo** — A2 Braces. The watch fills 70% of the tile height. Both themes keep the `#102653` navy dial and white asterisk. The band and bezel use `#4195FF` on a `#102653` tile in dark mode and `#356DC2` on `#DFE8F7` in light mode.
+- **Brand assets** — The masters are `logos/astewrist_app_icon.svg` and `logos/astewrist_app_icon_light.svg`. BrandMark renders the shapes inline with the current theme. Onboarding uses live text. Platform icons keep the navy design with padding for their respective masks.
 
 ## 3 Core Pillars
 1. **Smart Session & Job Alerts**
@@ -58,6 +59,12 @@
 - **Pitch / Demo Mode:** Settings → Open Demo Mode is the sole entry point. The **Demo Control Deck** (`DemoControlDeck.tsx`) triggers wristband taps, escalating alerts, tag drift/motion, disconnects, and simulated CLI job events without physical hardware.
 
 ## Study Reviewer
+Mock exams draw without replacement from all seven subjects, one subject or one lesson. The timer allows one minute per question and continues while away. The custom exam builder accepts the selected subject and lesson.
+
+Lesson games include Case Sort, Word Forge, Letter Rescue, Concept Hunt, Spot the Swap and Reason Builder. Lesson Quest interleaves four application examples with each lesson’s full deck. Students can select a lesson, continue from the first unfinished lesson, ask for hints and retry mistakes. Best scores persist on the device for signed-in students. Guest scores last for the session.
+
+Boss Battle uses all cards in a lesson. Missed questions return until solved. Spend two energy to heal or remove a wrong choice. Rebuilding an answer restores three hearts at zero health. Battle accuracy counts all attacks. Each game awards up to three stars based on the best full round (50%, 75% and 100%).
+
 Home and Start Session open seven third-year second-semester subjects. Choose a single lesson or all lessons. The 56 groups have 459 ordered checkpoints with page ranges, optional written responses, typed recall with hints and pair matching. Flashcards and quizzes also include the original 56 questions. Retry missed items or matching sets. Guests can study and search lecture titles. Reading PDFs requires a verified CvSU account and one admin approval per student for the entire library. Admins can deny, revoke or reconsider a request. The request identifies the selected file. Students see a notice about filename and link issuance logging. Approval still covers all PDFs. Other study activities remain available.
 
 Students can bookmark lessons and questions, resume one activity, practice missed and due cards, rate confidence, and try true/false, daily or timed practice. Study tools include account-local progress, deadlines, XP, recommendations and custom question sets from TXT, TSV or pasted text. The tutor uses cards and an available on-device browser model, falling back to matched notes. Private PDFs remain online only.

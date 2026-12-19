@@ -4,6 +4,153 @@
 
 ---
 
+## 2026-12-20 — Settings bell
+- Matched the fallback bell to the primary blue icons.
+- Used the same soft blue tile across themes.
+- All 71 tests, typecheck and web export passed.
+- Two existing duplicate import warnings remain in Settings.
+
+## 2026-12-20 — Header logo theme animation
+- Separated the header watch and star layers.
+- Rotated the star 120° in sync with the 320 ms theme switch.
+- Verified both directions, stable tile placement and reduced motion in Chrome.
+- 71 tests, typecheck and web build passed. Existing lint findings unchanged.
+
+## 2026-12-20 — Earlier launch wordmark
+- Moved the app name entrance from 440 to 140 ms on web and native.
+- Preserved the 690 ms intro and existing slide.
+- Verified full text opacity by 390 ms and correct landing in Chrome.
+- 71 tests, typecheck, targeted lint and web export passed.
+
+## 2026-12-20 — Notification title contrast
+- Updated light mode notification titles to black.
+- Kept blue unread dots and existing dark colors.
+- Verified both read states in mobile Chrome emulation.
+- 71 tests, typecheck and web export passed. Existing render purity lint errors remain.
+
+## 2026-12-20 — Onboarding tagline
+- Centered the existing tagline below ASTEWRIST on all intro slides.
+- Removed the lower panel copy of the tagline.
+- Verified both themes and compact layout in Chrome.
+- All 71 tests, typecheck, intro lint and web export passed.
+
+## 2026-12-20 — Longer asterisk rotation
+- Extended the entrance from 490 to 690 ms, with a 150° clockwise turn over 500 ms on web and native.
+- Kept the 490 ms slide into the header and the reduced-motion behavior.
+- Verified rotation, landing position, offline loading and reduced motion in Chrome. Updated the GIF and MP4 previews.
+- All 71 tests, typecheck, targeted lint and web, Android and iOS exports passed.
+
+## 2026-12-20 — Launch logo slides into the header
+- Added a 490 ms slide and scale from the centered watch to the focused header on web and native. The page fades in during the final 250 ms.
+- Aligned Welcome with Home and restored the web header’s safe-area padding. Kept the logo visible after rotation and added a fallback for missing targets.
+- Chrome checks covered Welcome, simulated Home, compact and desktop layouts, a 25 px safe area, slow startup, resize, reduced motion and offline startup. The measured final rectangles matched.
+- Refreshed the intro preview GIF and saved an MP4 in Downloads/Astewrist-launch. No deployment or device testing.
+- 71 tests, typecheck and web, Android and iOS exports passed. Existing lint findings in welcome.tsx and ui.tsx were unchanged.
+
+## 2026-12-20 — Core protection icons
+- Unified Home row icons using theme blue.
+- Matched the four tile backgrounds.
+- Included phone and earbud variants.
+- Preserved status badge colors.
+
+## 2026-12-20 — Slide to change language
+- Connected the intro language control to SlideTrack.
+- Kept button activation and exposed the selected language.
+- Verified touch drags in both directions and tapping in Chrome emulation.
+- All 67 tests, typecheck, intro lint and web export passed.
+
+## 2026-12-20 — Borderless intro logo
+- Removed the outline at the user’s request.
+- Kept the solid canvas fill in both themes.
+- Preserved tile dimensions, rounded corners and watch artwork.
+- Verified the SVG rectangle has no stroke.
+
+## 2026-12-20 — Onboarding logo contrast
+- The logo tile blended into the top panel in both themes.
+- Added a framed BrandMark option for the intro. The tile uses midnight navy or white and a thin blue outline inside the existing bounds.
+- Verified each slide in both themes at 390 px and the compact 76 px logo at 320 px in Chrome.
+- All 67 tests, typecheck and web export passed. Existing lint findings were unchanged.
+
+## 2026-12-20 — Restore two solid panels on the intro
+- The user wanted to retain the top and bottom color split after removing the gradient.
+- Restored a solid lighter navy or ice blue top above the midnight navy or white canvas. Increased Skip contrast.
+- Matched the mobile browser color to the top panel on /intro. Verified both panels on all slides and the return to Home in mobile Chrome emulation.
+- All 67 tests, typecheck, targeted lint and web export passed.
+
+## 2026-12-20 — Sync mobile browser color with the page
+- The Android recording showed the status bar switching before the header. The root layout was sending the final theme color during capture.
+- Moved theme-color updates into changeTheme.ts. Sample the outgoing root snapshot opacity during the fade and settle on the exact target. Reduced motion and initial paint apply immediately.
+- Compared the requested color with header pixels at seven points in both directions in emulated Chrome. Each RGB channel differed by at most two levels. Rapid taps, reduced motion and fallback passed. Physical status bar untested.
+- Added three regression tests. All 67 tests, typecheck, targeted lint and web export passed.
+
+## 2026-12-20 — Solid intro background
+- Removed the diagonal gradient behind the logo on all three onboarding slides.
+- Used opaque theme surfaces for the controls and feature pill. The watch artwork is unchanged.
+- Checked screenshot pixels along both sides of every slide in Chrome. Dark mode was uniformly #0A1224 and light mode was #FFFFFF.
+- All 64 tests, typecheck, intro lint and web build passed.
+
+## 2026-12-20 — Keep the watch face navy
+- Kept the navy dial and white star in both themes. Only the band, bezel and tile colors change.
+- Updated the light SVG and PNG artwork, favicon and launch watch. Both web launch themes share one white star asset.
+- Verified the colors and geometry through repeated Chrome toggles, 320 and 390 px layouts, reduced motion and offline launch.
+- 64 tests, typecheck and web build passed. Existing lint findings were unchanged.
+
+## 2026-12-20 — Theme-aware A2 Braces
+- Reduced the watch from 84% to 70% of the tile height. Kept the tile size and position unchanged.
+- BrandMark draws a blue watch with a navy star on a white dial in light mode. Dark mode keeps the original blue watch and white star on navy.
+- Updated the launch animation, favicon, SVG and PNG artwork, and launcher padding. Home screen icons keep the navy palette.
+- Verified both themes in Chrome at mobile widths, including repeated switches, reduced motion and offline launch. All 64 tests, typecheck and web, Android and iOS exports passed. Existing lint findings were unchanged.
+
+## 2026-12-19 — A2 Braces approved and implemented
+- The user chose A2 Braces from the CS drafts. Copied its SVG exactly and regenerated the icon, wordmarks, favicon, rounded, adaptive and monochrome assets.
+- All shared headers, welcome, onboarding, the admin drawer and the install prompt use BrandMark. Secondary headers keep navigation buttons and allow titles to wrap.
+- Replaced five old intro layers with the watch and asterisk on web and native. Updated the commercial's layer references, launch preview GIF, PWA manifest and native splash configuration.
+- Checked the web export in Chrome at 390 and 320 px, both themes, all five tabs, authentication, Reviewer, Mock Exam, onboarding, reduced motion and offline startup. Checked launcher mask clearance.
+- 64 tests passed. Typecheck and web, Android and iOS exports passed. Expo lint on touched mobile files matched the original five errors and one warning in welcome.tsx and ui.tsx.
+- Changes remain local. No physical phone build or deployment.
+
+## 2026-12-19 — Single Code & Study logo
+- Merged Study Watch and Terminal Watch into one standalone logo with a centered asterisk and open book.
+- Saved editable SVG, three PNG sizes and header preview in `~/Downloads/Astewrist-logo-drafts/Code-and-Study/Astewrist-Code-and-Study.zip`.
+- Checked the 34 px light and dark headers in Chrome and verified the PNG dimensions, transparent corners and four brand colors.
+- The user is reviewing the draft. No changes to the app, launch animation or deployment.
+
+## 2026-12-19 — Astewrist logo combinations
+- Paired Wrist Star with the open book from Study Time and merged the Braces case with the Terminal prompt.
+- Added a third Code & Study SVG combining all four elements. Preserved the original brand palette.
+- Saved drafts in `~/Downloads/Astewrist-logo-drafts/Combinations/` and checked light and dark 34 px header previews in Chrome at 390 and 1040 px widths.
+- No app assets or code changed. The user is comparing drafts.
+
+## 2026-12-19 — Wrist Star for CS students
+- User chose the original A direction and requested a computer science detail.
+- Drafted four variants with coding brackets, curly braces, a terminal prompt or circuit nodes. Kept the navy, blue, ice blue and white palette.
+- Saved four SVGs and the comparison sheet under `~/Downloads/Astewrist-logo-drafts/Wrist-Star-CS/`. Checked 34 px light and dark previews in Chrome at 390 and 1140 px.
+- Pending final selection. The app still uses its existing logo.
+
+## 2026-12-19 — Astewrist logo exploration
+- Drafted four alternatives using the current navy, signal blue, ice blue and white palette.
+- Saved the concept sheet, four editable SVGs and preview files in `~/Downloads/Astewrist-logo-drafts/`.
+- Checked 34 px header samples on light and dark backgrounds in Chrome at 390 px and 1140 px viewport widths.
+- Waiting for the user's selection. No app artwork, launch animation or code changed.
+
+## 2026-12-19 — Mock exam selection
+- Added Mixed, Subject and Lesson choices to Mock exam in learning.tsx and MockExam.tsx.
+- Mixed draws across seven subjects. Subject draws across its lessons. A single lesson offers five questions or its full deck.
+- Timed attempts retain selected scope on resume. Retries allow one minute per question.
+- Repository typecheck, web export and diff whitespace check passed. No phone playthrough.
+
+## 2026-12-19 — Interactive games and boss battles
+- Added subject-themed opponents, energy, recovery and rematches to all 56 lessons.
+- Added swipe sorting, editable tiles with a second chance, answer swap previews, heart trades and collected terms.
+- Added stars derived from best scores and a progress segment for each puzzle.
+- Typecheck and web export passed. Device gameplay and motion still need a physical playthrough.
+
+## 2026-12-19 — Reviewer games
+- Added six games and a mixed Lesson Quest to Reviewer, subject and lesson views.
+- Added four sorting examples per lesson in scenarios.ts. Quest uses all 515 existing prompts in lesson order.
+- Added per-game best scores to the local journal. Retrying missed items leaves full-round scores intact.
+- Repository typecheck and web export passed. No device playthrough or deployment.
+
 ## 2026-12-19 — Wearable nap demo and 4K 120 fps commercial
 - Extended the film to 102 seconds. At 0:24–0:36 it shows pairing a compatible Bluetooth wearable, starting an Overnight nap, feeling the five-minute warning and tapping the band to stop it.
 - Added five app captures and an illustrated watch. A mock Web Bluetooth device verified vibration and stop commands. Physical hardware remains untested. No changes to the app or deployment.

@@ -34,6 +34,7 @@
   - `src/services/supabase.ts`, `src/services/haptics.ts` (output coordinator), `src/services/webVibration.ts` (browser requests, fallback and visibility handling), `src/services/audio-tones.web.ts` (Web Audio API synth), and `src/services/audio-tones.ts` (native `expo-audio` playback with 24 WAV cues from `scripts/generate-earbud-tones.mjs`).
   - `src/components/`: `ui.tsx`, `GearIcons.tsx`, `DemoControlDeck.tsx`, `MobileFrame.tsx`.
   - `src/theme/tokens.ts` — Light & Dark design tokens.
+  - `src/theme/changeTheme.ts` — Coordinates the root view transition with the browser theme-color meta tag. The root layout passes the mobile intro panel color on /intro, the canvas on other mobile pages and the desktop backdrop on large screens.
 - `supabase/`:
   - `config.toml` — Edge Function JWT flags.
   - `migrations/0001_pabantay_schema.sql` — 8 `pabantay_*` tables, 13 indexes, RLS, Realtime.
@@ -59,11 +60,13 @@
 - Event types: `started`, `progress`, `heartbeat`, `finishing`, `completed`, `crashed`, `heartbeat_lost`.
 
 ### Launch screen
-- Web starts in `public/index.html`. `LaunchIntro.web.tsx` dismisses it when fonts settle. Web and native share the five 512px `public/launch-*.png` layers from `logos/astewrist_app_icon.svg`. Keep the layers and manifest icons in sync with this SVG.
+- The root layout shares a ref to the focused AppHeader via LaunchTarget. The header reserves the logo space until the intro hands off. launchMotion.ts calculates translation and scale from the measured window rectangles. Web uses the Web Animations API and native uses Reanimated. The first route stays stationary. Headerless onboarding, unavailable targets and reduced motion use a fade.
+- Web starts in `public/index.html`. `LaunchIntro.web.tsx` dismisses the intro once initial auth, fonts and animation settle. Web switches between `public/launch-braces.png` and `public/launch-braces-light.png` according to the root theme. Both use `public/launch-asterisk.png`. The root layout also updates the favicon. The commercial uses the navy layers. The manifest links to the 192 and 512 px icons plus the padded 512 px maskable icon.
 - `public/index.html` captures Android install offers before the app mounts. `InstallPrompt.web.tsx` shares the deferred event between Home and Settings, tracks standalone and installed state, and stores a browser-local dismissal time. Native renders nothing.
-- Native uses `LaunchIntro.tsx` with Expo-compatible Reanimated and Worklets. The root layout owns the intro so navigation never replays it.
+- Native uses `expo-splash-screen` in app.json followed by `LaunchIntro.tsx`, which animates the watch and asterisk layers of `BrandMark` with Reanimated. The root layout owns the intro so navigation never replays it. `BrandMark` in `src/components/ui.tsx` uses react-native-svg and the app theme for page headers, welcome, onboarding, the install prompt and admin drawer.
 
 ## Reviewer
+- The reviewer mode `games` opens Arcade.tsx. The optional game parameter selects a board. games.ts builds rounds from decks and scenarios.ts uses primary lesson IDs. BossBattle.tsx manages a separate queue of unresolved cards. Journal.gameBest tracks best percentages by game and lesson. Word Forge, Letter Rescue, Concept Hunt and boss attacks update individual card marks. Shield repairs do not grade cards again.
 - `apps/mobile/app/reviewer.tsx` uses course, lesson (primary PDF ID or all) and mode parameters. Ordered checkpoints live in `lessons.ts`. `decks.ts` groups combined and alternate PDFs with the primary lessons. `src/reviewer/catalog.json` holds stable lecture IDs and object names. `decks.ts` links questions to those IDs. Keep IDs stable when adding materials.
 - `LibraryAccess` checks or requests access via pabantay_pdf_status for lessons, study sources and tutor. Only the server-side pabantay-reviewer-pdf signer issues 60-second links after checking the verified student session and approval. The dashboard returns pdfRequests via the guarded summary. pabantay_pdf_decide validates the same admin and expected state, storing the deciding user and timestamp.
 - `app/learning.tsx` hosts tools, planner, profile, the app guide (page=tour), notifications and study routes. `src/learning/Journal.tsx` scopes AsyncStorage to the signed-in user. Guest journals are temporary. Stable keys use lecture ID and question text. There is one active review snapshot.

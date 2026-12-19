@@ -1,7 +1,7 @@
 # Astewrist — Current State
 
 > **Read this file FIRST at the start of every conversation.** Kept intentionally compact (<90 lines) for minimal token usage.
-> Last Updated: 2026-12-19
+> Last Updated: 2026-12-20
 
 ## Status Summary
 - **Project:** **Astewrist** — CS student capstone project (Expo mobile/web app + BLE haptic band/tag simulator + Supabase realtime backend + local CLI wrapper).
@@ -10,6 +10,15 @@
 - **Cloud Backend:** Supabase project `ginpooevqszyhvwvnqct` (`pabantay_*` tables + 4 active Edge Functions).
 
 ## Roadmap Progress
+- Header logos rotate the star 120° during theme switches and respect reduced motion.
+- Notification titles are black in light mode. Blue dots identify unread items.
+- **Launch animation (local)** — The wordmark and star enter together at 140 ms. The asterisk rotates 150° over 500 ms. The watch slides from the center to the measured header logo on startup. Welcome shares Home’s upper-left position. Reduced motion and headerless onboarding skip the slide.
+- Settings preference icons and Home Core protection icons share primary blue and primarySoft tiles across output modes.
+- **Mobile browser theme (local)** — The status bar color requested from Chrome follows the visible theme fade. Verified in emulated mobile Chrome. Physical Android rendering remains unverified.
+- **Onboarding (local)** — All three intro slides use two solid panels. The top uses primarySoft and the bottom uses canvas. The logo tile uses canvas with no border. The mobile browser color follows the top. The EN and FIL switch supports web dragging and taps. The tagline sits beneath ASTEWRIST in the logo area.
+- **Final logo (local)** — A2 Braces keeps a navy dial and white star in both themes. The tile and band adapt to the theme. The watch occupies 70% of the tile height. SVG masters are `logos/astewrist_app_icon.svg` and `logos/astewrist_app_icon_light.svg`. Installed icons retain navy branding.
+- **Mock exams (local)** — Mixed, Subject and Lesson modes with question counts based on available prompts.
+- **Lesson games (local)** — Six puzzles, Lesson Quest and Boss Battle cover seven subjects and 56 lessons. Includes 224 sorting examples, hints, retries, stars and local best scores.
 - [x] **Architecture & Plan** — Approved; diagrams & specs captured in `docs/memory/`.
 - [x] **Phase 0: Monorepo, `@astewrist/core` & `@astewrist/ble`** — Domain schemas (including `AlertOutputMode` & `AlertToneStyle`), 6 haptic patterns + 4-byte GATT encoder + synchronized earbud `buildToneSchedule`, EN/FIL translations, 4 state machines (with no-wristband Phone/Earbuds routing & Safety Net support), `HardwareTransport` + `SimulatedBleTransport` + Phase 4 stub. (15/15 Vitest tests passing.)
 - [x] **Phase 1: Expo Mobile & Web App (`apps/mobile`)** — Onboarding (5 screens, including no-wristband Phone Vibration & Earbuds Toot setup), 5-tab navigation (`Home`, `Start Session`, `My Gear`, `Activity Log`, `Settings`), detail/alert screens, Alert Output & Wristband hub (BLE Band / Phone Vibration / Earbuds Toot / Phone + Earbuds, Web Audio API synth + native `expo-audio` ducking cues), Figma Prototyping Kit-inspired Light Mode + Midnight Navy Dark Mode (`#0A1224` / `#111C36`), quick header Light/Dark toggle, `Inter` + `JetBrains Mono`, EN/FIL toggle, custom brand logos, Pitch/Demo Control Deck, and `mobile-native` web platform baseline + responsive layout pass.
@@ -18,7 +27,7 @@
 - [ ] **Phase 4: Real BLE Hardware** — Expo Dev Build + `react-native-ble-plx` ESP32/nRF52 integration in `packages/ble/src/real-ble-transport.ts`.
 
 - **Reviewer:** Home and Start Session share the Reviewer shortcut for seven third-year second-semester subjects. 56 lesson groups, 459 guided checkpoints, 515 flashcard and quiz prompts, typed recall, matching and 61 lecture PDFs. Private Storage requires per-student admin approval. Backend live, student requests and admin PDF access menu await UI deployment. Old clients cannot open PDFs. Reviewer, auth and branding are committed at f4b1246 on feat/student-reviewer-and-auth.
-- **Launch (local):** Navy logos, 192/512 web icons and a one-time animated terminal and signal intro on web/native. Physical Android launch pending.
+- **Launch (local)** — A2 watch and asterisk intro with reduced motion, new PWA and adaptive icons, and native splash plugin. Web, Android and iOS exports passed. Chrome verified through offline reload. Physical phone launch pending.
 - **Wristband:** Starts disconnected with no sample job, logs or gear. Use Set up alerts to connect the simulated band or choose phone/earbuds. Use Settings → Open Demo Mode → Load sample tags. Demo is absent from the shared header.
 - **Session picker:** Four cards in a 2×2 grid. Deep Work (default), Quiz/Exam, Overnight and Build. Start Session requires a custom name. Home quick starts retain presets.
 - **Account access (local):** Launch → /welcome → verified CvSU login/signup or Skip for now. Guests go directly to Home with temporary local data. Restored users skip login. Completion is stored per user on this device. Forgot password uses the /login web callback. Chrome checks used mocked auth.

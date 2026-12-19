@@ -304,17 +304,7 @@ export default function HomeScreen() {
               onPress={() => router.push('/wristband-settings')}
               showChevron
               leading={
-                <View
-                  style={[
-                    styles.rowIconTile,
-                    {
-                      backgroundColor:
-                        alertOutputMode === 'wristband'
-                          ? theme.colors.primarySoft
-                          : theme.colors.warmSurface,
-                    },
-                  ]}
-                >
+                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}>
                   <Ionicons
                     name={
                       alertOutputMode === 'phone_vibrate'
@@ -325,9 +315,7 @@ export default function HomeScreen() {
                           : 'watch-outline'
                     }
                     size={18}
-                    color={
-                      alertOutputMode === 'wristband' ? theme.colors.primary : theme.colors.amber
-                    }
+                    color={theme.colors.primary}
                   />
                 </View>
               }
@@ -357,8 +345,8 @@ export default function HomeScreen() {
               onPress={() => router.push('/alerts/session-alert')}
               showChevron
               leading={
-                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.warmSurface }]}>
-                  <Ionicons name="alarm-outline" size={18} color={theme.colors.amber} />
+                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons name="alarm-outline" size={18} color={theme.colors.primary} />
                 </View>
               }
             />
@@ -381,11 +369,11 @@ export default function HomeScreen() {
               onPress={() => router.push('/alerts/safety-net')}
               showChevron
               leading={
-                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.successBg }]}>
+                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}>
                   <Ionicons
                     name="shield-checkmark-outline"
                     size={18}
-                    color={theme.colors.success}
+                    color={theme.colors.primary}
                   />
                 </View>
               }

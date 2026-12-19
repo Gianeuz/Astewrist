@@ -12,6 +12,11 @@ function PageMotion({ children, route }: Screen) {
   useLayoutEffect(() => {
     const node = surface.current;
     if (!node || !focused) return;
+    // Keep the first header stationary while the launch logo moves into it.
+    if (document.getElementById('launch')) {
+      visited.current = true;
+      return;
+    }
     node.dataset.pageMotion = route.name.startsWith('alerts/')
       ? 'alert'
       : visited.current
