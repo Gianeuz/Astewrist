@@ -1,13 +1,12 @@
 import { InstallPrompt } from '../../src/components/InstallPrompt';
-import { Dashboard, StudyLinks } from '../../src/learning/Dashboard';
+import { DailyBriefButton, Dashboard, StudyLinks } from '../../src/learning/Dashboard';
 import { useTabReady } from '../../src/components/TabLoading';
-import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ReviewerShortcut } from '../../src/reviewer/ReviewerShortcut';
-import type { ProximityState, SessionMode } from '@astewrist/core';
+import type { SessionMode } from '@astewrist/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, webDataSet } from '../../src/theme/responsive';
 import {
@@ -26,27 +25,13 @@ import {
   formatRelativeTime,
   useAppTheme,
   useT,
-  type PillVariant,
 } from '../../src/components/ui';
 import { SESSION_MODES } from '../../src/sessionModes';
-import { GearIcon, getModeIconName } from '../../src/components/GearIcons';
+import { getModeIconName } from '../../src/components/ModeIcons';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
-
-function proximityVariant(state: ProximityState): PillVariant {
-  switch (state) {
-    case 'near':
-      return 'success';
-    case 'drifting':
-      return 'warning';
-    case 'too_far':
-    case 'disconnected':
-      return 'danger';
-  }
-}
 
 export default function HomeScreen() {
   useTabReady();
-  const loading = useAstewristStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
@@ -60,9 +45,8 @@ export default function HomeScreen() {
   const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
   const toneStyle = useAstewristStore((s) => s.toneStyle);
   const earbudsVolumePct = useAstewristStore((s) => s.earbudsVolumePct);
-  const tags = useAstewristStore((s) => s.tags);
   const session = useAstewristStore((s) => s.session);
-  const quickStartMode = useAstewristStore((s) => s.quickStartMode);
+  const prepareSession = useAstewristStore((s) => s.prepareSession);
   const lastToast = useAstewristStore((s) => s.lastToastMessage);
 
   const needsBand = alertOutputMode === 'wristband' && band.connectionState !== 'connected';
@@ -72,9 +56,6 @@ export default function HomeScreen() {
         ? band.name
         : tr('home.simulatedBand')
       : tr(`output.${alertOutputMode}Short`);
-  const gearSummary = safetyNet.totalGuardedTags
-    ? ` · ${safetyNet.nearbyGuardedTags}/${safetyNet.totalGuardedTags} tags nearby`
-    : '';
   const isLapse = safetyNet.status === 'lapse';
   const isOff = !protectionEnabled;
   const hasActiveSession =
@@ -90,8 +71,8 @@ export default function HomeScreen() {
       : 0;
 
   const handleQuickMode = (mode: SessionMode) => {
-    const id = quickStartMode(mode);
-    router.push(`/active-session/${id}` as never);
+    prepareSession(mode);
+    router.push('/(tabs)/session');
   };
 
   return (
@@ -154,7 +135,7 @@ export default function HomeScreen() {
                     ? 'Tap power or restore before starting a session.'
                     : isLapse
                       ? safetyNet.issues[0]?.title
-                      : outputLabel + gearSummary}
+                      : outputLabel}
               </Text>
             </View>
             <Pressable
@@ -237,49 +218,6 @@ export default function HomeScreen() {
           </ScrollView>
         </View>
 
-        {/* My Gear Grouped List */}
-        <View style={{ gap: 10 }}>
-          <SectionHeader
-            title={tr('home.myGear')}
-            actionLabel={tr('home.viewAll')}
-            onAction={() => router.push('/(tabs)/gear')}
-          />
-          <Card style={styles.groupedCard}>
-            {loading && !tags.length && <LoadingSkeleton shape="rows" count={2} />}
-            {!loading && !tags.length && (
-              <ListRow
-                title={tr('home.noTags')}
-                onPress={() => router.push('/(tabs)/gear')}
-                showChevron
-              />
-            )}
-            {tags.slice(0, 3).map((tag, idx) => (
-              <React.Fragment key={tag.id}>
-                {idx > 0 ? <HairlineDivider inset={48} /> : null}
-                <ListRow
-                  title={tag.name}
-                  subtitle={`${tag.batteryPct}% · ${tag.guardMode === 'nap_away' ? 'Nap/Away' : 'Leave-Behind'} · ${formatRelativeTime(tag.lastSeenAtMs)}`}
-                  onPress={() => router.push(`/gear/${tag.id}` as never)}
-                  showChevron
-                  leading={
-                    <View
-                      style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}
-                    >
-                      <GearIcon icon={tag.icon} size={17} color={theme.colors.primary} />
-                    </View>
-                  }
-                  trailing={
-                    <StatusPill
-                      label={tr(`status.${tag.proximityState}`)}
-                      variant={proximityVariant(tag.proximityState)}
-                    />
-                  }
-                />
-              </React.Fragment>
-            ))}
-          </Card>
-        </View>
-
         {/* Devices & Protection Pillars (Clean grouped Figma List Card) */}
         <View style={{ gap: 10 }}>
           <SectionHeader title={tr('home.coreProtection')} />
@@ -352,18 +290,6 @@ export default function HomeScreen() {
             />
             <HairlineDivider inset={48} />
             <ListRow
-              title="Setup & Essentials Guard"
-              subtitle="Leave-Behind reminders & Nap / Away anti-theft buzzes"
-              onPress={() => router.push('/alerts/gear-alert')}
-              showChevron
-              leading={
-                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name="key-outline" size={18} color={theme.colors.primary} />
-                </View>
-              }
-            />
-            <HairlineDivider inset={48} />
-            <ListRow
               title="Safety Net"
               subtitle="Band link, low battery, and SSH/CLI heartbeat watch"
               onPress={() => router.push('/alerts/safety-net')}
@@ -381,6 +307,7 @@ export default function HomeScreen() {
           </Card>
         </View>
       </ScreenScrollView>
+      <DailyBriefButton />
     </View>
   );
 }
@@ -390,7 +317,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: SPACING.md,
     paddingTop: 18,
-    paddingBottom: 28,
+    paddingBottom: 82,
     gap: 20,
   },
   protectionRow: {

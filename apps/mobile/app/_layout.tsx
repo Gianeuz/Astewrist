@@ -133,6 +133,8 @@ export default function RootLayout() {
                 }}
               >
                 <Stack.Screen name="index" />
+                <Stack.Screen name="terms" />
+                <Stack.Screen name="privacy" />
                 <Stack.Protected guard={!canUseApp}>
                   <Stack.Screen name="welcome" />
                 </Stack.Protected>
@@ -144,10 +146,8 @@ export default function RootLayout() {
                   <Stack.Screen name="(onboarding)" />
                   <Stack.Screen name="(tabs)" />
                   <Stack.Screen name="active-session/[id]" />
-                  <Stack.Screen name="alerts/gear-alert" />
                   <Stack.Screen name="alerts/safety-net" />
                   <Stack.Screen name="alerts/session-alert" />
-                  <Stack.Screen name="gear/[id]" />
                   <Stack.Screen name="wristband-settings" />
                   <Stack.Screen name="reviewer" />
                   <Stack.Screen name="exam" />

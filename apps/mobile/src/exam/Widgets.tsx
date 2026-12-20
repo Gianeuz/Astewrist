@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Rect, G, Circle } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { useAppTheme } from '../components/ui';
@@ -167,11 +166,9 @@ export function ExamBanner() {
       onPress={() => router.push('/exam')}
       style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
     >
-      <LinearGradient
-        colors={['#1344BA', '#2857DB', '#6647DB']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+      <View
         style={{
+          backgroundColor: '#2857DB',
           borderRadius: 21,
           padding: 18,
           overflow: 'hidden',
@@ -187,10 +184,10 @@ export function ExamBanner() {
         >
           <Circle cx="76" cy="70" r="66" fill="#FFFFFF" opacity=".07" />
           <Circle cx="76" cy="70" r="53" stroke="#B8CAFF" strokeDasharray="3 6" fill="none" />
-          <G rotation="-12" origin="57,67">
+          <G transform="rotate(-12 57 67)">
             <Rect x="29" y="25" width="59" height="83" rx="9" fill="#79E4DC" />
           </G>
-          <G rotation="11" origin="66,74">
+          <G transform="rotate(11 66 74)">
             <Rect x="35" y="35" width="61" height="82" rx="10" fill="#203EAB" opacity=".5" />
             <Rect x="35" y="31" width="61" height="82" rx="10" fill="#F8FBFF" />
             <Rect x="46" y="43" width="28" height="6" rx="3" fill="#4C68EC" />
@@ -239,7 +236,7 @@ export function ExamBanner() {
             <Ionicons name="arrow-forward" size={16} color="#173EA7" />
           </View>
         </View>
-      </LinearGradient>
+      </View>
     </Pressable>
   );
 }

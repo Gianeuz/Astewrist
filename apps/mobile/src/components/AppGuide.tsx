@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ActionButton, Card, useAppTheme } from './ui';
-import { webDataSet } from '../theme/responsive';
+import Animated, {
+  Easing, FadeIn, FadeOut, LinearTransition, useReducedMotion,
+} from 'react-native-reanimated';
 import { TYPE } from '../theme/tokens';
 
 const topics = [
@@ -22,12 +24,12 @@ const topics = [
     title: 'Review a lesson',
     icon: 'book-outline',
     steps: [
-      'Open Reviewer from Home. Pick a subject and a lesson, then choose Lesson walkthrough to study in page order.',
+      'Tap Reviewer in the bottom bar. Pick a subject and a lesson, then choose Lesson walkthrough to study in page order.',
       'Try Flashcards. Reveal an answer, then swipe right for Got it or left for Study again. You can also tap the buttons.',
       'Tap Save lesson to bookmark it. Use Continue studying on Home to resume your last activity. Starting another activity replaces that spot.',
     ],
     action: 'Open Reviewer',
-    route: '/reviewer',
+    route: '/(tabs)/study',
   },
   {
     title: 'Prepare for an exam',
@@ -54,17 +56,6 @@ const topics = [
     route: '/wristband-settings',
   },
   {
-    title: 'Try gear protection',
-    icon: 'pricetag-outline',
-    steps: [
-      'My Gear uses simulated tags. Tap Add Tag, choose an item and give it a name.',
-      'Choose Leave-Behind Mode to simulate walking away or Nap / Away Mode to simulate someone moving the item. Tap Pair this tag.',
-      'In Settings, scroll to Open Demo Mode to try a simulated alert. Check Activity Log to see what happened.',
-    ],
-    action: 'Open My Gear',
-    route: '/(tabs)/gear',
-  },
-  {
     title: 'Check your progress',
     icon: 'stats-chart-outline',
     steps: [
@@ -88,35 +79,74 @@ const topics = [
   },
 ] as const;
 
+const easeOut = Easing.bezier(0.23, 1, 0.32, 1);
+const topicLayout = LinearTransition.duration(200).easing(easeOut);
+const reveal = FadeIn.duration(200).easing(easeOut);
+const hide = FadeOut.duration(150).easing(easeOut);
+
+function Instructions({ expanded, children }: React.PropsWithChildren<{ expanded: boolean }>) {
+  const reduced = useReducedMotion();
+  if (Platform.OS === 'web') {
+    // Let the grid track follow wrapped text. Inert keeps hidden actions out of tab order.
+    return (
+      <div className="guide-steps" inert={!expanded}>
+        <div style={{ overflow: 'hidden', minHeight: 0 }}>{children}</div>
+      </div>
+    );
+  }
+  return (
+    <Animated.View layout={reduced ? undefined : topicLayout} style={{ overflow: 'hidden' }}>
+      {expanded && (
+        <Animated.View entering={reduced ? undefined : reveal} exiting={reduced ? undefined : hide}>
+          {children}
+        </Animated.View>
+      )}
+    </Animated.View>
+  );
+}
+
 function GuideTopic({ topic, setup }: { topic: (typeof topics)[number]; setup: boolean }) {
   const [expanded, setExpanded] = useState(topic === topics[0]);
   const { colors } = useAppTheme();
   const router = useRouter();
+  const reduced = useReducedMotion();
+  const [pressed, setPressed] = useState(false);
   return (
     <Card style={{ padding: 0 }}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={topic.title}
-        accessibilityState={{ expanded }}
-        aria-expanded={expanded}
-        onPress={() => setExpanded(!expanded)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}
+      <Animated.View
+        style={{
+          transitionProperty: 'transform',
+          transitionDuration: reduced ? 0 : 120,
+          transform: [{ scale: pressed && !reduced ? 0.98 : 1 }],
+        }}
       >
-        <View style={{ padding: 9, borderRadius: 12, backgroundColor: colors.primarySoft }}>
-          <Ionicons name={topic.icon} size={20} color={colors.focusRing} />
-        </View>
-        <Text style={[TYPE.h4, { color: colors.text, flex: 1 }]}>{topic.title}</Text>
-        <Ionicons
-          name={expanded ? 'chevron-up' : 'chevron-down'}
-          size={18}
-          color={colors.textSecondary}
-        />
-      </Pressable>
-      {expanded && (
-        <View
-          {...webDataSet({ motion: 'step' })}
-          style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 14 }}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={topic.title}
+          accessibilityState={{ expanded }}
+          aria-expanded={expanded}
+          onPressIn={() => setPressed(true)}
+          onPressOut={() => setPressed(false)}
+          onPress={() => setExpanded((open) => !open)}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}
         >
+          <View style={{ padding: 9, borderRadius: 12, backgroundColor: colors.primarySoft }}>
+            <Ionicons name={topic.icon} size={20} color={colors.focusRing} />
+          </View>
+          <Text style={[TYPE.h4, { color: colors.text, flex: 1 }]}>{topic.title}</Text>
+          <Animated.View
+            style={{
+              transitionProperty: 'transform',
+              transitionDuration: reduced ? 0 : 200,
+              transform: [{ rotate: expanded ? '180deg' : '0deg' }],
+            }}
+          >
+            <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
+          </Animated.View>
+        </Pressable>
+      </Animated.View>
+      <Instructions expanded={expanded}>
+        <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 14 }}>
           {topic.steps.map((step, i) => (
             <View key={step} style={{ flexDirection: 'row', gap: 10 }}>
               <Text style={[TYPE.h4, { color: colors.focusRing }]}>{i + 1}.</Text>
@@ -133,13 +163,14 @@ function GuideTopic({ topic, setup }: { topic: (typeof topics)[number]; setup: b
             />
           )}
         </View>
-      )}
+      </Instructions>
     </Card>
   );
 }
 
 export function AppGuide({ setup, onBack }: { setup: boolean; onBack: () => void }) {
   const { colors } = useAppTheme();
+  const layout = useReducedMotion() || Platform.OS === 'web' ? undefined : topicLayout;
   return (
     <>
       <Text style={[TYPE.h2, { color: colors.text }]}>How to use Astewrist</Text>
@@ -147,9 +178,13 @@ export function AppGuide({ setup, onBack }: { setup: boolean; onBack: () => void
         Tap a topic for step-by-step instructions.
       </Text>
       {topics.map((topic) => (
-        <GuideTopic key={topic.title} topic={topic} setup={setup} />
+        <Animated.View key={topic.title} layout={layout}>
+          <GuideTopic topic={topic} setup={setup} />
+        </Animated.View>
       ))}
-      <ActionButton label={setup ? 'Back to setup' : 'Done'} onPress={onBack} />
+      <Animated.View layout={layout}>
+        <ActionButton label={setup ? 'Back to setup' : 'Done'} onPress={onBack} />
+      </Animated.View>
     </>
   );
 }

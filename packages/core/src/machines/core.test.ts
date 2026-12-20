@@ -8,41 +8,14 @@ import {
   createInitialSessionState,
   encodeGattHapticFrame,
   evaluateSafetyNet,
-  evaluateTagSample,
-  evaluateTagStaleness,
   getScaledIntensity,
   getTopActiveAlert,
   getWaveformDurationMs,
   sessionReducer,
   t,
   type BandDevice,
-  type GearTag,
   type SessionConfig,
 } from '../index';
-
-function makeTag(overrides?: Partial<GearTag>): GearTag {
-  return {
-    id: 'tag-laptop',
-    preset: 'laptop',
-    name: 'Laptop',
-    icon: 'laptop',
-    guardMode: 'leave_behind',
-    proximityState: 'near',
-    rssiDbm: -55,
-    smoothedRssiDbm: -55,
-    batteryPct: 82,
-    lastSeenLocation: 'CS Lab Room 304',
-    lastSeenAtMs: 1_000,
-    isGuarded: true,
-    sensitivityOffsetDbm: 0,
-    gracePeriodSec: 10,
-    pendingState: null,
-    pendingCount: 0,
-    outOfRangeSinceMs: null,
-    alarmActive: false,
-    ...overrides,
-  };
-}
 
 function makeBand(overrides?: Partial<BandDevice>): BandDevice {
   return {
@@ -60,10 +33,15 @@ function makeBand(overrides?: Partial<BandDevice>): BandDevice {
 
 describe('Haptic patterns & GATT encoding', () => {
   it('encodes 4-byte GATT frame with scaled safety floor', () => {
-    const alarmIntensity = getScaledIntensity('GEAR_GUARD_ALARM', 3, 30);
+    const alarmIntensity = getScaledIntensity('FIND_WRISTBAND', 3, 30);
     expect(alarmIntensity).toBeGreaterThanOrEqual(65);
     const frame = encodeGattHapticFrame('JOB_CRASH_ERROR', 95, 3, true);
     expect(Array.from(frame)).toEqual([HAPTIC_PATTERNS.JOB_CRASH_ERROR.gattCode, 95, 3, 1]);
+  });
+
+  it('preserves the wristband finder command on existing hardware', () => {
+    expect(Array.from(encodeGattHapticFrame('FIND_WRISTBAND', 100, 3, false))).toEqual([6, 100, 3, 0]);
+    expect(t('en', HAPTIC_PATTERNS.FIND_WRISTBAND.titleKey)).toBe('Find My Wristband');
   });
 
   it('provides EN and FIL translations', () => {
@@ -94,7 +72,7 @@ describe('Haptic patterns & GATT encoding', () => {
 });
 
 describe('Escalation Engine (priority preemption + tap confirm + phone fallback)', () => {
-  it('preempts lower priority wellness nudge when gear alarm fires and restores after tap', () => {
+  it('preempts lower priority wellness nudge when job alarm fires and restores after tap', () => {
     let state = createInitialAlertEngineState();
 
     // 1. Trigger low-priority wellness nudge
@@ -114,26 +92,26 @@ describe('Escalation Engine (priority preemption + tap confirm + phone fallback)
     state = r1.state;
     expect(getTopActiveAlert(state)?.id).toBe('a-wellness');
 
-    // 2. High-priority Gear Guard Alarm preempts it immediately
+    // 2. High-priority Job Crash Alarm preempts it immediately
     const r2 = alertEngineReducer(
       state,
       {
         type: 'TRIGGER_ALERT',
-        id: 'a-gear',
-        patternId: 'GEAR_GUARD_ALARM',
-        title: 'Laptop moved!',
-        subtitle: 'Nap / Away alert',
-        confirmLabel: 'I have it',
-        sourceType: 'gear',
-        sourceId: 'tag-laptop',
+        id: 'a-job',
+        patternId: 'JOB_CRASH_ERROR',
+        title: 'Job crashed',
+        subtitle: 'Build failed',
+        confirmLabel: 'Dismiss',
+        sourceType: 'job',
+        sourceId: 'job-1',
       },
       2_000,
     );
     state = r2.state;
-    expect(getTopActiveAlert(state)?.id).toBe('a-gear');
-    expect(r2.effects.some((e) => e.type === 'PLAY_HAPTIC' && e.patternId === 'GEAR_GUARD_ALARM')).toBe(true);
+    expect(getTopActiveAlert(state)?.id).toBe('a-job');
+    expect(r2.effects.some((e) => e.type === 'PLAY_HAPTIC' && e.patternId === 'JOB_CRASH_ERROR')).toBe(true);
 
-    // 3. Wristband tap acknowledges the top-priority gear alarm and resumes the queued nudge
+    // 3. Wristband tap acknowledges the top-priority job alarm and resumes the queued nudge
     const r3 = alertEngineReducer(
       state,
       { type: 'ACKNOWLEDGE_TOP', ackSource: 'wristband_tap' },
@@ -242,7 +220,6 @@ describe('Active Session State Machine', () => {
       leadStage1Min: 10,
       leadStage2Min: 5,
       leadStage3Min: 1,
-      autoGuardMode: 'leave_behind',
     };
 
     let state = createInitialSessionState();
@@ -303,7 +280,6 @@ describe('Active Session State Machine', () => {
           leadStage1Min: 10,
           leadStage2Min: 5,
           leadStage3Min: 1,
-          autoGuardMode: 'nap_away',
         },
       },
       1_000,
@@ -317,48 +293,10 @@ describe('Active Session State Machine', () => {
   });
 });
 
-describe('Tag Proximity & Dual Guard Mode Machine', () => {
-  it('debounces single jitter sample in Leave-Behind mode and triggers alarm after grace period', () => {
-    let tag = makeTag({ guardMode: 'leave_behind', gracePeriodSec: 10 });
-
-    // Single noisy packet should NOT immediately flip to too_far
-    const jitter = evaluateTagSample(tag, { rssiDbm: -92 }, 2_000);
-    tag = jitter.tag;
-    expect(tag.proximityState).toBe('near');
-    expect(jitter.shouldTriggerAlarm).toBe(false);
-
-    // Repeated far readings push smoothed RSSI past -84 dBm and confirm too_far
-    for (let i = 1; i <= 6; i++) {
-      tag = evaluateTagSample(tag, { rssiDbm: -96 }, 2_000 + i * 1_000).tag;
-    }
-    expect(tag.proximityState).toBe('too_far');
-    expect(tag.alarmActive).toBe(false);
-
-    // Past 10s grace period -> triggers Leave-Behind alarm
-    const afterGrace = evaluateTagSample(tag, { rssiDbm: -96 }, 25_000);
-    expect(afterGrace.shouldTriggerAlarm).toBe(true);
-    expect(afterGrace.alarmReason).toBe('left_behind');
-  });
-
-  it('triggers immediate anti-theft alarm on motion spike in Nap / Away mode', () => {
-    const tag = makeTag({ guardMode: 'nap_away', rssiDbm: -55, smoothedRssiDbm: -55 });
-    const res = evaluateTagSample(tag, { rssiDbm: -70, motionDetected: true }, 5_000);
-    expect(res.shouldTriggerAlarm).toBe(true);
-    expect(res.alarmReason).toBe('gear_moved');
-  });
-
-  it('marks stale tags disconnected when packets stop arriving', () => {
-    const tag = makeTag({ lastSeenAtMs: 1_000 });
-    const res = evaluateTagStaleness(tag, 20_000);
-    expect(res.tag.proximityState).toBe('disconnected');
-    expect(res.shouldTriggerAlarm).toBe(true);
-  });
-});
-
 describe('Safety Net Heartbeat & Reliability Monitor', () => {
   it('does not invent a link loss or battery reading before pairing', () => {
     const check = (band: BandDevice) => evaluateSafetyNet({
-      protectionEnabled: true, band, tags: [], activeJob: null, nowMs: 100_000, cooldowns: {},
+      protectionEnabled: true, band, activeJob: null, nowMs: 100_000, cooldowns: {},
     });
     for (const connectionState of ['disconnected', 'scanning', 'connecting'] as const) {
       const result = check(makeBand({ connectionState, batteryPct: 0 }));
@@ -377,7 +315,6 @@ describe('Safety Net Heartbeat & Reliability Monitor', () => {
       disconnectedSinceMs: 0,
       batteryPct: 16,
     });
-    const tag = makeTag({ batteryPct: 15 });
     const job = {
       id: 'job-1',
       command: 'python train.py',
@@ -397,7 +334,6 @@ describe('Safety Net Heartbeat & Reliability Monitor', () => {
     const first = evaluateSafetyNet({
       protectionEnabled: true,
       band,
-      tags: [tag],
       activeJob: job,
       nowMs: 50_000,
       cooldowns: {},
@@ -408,7 +344,6 @@ describe('Safety Net Heartbeat & Reliability Monitor', () => {
     expect(first.newlyTriggeredIssues.map((i) => i.code)).toEqual(
       expect.arrayContaining([
         'band_disconnected',
-        'low_battery_tag',
         'low_battery_laptop',
         'job_heartbeat_lost',
       ]),
@@ -418,7 +353,6 @@ describe('Safety Net Heartbeat & Reliability Monitor', () => {
     const second = evaluateSafetyNet({
       protectionEnabled: true,
       band,
-      tags: [tag],
       activeJob: job,
       nowMs: 55_000,
       cooldowns: first.nextCooldowns,
@@ -432,13 +366,11 @@ describe('Safety Net Heartbeat & Reliability Monitor', () => {
       disconnectedSinceMs: 0,
       batteryPct: 10,
     });
-    const healthyTag = makeTag({ batteryPct: 85 });
 
     const res = evaluateSafetyNet({
       protectionEnabled: true,
       alertOutputMode: 'phone_and_earbuds',
       band,
-      tags: [healthyTag],
       activeJob: null,
       nowMs: 60_000,
       cooldowns: {},

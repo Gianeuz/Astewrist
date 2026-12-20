@@ -20,7 +20,7 @@ export function ReviewerShortcut() {
           </View>
         }
         showChevron
-        onPress={() => router.push('/reviewer')}
+        onPress={() => router.navigate('/(tabs)/study')}
       />
     </Card>
   );

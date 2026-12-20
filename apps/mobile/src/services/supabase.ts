@@ -6,7 +6,6 @@ import {
   CliJobEventSchema,
   type ActivityLogEntry,
   type CliJobEvent,
-  type GearTag,
   type Locale,
   type SessionConfig,
   type ThemeMode,
@@ -92,7 +91,6 @@ export interface CloudSnapshot {
     phoneFallbackEnabled: boolean;
     protectionEnabled: boolean;
   } | null;
-  tags: GearTag[];
   logs: ActivityLogEntry[];
   cliHosts: PairedCliHost[];
 }
@@ -130,10 +128,10 @@ export async function ensureCloudProfile(
 export async function fetchCloudSnapshot(userId: string): Promise<CloudSnapshot> {
   const client = getSupabaseClient();
   if (!client) {
-    return { profile: null, tags: [], logs: [], cliHosts: [] };
+    return { profile: null, logs: [], cliHosts: [] };
   }
 
-  const [profileRes, devicesRes, logsRes, tokensRes] = await Promise.all([
+  const [profileRes, logsRes, tokensRes] = await Promise.all([
     client
       .from('pabantay_profiles')
       .select(
@@ -141,12 +139,6 @@ export async function fetchCloudSnapshot(userId: string): Promise<CloudSnapshot>
       )
       .eq('id', userId)
       .maybeSingle(),
-    client
-      .from('pabantay_devices')
-      .select('*')
-      .eq('user_id', userId)
-      .eq('kind', 'tag')
-      .order('created_at', { ascending: false }),
     client
       .from('pabantay_activity_logs')
       .select('id, category, title, subtitle, severity, created_at, metadata')
@@ -173,27 +165,6 @@ export async function fetchCloudSnapshot(userId: string): Promise<CloudSnapshot>
       }
     : null;
 
-  const tags: GearTag[] = (devicesRes.data ?? []).map((row) => ({
-    id: row.mac_or_sim_id,
-    preset: row.preset === 'band' ? 'custom' : row.preset,
-    name: row.name,
-    icon: row.icon,
-    guardMode: row.guard_mode,
-    proximityState: row.proximity_state,
-    rssiDbm: row.rssi_dbm,
-    smoothedRssiDbm: row.rssi_dbm,
-    batteryPct: row.battery_pct,
-    lastSeenLocation: row.last_seen_label,
-    lastSeenAtMs: new Date(row.last_seen_at).getTime(),
-    isGuarded: row.is_guarded,
-    sensitivityOffsetDbm: row.sensitivity_offset_dbm ?? 0,
-    gracePeriodSec: row.grace_period_sec ?? 10,
-    pendingState: null,
-    pendingCount: 0,
-    outOfRangeSinceMs: null,
-    alarmActive: false,
-  }));
-
   const logs: ActivityLogEntry[] = (logsRes.data ?? []).map((row) => ({
     id: row.id,
     category: row.category,
@@ -212,33 +183,7 @@ export async function fetchCloudSnapshot(userId: string): Promise<CloudSnapshot>
     createdAt: row.created_at,
   }));
 
-  return { profile, tags, logs, cliHosts };
-}
-
-export async function syncTagToCloud(userId: string, tag: GearTag): Promise<void> {
-  const client = getSupabaseClient();
-  if (!client) return;
-
-  await client.from('pabantay_devices').upsert(
-    {
-      user_id: userId,
-      kind: 'tag',
-      preset: tag.preset,
-      name: tag.name,
-      icon: tag.icon,
-      mac_or_sim_id: tag.id,
-      guard_mode: tag.guardMode,
-      proximity_state: tag.proximityState,
-      rssi_dbm: Math.round(tag.rssiDbm),
-      battery_pct: Math.round(tag.batteryPct),
-      last_seen_label: tag.lastSeenLocation,
-      last_seen_at: new Date(tag.lastSeenAtMs).toISOString(),
-      is_guarded: tag.isGuarded,
-      sensitivity_offset_dbm: tag.sensitivityOffsetDbm,
-      grace_period_sec: tag.gracePeriodSec,
-    },
-    { onConflict: 'user_id,mac_or_sim_id' },
-  );
+  return { profile, logs, cliHosts };
 }
 
 export async function recordSessionStartInCloud(

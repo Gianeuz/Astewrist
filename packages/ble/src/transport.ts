@@ -9,7 +9,6 @@ export const ASTEWRIST_BLE_GATT = {
   TAP_EVENT_CHAR_UUID: '6e400003-b5a3-f393-e0a9-e50e24dcca9e',
   BATTERY_SERVICE_UUID: '0000180f-0000-1000-8000-00805f9b34fb',
   BATTERY_LEVEL_CHAR_UUID: '00002a19-0000-1000-8000-00805f9b34fb',
-  TAG_MANUFACTURER_ID: 0xffff,
 } as const;
 
 export interface DiscoveredBand {
@@ -21,11 +20,9 @@ export interface DiscoveredBand {
 
 export interface BleDeviceTelemetry {
   id: string;
-  kind: 'band' | 'tag';
+  kind: 'band';
   rssiDbm: number;
   batteryPct: number;
-  motionDetected?: boolean;
-  locationLabel?: string;
   timestampMs: number;
 }
 
@@ -62,9 +59,6 @@ export interface HardwareTransport {
   ): Promise<void>;
   stopHaptic(): Promise<void>;
 
-  startTagScanning(tagIds: string[]): Promise<void>;
-  stopTagScanning(): Promise<void>;
-  pingTag(tagId: string): Promise<void>;
 
   onBandConnectionChange(cb: (state: BandConnectionState) => void): () => void;
   onBandTap(cb: (event: BandTapEvent) => void): () => void;

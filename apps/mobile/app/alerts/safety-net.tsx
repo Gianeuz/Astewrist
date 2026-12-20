@@ -23,15 +23,12 @@ export default function SafetyNetScreen() {
   const band = useAstewristStore((s) => s.band);
   const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
   const setAlertOutputMode = useAstewristStore((s) => s.setAlertOutputMode);
-  const tags = useAstewristStore((s) => s.tags);
   const session = useAstewristStore((s) => s.session);
   const restoreProtection = useAstewristStore((s) => s.restoreProtection);
-  const previewPattern = useAstewristStore((s) => s.previewPattern);
   const demoToggleBandDrop = useAstewristStore((s) => s.demoToggleBandDrop);
   const [restoredMsg, setRestoredMsg] = useState<string | null>(null);
 
   const isWristbandMode = alertOutputMode === 'wristband';
-  const lowBatteryTag = tags.find((t) => t.batteryPct < 20);
   const heartbeatLost = session.activeJob?.status === 'heartbeat_lost';
   const allHealthy = (!isWristbandMode || band.connectionState === 'connected') && !heartbeatLost;
 
@@ -92,7 +89,7 @@ export default function SafetyNetScreen() {
               : allHealthy
                 ? isWristbandMode
                   ? 'Your Astewrist Band link, battery monitors, and fallback notifications are standing by.'
-                  : `No wristband required — alerts play directly via ${tr(`output.${alertOutputMode}`)}. Tag batteries and SSH/CLI heartbeats remain monitored.`
+                  : `No wristband required — alerts play directly via ${tr(`output.${alertOutputMode}`)}. SSH/CLI heartbeats remain monitored.`
                 : 'Your Astewrist Band is not currently connected, so silent wrist vibration alerts may not reach you. You can reconnect or switch to Phone Vibration / Earbuds Toot right now.'}
           </Text>
 
@@ -148,26 +145,6 @@ export default function SafetyNetScreen() {
           {restoredMsg && allHealthy ? <ToastBanner message={restoredMsg} /> : null}
         </Card>
 
-        {/* Low Battery Watchdog Card */}
-        {lowBatteryTag && <Card tone="warm" style={styles.lowBattRow}>
-          <View style={[styles.iconBadge, { backgroundColor: `${theme.colors.amber}24` }]}>
-            <Ionicons name="battery-dead-outline" size={20} color={theme.colors.amber} />
-          </View>
-          <View style={{ flex: 1, minWidth: 150, gap: 3 }}>
-            <Text style={[TYPE.h4, { color: theme.colors.text }]}>Tag battery low</Text>
-            <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-              {lowBatteryTag.name} tag is at {lowBatteryTag.batteryPct}%.
-              Replace or recharge soon.
-            </Text>
-          </View>
-          <ActionButton
-            label={tr('patterns.preview')}
-            variant="secondary"
-            compact
-            onPress={() => void previewPattern('LOW_BATTERY', 2, 'Preview: two short buzzes.')}
-          />
-        </Card>}
-
         <ActionButton
           label={
             band.connectionState === 'connected'
@@ -220,11 +197,5 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.medium,
     fontSize: 12.5,
     lineHeight: 18,
-  },
-  lowBattRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 12,
   },
 });

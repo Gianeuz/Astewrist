@@ -20,11 +20,11 @@ const SLIDES = [
     badge: 'Deep Work · Quiz/Exam · Overnight · Build',
   },
   {
-    icon: 'briefcase-outline' as const,
+    icon: 'book-outline' as const,
     kickerKey: 'onboarding.slide2.kicker',
     titleKey: 'onboarding.slide2.title',
     bodyKey: 'onboarding.slide2.body',
-    badge: 'Leave-Behind · Nap / Away Anti-Theft',
+    badge: 'Flashcards · Quizzes · Mock exams',
   },
   {
     icon: 'shield-checkmark-outline' as const,

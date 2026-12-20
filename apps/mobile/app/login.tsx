@@ -1,3 +1,4 @@
+import { LegalLinks } from '../src/components/Legal';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
@@ -264,6 +265,7 @@ export default function LoginScreen() {
                   />
                 </View>
               )}
+              <LegalLinks signup={signup} />
               <ActionButton
                 loading={busy && !sending}
                 label={tr(busy && !sending ? 'auth.pending' : signup ? 'auth.signup' : 'auth.login')}

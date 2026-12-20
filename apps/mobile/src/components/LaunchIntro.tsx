@@ -22,10 +22,10 @@ const title = FadeInDown.delay(140).duration(250).easing(easeOut).withInitialVal
 const glide = Easing.bezier(0.4, 0, 0.2, 1);
 
 const asterisk = new Keyframe({
-  0: { opacity: 0, transform: [{ rotate: '-150deg' }, { scale: 0.9 }] },
-  20: { opacity: 1, transform: [{ rotate: '-120deg' }, { scale: 0.92 }], easing: Easing.in(Easing.quad) },
+  0: { opacity: 0, transform: [{ rotate: '-240deg' }, { scale: 0.9 }] },
+  10: { opacity: 1, transform: [{ rotate: '-216deg' }, { scale: 0.91 }], easing: Easing.in(Easing.quad) },
   100: { opacity: 1, transform: [{ rotate: '0deg' }, { scale: 1 }], easing: Easing.out(Easing.quad) },
-}).delay(140).duration(500);
+}).delay(140).duration(INTRO_MS - 140);
 
 export function LaunchIntro({ ready, target, onFinish }: LaunchProps) {
   const theme = useAppTheme();
@@ -58,7 +58,7 @@ export function LaunchIntro({ ready, target, onFinish }: LaunchProps) {
     if (!ready) return;
     if (!finished && !reduced) return;
     const fadeOnly = () => {
-      coverOpacity.set(withTiming(0, { duration: 150 }, (done) => {
+      coverOpacity.set(withTiming(0, { duration: reduced ? 150 : SLIDE_MS }, (done) => {
         if (done) scheduleOnRN(onFinish);
       }));
     };

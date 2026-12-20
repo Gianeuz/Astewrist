@@ -32,7 +32,7 @@ export function LaunchIntro({ ready, target, onFinish }: LaunchProps) {
       const dest = node instanceof HTMLElement ? node.getBoundingClientRect() : null;
       const fade = [{ opacity: 1 }, { opacity: 0 }];
       if (!dest?.width || !mark || !title || !backdrop || reduced.matches) {
-        void launch.animate(fade, { duration: 150, fill: 'forwards' }).finished.then(finish, finish);
+        void launch.animate(fade, { duration: reduced.matches ? 150 : SLIDE_MS, fill: 'forwards' }).finished.then(finish, finish);
         return;
       }
 

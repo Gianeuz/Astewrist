@@ -40,7 +40,7 @@ function getWebAudioContext(): AudioContext | null {
 
 /**
  * Unlocks / resumes the browser Web Audio context inside a user gesture handler
- * so subsequent timer, proximity, or Realtime CLI alerts can sound in earbuds.
+ * so subsequent timer or Realtime CLI alerts can sound in earbuds.
  */
 export async function unlockEarbudAudio(): Promise<void> {
   try {

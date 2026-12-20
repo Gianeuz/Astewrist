@@ -2,7 +2,13 @@
 
 > Read this file when building features, copy, UI components, or demo scenarios.
 
+## Terms and privacy
+- The Privacy Policy explains PDF watermarking and link history. Lecture lists omit that notice.
+- Settings and both legal pages credit Gianeuz as the developer and display the bilingual © 2026 Asterwrist notice.
+- Public English and Filipino pages are available before signup and in Settings under Help & Guides. Signup explains agreement to the terms and acknowledgment of the privacy policy. Maintain both translations in `apps/mobile/src/components/legalCopy.ts`.
+
 ## Brand Identity
+- Web switches use a 120 ms press response, 260 ms slide and 180 ms color transition. Reduced motion switches instantly.
 - **Launch** — The watch appears in the center and the star turns into place. The mark shrinks and slides into the upper-left logo as the page appears. Welcome and Home share the same header position. Subsequent navigation skips the intro.
 - **Name:** **Astewrist** — a digital seatmate for CS students.
 - **Brand copy:** The final tagline is “Focus on what matters.” in both languages. Use it in the README, onboarding, brand artwork and commercial.
@@ -19,14 +25,10 @@
      - `Quiz/Exam` — Silent timed checkpoints & submission countdowns for quiet labs/exams.
      - `Overnight` — Power-nap wake-up + hard sleep-cutoff reminders.
      - `Build` — CLI/webhook hook (`astewrist run python train.py`) alerting on finishing, completion, or crash/OOM.
-2. **Setup & Essentials Guard**
-   - BLE gear presets: `Laptop`, `Charger`, `USB/SSD`, `Bag`, `ID/Keys`, plus `Custom` (e.g., Tumbler, HDMI Dongle, Arduino Kit).
-   - Proximity states: `Near`, `Drifting`, `Too far`, `Disconnected` (with battery % + last-seen time/location).
-   - **2 Guard Modes:**
-     - `Leave-Behind Mode` — Alerts when walking away from a desk/lab leaving gear behind.
-     - `Nap / Away Mode` — High-sensitivity anti-theft alarm if laptop/bag moves while napping or stepping away.
+2. **Reviewer**
+   - Lessons, flashcards, exams, games and personal study tools are available from the center tab.
 3. **Safety Net (Device + Run Reliability)**
-   - Monitors wristband disconnects, low band/tag/laptop battery (`<20%`), and lost CLI/SSH job heartbeats (`>45s`).
+   - Monitors wristband disconnects, low band/laptop battery (`<20%`), and lost CLI/SSH job heartbeats (`>45s`).
    - Chronological, filterable **Activity Log** (`All`, `Sessions`, `Jobs`, `Alerts`, `Devices`).
 
 ## 6 Distinct Haptic Patterns ("Know every buzz")
@@ -35,15 +37,15 @@
 | `WELLNESS_NUDGE` | Focus / eye / hydration nudge | Gentle double tap |
 | `TIMER_JOB_WAKEUP` | Timer / job finishing / wake-up | Slow pulses building faster & stronger |
 | `JOB_CRASH_ERROR` | Build / training crash or OOM | Sharp triple pulse |
-| `GEAR_GUARD_ALARM` | Gear moved / left behind | Rapid, continuous buzzing |
-| `LOW_BATTERY` | Band, tag, or laptop low battery | Two short buzzes |
+| `FIND_WRISTBAND` | Find My Wristband | Rapid locator pulses |
+| `LOW_BATTERY` | Band or laptop low battery | Two short buzzes |
 | `CONNECTION_LOST` | Band disconnect or laptop heartbeat lost | One long buzz |
 
 ## Multi-Channel Alert Output (No-Wristband & Earbuds Support)
-- **First launch:** No connected band, sample gear, job or activity history. Offer simulated pairing or phone/earbud setup. Show band telemetry only while linked.
+- **First launch:** No connected band, job or activity history. Offer simulated pairing or phone/earbud setup. Show band telemetry only while linked.
 - **4 Output Modes:** `BLE Wristband` (default + optional fallback), `Phone Vibration` (requests all 6 rhythms on supported devices, with a single-pulse fallback for rejected web patterns), `Earbuds Toot` (synthesized rhythmic audio cues mimicking each vibration waveform & escalation stage, ducking background music in Bluetooth earbuds), and `Phone + Earbuds` (both synchronized).
 - **3 Earbud Tone Styles:** `Soft Toot` (warm mellow rounded cue), `Crisp Beep` (brighter triangle ping for noisy spaces), and `Low Buzz` (deep 24Hz-modulated haptic-motor mimic).
-- **No-Wristband Safety Net:** Choosing Phone Vibration / Earbuds Toot suppresses wristband-disconnect lapses while keeping Gear Tag, laptop battery, and SSH/CLI heartbeat watchdogs active.
+- **No-Wristband Safety Net:** Choosing Phone Vibration / Earbuds Toot suppresses wristband-disconnect lapses while keeping laptop battery and SSH/CLI heartbeat watchdogs active.
 
 ## UX & Design System (Figma Mobile Prototyping Kit + Midnight Navy Dark Mode)
 - **Authentication:** After launch, offer verified CvSU accounts or Skip for now. Guests go to Home and can sign in from Settings. Guest activity is temporary. Returning sessions bypass the landing page. Forgot password sends a reset link to a CvSU address and opens the web password form.
@@ -55,8 +57,8 @@
 - **Languages:** EN / FIL runtime toggle (`packages/core/src/i18n/translations.ts`).
 - **Typography & Spacing:** `Inter` (400/500/600/700/800) + `JetBrains Mono` (code/GATT/CLI), Figma type scale (`H1 24`, `H2 18`, `H3 16`, `H4 14`, `Body M 14`, `Body S 12`), 8px spacing rhythm, 12px button/input radius, 16px flat card radius, ≥44px touch targets.
 - **Accessibility:** Status pills pair **tinted badge + label (+ optional icon)** with zero circular dots; 16px input font size prevents iOS Safari auto-zoom.
-- **Navigation:** 5-screen Onboarding (full-bleed hero + thin segmented progress bar + step bar) → 5-Tab Bar (`Home` | `Start Session` | `My Gear` | `Activity Log` | `Settings`).
-- **Pitch / Demo Mode:** Settings → Open Demo Mode is the sole entry point. The **Demo Control Deck** (`DemoControlDeck.tsx`) triggers wristband taps, escalating alerts, tag drift/motion, disconnects, and simulated CLI job events without physical hardware.
+- **Navigation:** 4-screen Onboarding (full-bleed hero + thin segmented progress bar + step bar) → 5-Tab Bar (`Home` | `Start Session` | `Reviewer` | `Activity Log` | `Settings`).
+- **Pitch / Demo Mode:** Settings → Open Demo Mode is the sole entry point. The **Demo Control Deck** (`DemoControlDeck.tsx`) triggers wristband taps, escalating alerts, disconnects, and simulated CLI job events without physical hardware.
 
 ## Study Reviewer
 Mock exams draw without replacement from all seven subjects, one subject or one lesson. The timer allows one minute per question and continues while away. The custom exam builder accepts the selected subject and lesson.
@@ -65,17 +67,24 @@ Lesson games include Case Sort, Word Forge, Letter Rescue, Concept Hunt, Spot th
 
 Boss Battle uses all cards in a lesson. Missed questions return until solved. Spend two energy to heal or remove a wrong choice. Rebuilding an answer restores three hearts at zero health. Battle accuracy counts all attacks. Each game awards up to three stars based on the best full round (50%, 75% and 100%).
 
-Home and Start Session open seven third-year second-semester subjects. Choose a single lesson or all lessons. The 56 groups have 459 ordered checkpoints with page ranges, optional written responses, typed recall with hints and pair matching. Flashcards and quizzes also include the original 56 questions. Retry missed items or matching sets. Guests can study and search lecture titles. Reading PDFs requires a verified CvSU account and one admin approval per student for the entire library. Admins can deny, revoke or reconsider a request. The request identifies the selected file. Students see a notice about filename and link issuance logging. Approval still covers all PDFs. Other study activities remain available.
+The center Reviewer tab and Home shortcut open seven third-year second-semester subjects. Choose a single lesson or all lessons. The 56 groups have 459 ordered checkpoints with page ranges, optional written responses, typed recall with hints and pair matching. Flashcards and quizzes also include the original 56 questions. Retry missed items or matching sets. Guests can study and search lecture titles. Reading PDFs requires a verified CvSU account and one admin approval per student for the entire library. Admins can deny, revoke or reconsider a request. The request identifies the selected file. Students see a notice about filename and link issuance logging. Approval still covers all PDFs. Other study activities remain available.
 
 Students can bookmark lessons and questions, resume one activity, practice missed and due cards, rate confidence, and try true/false, daily or timed practice. Study tools include account-local progress, deadlines, XP, recommendations and custom question sets from TXT, TSV or pasted text. The tutor uses cards and an available on-device browser model, falling back to matched notes. Private PDFs remain online only.
 
-Deep Work supports optional focus blocks with separate break time. Overnight supports check-ins. The active timer is available inside Reviewer. Rain, café and brown noise are synthetic loops. Quiz/Exam stays silent.
+The active session timer and job summary share a solid blue (#2857DB) background in both themes. Deep Work supports optional focus blocks with separate break time. Overnight supports check-ins. The active timer is available inside Reviewer. Focus presets range from 5 to 90 minutes. Focus and sound choices start with one row each. Expanded sounds use rows of four, three and three, keeping noise options together. Independent Show more controls keep the selection visible when collapsed. Choosing a longer block raises the target to the next fitting preset. Shortening the target caps the block. Synthetic audio loops include Rain, Ocean, Forest, Stream, Campfire, Café and brown, pink and white noise. Quiz/Exam stays silent.
 
 ### Custom exams
+The Build and Resume exam card uses a solid blue (#2857DB) background.
 Students can start from blank, a preset or a filtered selection of lessons, prompts and imported notes. Ten formats include self-graded written responses and numerical problems. Editable bar charts cover mean, median, range and sum. Weighted graphs cover shortest path and minimum spanning tree. Each question counts for one point. Timers continue away from the screen. Users can save, copy and modify exams and retry missed items.
 
 ### Phone installation
 Mobile browsers offer a Home card outside active sessions and safety lapses. Dismiss for seven days or use Settings → Help & Guides → Add to Home Screen at any time before installation. The browser controls installation. Manual instructions cover Android Chrome and iPhone Safari.
 
+### Daily Brief
+The floating sparkle button above Home’s bottom bar shows a dot for today’s deadlines, pending tasks or due cards. The sparkle floats 6 px every 4.4 seconds over a fixed touch area and wiggles for 300 ms on press. Reduced motion disables both effects. Tap for an English or Filipino overview of focus, planner, review, checklist, wristband and notifications. Unfinished tasks carry forward. Signed-in tasks stay in the local journal and guest tasks are temporary.
+
+### Laptop pairing
+Settings → Connect Laptop CLI shows a direct Node command for a current live code. Select Windows, macOS or Linux under How to pair your laptop for prerequisites, pairing, status and a test job in English or Filipino.
+
 ### App guide
-Settings groups How to use Astewrist and Replay Onboarding Walkthrough under Help & Guides above Demo Mode. Study tools and the last onboarding slide also open the guide. Expand topics independently for numbered instructions. Feature shortcuts are available after setup.
+Settings groups How to use Astewrist and Replay Onboarding Walkthrough under Help & Guides above Demo Mode. Study tools and the last onboarding slide also open the guide. Expand topics independently for numbered instructions. Topic headers respond to presses, chevrons rotate and steps ease open and closed unless reduced motion is enabled. Feature shortcuts are available after setup.

@@ -105,14 +105,14 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="gear"
+        name="study"
         options={{
-          title: tr('tabs.gear'),
-          tabBarLabel: tr('tabs.gearShort'),
-          tabBarAccessibilityLabel: tr('tabs.gear'),
+          title: tr('review.title'),
+          tabBarLabel: tr('review.title'),
+          tabBarAccessibilityLabel: tr('review.title'),
           tabBarIcon: ({ focused }) => (
             <Ionicons
-              name={focused ? 'pricetag' : 'pricetag-outline'}
+              name={focused ? 'book' : 'book-outline'}
               size={19}
               color={focused ? active : inactive}
             />

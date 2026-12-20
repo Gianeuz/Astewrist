@@ -19,6 +19,7 @@ import { TYPE } from '../src/theme/tokens';
 import { useAstewristStore } from '../src/store/useAstewristStore';
 import { cards, lessons, subjects } from '../src/reviewer/decks';
 import { MockExam, mockQuestions, mockScope } from '../src/learning/MockExam';
+import { DailyBrief } from '../src/learning/DailyBrief';
 import { AppGuide } from '../src/components/AppGuide';
 import { Study } from '../src/reviewer/Study';
 import { useJournal } from '../src/learning/Journal';
@@ -57,6 +58,7 @@ export default function Learning() {
   const router = useRouter();
   const { colors: c, mode } = useAppTheme();
   const { data: j, update } = useJournal();
+  const fil = useAstewristStore((s) => s.locale === 'fil');
   const logs = useAstewristStore((s) => s.activityLogs);
   const signed = useAstewristStore((s) => !!s.cloudUserId);
   const profile = useAstewristStore((s) => s.profileName);
@@ -204,7 +206,7 @@ export default function Learning() {
   const max = Math.max(1, ...Object.values(s.days));
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas }}>
-      <AppHeader showBack onBack={back} title={titles[page] || titles.tools} hideBell />
+      <AppHeader showBack onBack={back} title={page === 'brief' ? (fil ? 'Buod ng araw' : 'Daily Brief') : titles[page] || titles.tools} hideBell />
       <MiniTimer />
       {items?.length ? (
         <Study
@@ -238,6 +240,7 @@ export default function Learning() {
                   ? 'Tap Save on a question to keep it here.'
                   : 'Nothing due right now.',
             )}
+          {page === 'brief' && <DailyBrief fil={fil} go={go} />}
           {page === 'bookmarks' && (
             <>
               {stars.length > 0 && (

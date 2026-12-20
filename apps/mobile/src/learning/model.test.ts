@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cards, lessons } from '../reviewer/decks';
-import { stats, day, dailyCards, coverage, empty, record, key, imported } from './model';
+import { dailyBrief, stats, day, dailyCards, coverage, empty, record, key, imported } from './model';
 
 describe('study journal', () => {
   it('advances intervals by confidence and clears mistakes on recall', () => {
@@ -41,5 +41,24 @@ describe('study journal', () => {
     });
     expect(() => imported('bad line', 'Test', -2)).toThrow();
     expect(() => imported('q|a\nq|b', 'Test', -2)).toThrow();
+  });
+});
+
+describe('daily brief', () => {
+  const now = new Date(2026, 11, 20, 12).getTime();
+  it('summarizes deadlines, pending tasks and due reviews together', () => {
+    const j = record(empty(), cards[0], false, 'Hard', now - 600000);
+    j.deadlines = [{ date: day(now, 1), title: 'Exam', course: 'Math' }];
+    expect(dailyBrief(j, now - 1).due).toBe(0);
+    j.deadlines.push({ date: day(now), title: 'Lab', course: 'Physics' });
+    j.tasks = [{ title: 'Read' }, { title: 'Print' }];
+    expect(dailyBrief(j, now).text).toBe('1 deadline · 2 tasks · 1 card due');
+    expect(dailyBrief(j, now, true).text).toBe('1 deadline · 2 gawain · 1 card');
+  });
+  it('carries unfinished tasks forward and resets the challenge on a new local day', () => {
+    const j = { ...empty(), daily: day(now), tasks: [{ title: 'Read' }, { title: 'Print', completedOn: day(now) }] };
+    expect(dailyBrief(j, now)).toMatchObject({ complete: true, pending: 1 });
+    expect(dailyBrief(j, now).tasks).toHaveLength(2);
+    expect(dailyBrief(j, now + 86400000)).toMatchObject({ complete: false, tasks: [{ title: 'Read' }] });
   });
 });

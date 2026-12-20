@@ -1,13 +1,18 @@
 import React, { useEffect } from 'react';
+import type { BackgroundSound } from '@astewrist/core';
 import { useAudioPlayer } from 'expo-audio';
 import { useAstewristStore, selectTopAlert } from '../store/useAstewristStore';
 const sounds = {
   Rain: require('../../assets/audio/rain.mp3'),
+  Ocean: require('../../assets/audio/ocean.mp3'),
+  Forest: require('../../assets/audio/forest.mp3'),
+  Stream: require('../../assets/audio/stream.mp3'),
+  Campfire: require('../../assets/audio/campfire.mp3'),
   Café: require('../../assets/audio/cafe.mp3'),
   'Brown noise': require('../../assets/audio/brown.mp3'),
   'Pink noise': require('../../assets/audio/pink_noise.mp3'),
   'White noise': require('../../assets/audio/white_noise.mp3'),
-};
+} satisfies Record<BackgroundSound, unknown>;
 export function Ambience() {
   const sound = useAstewristStore((s) => s.session.config?.sound);
   const playing = useAstewristStore(

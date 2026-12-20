@@ -20,7 +20,7 @@ export type PdfRequest = {
 };
 
 type Summary = Record<
-  'profiles' | 'devices' | 'sessions' | 'completed' | 'running' | 'alerts',
+  'profiles' | 'sessions' | 'completed' | 'running' | 'alerts',
   number
 > & {
   updated: string;

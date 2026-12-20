@@ -1,7 +1,6 @@
 import type {
   AlertOutputMode,
   BandDevice,
-  GearTag,
   HapticPatternId,
   TrackedJob,
 } from '../schemas/domain';
@@ -10,7 +9,7 @@ export type ProtectionHealthStatus = 'protected' | 'unpaired' | 'warning' | 'lap
 
 export interface SafetyNetIssue {
   id: string;
-  code: 'band_disconnected' | 'low_battery_band' | 'low_battery_tag' | 'low_battery_laptop' | 'job_heartbeat_lost';
+  code: 'band_disconnected' | 'low_battery_band' | 'low_battery_laptop' | 'job_heartbeat_lost';
   title: string;
   subtitle: string;
   severity: 'warning' | 'critical';
@@ -21,8 +20,6 @@ export interface SafetyNetIssue {
 export interface SafetyNetSummary {
   status: ProtectionHealthStatus;
   issues: SafetyNetIssue[];
-  nearbyGuardedTags: number;
-  totalGuardedTags: number;
 }
 
 export interface SafetyNetCooldownMap {
@@ -38,7 +35,6 @@ export interface SafetyNetInput {
   protectionEnabled: boolean;
   alertOutputMode?: AlertOutputMode;
   band: BandDevice;
-  tags: GearTag[];
   activeJob: TrackedJob | null;
   nowMs: number;
   cooldowns: SafetyNetCooldownMap;
@@ -52,11 +48,11 @@ export interface SafetyNetEvaluation {
 }
 
 /**
- * Evaluates the Safety Net across Astewrist Band BLE connectivity, Band/Tag/Laptop batteries,
+ * Evaluates the Safety Net across Astewrist Band BLE connectivity, Band/Laptop batteries,
  * and active CLI/SSH job heartbeats, with cooldown deduplication so students aren't buzzed repeatedly.
  */
 export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
-  const { protectionEnabled, band, tags, activeJob, nowMs } = input;
+  const { protectionEnabled, band, activeJob, nowMs } = input;
   const alertOutputMode: AlertOutputMode = input.alertOutputMode ?? 'wristband';
   const requiresWristband = alertOutputMode === 'wristband';
   const nextCooldowns: SafetyNetCooldownMap = { ...input.cooldowns };
@@ -64,16 +60,11 @@ export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
   const newlyTriggeredIssues: SafetyNetIssue[] = [];
   let jobTimedOut = false;
 
-  const guardedTags = tags.filter((t) => t.isGuarded);
-  const nearbyGuardedTags = guardedTags.filter((t) => t.proximityState === 'near').length;
-
   if (!protectionEnabled) {
     return {
       summary: {
         status: 'off',
         issues: [],
-        nearbyGuardedTags,
-        totalGuardedTags: guardedTags.length,
       },
       newlyTriggeredIssues: [],
       nextCooldowns,
@@ -130,28 +121,7 @@ export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
     delete nextCooldowns[`low-batt:band:${band.id}`];
   }
 
-  // 3. Gear Tag low batteries
-  for (const tag of tags) {
-    const key = `low-batt:tag:${tag.id}`;
-    if (tag.batteryPct < LOW_BATTERY_THRESHOLD_PCT) {
-      recordIssue(
-        {
-          id: key,
-          code: 'low_battery_tag',
-          title: `${tag.name} tag battery low`,
-          subtitle: `${tag.name} tag is at ${tag.batteryPct}%. Replace or recharge soon.`,
-          severity: 'warning',
-          patternId: 'LOW_BATTERY',
-          deviceOrJobId: tag.id,
-        },
-        LOW_BATTERY_COOLDOWN_MS,
-      );
-    } else {
-      delete nextCooldowns[key];
-    }
-  }
-
-  // 4. Laptop battery & CLI/SSH job heartbeat watchdog
+  // 3. Laptop battery & CLI/SSH job heartbeat watchdog
   if (activeJob) {
     if (
       activeJob.laptopBatteryPct !== null &&
@@ -203,8 +173,6 @@ export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
     summary: {
       status,
       issues,
-      nearbyGuardedTags,
-      totalGuardedTags: guardedTags.length,
     },
     newlyTriggeredIssues,
     nextCooldowns,

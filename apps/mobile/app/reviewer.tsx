@@ -1,7 +1,7 @@
-import { Bar, ExamBanner } from '../src/exam/Widgets';
+import { ReviewerLibrary } from '../src/reviewer/ReviewerLibrary';
 import { useJournal } from '../src/learning/Journal';
 import { coverage, key } from '../src/learning/model';
-import { StudyLinks, MiniTimer } from '../src/learning/Dashboard';
+import { MiniTimer } from '../src/learning/Dashboard';
 import React, { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -103,51 +103,7 @@ export default function ReviewerScreen() {
               <Course code={subject[0]} title={subject[1]} />
             )
           ) : (
-            <>
-              <Text style={[TYPE.h2, { color: colors.text }]}>{tr('review.semester')}</Text>
-              <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
-                {subjects.length} {tr('review.subjects')} · {cards.length} {tr('review.cards')} ·{' '}
-                {lectures.length} PDFs
-              </Text>
-              <ExamBanner />
-              <GameLink />
-              <StudyLinks />
-              {subjects.map(([code, name, icon]) => (
-                <Pressable
-                  key={code}
-                  accessibilityRole="button"
-                  accessibilityLabel={code + ' ' + name}
-                  onPress={() => router.push({ pathname: '/reviewer', params: { course: code } })}
-                  style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-                >
-                  <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                    <View
-                      style={{ backgroundColor: colors.primarySoft, borderRadius: 14, padding: 11 }}
-                    >
-                      <Ionicons name={icon} size={22} color={colors.primary} />
-                    </View>
-                    <View style={{ flex: 1, gap: 4 }}>
-                      <Text style={[TYPE.h3, { color: colors.text }]}>
-                        {code} ·{' '}
-                        {coverage(
-                          data,
-                          cards.filter((c) => c.lecture.code === code),
-                        )}
-                        %
-                      </Text>
-                      <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>{name}</Text>
-                      <Bar
-                        value={coverage(
-                          data,
-                          cards.filter((c) => c.lecture.code === code),
-                        )}
-                      />
-                    </View>
-                    <Ionicons name="chevron-forward" size={17} color={colors.textMuted} />
-                  </Card>
-                </Pressable>
-              ))}
-            </>
+            <ReviewerLibrary />
           )}
         </ScreenScrollView>
       )}

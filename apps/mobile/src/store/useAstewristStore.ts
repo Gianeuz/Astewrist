@@ -11,8 +11,6 @@ import {
   createInitialAlertEngineState,
   createInitialSessionState,
   evaluateSafetyNet,
-  evaluateTagSample,
-  evaluateTagStaleness,
   getScaledIntensity,
   getTopActiveAlert,
   getWaveformDurationMs,
@@ -27,9 +25,6 @@ import {
   type BandDevice,
   type CliJobEvent,
   type EscalationStage,
-  type GearPreset,
-  type GearTag,
-  type GuardMode,
   type HapticPatternId,
   type Locale,
   type SafetyNetCooldownMap,
@@ -60,7 +55,6 @@ import {
   revokeCliHostToken,
   sendCloudTestJobEvent,
   subscribeToAstewristRealtime,
-  syncTagToCloud,
   type PairedCliHost,
 } from '../services/supabase';
 
@@ -84,113 +78,7 @@ const INITIAL_BAND: BandDevice = {
   firmwareVersion: '1.0.0-sim',
 };
 
-const DEMO_TAGS: GearTag[] = [
-  {
-    id: 'tag-laptop',
-    preset: 'laptop',
-    name: 'Laptop',
-    icon: 'laptop',
-    guardMode: 'nap_away',
-    proximityState: 'near',
-    rssiDbm: -52,
-    smoothedRssiDbm: -52,
-    batteryPct: 81,
-    lastSeenLocation: 'CS Lab Room 304 · Desk 12',
-    lastSeenAtMs: nowSeed,
-    isGuarded: true,
-    sensitivityOffsetDbm: 0,
-    gracePeriodSec: 0,
-    pendingState: null,
-    pendingCount: 0,
-    outOfRangeSinceMs: null,
-    alarmActive: false,
-  },
-  {
-    id: 'tag-ssd',
-    preset: 'usb_ssd',
-    name: 'USB / NVMe SSD',
-    icon: 'usb_ssd',
-    guardMode: 'leave_behind',
-    proximityState: 'drifting',
-    rssiDbm: -75,
-    smoothedRssiDbm: -75,
-    batteryPct: 54,
-    lastSeenLocation: 'CS Lab Room 304 · Seen 2 min ago',
-    lastSeenAtMs: nowSeed - 120_000,
-    isGuarded: true,
-    sensitivityOffsetDbm: 0,
-    gracePeriodSec: 8,
-    pendingState: null,
-    pendingCount: 0,
-    outOfRangeSinceMs: null,
-    alarmActive: false,
-  },
-  {
-    id: 'tag-charger',
-    preset: 'charger',
-    name: '65W GaN Charger',
-    icon: 'charger',
-    guardMode: 'leave_behind',
-    proximityState: 'near',
-    rssiDbm: -58,
-    smoothedRssiDbm: -58,
-    batteryPct: 76,
-    lastSeenLocation: 'CS Lab Room 304 · Desk 12',
-    lastSeenAtMs: nowSeed,
-    isGuarded: true,
-    sensitivityOffsetDbm: 0,
-    gracePeriodSec: 10,
-    pendingState: null,
-    pendingCount: 0,
-    outOfRangeSinceMs: null,
-    alarmActive: false,
-  },
-  {
-    id: 'tag-bag',
-    preset: 'bag',
-    name: 'Backpack',
-    icon: 'bag',
-    guardMode: 'nap_away',
-    proximityState: 'near',
-    rssiDbm: -55,
-    smoothedRssiDbm: -55,
-    batteryPct: 90,
-    lastSeenLocation: 'Under Desk 12',
-    lastSeenAtMs: nowSeed,
-    isGuarded: true,
-    sensitivityOffsetDbm: 0,
-    gracePeriodSec: 0,
-    pendingState: null,
-    pendingCount: 0,
-    outOfRangeSinceMs: null,
-    alarmActive: false,
-  },
-  {
-    id: 'tag-id-keys',
-    preset: 'id_keys',
-    name: 'Student ID & Keys',
-    icon: 'id_keys',
-    guardMode: 'leave_behind',
-    proximityState: 'near',
-    rssiDbm: -60,
-    smoothedRssiDbm: -60,
-    batteryPct: 18,
-    lastSeenLocation: 'CS Lab Room 304',
-    lastSeenAtMs: nowSeed,
-    isGuarded: true,
-    sensitivityOffsetDbm: 0,
-    gracePeriodSec: 10,
-    pendingState: null,
-    pendingCount: 0,
-    outOfRangeSinceMs: null,
-    alarmActive: false,
-  },
-];
-
-const demoTagIds = new Set(DEMO_TAGS.map((tag) => tag.id));
-
 export interface PermissionsState {
-  location: boolean;
   bluetooth: boolean;
   notifications: boolean;
 }
@@ -230,7 +118,6 @@ export interface AstewristStoreState {
   pairBrowserBand: () => Promise<void>;
   band: BandDevice;
   bandFoundNearby: boolean;
-  tags: GearTag[];
   activeHaptic: HapticPlaybackEvent | null;
   localPlayback: LocalAlertPlaybackState | null;
   vibrationStatus: VibrationStatus | null;
@@ -287,7 +174,7 @@ export interface AstewristStoreState {
   regenerateCliPairingCode: () => Promise<void>;
   clearToast: () => void;
 
-  // Band & Gear Actions
+  // Band Actions
   scanForBand: () => Promise<void>;
   connectBand: () => Promise<void>;
   disconnectBand: () => Promise<void>;
@@ -298,21 +185,10 @@ export interface AstewristStoreState {
     overrideOutputMode?: AlertOutputMode,
   ) => Promise<string>;
   findMyWristband: () => Promise<void>;
-  addGearTag: (input: {
-    name: string;
-    preset: GearPreset;
-    icon: string;
-    guardMode?: GuardMode;
-  }) => void;
-  updateTagGuardMode: (tagId: string, guardMode: GuardMode) => void;
-  toggleTagGuarded: (tagId: string) => void;
-  updateTagSensitivity: (tagId: string, offsetDbm: number) => void;
-  markTagWithMe: (tagId: string) => void;
-  pingTag: (tagId: string) => Promise<void>;
-
   // Session & Alert Actions
   startSession: (config: SessionConfig) => string;
-  quickStartMode: (mode: SessionMode) => string;
+  sessionPreset: { mode: SessionMode; revision: number };
+  prepareSession: (mode: SessionMode) => void;
   pauseOrResumeSession: () => void;
   endSession: () => void;
   confirmTopAlert: (source: 'wristband_tap' | 'phone_ui') => void;
@@ -325,12 +201,6 @@ export interface AstewristStoreState {
   demoTriggerJobScenario: (
     scenario: 'started' | 'finishing' | 'completed' | 'oom' | 'heartbeat_lost',
   ) => void;
-  demoSetTagProximity: (
-    tagId: string,
-    preset: 'near' | 'drifting' | 'too_far' | 'disconnected',
-  ) => void;
-  demoTriggerTagMotionSpike: (tagId: string) => void;
-  loadDemoTags: () => void;
   demoToggleBandDrop: () => void;
   demoDrainBandBattery: () => void;
 }
@@ -343,71 +213,11 @@ function generate6DigitCode(): string {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
-function defaultConfigForMode(mode: SessionMode): SessionConfig {
-  switch (mode) {
-    case 'deep_work':
-      return {
-        mode: 'deep_work',
-        title: 'Algorithms Deep Work',
-        durationMinutes: 50,
-        eyeBreakIntervalMin: 20,
-        hydrationIntervalMin: 45,
-        silentOnly: true,
-        leadStage1Min: 10,
-        leadStage2Min: 5,
-        leadStage3Min: 1,
-        autoGuardMode: 'leave_behind',
-      };
-    case 'lab_exam':
-      return {
-        mode: 'lab_exam',
-        title: 'CS 140 Quiz',
-        durationMinutes: 90,
-        eyeBreakIntervalMin: 30,
-        hydrationIntervalMin: 60,
-        silentOnly: true,
-        leadStage1Min: 15,
-        leadStage2Min: 5,
-        leadStage3Min: 1,
-        autoGuardMode: 'leave_behind',
-      };
-    case 'hackathon_overnight':
-      return {
-        mode: 'hackathon_overnight',
-        title: 'Overnight Power Nap (25m)',
-        durationMinutes: 25,
-        eyeBreakIntervalMin: 20,
-        hydrationIntervalMin: 45,
-        silentOnly: false,
-        leadStage1Min: 5,
-        leadStage2Min: 2,
-        leadStage3Min: 1,
-        hardCutoffLabel: '3:00 AM hard sleep cutoff',
-        autoGuardMode: 'nap_away',
-      };
-    case 'build_ml_watch':
-      return {
-        mode: 'build_ml_watch',
-        title: 'ML Training Watch',
-        durationMinutes: 120,
-        eyeBreakIntervalMin: 20,
-        hydrationIntervalMin: 45,
-        silentOnly: true,
-        leadStage1Min: 10,
-        leadStage2Min: 5,
-        leadStage3Min: 1,
-        autoGuardMode: 'nap_away',
-        watchedCommand: 'python train.py --epochs 50',
-      };
-  }
-}
-
 const INITIAL_SESSION = createInitialSessionState();
 
 const INITIAL_SAFETY_NET = evaluateSafetyNet({
   protectionEnabled: true,
   band: INITIAL_BAND,
-  tags: [],
   activeJob: INITIAL_SESSION.activeJob,
   nowMs: nowSeed,
   cooldowns: {},
@@ -567,7 +377,6 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
       protectionEnabled: s.protectionEnabled,
       alertOutputMode: s.alertOutputMode,
       band: s.band,
-      tags: s.tags,
       activeJob: s.session.activeJob,
       nowMs,
       cooldowns: s.safetyCooldowns,
@@ -673,7 +482,7 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
     demoModeEnabled: true,
     demoDrawerOpen: false,
     cliPairingCode: '482915',
-    permissions: { location: false, bluetooth: false, notifications: false },
+    permissions: { bluetooth: false, notifications: false },
 
     guestMode: false,
     continueAsGuest: () => {
@@ -697,7 +506,6 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
     transport: createTransport(),
     band: INITIAL_BAND,
     bandFoundNearby: false,
-    tags: [],
     activeHaptic: null,
     localPlayback: null,
     vibrationStatus: null,
@@ -715,18 +523,7 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
     activityLogs: [],
 
     initializeTransportListeners: () => {
-      const { transport, tags } = get();
-      tags.forEach((tag) => {
-        if (transport instanceof SimulatedBleTransport) {
-          transport.registerSimulatedTag({
-            id: tag.id,
-            rssiDbm: tag.rssiDbm,
-            batteryPct: tag.batteryPct,
-            locationLabel: tag.lastSeenLocation,
-          });
-        }
-      });
-
+      const { transport } = get();
       const unsubConn = transport.onBandConnectionChange((connectionState) => {
         if (get().physical) return;
         const nowMs = Date.now();
@@ -760,62 +557,16 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
 
       const unsubTelemetry = transport.onTelemetry((packet) => {
         const nowMs = packet.timestampMs;
-        if (packet.kind === 'band') {
-          if (get().physical) return;
-          if (get().band.connectionState !== 'connected' || packet.id !== get().band.id) return;
-          set((s) => ({
-            band: {
-              ...s.band,
-              batteryPct: packet.batteryPct,
-              rssiDbm: packet.rssiDbm,
-              lastSyncedAtMs: nowMs,
-            },
-          }));
-          runSafetyNetCheck(nowMs);
-          return;
-        }
-
-        const currentTags = get().tags;
-        const target = currentTags.find((t) => t.id === packet.id);
-        if (!target) return;
-
-        const evalRes = evaluateTagSample(
-          target,
-          {
-            rssiDbm: packet.rssiDbm,
-            batteryPct: packet.batteryPct,
-            motionDetected: packet.motionDetected,
-            locationLabel: packet.locationLabel,
-          },
-          nowMs,
-        );
-
+        if (get().physical) return;
+        if (get().band.connectionState !== 'connected' || packet.id !== get().band.id) return;
         set((s) => ({
-          tags: s.tags.map((t) => (t.id === target.id ? evalRes.tag : t)),
+          band: {
+            ...s.band,
+            batteryPct: packet.batteryPct,
+            rssiDbm: packet.rssiDbm,
+            lastSyncedAtMs: nowMs,
+          },
         }));
-
-        if (evalRes.shouldTriggerAlarm && get().protectionEnabled) {
-          const isMotion = evalRes.alarmReason === 'gear_moved';
-          dispatchAlertEngine(
-            {
-              type: 'TRIGGER_ALERT',
-              id: makeId('alert-gear'),
-              patternId: 'GEAR_GUARD_ALARM',
-              title: isMotion
-                ? `${evalRes.tag.name} moved!`
-                : `Your ${evalRes.tag.name} is getting far away!`,
-              subtitle: isMotion
-                ? `Nap / Away anti-theft alert · ${evalRes.tag.lastSeenLocation}`
-                : `Leave-Behind alert · Last seen at ${evalRes.tag.lastSeenLocation}`,
-              confirmLabel: 'I have it',
-              sourceType: 'gear',
-              sourceId: evalRes.tag.id,
-              initialStage: 3,
-            },
-            nowMs,
-          );
-        }
-
         runSafetyNetCheck(nowMs);
       });
 
@@ -1051,8 +802,6 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
       if (!uid) return;
       const snap = await fetchCloudSnapshot(uid);
       if (get().cloudUserId !== uid) return;
-      // Older versions synced the five startup examples as if they were paired tags.
-      const savedTags = snap.tags.filter((tag) => !demoTagIds.has(tag.id));
       set((s) => ({
         profileName: snap.profile?.displayName ?? s.profileName,
         studentCourse: snap.profile?.studentCourse ?? s.studentCourse,
@@ -1061,7 +810,6 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
         vibrationStrengthPct: snap.profile?.vibrationStrength ?? s.vibrationStrengthPct,
         phoneFallbackEnabled: snap.profile?.phoneFallbackEnabled ?? s.phoneFallbackEnabled,
         protectionEnabled: snap.profile?.protectionEnabled ?? s.protectionEnabled,
-        tags: savedTags.length > 0 ? savedTags : s.tags,
         activityLogs: snap.logs.length > 0 ? snap.logs : s.activityLogs,
         pairedCliHosts: snap.cliHosts,
       }));
@@ -1193,12 +941,12 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
       set({ protectionEnabled: next });
       if (!next) {
         dispatchAlertEngine({ type: 'DISMISS_ALL' });
-        pushLog('devices', 'Master protection paused', 'Gear & Safety Net guards muted', 'warning');
+        pushLog('devices', 'Master protection paused', 'Safety Net alerts paused', 'warning');
       } else {
         pushLog(
           'devices',
           'Master protection restored',
-          'Alert output and gear tags actively guarded',
+          'Alert output and Safety Net active',
           'success',
         );
       }
@@ -1236,7 +984,7 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
             cliPairingCode: live.code,
             cliCodeExpiresAt: live.expiresAt,
             cliCodeIsLive: true,
-            lastToastMessage: `New live 6-digit CLI pairing code: ${live.code}`,
+            lastToastMessage: get().locale === 'fil' ? 'Handa na ang bagong code.' : 'New pairing code ready.',
           });
           return;
         } catch (err) {
@@ -1418,148 +1166,7 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
 
     findMyWristband: async () => {
       if (get().band.connectionState !== 'connected') return;
-      await get().previewPattern('GEAR_GUARD_ALARM', 3, 'Find My Wristband command sent.');
-    },
-
-    addGearTag: ({ name, preset, icon, guardMode }) => {
-      const nowMs = Date.now();
-      const resolvedGuard: GuardMode =
-        guardMode ?? (preset === 'laptop' || preset === 'bag' ? 'nap_away' : 'leave_behind');
-      const newTag: GearTag = {
-        id: makeId('tag'),
-        preset,
-        name: name.trim() || 'Custom Gear',
-        icon,
-        guardMode: resolvedGuard,
-        proximityState: 'near',
-        rssiDbm: -54,
-        smoothedRssiDbm: -54,
-        batteryPct: 96,
-        lastSeenLocation: 'CS Lab Room 304 · Desk 12',
-        lastSeenAtMs: nowMs,
-        isGuarded: true,
-        sensitivityOffsetDbm: 0,
-        gracePeriodSec: resolvedGuard === 'nap_away' ? 0 : 10,
-        pendingState: null,
-        pendingCount: 0,
-        outOfRangeSinceMs: null,
-        alarmActive: false,
-      };
-      const transport = get().transport;
-      if (transport instanceof SimulatedBleTransport) {
-        transport.registerSimulatedTag({
-          id: newTag.id,
-          rssiDbm: newTag.rssiDbm,
-          batteryPct: newTag.batteryPct,
-          locationLabel: newTag.lastSeenLocation,
-        });
-      }
-      set((s) => ({
-        tags: [newTag, ...s.tags],
-        lastToastMessage: `${newTag.name} paired successfully. Guarding is now on.`,
-      }));
-      pushLog(
-        'devices',
-        `Paired tag: ${newTag.name}`,
-        `${resolvedGuard === 'nap_away' ? 'Nap / Away' : 'Leave-Behind'} guard active`,
-        'success',
-      );
-      const uid = get().cloudUserId;
-      if (uid) {
-        void syncTagToCloud(uid, newTag);
-      }
-      runSafetyNetCheck(nowMs);
-    },
-
-    updateTagGuardMode: (tagId, guardMode) => {
-      set((s) => ({
-        tags: s.tags.map((t) =>
-          t.id === tagId
-            ? {
-                ...t,
-                guardMode,
-                gracePeriodSec: guardMode === 'nap_away' ? 0 : 10,
-                alarmActive: false,
-              }
-            : t,
-        ),
-        lastToastMessage: `Guard mode switched to ${guardMode === 'nap_away' ? 'Nap / Away (High Sensitivity)' : 'Leave-Behind Mode'}.`,
-      }));
-    },
-
-    toggleTagGuarded: (tagId) => {
-      set((s) => ({
-        tags: s.tags.map((t) =>
-          t.id === tagId ? { ...t, isGuarded: !t.isGuarded, alarmActive: false } : t,
-        ),
-      }));
-      runSafetyNetCheck(Date.now());
-    },
-
-    updateTagSensitivity: (tagId, offsetDbm) => {
-      set((s) => ({
-        tags: s.tags.map((t) =>
-          t.id === tagId
-            ? { ...t, sensitivityOffsetDbm: Math.max(-10, Math.min(10, offsetDbm)) }
-            : t,
-        ),
-      }));
-    },
-
-    markTagWithMe: (tagId) => {
-      const nowMs = Date.now();
-      const target = get().tags.find((t) => t.id === tagId);
-      set((s) => ({
-        tags: s.tags.map((t) =>
-          t.id === tagId
-            ? {
-                ...t,
-                proximityState: 'near',
-                rssiDbm: -52,
-                smoothedRssiDbm: -52,
-                alarmActive: false,
-                outOfRangeSinceMs: null,
-                lastSeenAtMs: nowMs,
-              }
-            : t,
-        ),
-        lastToastMessage: target
-          ? `Alert dismissed. ${target.name} marked as with you.`
-          : 'Item marked as with you.',
-      }));
-      const matchingAlert = get().alertEngine.alerts.find(
-        (a) =>
-          (a.status === 'active' || a.status === 'escalated_phone') &&
-          a.sourceType === 'gear' &&
-          a.sourceId === tagId,
-      );
-      if (matchingAlert) {
-        dispatchAlertEngine(
-          { type: 'ACKNOWLEDGE_BY_ID', alertId: matchingAlert.id, ackSource: 'phone_ui' },
-          nowMs,
-        );
-      }
-      runSafetyNetCheck(nowMs);
-    },
-
-    pingTag: async (tagId) => {
-      const s = get();
-      const target = s.tags.find((t) => t.id === tagId);
-      await s.transport.pingTag(tagId);
-      await playAlertOutput({
-        outputMode: s.alertOutputMode === 'wristband' ? 'phone_vibrate' : s.alertOutputMode,
-        patternId: 'WELLNESS_NUDGE',
-        stage: 2,
-        intensityPct: 65,
-        toneStyle: s.toneStyle,
-        earbudsVolumePct: s.earbudsVolumePct,
-        previewOnly: true,
-      });
-      set({
-        lastToastMessage: target
-          ? `Ringing ${target.name} BLE tag — signal ${target.rssiDbm} dBm.`
-          : 'Pinging gear tag...',
-      });
+      await get().previewPattern('FIND_WRISTBAND', 3, 'Find My Wristband command sent.');
     },
 
     startSession: (config) => {
@@ -1582,20 +1189,7 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
         nowMs,
       );
 
-      // Automatically align primary Laptop/Bag guard mode with session selection
-      set((s) => ({
-        session: res.state,
-        tags: s.tags.map((tag) =>
-          tag.preset === 'laptop' || tag.preset === 'bag'
-            ? {
-                ...tag,
-                guardMode: config.autoGuardMode,
-                gracePeriodSec: config.autoGuardMode === 'nap_away' ? 0 : 10,
-              }
-            : tag,
-        ),
-        lastToastMessage: `${config.title} started.`,
-      }));
+      set({ session: res.state, lastToastMessage: `${config.title} started.` });
       applySessionEffects(res.effects, nowMs);
       const uid = get().cloudUserId;
       if (uid) {
@@ -1604,9 +1198,10 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
       return id;
     },
 
-    quickStartMode: (mode) => {
-      return get().startSession(defaultConfigForMode(mode));
-    },
+    sessionPreset: { mode: 'deep_work', revision: 0 },
+    prepareSession: (mode) => set((state) => ({
+      sessionPreset: { mode, revision: state.sessionPreset.revision + 1 },
+    })),
 
     pauseOrResumeSession: () => {
       const nowMs = Date.now();
@@ -1649,8 +1244,6 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
           nowMs,
         );
         set({ session: res.state });
-      } else if (top.sourceType === 'gear' && top.sourceId) {
-        get().markTagWithMe(top.sourceId);
       }
 
       set({
@@ -1834,94 +1427,6 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
       );
       set({ session: res.state });
       applySessionEffects(res.effects, nowMs);
-    },
-
-    demoSetTagProximity: (tagId, preset) => {
-      const nowMs = Date.now();
-      const target = get().tags.find((t) => t.id === tagId);
-      if (!target) return;
-
-      if (preset === 'disconnected') {
-        const staleTag = { ...target, lastSeenAtMs: nowMs - 25_000 };
-        const res = evaluateTagStaleness(staleTag, nowMs);
-        set((s) => ({
-          tags: s.tags.map((t) => (t.id === tagId ? res.tag : t)),
-        }));
-        if (res.shouldTriggerAlarm && get().protectionEnabled) {
-          dispatchAlertEngine(
-            {
-              type: 'TRIGGER_ALERT',
-              id: makeId('alert-tag-disc'),
-              patternId: 'GEAR_GUARD_ALARM',
-              title: `${target.name} disconnected!`,
-              subtitle: `Last seen at ${target.lastSeenLocation}`,
-              confirmLabel: 'I have it',
-              sourceType: 'gear',
-              sourceId: tagId,
-              initialStage: 3,
-            },
-            nowMs,
-          );
-        }
-        return;
-      }
-
-      const rssiByPreset = { near: -50, drifting: -76, too_far: -94 } as const;
-      const targetRssi = rssiByPreset[preset];
-      const transport = get().transport;
-
-      // Feed smoothed samples through the exact BLE transport pipeline!
-      if (transport instanceof SimulatedBleTransport) {
-        for (let i = 0; i < 4; i++) {
-          transport.simulateTagSample(tagId, { rssiDbm: targetRssi });
-        }
-        if (preset === 'too_far' && target.guardMode === 'leave_behind') {
-          // Fast-forward grace window for live pitch demos
-          set((s) => ({
-            tags: s.tags.map((t) =>
-              t.id === tagId
-                ? { ...t, outOfRangeSinceMs: nowMs - (t.gracePeriodSec + 2) * 1000 }
-                : t,
-            ),
-          }));
-          transport.simulateTagSample(tagId, { rssiDbm: targetRssi });
-        }
-      }
-    },
-
-    demoTriggerTagMotionSpike: (tagId) => {
-      const transport = get().transport;
-      if (transport instanceof SimulatedBleTransport) {
-        // Ensure Nap/Away mode so anti-theft triggers immediately during pitch demos
-        set((s) => ({
-          tags: s.tags.map((t) =>
-            t.id === tagId
-              ? { ...t, guardMode: 'nap_away', isGuarded: true, alarmActive: false }
-              : t,
-          ),
-        }));
-        transport.simulateTagSample(tagId, {
-          rssiDbm: -74,
-          motionDetected: true,
-          locationLabel: 'CS Lab Room 304 · Desk 12',
-        });
-      }
-    },
-
-    loadDemoTags: () => {
-      const { transport, tags } = get();
-      if (tags.length || !(transport instanceof SimulatedBleTransport)) return;
-      const samples = DEMO_TAGS.map((tag) => ({ ...tag, lastSeenAtMs: Date.now() }));
-      for (const tag of samples) {
-        transport.registerSimulatedTag({
-          id: tag.id,
-          rssiDbm: tag.rssiDbm,
-          batteryPct: tag.batteryPct,
-          locationLabel: tag.lastSeenLocation,
-        });
-      }
-      set({ tags: samples });
-      runSafetyNetCheck();
     },
 
     demoToggleBandDrop: () => {

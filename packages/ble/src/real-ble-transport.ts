@@ -44,18 +44,6 @@ export class RealBleTransport implements HardwareTransport {
     // No-op in stub
   }
 
-  async startTagScanning(): Promise<void> {
-    throw new Error('RealBleTransport.startTagScanning is scheduled for Phase 4.');
-  }
-
-  async stopTagScanning(): Promise<void> {
-    // No-op in stub
-  }
-
-  async pingTag(): Promise<void> {
-    throw new Error('RealBleTransport.pingTag is scheduled for Phase 4.');
-  }
-
   onBandConnectionChange(_cb: (state: BandConnectionState) => void): () => void {
     return () => undefined;
   }

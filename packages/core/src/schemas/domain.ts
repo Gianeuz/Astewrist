@@ -14,27 +14,6 @@ export const SessionModeSchema = z.enum([
 ]);
 export type SessionMode = z.infer<typeof SessionModeSchema>;
 
-export const GearPresetSchema = z.enum([
-  'laptop',
-  'charger',
-  'usb_ssd',
-  'bag',
-  'id_keys',
-  'custom',
-]);
-export type GearPreset = z.infer<typeof GearPresetSchema>;
-
-export const GuardModeSchema = z.enum(['leave_behind', 'nap_away']);
-export type GuardMode = z.infer<typeof GuardModeSchema>;
-
-export const ProximityStateSchema = z.enum([
-  'near',
-  'drifting',
-  'too_far',
-  'disconnected',
-]);
-export type ProximityState = z.infer<typeof ProximityStateSchema>;
-
 export const BandConnectionStateSchema = z.enum([
   'disconnected',
   'scanning',
@@ -47,7 +26,7 @@ export const HapticPatternIdSchema = z.enum([
   'WELLNESS_NUDGE',
   'TIMER_JOB_WAKEUP',
   'JOB_CRASH_ERROR',
-  'GEAR_GUARD_ALARM',
+  'FIND_WRISTBAND',
   'LOW_BATTERY',
   'CONNECTION_LOST',
 ]);
@@ -114,28 +93,6 @@ export const CliJobEventSchema = z.object({
 });
 export type CliJobEvent = z.infer<typeof CliJobEventSchema>;
 
-export const GearTagSchema = z.object({
-  id: z.string(),
-  preset: GearPresetSchema,
-  name: z.string().min(1),
-  icon: z.string(),
-  guardMode: GuardModeSchema,
-  proximityState: ProximityStateSchema,
-  rssiDbm: z.number(),
-  smoothedRssiDbm: z.number(),
-  batteryPct: z.number().min(0).max(100),
-  lastSeenLocation: z.string(),
-  lastSeenAtMs: z.number(),
-  isGuarded: z.boolean(),
-  sensitivityOffsetDbm: z.number().min(-10).max(10).default(0),
-  gracePeriodSec: z.number().int().min(0).max(60).default(10),
-  pendingState: ProximityStateSchema.nullable().default(null),
-  pendingCount: z.number().int().nonnegative().default(0),
-  outOfRangeSinceMs: z.number().nullable().default(null),
-  alarmActive: z.boolean().default(false),
-});
-export type GearTag = z.infer<typeof GearTagSchema>;
-
 export const BandDeviceSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -148,14 +105,19 @@ export const BandDeviceSchema = z.object({
 });
 export type BandDevice = z.infer<typeof BandDeviceSchema>;
 
+export const BackgroundSoundSchema = z.enum([
+  'Rain', 'Ocean', 'Forest', 'Stream', 'Campfire', 'Café', 'Brown noise', 'Pink noise', 'White noise',
+]);
+export type BackgroundSound = z.infer<typeof BackgroundSoundSchema>;
+
 export const SessionConfigSchema = z.object({
   mode: SessionModeSchema,
   title: z.string().min(1),
   durationMinutes: z.number().int().min(1).max(720),
-  focusBlockMin: z.number().int().min(5).max(60).optional(),
+  focusBlockMin: z.number().int().min(5).max(90).optional(),
   breakMin: z.number().int().min(1).max(20).optional(),
   checkInMin: z.number().int().min(5).max(60).optional(),
-  sound: z.enum(['Rain','Café','Brown noise','Pink noise','White noise']).optional(),
+  sound: BackgroundSoundSchema.optional(),
   /** Deep Work: 20-20-20 eye break & hydration intervals */
   eyeBreakIntervalMin: z.number().int().min(5).max(60).default(20),
   hydrationIntervalMin: z.number().int().min(15).max(120).default(45),
@@ -166,8 +128,6 @@ export const SessionConfigSchema = z.object({
   leadStage3Min: z.number().min(0.5).max(5).default(1),
   /** Hackathon: optional hard sleep cutoff timestamp (HH:MM) */
   hardCutoffLabel: z.string().optional(),
-  /** Guard mode applied to priority tech gear when session starts */
-  autoGuardMode: GuardModeSchema.default('leave_behind'),
   /** Optional command label for Build / ML Watch */
   watchedCommand: z.string().optional(),
 });
@@ -200,7 +160,7 @@ export const AlertItemSchema = z.object({
   status: AlertStatusSchema,
   priority: z.number().int().min(1).max(6),
   escalating: z.boolean(),
-  sourceType: z.enum(['session', 'job', 'gear', 'safety_net']),
+  sourceType: z.enum(['session', 'job', 'safety_net']),
   sourceId: z.string().nullable(),
   triggeredAtMs: z.number(),
   stageUpdatedAtMs: z.number(),

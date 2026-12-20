@@ -22,12 +22,6 @@ const PERM_ITEMS: Array<{
   bodyKey: string;
 }> = [
   {
-    key: 'location',
-    icon: 'location-outline',
-    titleKey: 'permissions.location.title',
-    bodyKey: 'permissions.location.body',
-  },
-  {
     key: 'bluetooth',
     icon: 'bluetooth-outline',
     titleKey: 'permissions.bluetooth.title',
@@ -49,12 +43,12 @@ export default function OnboardingPermissionsScreen() {
   const permissions = useAstewristStore((s) => s.permissions);
   const grantPermission = useAstewristStore((s) => s.grantPermission);
 
-  const completedCount = Object.values(permissions).filter(Boolean).length;
-  const progressPct = Math.max(25, (completedCount / PERM_ITEMS.length) * 100);
+  const completedCount = PERM_ITEMS.filter(({ key }) => permissions[key]).length;
+  const progressPct = Math.max(33, (completedCount / PERM_ITEMS.length) * 100);
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader title="Step 1 of 4" showBack hideBell />
+      <AppHeader title="Step 1 of 3" showBack hideBell />
 
       {/* Figma Thin Step Progress Bar */}
       <View style={[styles.stepTrack, { backgroundColor: theme.colors.surfaceMuted }]}>

@@ -153,22 +153,21 @@ function createFeedbackForm() {
     "Which label, icon or part of the layout would you change?",
     "Name the screen and describe what would work better for you.",
   );
-  route("Did you try alerts or explore My Gear?", {
-    "Yes, I tried one or both": "alerts",
+  route("Did you try alerts?", {
+    "Yes, I tried alerts": "alerts",
     No: "study",
   });
 
   section(
     "alerts",
-    "Alerts and My Gear",
-    "Rate only what you tried. Sample tags and the simulated band are demos.",
+    "Alerts and wristband",
+    "Rate only what you tried. The simulated wristband is a demo.",
   );
   many("Which options did you try? Select all that apply.", [
     "Phone vibration",
     "Earbud tones",
     "Simulated wristband",
     "Physical wristband",
-    "My Gear or sample tags",
     "Activity Log",
   ]);
   one("What happened the last time you expected an alert?", [
@@ -181,12 +180,12 @@ function createFeedbackForm() {
   rate("How clear was the reason for the alert?", "Very unclear", "Very clear");
   easy("How easy was it to stop or dismiss the alert?");
   rate(
-    "How clear was the status of each item in My Gear?",
+    "How clear was the status of your selected alert output?",
     "Very unclear",
     "Very clear",
   );
   comment(
-    "What would you change about the alerts or gear display?",
+    "What would you change about the alerts or wristband display?",
     "If an alert surprised you, tell me what you expected instead.",
   );
 
@@ -294,7 +293,7 @@ function createFeedbackForm() {
     "Welcome, sign-in or guest access",
     "Home or navigation",
     "Session timer or sounds",
-    "Alerts or My Gear",
+    "Alerts or wristband",
     "Reviewer or Study tools",
     "Lecture PDFs",
     "Custom exam",

@@ -41,7 +41,7 @@ export function TabLoading({
           {name === 'settings' && <LoadingSkeleton shape="settingsProfile" />}
           <LoadingSkeleton
             shape={name === 'session' ? 'form' : 'rows'}
-            count={name === 'gear' || name === 'log' ? 5 : 3}
+            count={name === 'study' || name === 'log' ? 5 : 3}
           />
         </View>
       )}

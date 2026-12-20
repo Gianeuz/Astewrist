@@ -89,9 +89,9 @@ export default function PairBandScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader title="Step 2 of 4" showBack hideBell />
+      <AppHeader title="Step 2 of 3" showBack hideBell />
       <View style={[styles.stepTrack, { backgroundColor: theme.colors.surfaceMuted }]}>
-        <View style={[styles.stepFill, { width: '50%', backgroundColor: theme.colors.primary }]} />
+        <View style={[styles.stepFill, { width: '67%', backgroundColor: theme.colors.primary }]} />
       </View>
       <HapticPulseBanner />
 
@@ -177,7 +177,7 @@ export default function PairBandScreen() {
             <ActionButton
               label={tr('pairBand.continue')}
               icon="arrow-forward"
-              onPress={() => router.push('/(onboarding)/pair-tags')}
+              onPress={() => router.push('/(onboarding)/buzz-patterns')}
             />
           </View>
         ) : null}
@@ -217,7 +217,7 @@ export default function PairBandScreen() {
 
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push('/(onboarding)/pair-tags')}
+          onPress={() => router.push('/(onboarding)/buzz-patterns')}
           style={styles.skipBtn}
         >
           <Text style={[styles.skipText, { color: theme.colors.textSecondary }]}>
