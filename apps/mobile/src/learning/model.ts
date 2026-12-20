@@ -25,7 +25,9 @@ export type Saved = {
   matched?: string[];
   groups?: number[];
 };
+export type BriefTask = { title: string; completedOn?: string };
 export type Journal = {
+  tasks?: BriefTask[];
   gameBest?: Record<string, number>;
   papers?: import('../exam/model').Paper[];
   examAttempt?: import('../exam/model').Attempt;
@@ -117,6 +119,22 @@ export function dailyCards(date: string) {
   }
   return all.slice(0, 10);
 }
+export function dailyBrief(j: Journal, now: number, fil = false) {
+  const today = day(now);
+  const tasks = (j.tasks ?? []).filter((task) => !task.completedOn || task.completedOn === today);
+  const pending = tasks.filter((task) => !task.completedOn).length;
+  const deadlines = j.deadlines.filter((item) => item.date === today);
+  const due = [...cards, ...j.custom].filter((card) => j.marks[key(card)]?.due <= now).length;
+  const complete = j.daily === today;
+  const counts = [
+    deadlines.length && (fil ? `${deadlines.length} deadline` : `${deadlines.length} deadline${deadlines.length === 1 ? '' : 's'}`),
+    pending && (fil ? `${pending} gawain` : `${pending} task${pending === 1 ? '' : 's'}`),
+    due && (fil ? `${due} card` : `${due} card${due === 1 ? '' : 's'} due`),
+  ].filter(Boolean);
+  const text = counts.join(' · ') || (fil ? 'Iskedyul, pag-aaral at mga device' : 'Your schedule, study progress and alerts');
+  return { today, tasks, pending, deadlines, due, complete, text };
+}
+
 export function stats(j: Journal, now = Date.now()) {
   const marks = Object.values(j.marks);
   const tries = marks.reduce((a, m) => a + m.tries, 0),

@@ -199,9 +199,6 @@ function AccessGate({ uid, children }: React.PropsWithChildren<{ uid: string | n
           </View>
         )
       )}
-      {uid && (approved || status === 'none') && (
-        <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>{tr('pdf.notice')}</Text>
-      )}
       {children}
     </PdfContext.Provider>
   );

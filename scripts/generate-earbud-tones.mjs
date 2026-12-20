@@ -74,7 +74,7 @@ const CUE_SPECS = [
     critical: true,
   },
   {
-    key: 'gear_guard',
+    key: 'find_wristband',
     waveformMs: [250, 80, 250, 80, 250],
     cueHz: [760, 600, 760],
     glide: 1.0,

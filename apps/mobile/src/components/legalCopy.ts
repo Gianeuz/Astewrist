@@ -1,0 +1,60 @@
+export const legalCopy = {
+  en: {
+    copyright: '© 2026 Asterwrist. All rights reserved.',
+    credit: 'Developed by Gianeuz',
+    date: 'Updated December 20, 2026',
+    agreement: 'By creating an account, you agree to the Terms and Conditions and acknowledge the Privacy Policy.',
+    terms: {
+      title: 'Terms and Conditions',
+      sections: [
+        ['Using Astewrist', 'Astewrist is a student capstone project for studying, focus sessions and device alerts. These terms apply to guests and account holders. If you disagree, please stop using the app.'],
+        ['Your account', 'Use your own verified CvSU email for a student account. Keep passwords, pairing codes and recovery links private. Sign out on shared devices and report suspected misuse.'],
+        ['Respect other users', 'Only pair devices you have permission to use. Do not impersonate others, bypass access controls, disrupt the service or upload material you have no right to share. Access may be restricted to investigate abuse or protect users.'],
+        ['Study materials', 'Use lecture PDFs for authorized personal study. Approval is individual. Do not share private links or redistribute restricted materials without permission. Follow your course rules and check practice answers against your instructor’s materials.'],
+        ['Alerts and reliability', 'Bluetooth, browser limits, connectivity and battery settings can delay or prevent alerts. Use a separate alarm for important events. Never rely on Astewrist for emergencies.'],
+        ['Changes and availability', 'Features may change or become unavailable during testing. Keep copies of important work. We will update the date on this page when the terms change. You can stop using the app and request account removal at any time.'],
+      ],
+    },
+    privacy: {
+      title: 'Privacy Policy',
+      sections: [
+        ['Guest and device storage', 'Guest study progress is temporary. The app may keep preferences and cached files on this device. Signed-in study journals, Daily Brief tasks, custom exams and practice results are stored locally. Clearing app or site data may erase them.'],
+        ['Accounts and sync', 'Supabase handles sign-in and email verification. We use your email, account ID, sign-in history, display name, course and preferences to manage access and personalize the app. Session titles, settings, times and activity logs can sync to your account. Avoid sensitive details in names or titles.'],
+        ['Devices and job alerts', 'The paired CLI sends the computer name, program name, job ID, heartbeats and exit status for alerts. Command arguments and output stay on your computer.'],
+        ['PDF access and administration', 'Lecture PDFs display your CvSU email and access time as a watermark. We record access requests, approval status and links issued for lecture PDFs. Authorized administrators can review account details, synced records and PDF access history to manage permissions, troubleshoot and investigate misuse.'],
+        ['Service providers', 'Supabase provides authentication, databases, file storage and live updates. Vercel hosts the website. These services may process IP addresses and technical logs to deliver and secure the app.'],
+        ['How long records remain', 'Signing out or clearing local data leaves cloud records in place. Astewrist has no scheduled automatic deletion of synced records. They can remain until removed by an administrator.'],
+        ['Your choices and rights', 'Use guest mode, revoke device permissions or unlink a paired computer in Settings. Contact the project team through the channel you used to join testing to request access, a copy, correction or deletion of your data, to object to processing or to withdraw consent where applicable. We may verify your identity. Never send a password or pairing code. You may also file a complaint with the Philippine National Privacy Commission.'],
+      ],
+    },
+  },
+  fil: {
+    copyright: '© 2026 Asterwrist. Nakalaan ang lahat ng karapatan.',
+    credit: 'Binuo ni Gianeuz',
+    date: 'Na-update noong Disyembre 20, 2026',
+    agreement: 'Sa paggawa ng account, sumasang-ayon ka sa mga tuntunin at kinikilala mo ang patakaran sa privacy.',
+    terms: {
+      title: 'Mga Tuntunin at Kundisyon',
+      sections: [
+        ['Paggamit ng Astewrist', 'Ang Astewrist ay proyektong pang-capstone para sa pag-aaral, pagtutok at mga alerto ng device. Saklaw nito ang mga bisita at may account. Kung hindi ka sang-ayon, itigil ang paggamit ng app.'],
+        ['Iyong account', 'Gamitin ang sarili mong beripikadong CvSU email para sa student account. Ilihim ang password, pairing code at recovery link. Mag-sign out sa hiniram na device at iulat ang kahina-hinalang paggamit.'],
+        ['Paggalang sa iba', 'Ikonekta lamang ang mga device na may pahintulot kang gamitin. Bawal ang pagpapanggap, paglusot sa mga kontrol sa access, panggugulo sa serbisyo at pagbabahagi ng materyal nang walang karapatan. Maaaring limitahan ang access para magsiyasat o protektahan ang mga gumagamit.'],
+        ['Mga aralin', 'Para lamang sa awtorisadong personal na pag-aaral ang mga lecture PDF. Indibidwal ang pahintulot. Huwag ipamahagi ang pribadong link o protektadong materyal nang walang pahintulot. Sundin ang patakaran ng klase at ihambing ang mga sagot sa materyal ng guro.'],
+        ['Mga alerto', 'Maaaring maantala o hindi dumating ang alerto dahil sa Bluetooth, browser, koneksyon o baterya. Gumamit ng hiwalay na alarm para sa mahahalagang oras. Huwag umasa sa app para sa emergency.'],
+        ['Mga pagbabago', 'Maaaring magbago o mawala ang ilang feature habang sinusubukan ang app. Magtabi ng kopya ng mahalagang gawa. Babaguhin namin ang petsa rito kapag nagbago ang mga tuntunin. Maaari kang huminto at humiling ng pagtanggal ng account anumang oras.'],
+      ],
+    },
+    privacy: {
+      title: 'Patakaran sa Privacy',
+      sections: [
+        ['Sa iyong device', 'Pansamantala ang progreso ng bisita. Maaaring manatili ang mga setting at naka-cache na file. Sa device nakaimbak ang journal, mga gawain sa Buod ng araw, sariling pagsusulit at resulta ng pagsasanay ng naka-sign in na gumagamit. Maaaring mawala ang mga ito kapag binura ang data ng app o site.'],
+        ['Account at pag-sync', 'Supabase ang namamahala sa pag-sign in at pagberipika ng email. Ginagamit namin ang email, account ID, tala ng pag-sign in, pangalan, kurso at mga setting para sa access at pag-angkop ng app. Maaaring ma-sync ang pamagat, setting at oras ng session at mga aktibidad. Iwasan ang sensitibong detalye sa mga pangalan o pamagat.'],
+        ['Mga device at alerto', 'Para sa mga alerto, ipinapadala ng CLI ang pangalan ng computer at programa, job ID, regular na status at resulta ng pagtakbo. Sa computer lang ang mga argumento at output ng command.'],
+        ['Mga PDF at admin', 'Makikita sa watermark ng lecture PDF ang iyong CvSU email at oras ng pag-access. Itinatala ang mga kahilingan, pahintulot at link na ibinigay para sa mga PDF. Maaaring suriin ng awtorisadong admin ang account, naka-sync na tala at kasaysayan ng access sa PDF para pamahalaan ang pahintulot, ayusin ang problema at siyasatin ang pang-aabuso.'],
+        ['Mga serbisyo', 'Supabase ang gamit para sa account, database, mga file at live na update. Vercel ang host ng website. Maaaring iproseso ng mga ito ang IP address at teknikal na tala para mapatakbo at maprotektahan ang app.'],
+        ['Tagal ng pag-iimbak', 'Mananatili ang mga tala sa cloud kahit mag-sign out o magbura ng lokal na data. Walang nakatakdang awtomatikong pagbura ng naka-sync na tala. Maaaring manatili ang mga ito hanggang alisin ng admin.'],
+        ['Mga karapatan mo', 'Maaari kang gumamit bilang bisita, bawiin ang pahintulot sa device o alisin ang nakakonektang computer sa Settings. Makipag-ugnayan sa pangkat sa paraang ginamit mo sa pagsali sa pagsubok ng app para humiling ng access, kopya, pagwawasto o pagbura ng data, tumutol sa pagproseso o bawiin ang pahintulot kung naaangkop. Maaari naming beripikahin ang iyong pagkakakilanlan. Huwag ipadala ang password o pairing code. Maaari ring magreklamo sa National Privacy Commission ng Pilipinas.'],
+      ],
+    },
+  },
+} as const;

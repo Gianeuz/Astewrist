@@ -11,9 +11,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { ReviewerShortcut } from '../../src/reviewer/ReviewerShortcut';
 import { MiniTimer } from '../../src/learning/Dashboard';
-import type { GuardMode } from '@astewrist/core';
+import { BackgroundSoundSchema, type BackgroundSound } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle } from '../../src/theme/responsive';
 import { DURATION_OPTIONS, SESSION_MODES, type SelectableMode } from '../../src/sessionModes';
@@ -22,15 +21,40 @@ import {
   AppHeader,
   Card,
   HapticPulseBanner,
-  OptionCard,
   ScreenScrollView,
   SegmentedControl,
   useAppTheme,
   useT,
 } from '../../src/components/ui';
-import { getModeIconName } from '../../src/components/GearIcons';
+import { getModeIconName } from '../../src/components/ModeIcons';
 import { unlockEarbudAudio } from '../../src/services/audio-tones';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
+
+function ChoiceHeading({ title, expanded, toggle }: {
+  title: string;
+  expanded: boolean;
+  toggle: () => void;
+}) {
+  const { colors } = useAppTheme();
+  const label = expanded ? 'Show less' : 'Show more';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label + ' · ' + title}
+      accessibilityState={{ expanded }}
+      aria-expanded={expanded}
+      onPress={toggle}
+      style={({ pressed }) => ({
+        flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44,
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      <Text style={[TYPE.bodyM, { color: colors.text, flex: 1 }]}>{title}</Text>
+      <Text style={[TYPE.bodyS, { color: colors.focusRing }]}>{label}</Text>
+      <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={15} color={colors.focusRing} />
+    </Pressable>
+  );
+}
 
 const DEFAULT_MINUTES: Record<SelectableMode, number> = {
   deep_work: 50,
@@ -41,33 +65,59 @@ const DEFAULT_MINUTES: Record<SelectableMode, number> = {
 
 export default function StartSessionTab() {
   useTabReady();
+  const preset = useAstewristStore((s) => s.sessionPreset);
+  // A fresh quick-mode tap resets the form even when the same mode is chosen twice.
+  return <SessionForm key={preset.revision} initialMode={preset.mode} />;
+}
+
+function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
+
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
   const startSession = useAstewristStore((s) => s.startSession);
 
-  const [mode, setMode] = useState<SelectableMode>('deep_work');
+  const [mode, setMode] = useState<SelectableMode>(initialMode);
   const [title, setTitle] = useState('');
   const sessionName = title.trim();
-  const [durationMinutes, setDurationMinutes] = useState(DEFAULT_MINUTES.deep_work);
-  const [guardMode, setGuardMode] = useState<GuardMode>('leave_behind');
-  const [leadPreset, setLeadPreset] = useState<'standard' | 'tight'>('standard');
+  const [durationMinutes, setDurationMinutes] = useState(DEFAULT_MINUTES[initialMode]);
+  const [leadPreset, setLeadPreset] = useState<'standard' | 'tight'>(initialMode === 'hackathon_overnight' ? 'tight' : 'standard');
   const [watchedCmd, setWatchedCmd] = useState('python train.py --epochs 50');
 
   const [focus, setFocus] = useState(0);
   const [rest, setRest] = useState(5);
   const [check, setCheck] = useState(10);
-  const [sound, setSound] = useState<'Off' | 'Rain' | 'Café' | 'Brown noise' | 'Pink noise' | 'White noise'>('Off');
-  const options = (label: string, values: number[], current: number, set: (v: number) => void) => (
+  const [sound, setSound] = useState<'Off' | BackgroundSound>('Off');
+  const [moreFocus, setMoreFocus] = useState(false);
+  const [moreSounds, setMoreSounds] = useState(false);
+  const focusChoices = moreFocus
+    ? [0, 5, 10, 15, 25, 30, 40, 45, 50, 60, 75, 90]
+    : [0, 15, 25, [0, 15, 25].includes(focus) ? 40 : focus];
+  // Keep the three noise colors together and avoid a stretched final button.
+  const sounds = BackgroundSoundSchema.options;
+  const soundRows: ('Off' | BackgroundSound)[][] = moreSounds
+    ? [['Off', ...sounds.slice(0, 3)], sounds.slice(3, 6), sounds.slice(6)]
+    : [['Off', 'Rain', sound === 'Off' || sound === 'Rain' ? 'Ocean' : sound]];
+  const breaks = focus ? Math.floor((durationMinutes - 1) / focus) : 0;
+  const selectFocus = (minutes: number) => {
+    setFocus(minutes);
+    if (minutes > durationMinutes) {
+      const target = DURATION_OPTIONS.find(({ value }) => Number(value) >= minutes);
+      setDurationMinutes(Number(target?.value ?? minutes));
+    }
+  };
+  const options = (label: React.ReactNode, values: number[], current: number, set: (v: number) => void) => (
     <View style={{ gap: 8 }}>
-      <Text style={[TYPE.bodyM, { color: theme.colors.text }]}>{label}</Text>
-      <View style={{ flexDirection: 'row', gap: 6 }}>
+      {typeof label === 'string'
+        ? <Text style={[TYPE.bodyM, { color: theme.colors.text }]}>{label}</Text>
+        : label}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {values.map((n) => (
           <ActionButton
             compact
             key={n}
             label={n ? n + 'm' : 'Off'}
-            style={{ flex: 1 }}
+            style={{ flexGrow: 1, flexBasis: '21%', paddingHorizontal: 6 }}
             variant={current === n ? 'primary' : 'secondary'}
             onPress={() => set(n)}
           />
@@ -78,7 +128,7 @@ export default function StartSessionTab() {
   const handleModeChange = (next: SelectableMode) => {
     setMode(next);
     setDurationMinutes(DEFAULT_MINUTES[next]);
-    setGuardMode(next === 'lab_exam' || next === 'deep_work' ? 'leave_behind' : 'nap_away');
+    if (next === 'deep_work' && focus > DEFAULT_MINUTES[next]) setFocus(0);
     setLeadPreset(next === 'hackathon_overnight' ? 'tight' : 'standard');
   };
 
@@ -100,7 +150,6 @@ export default function StartSessionTab() {
       leadStage2Min: leadPreset === 'tight' ? 2 : 5,
       leadStage3Min: 1,
       hardCutoffLabel: mode === 'hackathon_overnight' ? '3:00 AM hard sleep cutoff' : undefined,
-      autoGuardMode: guardMode,
       watchedCommand: mode === 'build_ml_watch' ? watchedCmd : undefined,
     });
     setTitle('');
@@ -123,8 +172,6 @@ export default function StartSessionTab() {
             {tr('session.instructions')}
           </Text>
         </View>
-
-        <ReviewerShortcut />
 
         {/* Session Title Input */}
         <View style={{ gap: 6 }}>
@@ -218,14 +265,21 @@ export default function StartSessionTab() {
           <Card key={mode} animateIn style={{ gap: 14 }}>
             {mode === 'deep_work' && (
               <>
-                {options('Pomodoro · focus block', [0, 15, 25, 40], focus, setFocus)}
+                {options(
+                  <ChoiceHeading
+                    title="Pomodoro · focus block"
+                    expanded={moreFocus}
+                    toggle={() => setMoreFocus((open) => !open)}
+                  />,
+                  focusChoices, focus, selectFocus,
+                )}
                 {!!focus && (
                   <>
                     {options('Rest between blocks', [3, 5, 10, 15], rest, setRest)}
                     <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                      {Math.floor((durationMinutes - 1) / focus)} breaks ·{' '}
-                      {durationMinutes + Math.floor((durationMinutes - 1) / focus) * rest} min
-                      including rests
+                      {breaks
+                        ? `${breaks} break${breaks === 1 ? '' : 's'} · ${durationMinutes + breaks * rest} min including rests`
+                        : `One ${durationMinutes} min block · Increase target duration to add breaks`}
                     </Text>
                   </>
                 )}
@@ -233,16 +287,25 @@ export default function StartSessionTab() {
             )}
             {mode === 'hackathon_overnight' &&
               options('Check in every', [0, 5, 10, 15], check, setCheck)}
-            <Text style={[TYPE.bodyM, { color: theme.colors.text }]}>Background sound</Text>
-            <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-              {(['Off', 'Rain', 'Café', 'Brown noise', 'Pink noise', 'White noise'] as const).map((v) => (
-                <ActionButton
-                  key={v}
-                  compact
-                  label={v}
-                  variant={sound === v ? 'primary' : 'secondary'}
-                  onPress={() => setSound(v)}
-                />
+            <ChoiceHeading
+              title="Background sound"
+              expanded={moreSounds}
+              toggle={() => setMoreSounds((open) => !open)}
+            />
+            <View style={{ gap: 6 }}>
+              {soundRows.map((row) => (
+                <View key={row[0]} style={{ flexDirection: 'row', gap: 6 }}>
+                  {row.map((v) => (
+                    <ActionButton
+                      key={v}
+                      compact
+                      label={v}
+                      style={{ flex: 1, minWidth: 0, paddingHorizontal: 2 }}
+                      variant={sound === v ? 'primary' : 'secondary'}
+                      onPress={() => setSound(v)}
+                    />
+                  ))}
+                </View>
               ))}
             </View>
           </Card>
@@ -295,7 +358,11 @@ export default function StartSessionTab() {
             <Text style={[TYPE.h4, { color: theme.colors.text }]}>Target duration</Text>
             <SegmentedControl
               value={String(durationMinutes)}
-              onChange={(val) => setDurationMinutes(Number(val))}
+              onChange={(val) => {
+                const minutes = Number(val);
+                setDurationMinutes(minutes);
+                if (mode === 'deep_work' && focus > minutes) setFocus(minutes);
+              }}
               options={DURATION_OPTIONS}
             />
           </View>
@@ -313,32 +380,12 @@ export default function StartSessionTab() {
           </View>
         </Card>
 
-        {/* Setup Guard Mode Radio Cards (Figma Subscription Plans style) */}
-        <View style={{ gap: 10 }}>
-          <Text style={[TYPE.h4, { color: theme.colors.text }]}>Gear guard during session</Text>
-          <OptionCard
-            title="Leave-Behind Mode"
-            subtitle="Alerts if you walk away from your desk leaving gear behind"
-            icon="walk-outline"
-            selected={guardMode === 'leave_behind'}
-            onPress={() => setGuardMode('leave_behind')}
-          />
-          <OptionCard
-            title="Nap / Away Mode"
-            subtitle="Instant anti-theft buzz if your laptop or bag moves"
-            icon="shield-outline"
-            selected={guardMode === 'nap_away'}
-            onPress={() => setGuardMode('nap_away')}
-          />
-        </View>
-
         {/* Clean Summary + Primary CTA */}
         <View style={{ gap: 10 }}>
           <Card tone="tinted" style={styles.summaryRow}>
             <Ionicons name="options-outline" size={18} color={theme.colors.primary} />
             <Text style={[styles.summaryText, { color: theme.colors.text }]}>
-              {sessionName || tr(`mode.${mode}`)} · {durationMinutes} min ·{' '}
-              {guardMode === 'nap_away' ? 'Nap/Away Guard' : 'Leave-Behind Guard'}
+              {sessionName || tr(`mode.${mode}`)} · {durationMinutes} min
             </Text>
           </Card>
 

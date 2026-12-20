@@ -1,3 +1,4 @@
+import { LaptopPairing } from '../../src/components/LaptopPairing';
 import { InstallPrompt } from '../../src/components/InstallPrompt';
 import { useJournal } from '../../src/learning/Journal';
 import { Image } from 'react-native';
@@ -6,8 +7,9 @@ import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { legalCopy } from '../../src/components/legalCopy';
 import { useRouter } from 'expo-router';
-import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
+import { FONTS, MIN_TOUCH_TARGET, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle } from '../../src/theme/responsive';
 import {
   ActionButton,
@@ -48,11 +50,7 @@ export default function SettingsTab() {
   const toneStyle = useAstewristStore((s) => s.toneStyle);
   const phoneFallbackEnabled = useAstewristStore((s) => s.phoneFallbackEnabled);
   const setPhoneFallbackEnabled = useAstewristStore((s) => s.setPhoneFallbackEnabled);
-  const pairing = useAstewristStore((s) => s.loadingPairingCode);
-  const cliPairingCode = useAstewristStore((s) => s.cliPairingCode);
-  const cliCodeIsLive = useAstewristStore((s) => s.cliCodeIsLive);
   const pairedCliHosts = useAstewristStore((s) => s.pairedCliHosts);
-  const regenerateCliPairingCode = useAstewristStore((s) => s.regenerateCliPairingCode);
   const revokeCliHost = useAstewristStore((s) => s.revokeCliHost);
   const demoModeEnabled = useAstewristStore((s) => s.demoModeEnabled);
   const setDemoDrawerOpen = useAstewristStore((s) => s.setDemoDrawerOpen);
@@ -171,6 +169,7 @@ export default function SettingsTab() {
               }
               trailing={
                 <Switch
+                  accessibilityLabel="Navy Dark Mode"
                   value={themeMode === 'dark'}
                   onValueChange={(val) => setThemeMode(val ? 'dark' : 'light')}
                   trackColor={{ false: theme.colors.borderStrong, true: theme.colors.primary }}
@@ -240,6 +239,7 @@ export default function SettingsTab() {
               }
               trailing={
                 <Switch
+                  accessibilityLabel={tr('settings.alertPref')}
                   value={phoneFallbackEnabled}
                   onValueChange={setPhoneFallbackEnabled}
                   trackColor={{ false: theme.colors.borderStrong, true: theme.colors.primary }}
@@ -254,60 +254,7 @@ export default function SettingsTab() {
         <View style={{ gap: 8 }}>
           <SectionHeader title={tr('settings.cliPairing')} />
           <Card style={{ gap: 12 }}>
-            <View style={styles.rowBetween}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                  {pairing
-                    ? tr('auth.pending')
-                    : cliCodeIsLive
-                      ? 'Live 10-min pairing code backed by Supabase Edge Function'
-                      : 'Sign in above for a live code (demo code shown)'}
-                </Text>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                disabled={pairing}
-                accessibilityLabel="Generate new pairing code"
-                hitSlop={4}
-                onPress={() => void regenerateCliPairingCode()}
-                style={({ pressed }) => [
-                  styles.refreshBtn,
-                  { backgroundColor: theme.colors.primarySoft },
-                  nativePressStyle(pressed),
-                ]}
-              >
-                <Ionicons name="refresh" size={16} color={theme.colors.primary} />
-              </Pressable>
-            </View>
-
-            <View
-              style={[
-                styles.codeDisplay,
-                {
-                  backgroundColor: theme.colors.codeSurface,
-                  borderColor: theme.colors.border,
-                },
-              ]}
-            >
-              {pairing ? (
-                <LoadingSkeleton shape="pairing" />
-              ) : (
-                <>
-                  <View style={styles.rowBetween}>
-                    <Text selectable style={[styles.pairCode, { color: theme.colors.focusRing }]}>
-                      {cliPairingCode.slice(0, 3)} {cliPairingCode.slice(3)}
-                    </Text>
-                    <StatusPill
-                      label={cliCodeIsLive ? 'Live' : 'Demo'}
-                      variant={cliCodeIsLive ? 'success' : 'neutral'}
-                    />
-                  </View>
-                  <Text selectable style={[styles.cliCmd, { color: theme.colors.textSecondary }]}>
-                    $ astewrist pair {cliPairingCode} && astewrist run python train.py
-                  </Text>
-                </>
-              )}
-            </View>
+            <LaptopPairing />
 
             {pairedCliHosts.length > 0 ? (
               <View style={{ gap: 6 }}>
@@ -414,7 +361,7 @@ export default function SettingsTab() {
           <Card style={styles.groupedCard}>
             <ListRow
               title="How to use Astewrist"
-              subtitle="Step-by-step help with sessions, study tools and gear"
+              subtitle="Step-by-step help with sessions, study tools and alerts"
               onPress={() => router.push('/learning?page=tour')}
               showChevron
               leading={
@@ -426,7 +373,7 @@ export default function SettingsTab() {
             <HairlineDivider inset={48} />
             <ListRow
               title="Replay Onboarding Walkthrough"
-              subtitle="Re-visit setup slides, permissions, and tag pairing"
+              subtitle="Re-visit setup slides, permissions, and alert setup"
               onPress={() => {
                 resetOnboarding();
                 router.replace('/(onboarding)/intro');
@@ -438,6 +385,21 @@ export default function SettingsTab() {
                 </View>
               }
             />
+            {(['terms', 'privacy'] as const).map((page) => (
+              <React.Fragment key={page}>
+                <HairlineDivider inset={48} />
+                <ListRow
+                  title={legalCopy[locale][page].title}
+                  onPress={() => router.push(page === 'terms' ? '/terms' : '/privacy')}
+                  showChevron
+                  leading={
+                    <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                      <Ionicons name={page === 'terms' ? 'document-text-outline' : 'shield-checkmark-outline'} size={17} color={theme.colors.primary} />
+                    </View>
+                  }
+                />
+              </React.Fragment>
+            ))}
             <InstallPrompt settings />
           </Card>
         </View>
@@ -470,6 +432,15 @@ export default function SettingsTab() {
             />
           </View>
         )}
+
+        <View style={{ gap: 4 }}>
+          <Text selectable style={[TYPE.bodyS, { color: theme.colors.textSecondary, textAlign: 'center' }]}>
+            {legalCopy[locale].credit}
+          </Text>
+          <Text selectable style={[TYPE.caption, { color: theme.colors.textSecondary, textAlign: 'center' }]}>
+            {legalCopy[locale].copyright}
+          </Text>
+        </View>
       </ScreenScrollView>
     </View>
   );
@@ -526,36 +497,6 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  rowBetween: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  refreshBtn: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  codeDisplay: {
-    borderRadius: RADII.button,
-    borderWidth: 1,
-    padding: 14,
-    gap: 8,
-  },
-  pairCode: {
-    fontFamily: FONTS.mono,
-    fontSize: 22,
-    letterSpacing: 3,
-  },
-  cliCmd: {
-    fontFamily: FONTS.mono,
-    fontSize: 11,
-    lineHeight: 16,
   },
   hostRow: {
     flexDirection: 'row',

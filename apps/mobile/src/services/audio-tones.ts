@@ -23,7 +23,7 @@ type CueKey =
   | 'wakeup_stage3'
   | 'connection_lost'
   | 'job_crash'
-  | 'gear_guard';
+  | 'find_wristband';
 
 const NATIVE_CUE_ASSETS: Record<AlertToneStyle, Record<CueKey, AudioSource>> = {
   soft_toot: {
@@ -34,7 +34,7 @@ const NATIVE_CUE_ASSETS: Record<AlertToneStyle, Record<CueKey, AudioSource>> = {
     wakeup_stage3: require('../../assets/audio/soft_toot_wakeup_stage3.wav'),
     connection_lost: require('../../assets/audio/soft_toot_connection_lost.wav'),
     job_crash: require('../../assets/audio/soft_toot_job_crash.wav'),
-    gear_guard: require('../../assets/audio/soft_toot_gear_guard.wav'),
+    find_wristband: require('../../assets/audio/soft_toot_find_wristband.wav'),
   },
   crisp_beep: {
     wellness_nudge: require('../../assets/audio/crisp_beep_wellness_nudge.wav'),
@@ -44,7 +44,7 @@ const NATIVE_CUE_ASSETS: Record<AlertToneStyle, Record<CueKey, AudioSource>> = {
     wakeup_stage3: require('../../assets/audio/crisp_beep_wakeup_stage3.wav'),
     connection_lost: require('../../assets/audio/crisp_beep_connection_lost.wav'),
     job_crash: require('../../assets/audio/crisp_beep_job_crash.wav'),
-    gear_guard: require('../../assets/audio/crisp_beep_gear_guard.wav'),
+    find_wristband: require('../../assets/audio/crisp_beep_find_wristband.wav'),
   },
   low_hum: {
     wellness_nudge: require('../../assets/audio/low_hum_wellness_nudge.wav'),
@@ -54,7 +54,7 @@ const NATIVE_CUE_ASSETS: Record<AlertToneStyle, Record<CueKey, AudioSource>> = {
     wakeup_stage3: require('../../assets/audio/low_hum_wakeup_stage3.wav'),
     connection_lost: require('../../assets/audio/low_hum_connection_lost.wav'),
     job_crash: require('../../assets/audio/low_hum_job_crash.wav'),
-    gear_guard: require('../../assets/audio/low_hum_gear_guard.wav'),
+    find_wristband: require('../../assets/audio/low_hum_find_wristband.wav'),
   },
 };
 
@@ -70,8 +70,8 @@ function resolveCueKey(patternId: HapticPatternId, stage: EscalationStage): CueK
       return 'connection_lost';
     case 'JOB_CRASH_ERROR':
       return 'job_crash';
-    case 'GEAR_GUARD_ALARM':
-      return 'gear_guard';
+    case 'FIND_WRISTBAND':
+      return 'find_wristband';
   }
 }
 

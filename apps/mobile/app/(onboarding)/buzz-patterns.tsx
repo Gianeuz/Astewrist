@@ -46,7 +46,7 @@ export default function BuzzPatternsScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader title="Step 4 of 4" showBack hideBell />
+      <AppHeader title="Step 3 of 3" showBack hideBell />
       <View style={[styles.stepTrack, { backgroundColor: theme.colors.surfaceMuted }]}>
         <View style={[styles.stepFill, { width: '100%', backgroundColor: theme.colors.primary }]} />
       </View>

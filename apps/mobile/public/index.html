@@ -187,22 +187,17 @@
       html[data-theme="light"] #launch { color: #102653; }
       html[data-theme="light"] #launch .backdrop { background: #fff; }
       html[data-theme="light"] #launch .watch { content: url('/launch-braces-light.png'); }
-      #launch .asterisk { animation: asterisk-in 500ms 140ms both; }
-      #launch span { animation: wordmark-in 550ms var(--ease-out) 140ms both; }
-      /* Enter with the star, then hold the name steady until the slide. */
-      @keyframes wordmark-in {
-        from { opacity: 0; transform: translateY(8px) scale(0.95); }
-        45%, to { opacity: 1; transform: none; }
-      }
+      #launch .asterisk { animation: asterisk-in 2260ms 140ms both; }
+      #launch span { animation: arrive 250ms var(--ease-out) 140ms both; }
       @keyframes asterisk-in {
         from {
           opacity: 0;
-          transform: rotate(-150deg) scale(0.9);
+          transform: rotate(-240deg) scale(0.9);
           animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 0.3333);
         }
-        20% {
+        10% {
           opacity: 1;
-          transform: rotate(-120deg) scale(0.92);
+          transform: rotate(-216deg) scale(0.91);
           animation-timing-function: cubic-bezier(0.3333, 0.6667, 0.6667, 1);
         }
         to { opacity: 1; transform: rotate(0deg) scale(1); }

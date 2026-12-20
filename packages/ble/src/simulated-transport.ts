@@ -12,18 +12,6 @@ import type {
   HardwareTransport,
 } from './transport';
 
-export interface SimulatedTagSeed {
-  id: string;
-  rssiDbm: number;
-  batteryPct: number;
-  locationLabel: string;
-}
-
-/**
- * Full-featured Pitch / Demo BLE Simulator implementing HardwareTransport.
- * Allows presenters and unit tests to inject wristband taps, RSSI drift,
- * anti-theft motion spikes, battery drain, and connection drops cleanly.
- */
 export class SimulatedBleTransport implements HardwareTransport {
   readonly mode = 'simulated' as const;
 
@@ -31,8 +19,6 @@ export class SimulatedBleTransport implements HardwareTransport {
   private bandId = 'pabantay-band-sim-01';
   private bandBatteryPct = 84;
   private activeHaptic: HapticPlaybackEvent | null = null;
-  private scannedTagIds = new Set<string>();
-  private tagTelemetry = new Map<string, SimulatedTagSeed>();
 
   private connectionListeners = new Set<(s: BandConnectionState) => void>();
   private tapListeners = new Set<(e: BandTapEvent) => void>();
@@ -118,33 +104,6 @@ export class SimulatedBleTransport implements HardwareTransport {
     this.emitHaptic(null);
   }
 
-  async startTagScanning(tagIds: string[]): Promise<void> {
-    tagIds.forEach((id) => this.scannedTagIds.add(id));
-  }
-
-  async stopTagScanning(): Promise<void> {
-    this.scannedTagIds.clear();
-  }
-
-  async pingTag(tagId: string): Promise<void> {
-    const seed = this.tagTelemetry.get(tagId);
-    this.emitTelemetry({
-      id: tagId,
-      kind: 'tag',
-      rssiDbm: seed?.rssiDbm ?? -58,
-      batteryPct: seed?.batteryPct ?? 80,
-      locationLabel: seed?.locationLabel,
-      timestampMs: Date.now(),
-    });
-  }
-
-  // --- Demo / Pitch Control Injection Methods ---
-
-  registerSimulatedTag(seed: SimulatedTagSeed): void {
-    this.tagTelemetry.set(seed.id, seed);
-    this.scannedTagIds.add(seed.id);
-  }
-
   simulateBandTap(kind: 'single' | 'double' = 'single'): void {
     const evt: BandTapEvent = { kind, timestampMs: Date.now() };
     this.tapListeners.forEach((cb) => cb(evt));
@@ -166,36 +125,6 @@ export class SimulatedBleTransport implements HardwareTransport {
     this.emitHaptic(null);
     this.setBandConnection('disconnected');
   }
-
-  simulateTagSample(
-    tagId: string,
-    sample: {
-      rssiDbm: number;
-      batteryPct?: number;
-      motionDetected?: boolean;
-      locationLabel?: string;
-    },
-  ): void {
-    const prev = this.tagTelemetry.get(tagId);
-    const next: SimulatedTagSeed = {
-      id: tagId,
-      rssiDbm: sample.rssiDbm,
-      batteryPct: sample.batteryPct ?? prev?.batteryPct ?? 78,
-      locationLabel: sample.locationLabel ?? prev?.locationLabel ?? 'CS Lab Room 304',
-    };
-    this.tagTelemetry.set(tagId, next);
-    this.emitTelemetry({
-      id: tagId,
-      kind: 'tag',
-      rssiDbm: next.rssiDbm,
-      batteryPct: next.batteryPct,
-      motionDetected: sample.motionDetected,
-      locationLabel: next.locationLabel,
-      timestampMs: Date.now(),
-    });
-  }
-
-  // --- Subscriptions ---
 
   onBandConnectionChange(cb: (state: BandConnectionState) => void): () => void {
     this.connectionListeners.add(cb);

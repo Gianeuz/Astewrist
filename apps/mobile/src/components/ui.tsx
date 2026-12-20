@@ -694,9 +694,7 @@ export function AppHeader({
       router.push('/learning?page=news');
       return;
     }
-    if (topAlert.sourceType === 'gear') {
-      router.push('/alerts/gear-alert');
-    } else if (topAlert.sourceType === 'safety_net') {
+    if (topAlert.sourceType === 'safety_net') {
       router.push('/alerts/safety-net');
     } else {
       router.push('/alerts/session-alert');

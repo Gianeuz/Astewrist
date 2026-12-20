@@ -30,16 +30,16 @@ describe('SimulatedBleTransport', () => {
     expect(haptics[haptics.length - 1]).toBe('STOP');
   });
 
-  it('rejects haptic commands while band is disconnected and emits tag telemetry', async () => {
+  it('rejects haptic commands while band is disconnected and emits wristband battery updates', async () => {
     const transport = new SimulatedBleTransport({ scanDelayMs: 0 });
     await expect(transport.sendHapticCommand('WELLNESS_NUDGE', 50)).rejects.toThrow();
 
     const packets: number[] = [];
     transport.onTelemetry((p) => {
-      if (p.kind === 'tag') packets.push(p.rssiDbm);
+      packets.push(p.batteryPct);
     });
 
-    transport.simulateTagSample('tag-ssd', { rssiDbm: -88, batteryPct: 41 });
-    expect(packets).toEqual([-88]);
+    transport.simulateBandBattery(41);
+    expect(packets).toEqual([41]);
   });
 });

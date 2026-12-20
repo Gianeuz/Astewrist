@@ -115,9 +115,7 @@ export default function DesignSystemScreen() {
         <Card style={{ gap: 10 }}>
           <Text style={[TYPE.h4, { color: theme.colors.text }]}>Accessible status semantics</Text>
           <View style={styles.pillWrap}>
-            <StatusPill label="Near" variant="success" />
-            <StatusPill label="Drifting" variant="warning" />
-            <StatusPill label="Too far" variant="danger" />
+            <StatusPill label="Paused" variant="warning" />
             <StatusPill label="Connected" variant="success" />
             <StatusPill label="Disconnected" variant="danger" />
             <StatusPill label="Protected" variant="primary" />

@@ -36,7 +36,6 @@ import { FONTS, RADII, SPACING, TYPE } from '../src/theme/tokens';
 
 const metrics = [
   ['profiles', 'people-outline'],
-  ['devices', 'watch-outline'],
   ['sessions', 'timer-outline'],
   ['completed', 'checkmark-circle-outline'],
   ['running', 'terminal-outline'],

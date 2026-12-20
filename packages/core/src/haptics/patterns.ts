@@ -183,8 +183,8 @@ export const HAPTIC_PATTERNS: Record<HapticPatternId, HapticPatternSpec> = {
     descriptionKey: 'patterns.jobCrash.desc',
     previewToastKey: 'patterns.jobCrash.toast',
   },
-  GEAR_GUARD_ALARM: {
-    id: 'GEAR_GUARD_ALARM',
+  FIND_WRISTBAND: {
+    id: 'FIND_WRISTBAND',
     gattCode: 0x06,
     priority: 6,
     glyph: '≈≈≈≈≈',
@@ -202,9 +202,9 @@ export const HAPTIC_PATTERNS: Record<HapticPatternId, HapticPatternSpec> = {
       3: [790, 620, 790, 620],
     },
     repeatUntilAck: true,
-    titleKey: 'patterns.gearGuard.title',
-    descriptionKey: 'patterns.gearGuard.desc',
-    previewToastKey: 'patterns.gearGuard.toast',
+    titleKey: 'patterns.findBand.title',
+    descriptionKey: 'patterns.findBand.desc',
+    previewToastKey: 'patterns.findBand.toast',
   },
 };
 
@@ -212,7 +212,7 @@ export const ORDERED_HAPTIC_PATTERNS: HapticPatternSpec[] = [
   HAPTIC_PATTERNS.WELLNESS_NUDGE,
   HAPTIC_PATTERNS.TIMER_JOB_WAKEUP,
   HAPTIC_PATTERNS.JOB_CRASH_ERROR,
-  HAPTIC_PATTERNS.GEAR_GUARD_ALARM,
+  HAPTIC_PATTERNS.FIND_WRISTBAND,
   HAPTIC_PATTERNS.LOW_BATTERY,
   HAPTIC_PATTERNS.CONNECTION_LOST,
 ];

@@ -36,3 +36,9 @@
 
 ## Blank scene on first tab visit
 Expo Router web can render an empty scene before the tab bundle arrives. The tab navigator sets sceneStyle and wraps its children in TabLoading. Call useTabReady() at the top of each new tab screen to remove the skeleton on mount.
+
+### Settings switches over Home during theme changes (2026-12-20)
+Chrome can draw named transition layers outside an inactive tab’s opacity. Scope switch layers to the visible tab and exclude hidden tab glyphs in controls.css. Visit Settings, return Home and inspect both directions midway through the fade.
+
+### Theme switch obscured during web crossfade
+The outgoing page snapshot covered the thumb slide. In controls.css give the switch its own view transition, hide the old image and show the new one without fading. Verify mid-transition pixels in both directions, since DOM coordinates alone still show movement under an opaque snapshot.

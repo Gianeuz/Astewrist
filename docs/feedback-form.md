@@ -31,7 +31,7 @@ There are 54 questions across 11 sections. At most eight answers are required. T
 | First impressions | 5 | What the app seems to do and where the tester hesitated |
 | Focus sessions | 6 | Mode, setup, timer visibility, returning to a session and distractions |
 | Screen layout and controls | 6 | Appearance, readability, tap targets and navigation |
-| Alerts and My Gear | 6 | Alert delivery, meaning, dismissal and device status |
+| Alerts and wristband | 6 | Alert delivery, meaning, dismissal and device status |
 | Studying with Astewrist | 2 | Current study habits and which practice tools the tester explored |
 | Reviewer and Study tools | 6 | Finding lessons, understanding feedback and revisiting questions |
 | Building your own exam | 6 | Where the tester stopped, choosing questions, timing and results |

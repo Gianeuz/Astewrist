@@ -96,7 +96,7 @@ function triggerIosPulseBurst(
     if (gen !== vibrationGeneration) return;
     if (patternId === 'JOB_CRASH_ERROR') {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-    } else if (patternId === 'GEAR_GUARD_ALARM') {
+    } else if (patternId === 'FIND_WRISTBAND') {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
     } else {
       void Haptics.impactAsync(impactStyle);
@@ -112,7 +112,7 @@ function triggerIosPulseBurst(
       const t = setTimeout(() => {
         if (gen !== vibrationGeneration) return;
         void Haptics.impactAsync(
-          patternId === 'GEAR_GUARD_ALARM' || intensityPct >= 80
+          patternId === 'FIND_WRISTBAND' || intensityPct >= 80
             ? Haptics.ImpactFeedbackStyle.Heavy
             : Haptics.ImpactFeedbackStyle.Medium,
         );

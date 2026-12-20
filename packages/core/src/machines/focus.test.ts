@@ -38,3 +38,16 @@ it('schedules periodic overnight checks without firing on each tick', () => {
   expect(first.effects[0]).toMatchObject({ title: 'Overnight check-in' });
   expect(sessionReducer(first.state, { type: 'TICK' }, 601000).effects).toHaveLength(0);
 });
+
+it.each(['Ocean', 'Forest', 'Stream', 'Campfire'])('supports %s during a 90-minute block', (sound) => {
+  const config = SessionConfigSchema.parse({
+    mode: 'deep_work', title: 'Study', durationMinutes: 120, focusBlockMin: 90, breakMin: 5, sound,
+  });
+  const active = sessionReducer(createInitialSessionState(), {
+    type: 'START_SESSION', id: 'long', config,
+  }, 0).state;
+  expect(active.config?.sound).toBe(sound);
+  const rest = sessionReducer(active, { type: 'TICK' }, 90 * 60000);
+  expect(rest.state).toMatchObject({ breakSec: 300, remainingSec: 1800 });
+  expect(rest.effects[0]).toMatchObject({ title: 'Pomodoro break' });
+});

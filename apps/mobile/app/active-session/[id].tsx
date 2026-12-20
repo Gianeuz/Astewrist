@@ -1,41 +1,23 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import type { ProximityState } from '@astewrist/core';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import {
   ActionButton,
   AppHeader,
   Card,
   Countdown,
-  HairlineDivider,
   HapticPulseBanner,
-  ListRow,
   ScreenScrollView,
-  SectionHeader,
   SessionProgress,
   StatusPill,
   ToastBanner,
   formatDuration,
   useAppTheme,
   useT,
-  type PillVariant,
 } from '../../src/components/ui';
-import { GearIcon } from '../../src/components/GearIcons';
 import { selectTopAlert, useAstewristStore } from '../../src/store/useAstewristStore';
-
-function proximityVariant(state: ProximityState): PillVariant {
-  switch (state) {
-    case 'near':
-      return 'success';
-    case 'drifting':
-      return 'warning';
-    default:
-      return 'danger';
-  }
-}
 
 export default function ActiveSessionScreen() {
   const theme = useAppTheme();
@@ -43,7 +25,6 @@ export default function ActiveSessionScreen() {
   const router = useRouter();
 
   const session = useAstewristStore((s) => s.session);
-  const tags = useAstewristStore((s) => s.tags);
   const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
   const topAlert = useAstewristStore(selectTopAlert);
   const pauseOrResume = useAstewristStore((s) => s.pauseOrResumeSession);
@@ -106,12 +87,7 @@ export default function ActiveSessionScreen() {
         </View>
 
         {/* Live Telemetry Hero Card */}
-        <LinearGradient
-          colors={theme.colors.heroGradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.telemetryHero}
-        >
+        <View style={styles.telemetryHero}>
           {activeJob ? (
             <View style={{ gap: 12 }}>
               <View style={styles.cliBadgeRow}>
@@ -171,7 +147,7 @@ export default function ActiveSessionScreen() {
               </Text>
             </View>
           )}
-        </LinearGradient>
+        </View>
 
         {config?.mode === 'build_ml_watch' && !activeJob && (
           <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
@@ -362,39 +338,6 @@ export default function ActiveSessionScreen() {
           ) : null}
         </Card>
 
-        {/* Setup & Essentials Guard Mini List */}
-        <View style={{ gap: 10 }}>
-          <SectionHeader
-            title="Setup & Essentials Guard"
-            actionLabel="Alert details"
-            onAction={() => router.push('/alerts/session-alert')}
-          />
-          <Card style={styles.groupedCard}>
-            {!tags.length && <ListRow title={tr('home.noTags')} />}
-            {tags.slice(0, 3).map((tag, idx) => (
-              <React.Fragment key={tag.id}>
-                {idx > 0 ? <HairlineDivider inset={48} /> : null}
-                <ListRow
-                  title={tag.name}
-                  onPress={() => router.push(`/gear/${tag.id}` as never)}
-                  showChevron
-                  leading={
-                    <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                      <GearIcon icon={tag.icon} size={17} color={theme.colors.primary} />
-                    </View>
-                  }
-                  trailing={
-                    <StatusPill
-                      label={tr(`status.${tag.proximityState}`)}
-                      variant={proximityVariant(tag.proximityState)}
-                    />
-                  }
-                />
-              </React.Fragment>
-            ))}
-          </Card>
-        </View>
-
         <ActionButton
           label={tr('action.endSession')}
           variant="danger"
@@ -438,6 +381,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   telemetryHero: {
+    backgroundColor: '#2857DB',
     borderRadius: RADII.lg,
     padding: 20,
     overflow: 'hidden',
@@ -502,16 +446,5 @@ const styles = StyleSheet.create({
   upcomingText: {
     fontFamily: FONTS.medium,
     fontSize: 12,
-  },
-  groupedCard: {
-    paddingVertical: 4,
-    paddingHorizontal: 14,
-  },
-  rowIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

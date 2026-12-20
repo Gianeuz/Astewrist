@@ -35,15 +35,9 @@ export function DemoControlDeck() {
   const demoAdvanceEscalation = useAstewristStore((s) => s.demoAdvanceEscalation);
   const demoTriggerWellnessNudge = useAstewristStore((s) => s.demoTriggerWellnessNudge);
   const demoTriggerJobScenario = useAstewristStore((s) => s.demoTriggerJobScenario);
-  const demoSetTagProximity = useAstewristStore((s) => s.demoSetTagProximity);
-  const demoTriggerTagMotionSpike = useAstewristStore((s) => s.demoTriggerTagMotionSpike);
-  const loadDemoTags = useAstewristStore((s) => s.loadDemoTags);
   const demoToggleBandDrop = useAstewristStore((s) => s.demoToggleBandDrop);
   const demoDrainBandBattery = useAstewristStore((s) => s.demoDrainBandBattery);
-  const tags = useAstewristStore((s) => s.tags);
 
-  const laptopTag = tags.find((t) => t.preset === 'laptop') ?? tags[0];
-  const ssdTag = tags.find((t) => t.preset === 'usb_ssd') ?? tags[1] ?? tags[0];
 
   const runAndOpen = (fn: () => void, route?: string) => {
     fn();
@@ -292,61 +286,6 @@ export function DemoControlDeck() {
                   }
                 />
               </View>
-            </View>
-
-            {/* Section 4: Setup & Essentials Guard */}
-            <View
-              style={[
-                styles.section,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
-                  borderWidth: 1,
-                },
-              ]}
-            >
-              <Text style={[TYPE.h4, { color: theme.colors.text }]}>
-                4. Setup & Essentials Guard (BLE Tags)
-              </Text>
-              {!tags.length && (
-                <ActionButton label="Load sample tags" onPress={loadDemoTags} />
-              )}
-              {laptopTag ? (
-                <ActionButton
-                  label={`Nap / Away: Move ${laptopTag.name} (Anti-Theft Buzz)`}
-                  icon="shield-outline"
-                  variant="danger"
-                  compact
-                  onPress={() =>
-                    runAndOpen(() => demoTriggerTagMotionSpike(laptopTag.id), '/alerts/gear-alert')
-                  }
-                />
-              ) : null}
-              {ssdTag ? (
-                <ActionButton
-                  label={`Leave-Behind: Walk away from ${ssdTag.name}`}
-                  icon="walk-outline"
-                  variant="amber"
-                  compact
-                  onPress={() =>
-                    runAndOpen(
-                      () => demoSetTagProximity(ssdTag.id, 'too_far'),
-                      '/alerts/gear-alert',
-                    )
-                  }
-                />
-              ) : null}
-              <ActionButton
-                disabled={!tags.length}
-                label="Reset All Gear Tags to Near"
-                icon="refresh-outline"
-                variant="secondary"
-                compact
-                onPress={() => {
-                  tags.forEach((tag) => demoSetTagProximity(tag.id, 'near'));
-                  setOpen(false);
-                }}
-              />
             </View>
           </ScrollView>
         </View>

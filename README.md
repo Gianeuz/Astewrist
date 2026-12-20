@@ -24,7 +24,7 @@ Open the URL printed by Expo. For Android or iOS development, run `npm run dev:m
 1. Choose **Skip for now** on the welcome screen. Guest activity clears when you sign in or close the app.
 2. On **Home**, select **Set up alerts** and choose phone vibration, earbuds, or the simulated band.
 3. Open **Start Session**, choose **Deep Work**, enter a session name, and start the timer. Keep the app open for alerts.
-4. To explore gear alerts, go to **Settings → Open Demo Mode → Load sample tags**. Check **My Gear** for the tags and **Activity Log** for events.
+4. To explore alerts, open **Settings → Open Demo Mode**. Try a simulated job event and check **Activity Log**.
 
 For an in-app walkthrough, open **Settings → Help & Guides → How to use Astewrist**.
 
@@ -39,7 +39,7 @@ For an in-app walkthrough, open **Settings → Help & Guides → How to use Aste
 
 ## Study tools
 
-Open **Reviewer** from Home or Start Session to study seven third-year, second-semester subjects. Practice with flashcards, typed recall, matching, and quizzes. Use **Study tools** to revisit missed questions, bookmark material, schedule reviews, and take mock exams.
+Tap **Reviewer** in the center of the bottom bar to study seven third-year, second-semester subjects. Practice with flashcards, typed recall, matching, and quizzes. Use **Study tools** to revisit missed questions, bookmark material, schedule reviews, and take mock exams.
 
 Select **Reviewer → Build an exam** to mix subjects and lessons, hand-pick questions, use imported notes or write a blank exam. **Try visual problems** generates editable bar charts and weighted graphs. In the preview, edit questions, change their order, set a passing score and choose instant feedback or grading after submission. Set minutes to zero for untimed practice. Select **Save exam** to reuse the paper.
 
@@ -53,28 +53,28 @@ The administrator opens **☰ → PDF access** to approve, deny or revoke access
 
 Guest mode works without Supabase credentials. To enable accounts, copy [the environment template](apps/mobile/.env.example) to `apps/mobile/.env` if that file does not already exist. Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for the configured project, then restart Expo. Keep the local file out of Git.
 
-Sign in with a verified `@cvsu.edu.ph` address. In **Settings**, generate a live six-digit CLI pairing code. From the repository root, replace `<code>` with those digits and run the following commands.
+Sign in with a verified `@cvsu.edu.ph` address. In **Settings**, generate a live six-digit CLI pairing code. From the repository root, replace `CODE` with those digits and run the following commands.
 
 ```bash
-npm exec --offline -- astewrist pair <code>
-npm exec --offline -- astewrist status
-npm exec --offline -- astewrist run npm test
+node packages/cli/astewrist.mjs pair CODE
+node packages/cli/astewrist.mjs status
+node packages/cli/astewrist.mjs run node --version
 ```
 
-The last command runs the test suite and reports its status to the app. The CLI sends the hostname, executable name, job ID, heartbeats, and exit status. Arguments and terminal output stay on the laptop. The npm flag uses the locally installed CLI. Pairing and event delivery still require a network connection.
+The last command reports the Node.js version and reports its status to the app. The CLI sends the hostname, executable name, job ID, heartbeats, and exit status. Arguments and terminal output stay on the laptop. Pairing and event delivery still require a network connection.
 
-See the [CLI guide](packages/cli/README.md) for global installation and revocation. Automated CLI tests use mocked responses. Live pairing still needs end-to-end verification.
+See the [CLI guide](packages/cli/README.md) for Windows, macOS and Linux terminal instructions and revocation. Automated CLI tests use mocked responses. Live pairing still needs end-to-end verification.
 
-## Wristband and gear
+## Wristband and alerts
 
-The app starts with the band disconnected and no sample gear. Gear proximity and motion are simulated. Web Bluetooth pairing is available for compatible bands, but physical tap, battery, vibration, and stop behavior still need device testing. Native BLE support is pending.
+The app starts with the band disconnected. Web Bluetooth pairing is available for compatible bands, but physical tap, battery, vibration, and stop behavior still need device testing. Native BLE support is pending.
 
 | Alert | Pattern | Rhythm |
 | --- | --- | --- |
 | Eye break or hydration | `WELLNESS_NUDGE` | `• •` |
 | Timer, wake-up, or job update | `TIMER_JOB_WAKEUP` | `• ◦ • ◦ ◦` |
 | Job failure | `JOB_CRASH_ERROR` | `! ! !` |
-| Gear moved or left behind | `GEAR_GUARD_ALARM` | `≈≈≈≈≈` |
+| Find My Wristband | `FIND_WRISTBAND` | `≈≈≈≈≈` |
 | Low battery | `LOW_BATTERY` | `• •` |
 | Band disconnect or lost heartbeat | `CONNECTION_LOST` | `————` |
 

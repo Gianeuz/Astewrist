@@ -13,8 +13,6 @@ const icons = {
   last: 'log-in-outline',
   sessions: 'timer-outline',
   start: 'play-outline',
-  devices: 'watch-outline',
-  paired: 'bluetooth-outline',
   jobs: 'terminal-outline',
   job: 'terminal-outline',
   alerts: 'notifications-outline',
@@ -32,7 +30,6 @@ type Details = {
   profileCreated: string | null;
   pdf: PdfRequest['status'] | null;
   sessions: number;
-  devices: number;
   jobs: number;
   alerts: number;
   events: { at: string; kind: keyof typeof icons; detail: string | null }[];
@@ -57,7 +54,11 @@ export function AdminAccountDetails({ account }: { account: Account }) {
           .abortSignal(controller.signal);
         if (controller.signal.aborted) return;
         if (result.error || !result.data) setFailed(true);
-        else setDetails(result.data);
+        else {
+          const accountData: Details = result.data;
+          // Older RPC versions can still return retired event types.
+          setDetails({ ...accountData, events: accountData.events.filter(({ kind }) => Object.hasOwn(icons, kind)) });
+        }
       } catch {
         if (!controller.signal.aborted) setFailed(true);
       }
@@ -120,7 +121,7 @@ export function AdminAccountDetails({ account }: { account: Account }) {
       </Card>
       {details.profileCreated && (
         <View style={styles.grid}>
-          {(['sessions', 'devices', 'jobs', 'alerts'] as const).map((key) => (
+          {(['sessions', 'jobs', 'alerts'] as const).map((key) => (
             <Card key={key} style={styles.stat}>
               <View style={styles.line}>
                 <Ionicons name={icons[key]} size={19} color={colors.primary} />

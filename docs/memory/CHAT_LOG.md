@@ -4,6 +4,199 @@
 
 ---
 
+## 2026-12-20 — Hidden Settings switches during theme changes
+- Reproduced two Settings switches over Home in Chrome.
+- Scoped switch and theme icon transitions in controls.css to exclude inactive tabs.
+- Checked both fades midway on Home and confirmed the Settings thumb still slides.
+- All 75 tests, typecheck and web build passed.
+
+## 2026-12-20 — Smoother Daily Brief motion
+- Slowed the float and eased the tap wiggle in Dashboard.tsx.
+- Added synchronized CSS motion for the button and shadow on web in controls.css.
+- Chrome touch emulation confirmed 6 px of travel, a fixed target and successful opening with normal and reduced motion.
+- All 75 tests, typecheck and web build passed. Physical devices remain untested.
+
+## 2026-12-20 — Solid active timer
+- Replaced the gradient in active-session/[id].tsx with a solid blue View.
+- The shared timer and job panel uses #2857DB.
+- Chrome verified the computed color and absence of a gradient in both themes.
+- 75 tests, typecheck and web export passed.
+
+## 2026-12-20 — Daily Brief floating motion
+- Dashboard.tsx animates the button and shadow on Home with a 3.6-second loop.
+- Preserved the touch wiggle and fixed the tap area in place.
+- Chrome measured the lift and shadow change, zero tap-area drift, reduced motion and successful navigation.
+- 75 tests, typecheck and web export passed.
+
+## 2026-12-20 — Daily Brief touch feedback
+- Dashboard.tsx animates the sparkle on press-in without delaying navigation.
+- The 260 ms wiggle returns to neutral and respects reduced motion.
+- Chrome emulated touch verified both rotation directions, reset and opening the brief with motion enabled and disabled.
+- 75 tests, typecheck and web export passed.
+
+## 2026-12-20 — Floating Daily Brief
+- Moved Daily Brief from the focus card to a floating Home button in Dashboard.tsx and home.tsx.
+- Added a pending-item indicator and adjusted scroll clearance in controls.css.
+- Chrome verified scrolling, dock spacing and opening the brief across four viewport sizes.
+- 75 tests, typecheck and web export passed.
+
+## 2026-12-20 — Retire remaining gear functionality
+- Removed gear routes, tag data flow, proximity engine, BLE tag APIs, demo controls and admin device metrics.
+- Reused the wristband locator waveform and GATT code under FIND_WRISTBAND. Updated copy, docs and tester form.
+- No live changes, data deletion, historical migration edits or commercial re-render.
+- Replaced three retired proximity tests with locator coverage. 75 tests, typecheck, web, Android and iOS exports passed.
+- Chrome verified Reviewer, back navigation, Demo Mode and onboarding. Checked web output for old identifiers.
+
+## 2026-12-20 — Simplify session setup
+- Removed ReviewerShortcut and its import from the Session tab.
+- Kept the Home shortcut, center tab and active-session access.
+- Chrome verified the form and center tab navigation.
+- 77 tests, typecheck and web export passed.
+
+## 2026-12-20 — Reviewer replaces My Gear
+- Center tab opens the shared ReviewerLibrary. Kept /reviewer detail links and redirected legacy gear routes.
+- Removed simulated gear controls from Home, setup, active sessions and onboarding. Daily Brief now links to wristband settings.
+- Preserved records and Demo Mode. Updated bilingual copy, guide and README.
+- 77 tests, typecheck and web export passed. Chrome verified course and exam navigation, Back, session setup and three-step onboarding.
+
+## 2026-12-20 — My Gear behavior review
+- Traced Add Tag to simulated registration in useAstewristStore.ts.
+- Confirmed preset battery, signal and Near status. Ping previews an alert locally.
+- Distinguished the demo guard controls from CLI job alerts and physical wristband pairing.
+- Inspection only. No app changes or hardware tests.
+
+## 2026-12-20 — Laptop OS and command-line instructions
+- LaptopPairing.tsx includes terminal selection and folder checks for Windows, macOS and Linux.
+- Updated both READMEs with shared Node commands and platform-specific job guidance.
+- All three guide options verified in Chrome. 77 tests, typecheck and web export passed.
+- CLI tested on Linux with mocks. Native Windows, macOS and live pairing remain unverified.
+
+## 2026-12-20 — In-app CLI guide
+- Settings uses LaptopPairing.tsx for bilingual, expandable instructions and selectable Node commands.
+- Removed the combined Python job and suppressed demo and expired pairing commands. Refresh no longer repeats the code in a toast.
+- Chrome verified guest mode, a mock live code with leading zero, expiration and refresh. No real pairing attempted.
+- 77 tests, typecheck and web export passed.
+
+## 2026-12-20 — Laptop pairing troubleshooting
+- Settings combines pairing and an example Python job. The workspace has no global CLI or root train.py.
+- Verified the direct Node invocation from the repo root without global installation.
+- CLI test passed. Mock pair, status and run succeeded in a temporary home directory.
+- No live code exchanged or account changes made. Exact laptop error pending.
+
+## 2026-12-20 — Background sound layout
+- Replaced variable wrapping in session.tsx with three balanced rows.
+- Kept Brown, Pink and White noise together and preserved collapsed selections.
+- Verified light and dark layouts at 320, 360 and 404 px in Chrome.
+- 77 tests, typecheck and web export passed.
+
+## 2026-12-20 — Keep theme switch visible
+- Chrome reproduced the outgoing theme snapshot hiding the moving switch.
+- controls.css isolates live switches from the page crossfade and gives the slide 260 ms.
+- Chrome screenshots at 80 ms verified thumb movement in both directions. Keyboard and reduced-motion checks passed.
+- 77 tests, typecheck and web export passed.
+
+## 2026-12-20 — Switch feedback
+- Updated controls.css for press feedback, a small bounce and track color transitions.
+- Added accessible switch names in Settings and gear details. Native controls keep platform motion.
+- Chrome measured the fallback switch transition, keyboard toggling and instant reduced-motion state.
+- 77 tests, typecheck and web export passed.
+
+## 2026-12-20 — Personalized Daily Brief
+- Replaced the single recommendation with a Home preview and full overview under learning?page=brief.
+- Added time-of-day, focus history, planner, study, wristband and unread activity in DailyBrief.tsx.
+- Checklist uses the local journal. Updated the privacy copy. No external feeds or new permissions.
+- 77 tests including rollover, typecheck and web export passed. Chrome verified task actions, Home counts and challenge navigation.
+
+## 2026-12-20 — Simplify Lecture PDFs
+- Removed the inline notice from LectureLink.tsx and both pdf.notice translations.
+- Disclosed watermarking in both Privacy Policy translations alongside access history.
+- No changes to watermarking, approval or logging.
+- 77 tests, typecheck and web export passed. Verified the former notice is absent from the export.
+
+## 2026-12-20 — Compact session options
+- Added independent Show more and Show less controls to session.tsx.
+- Default rows show Off, 15m, 25m, 40m and Off, Rain, Ocean.
+- Selected alternatives remain visible when collapsed.
+- 77 tests, typecheck and web export passed. Chrome at 360px verified toggles, 90m selection and Forest playback.
+
+## 2026-12-20 — Pomodoro presets and nature sounds
+- Added eight more focus lengths in session.tsx. The shared schema accepts up to 90 minutes.
+- Added four original 36-second synthesized MP3s to Ambience.tsx and shared sound options.
+- 77 tests, typecheck and web export passed. FFmpeg verified duration and levels.
+- Mobile-sized Chrome verified the longer session, break totals, playback, loop flag and pause for all four sounds. Physical phone audio untested.
+
+## 2026-12-20 — Home Daily Brief
+- Dashboard.tsx adds an English and Filipino action under the focus goal.
+- model.ts chooses the planner, due cards, challenge or progress from the local journal.
+- model.test.ts covers priority, due time, completion and day rollover.
+- 73 tests, typecheck and web export passed. Chrome at 360px verified layout and opening the challenge.
+
+## 2026-12-20 — App guide motion
+- AppGuide.tsx adds press feedback, chevron rotation and animated instructions.
+- controls.css transitions the web panel to its content height. Hidden actions are inert.
+- Kept independent topic toggles and reduced-motion support.
+- 71 tests, typecheck and web export passed. Chrome verified opening, closing, rapid reversal and reduced-motion panels. Physical hardware untested.
+
+## 2026-12-20 — Solid exam card
+- Replaced the Reviewer exam gradient in Widgets.tsx with solid #2857DB.
+- Preserved the illustration and shared Build and Resume layout.
+- 71 tests, typecheck and web export passed.
+- Mobile-sized Chrome confirmed the computed color, absence of a gradient and navigation to /exam.
+
+## 2026-12-20 — Copyright name
+- Changed both copyright strings in legalCopy.ts to © 2026 Asterwrist as requested.
+- Kept Gianeuz as developer and Astewrist elsewhere.
+- 71 tests, typecheck and web export passed.
+- Chrome verified Settings and both legal pages.
+
+## 2026-12-20 — Public developer alias
+- Legal.tsx no longer displays the contact heading or email link.
+- legalCopy.ts uses Gianeuz alone for credit and copyright in both locales.
+- Privacy requests now refer to the testing channel.
+- 71 tests, typecheck, web export and Chrome footer checks passed. The export contains no prior contact details.
+
+## 2026-12-20 — Copyright notice
+- Added the 2026 copyright for Gian Ticaya (Gianeuz) in Settings and both legal pages.
+- English and Filipino notices share legalCopy.ts.
+- 71 tests, typecheck and web export passed.
+- Verified the English notice in mobile-sized Chrome on all three screens.
+
+## 2026-12-20 — Developer credit
+- Added Gian Ticaya (Gianeuz) to the Settings footer.
+- Both legal pages identify the developer alongside the contact email.
+- Shared English and Filipino wording lives in legalCopy.ts.
+- 71 tests, typecheck, web export and English mobile-sized Chrome checks passed.
+
+## 2026-12-20 — Terms and privacy pages
+- Added public /terms and /privacy screens in English and Filipino with Gian Ticaya’s approved public contact.
+- Linked from Welcome, authentication and Settings. Signup includes a notice without a separate acceptance record.
+- No cloud cleanup or deployment. Proposed retention periods remain a recommendation.
+- 71 tests, typecheck and web export passed. Mobile-sized Chrome verified welcome, signup form preservation and guest Settings navigation. No physical device attached.
+
+## 2026-12-20 — Security and maintenance thread
+- The user designated this conversation for security improvements and ongoing maintenance.
+- Recorded the scope in CURRENT_STATE.md and this log.
+- Checked the working tree and preserved existing edits.
+- No application or infrastructure changes were requested. No tests were run for this documentation update.
+
+## 2026-12-20 — Name quick sessions before starting
+- Removed hardcoded quick session titles and immediate starts.
+- Each shortcut resets the setup form and selects the mode with standard defaults.
+- Chrome verified all four modes, repeated selection, whitespace rejection and a custom title on the active screen.
+- 71 tests, typecheck, targeted lint and web export passed.
+
+## 2026-12-20 — Reviewer illustration warning
+- Traced the React DOM warning to two SVG groups in ExamBanner.
+- Replaced origin props with explicit rotation centers.
+- Verified both rotations and absence of transform-origin on the rendered banner in Chrome.
+- 71 tests, typecheck, targeted lint and web export passed.
+
+## 2026-12-20 — Three-second launch
+- Extended the centered entrance to 2.4 seconds and slide to 600 ms.
+- Kept the early wordmark and reduced-motion path.
+- Verified 3.02 seconds in Chrome and exact alignment with the Home header.
+- 71 tests, typecheck, targeted lint and web, Android and iOS exports passed.
+
 ## 2026-12-20 — Settings bell
 - Matched the fallback bell to the primary blue icons.
 - Used the same soft blue tile across themes.

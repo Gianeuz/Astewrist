@@ -1,3 +1,4 @@
+import { LegalLinks } from '../src/components/Legal';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
@@ -125,6 +126,7 @@ export default function Landing() {
             <Text style={[TYPE.bodyS, { color: colors.textSecondary, textAlign: 'center' }]}>
               {tr('auth.guestNote')}
             </Text>
+            <LegalLinks />
           </View>
         </View>
       </ScreenScrollView>
