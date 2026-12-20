@@ -42,3 +42,6 @@ Chrome can draw named transition layers outside an inactive tab’s opacity. Sco
 
 ### Theme switch obscured during web crossfade
 The outgoing page snapshot covered the thumb slide. In controls.css give the switch its own view transition, hide the old image and show the new one without fading. Verify mid-transition pixels in both directions, since DOM coordinates alone still show movement under an opaque snapshot.
+
+### Reviewer last subject hidden by the dock (2026-12-20)
+Inline content padding overrode the web dock clearance. Use StyleSheet.create for tab scroll content so controls.css can apply bottom padding with the safe area.

@@ -728,7 +728,8 @@ export function AppHeader({
             hitSlop={6}
             style={({ pressed }) => [
               styles.backBtn,
-              { backgroundColor: pressed ? theme.colors.surfaceMuted : 'transparent' },
+              themeMode === 'light' && { borderWidth: 1, borderColor: theme.colors.borderStrong },
+              { backgroundColor: pressed ? theme.colors.surfaceMuted : themeMode === 'light' ? theme.colors.surface : 'transparent' },
               nativePressStyle(pressed),
             ]}
           >
@@ -878,7 +879,7 @@ export function HapticPulseBanner() {
         localPlayback.toneStyle,
       );
       iconName = 'headset-outline';
-      titlePrefix = 'Earbuds toot';
+      titlePrefix = 'Earbuds Chime';
       detailSuffix = `${sched.primaryFrequencyHz} Hz · ${waveText}`;
     } else {
       const sched = buildToneSchedule(

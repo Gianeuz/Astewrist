@@ -19,7 +19,7 @@ export interface TonePulse {
   gain: number;
   /** Base oscillator timbre */
   waveform: ToneOscillatorType;
-  /** Subtle vibrato frequency in Hz (for low-hum haptic-motor mimic) */
+  /** Subtle vibrato frequency in Hz (for Deep Pulse) */
   vibratoHz?: number;
 }
 
@@ -54,7 +54,7 @@ export interface HapticPatternSpec {
   repeatGapMs: Record<EscalationStage, number>;
   /** Earbud tone sequence frequencies per ON pulse (cycles if shorter than pulse count) */
   audioCueHz: Record<EscalationStage, number[]>;
-  /** Optional glide multiplier for end of each ON pulse (1.0 = steady toot) */
+  /** Optional glide multiplier for end of each ON pulse (1.0 = steady tone) */
   audioPitchGlide?: number;
   /** Repeating loop flag for sustained alerts until acknowledged */
   repeatUntilAck: boolean;
@@ -78,9 +78,9 @@ export const HAPTIC_PATTERNS: Record<HapticPatternId, HapticPatternSpec> = {
     },
     repeatGapMs: { 1: 750, 2: 700, 3: 650 },
     audioCueHz: {
-      1: [520, 585],
-      2: [520, 590],
-      3: [540, 620],
+      1: [494, 622],
+      2: [523, 659],
+      3: [554, 698],
     },
     repeatUntilAck: false,
     titleKey: 'patterns.wellness.title',
@@ -225,7 +225,7 @@ export function getWaveformDurationMs(waveform: readonly number[]): number {
 }
 
 /**
- * Converts any Astewrist haptic waveform into a synchronized earbud audio "toot" schedule
+ * Converts any Astewrist haptic waveform into a synchronized earbud audio chime schedule
  * so users without a wristband (or wearing earbuds) hear the exact rhythm and escalation.
  */
 export function buildToneSchedule(
@@ -244,9 +244,7 @@ export function buildToneSchedule(
 
   const stylePitchScale =
     toneStyle === 'crisp_beep' ? 1.26 : toneStyle === 'low_hum' ? 0.46 : 1.0;
-  const styleOsc: ToneOscillatorType =
-    toneStyle === 'soft_toot' ? (spec.priority >= 5 ? 'triangle' : 'sine') : 'triangle';
-  const vibratoHz = toneStyle === 'low_hum' ? 24 : undefined;
+  const vibratoHz = toneStyle === 'low_hum' ? 4 : undefined;
   const glide = spec.audioPitchGlide ?? 1.0;
 
   const pulses: TonePulse[] = [];
@@ -267,7 +265,7 @@ export function buildToneSchedule(
         frequencyHz,
         endFrequencyHz,
         gain: Number(normalizedGain.toFixed(3)),
-        waveform: styleOsc,
+        waveform: 'sine',
         ...(vibratoHz ? { vibratoHz } : {}),
       });
       pulseIdx += 1;

@@ -9,7 +9,7 @@
 
 ## Brand Identity
 - Web switches use a 120 ms press response, 260 ms slide and 180 ms color transition. Reduced motion switches instantly.
-- **Launch** — The watch appears in the center and the star turns into place. The mark shrinks and slides into the upper-left logo as the page appears. Welcome and Home share the same header position. Subsequent navigation skips the intro.
+- **Launch** — The two-second intro starts with the watch in the center and the star turns into place. The mark shrinks and slides into the upper-left logo as the page appears. Welcome and Home share the same header position. Subsequent navigation skips the intro.
 - **Name:** **Astewrist** — a digital seatmate for CS students.
 - **Brand copy:** The final tagline is “Focus on what matters.” in both languages. Use it in the README, onboarding, brand artwork and commercial.
 - **Target Context:** CS student capstone/thesis interactive prototype expandable to physical ESP32/nRF52 BLE hardware.
@@ -43,9 +43,9 @@
 
 ## Multi-Channel Alert Output (No-Wristband & Earbuds Support)
 - **First launch:** No connected band, job or activity history. Offer simulated pairing or phone/earbud setup. Show band telemetry only while linked.
-- **4 Output Modes:** `BLE Wristband` (default + optional fallback), `Phone Vibration` (requests all 6 rhythms on supported devices, with a single-pulse fallback for rejected web patterns), `Earbuds Toot` (synthesized rhythmic audio cues mimicking each vibration waveform & escalation stage, ducking background music in Bluetooth earbuds), and `Phone + Earbuds` (both synchronized).
-- **3 Earbud Tone Styles:** `Soft Toot` (warm mellow rounded cue), `Crisp Beep` (brighter triangle ping for noisy spaces), and `Low Buzz` (deep 24Hz-modulated haptic-motor mimic).
-- **No-Wristband Safety Net:** Choosing Phone Vibration / Earbuds Toot suppresses wristband-disconnect lapses while keeping laptop battery and SSH/CLI heartbeat watchdogs active.
+- **4 Output Modes:** `BLE Wristband` (default + optional fallback), `Phone Vibration` (requests all 6 rhythms on supported devices, with a single-pulse fallback for rejected web patterns), `Earbuds Chime` (synthesized rhythmic audio cues mimicking each vibration waveform & escalation stage, ducking background music in Bluetooth earbuds), and `Phone + Earbuds` (both synchronized).
+- **3 Earbud Tone Styles** — Soft Chime is the default bell sound. Clear Ping is a bright digital tone and Deep Pulse is a warm low note. Preview Sound plays two notes at the selected volume (45%, 70% or 100%).
+- **No-Wristband Safety Net:** Choosing Phone Vibration / Earbuds Chime suppresses wristband-disconnect lapses while keeping laptop battery and SSH/CLI heartbeat watchdogs active.
 
 ## UX & Design System (Figma Mobile Prototyping Kit + Midnight Navy Dark Mode)
 - **Authentication:** After launch, offer verified CvSU accounts or Skip for now. Guests go to Home and can sign in from Settings. Guest activity is temporary. Returning sessions bypass the landing page. Forgot password sends a reset link to a CvSU address and opens the web password form.
@@ -57,7 +57,7 @@
 - **Languages:** EN / FIL runtime toggle (`packages/core/src/i18n/translations.ts`).
 - **Typography & Spacing:** `Inter` (400/500/600/700/800) + `JetBrains Mono` (code/GATT/CLI), Figma type scale (`H1 24`, `H2 18`, `H3 16`, `H4 14`, `Body M 14`, `Body S 12`), 8px spacing rhythm, 12px button/input radius, 16px flat card radius, ≥44px touch targets.
 - **Accessibility:** Status pills pair **tinted badge + label (+ optional icon)** with zero circular dots; 16px input font size prevents iOS Safari auto-zoom.
-- **Navigation:** 4-screen Onboarding (full-bleed hero + thin segmented progress bar + step bar) → 5-Tab Bar (`Home` | `Start Session` | `Reviewer` | `Activity Log` | `Settings`).
+- **Navigation:** 4-screen Onboarding (full-bleed hero + thin segmented progress bar + step bar) → 5-Tab Bar (`Home` | `Start Session` | `Reviewer` | `Activity Log` | `Settings`). Home shows ASTEWRIST in the header. Other tabs use their localized tab labels.
 - **Pitch / Demo Mode:** Settings → Open Demo Mode is the sole entry point. The **Demo Control Deck** (`DemoControlDeck.tsx`) triggers wristband taps, escalating alerts, disconnects, and simulated CLI job events without physical hardware.
 
 ## Study Reviewer
@@ -71,7 +71,7 @@ The center Reviewer tab and Home shortcut open seven third-year second-semester 
 
 Students can bookmark lessons and questions, resume one activity, practice missed and due cards, rate confidence, and try true/false, daily or timed practice. Study tools include account-local progress, deadlines, XP, recommendations and custom question sets from TXT, TSV or pasted text. The tutor uses cards and an available on-device browser model, falling back to matched notes. Private PDFs remain online only.
 
-The active session timer and job summary share a solid blue (#2857DB) background in both themes. Deep Work supports optional focus blocks with separate break time. Overnight supports check-ins. The active timer is available inside Reviewer. Focus presets range from 5 to 90 minutes. Focus and sound choices start with one row each. Expanded sounds use rows of four, three and three, keeping noise options together. Independent Show more controls keep the selection visible when collapsed. Choosing a longer block raises the target to the next fitting preset. Shortening the target caps the block. Synthetic audio loops include Rain, Ocean, Forest, Stream, Campfire, Café and brown, pink and white noise. Quiz/Exam stays silent.
+The active session timer and job summary share a solid blue (#2857DB) background in both themes. Deep Work supports optional focus blocks with separate break time. Overnight supports check-ins. The active timer is available inside Reviewer. Focus presets range from 5 to 90 minutes. Focus and sound choices start with one row each. Expanded sounds use rows of four, three and three, keeping noise options together. Independent Show more controls animate extra rows and rotate the arrows like Daily Insight. Each selection stays visible when collapsed. Choosing a longer block raises the target to the next fitting preset. Shortening the target caps the block. Synthetic audio loops include Rain, Ocean, Forest, Stream, Campfire, Café and brown, pink and white noise. Quiz/Exam stays silent.
 
 ### Custom exams
 The Build and Resume exam card uses a solid blue (#2857DB) background.
@@ -80,8 +80,8 @@ Students can start from blank, a preset or a filtered selection of lessons, prom
 ### Phone installation
 Mobile browsers offer a Home card outside active sessions and safety lapses. Dismiss for seven days or use Settings → Help & Guides → Add to Home Screen at any time before installation. The browser controls installation. Manual instructions cover Android Chrome and iPhone Safari.
 
-### Daily Brief
-The floating sparkle button above Home’s bottom bar shows a dot for today’s deadlines, pending tasks or due cards. The sparkle floats 6 px every 4.4 seconds over a fixed touch area and wiggles for 300 ms on press. Reduced motion disables both effects. Tap for an English or Filipino overview of focus, planner, review, checklist, wristband and notifications. Unfinished tasks carry forward. Signed-in tasks stay in the local journal and guest tasks are temporary.
+### Daily Insight
+The floating sparkle button above Home’s bottom bar shows a dot for today’s deadlines, pending tasks or due cards. The sparkle floats 6 px every 4.4 seconds over a fixed touch area and wiggles for 300 ms on press. Reduced motion disables both effects. Tap for an English or Filipino overview of focus, planner, review, checklist and wristband. The inline focus goal picker expands in 240 ms and closes in 190 ms with a rotating arrow. Reduced motion skips the transition. A study statistics card shows streak, accuracy and total XP and opens detailed statistics. The fixed header places the notification bell beside the theme toggle. Unfinished tasks carry forward. Signed-in tasks stay in the local journal and guest tasks are temporary.
 
 ### Laptop pairing
 Settings → Connect Laptop CLI shows a direct Node command for a current live code. Select Windows, macOS or Linux under How to pair your laptop for prerequisites, pairing, status and a test job in English or Filipino.

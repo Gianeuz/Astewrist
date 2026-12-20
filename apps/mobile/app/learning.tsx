@@ -23,7 +23,7 @@ import { DailyBrief } from '../src/learning/DailyBrief';
 import { AppGuide } from '../src/components/AppGuide';
 import { Study } from '../src/reviewer/Study';
 import { useJournal } from '../src/learning/Journal';
-import { Resume, MiniTimer } from '../src/learning/Dashboard';
+import { Resume, MiniTimer, FocusGoalOptions } from '../src/learning/Dashboard';
 import { Tutor } from '../src/learning/Tutor';
 import { stats, key, day, dailyCards, percent, imported, coverage } from '../src/learning/model';
 
@@ -206,7 +206,12 @@ export default function Learning() {
   const max = Math.max(1, ...Object.values(s.days));
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas }}>
-      <AppHeader showBack onBack={back} title={page === 'brief' ? (fil ? 'Buod ng araw' : 'Daily Brief') : titles[page] || titles.tools} hideBell />
+      <AppHeader
+        showBack
+        onBack={back}
+        title={page === 'brief' ? (fil ? 'Buod ng araw' : 'Daily Insight') : titles[page] || titles.tools}
+        hideBell={page !== 'brief'}
+      />
       <MiniTimer />
       {items?.length ? (
         <Study
@@ -415,18 +420,7 @@ export default function Learning() {
           {page === 'plan' && (
             <>
               <SectionHeader title="Daily focus goal" />
-              <View style={{ flexDirection: 'row', gap: 6 }}>
-                {[30, 60, 90, 120].map((goal) => (
-                  <ActionButton
-                    style={{ flex: 1 }}
-                    compact
-                    variant={j.goal === goal ? 'primary' : 'secondary'}
-                    key={goal}
-                    label={goal + 'm'}
-                    onPress={() => update(() => ({ goal }))}
-                  />
-                ))}
-              </View>
+              <FocusGoalOptions />
               <SectionHeader title="Recommended next" />
               <Text style={sub}>Based on upcoming exams, due cards and missed questions.</Text>
               {s.topics.slice(0, 3).map(({ l, deadline, score, seen }) => (

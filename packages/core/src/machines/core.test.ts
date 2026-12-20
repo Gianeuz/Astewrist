@@ -49,7 +49,7 @@ describe('Haptic patterns & GATT encoding', () => {
     expect(t('en', 'brand.tagline')).toBe('Focus on what matters.');
     expect(t('fil', 'brand.tagline')).toBe(t('en', 'brand.tagline'));
     expect(t('fil', 'action.imAwake')).toBe('Gising na ako');
-    expect(t('en', 'output.earbuds_tone')).toBe('Earbuds Toot');
+    expect(t('en', 'output.earbuds_tone')).toBe('Earbuds Chime');
     expect(t('fil', 'output.phone_vibrate')).toBe('Phone Vibration');
   });
 
@@ -162,7 +162,7 @@ describe('Escalation Engine (priority preemption + tap confirm + phone fallback)
     ).toBe(true);
   });
 
-  it('routes alerts directly to phone vibration or earbuds toot without a connected wristband', () => {
+  it('routes alerts directly to phone vibration or earbud chimes without a connected wristband', () => {
     let state = createInitialAlertEngineState({
       bandConnection: 'disconnected',
       alertOutputMode: 'earbuds_tone',

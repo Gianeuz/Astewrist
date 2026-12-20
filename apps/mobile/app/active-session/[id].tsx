@@ -295,10 +295,10 @@ export default function ActiveSessionScreen() {
               : isWristbandMode
                 ? 'You can also tap your Astewrist Band to confirm hands-free.'
                 : alertOutputMode === 'earbuds_tone'
-                  ? 'Earbuds toot cues escalate in pitch & speed until you confirm below.'
+                  ? 'Earbud chimes escalate in pitch & speed until you confirm below.'
                   : alertOutputMode === 'phone_vibrate'
                     ? 'Phone vibration motor escalates across stages until you confirm below.'
-                    : 'Phone vibration + earbud toot cues escalate together until you confirm below.'}
+                    : 'Phone vibration + earbud chimes escalate together until you confirm below.'}
           </Text>
 
           <View style={styles.rowWrap}>

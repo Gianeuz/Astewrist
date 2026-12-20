@@ -121,7 +121,7 @@ export function stopEarbudTone(): void {
 }
 
 /**
- * Plays synthesized earbud "toot" audio cues on iOS & Android via expo-audio,
+ * Plays synthesized earbud chime audio cues on iOS & Android via expo-audio,
  * matching the exact waveform cadence and escalation of Astewrist's haptic patterns.
  */
 export async function playEarbudTonePattern(options: PlayEarbudToneOptions): Promise<void> {

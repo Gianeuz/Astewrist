@@ -192,7 +192,7 @@ export function alertEngineReducer(
         ...state,
         bandConnection: event.connectionState,
       };
-      // In no-wristband modes (phone vibration / earbuds toot), BLE link changes do not disrupt active alerts
+      // In no-wristband modes (phone vibration / earbud chimes), BLE link changes do not disrupt active alerts
       if (nextState.alertOutputMode !== 'wristband') {
         return { state: nextState, effects };
       }

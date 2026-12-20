@@ -121,8 +121,7 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
     corner-shape: superellipse(1.2);
   }
 }
-#root [role='tab'][aria-selected='true'],
-#root [data-glass='toolbar'] > button:active {
+#root [role='tab'][aria-selected='true'] {
   background-color: var(--glass-selection) !important;
   box-shadow: inset 0 1px var(--glass-highlight);
 }

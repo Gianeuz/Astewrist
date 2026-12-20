@@ -1,3 +1,4 @@
+import { DisclosureArrow, DisclosurePanel } from '../../src/components/Disclosure';
 import { useTabReady } from '../../src/components/TabLoading';
 import React, { useState } from 'react';
 import {
@@ -51,7 +52,7 @@ function ChoiceHeading({ title, expanded, toggle }: {
     >
       <Text style={[TYPE.bodyM, { color: colors.text, flex: 1 }]}>{title}</Text>
       <Text style={[TYPE.bodyS, { color: colors.focusRing }]}>{label}</Text>
-      <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={15} color={colors.focusRing} />
+      <DisclosureArrow expanded={expanded} size={15} color={colors.focusRing} />
     </Pressable>
   );
 }
@@ -91,13 +92,27 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
   const [moreFocus, setMoreFocus] = useState(false);
   const [moreSounds, setMoreSounds] = useState(false);
   const focusChoices = moreFocus
-    ? [0, 5, 10, 15, 25, 30, 40, 45, 50, 60, 75, 90]
+    ? [0, 5, 10, 15]
     : [0, 15, 25, [0, 15, 25].includes(focus) ? 40 : focus];
   // Keep the three noise colors together and avoid a stretched final button.
   const sounds = BackgroundSoundSchema.options;
-  const soundRows: ('Off' | BackgroundSound)[][] = moreSounds
-    ? [['Off', ...sounds.slice(0, 3)], sounds.slice(3, 6), sounds.slice(6)]
-    : [['Off', 'Rain', sound === 'Off' || sound === 'Rain' ? 'Ocean' : sound]];
+  const firstSounds: ('Off' | BackgroundSound)[] = moreSounds
+    ? ['Off', ...sounds.slice(0, 3)]
+    : ['Off', 'Rain', sound === 'Off' || sound === 'Rain' ? 'Ocean' : sound];
+  const soundRow = (row: ('Off' | BackgroundSound)[]) => (
+    <View style={{ flexDirection: 'row', gap: 6 }}>
+      {row.map((v) => (
+        <ActionButton
+          key={v}
+          compact
+          label={v}
+          style={{ flex: 1, minWidth: 0, paddingHorizontal: 2 }}
+          variant={sound === v ? 'primary' : 'secondary'}
+          onPress={() => setSound(v)}
+        />
+      ))}
+    </View>
+  );
   const breaks = focus ? Math.floor((durationMinutes - 1) / focus) : 0;
   const selectFocus = (minutes: number) => {
     setFocus(minutes);
@@ -106,23 +121,24 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
       setDurationMinutes(Number(target?.value ?? minutes));
     }
   };
-  const options = (label: React.ReactNode, values: number[], current: number, set: (v: number) => void) => (
+  const minuteButtons = (values: number[], current: number, set: (v: number) => void) => (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      {values.map((n) => (
+        <ActionButton
+          compact
+          key={n}
+          label={n ? n + 'm' : 'Off'}
+          style={{ flexGrow: 1, flexBasis: '21%', paddingHorizontal: 6 }}
+          variant={current === n ? 'primary' : 'secondary'}
+          onPress={() => set(n)}
+        />
+      ))}
+    </View>
+  );
+  const options = (label: string, values: number[], current: number, set: (v: number) => void) => (
     <View style={{ gap: 8 }}>
-      {typeof label === 'string'
-        ? <Text style={[TYPE.bodyM, { color: theme.colors.text }]}>{label}</Text>
-        : label}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        {values.map((n) => (
-          <ActionButton
-            compact
-            key={n}
-            label={n ? n + 'm' : 'Off'}
-            style={{ flexGrow: 1, flexBasis: '21%', paddingHorizontal: 6 }}
-            variant={current === n ? 'primary' : 'secondary'}
-            onPress={() => set(n)}
-          />
-        ))}
-      </View>
+      <Text style={[TYPE.bodyM, { color: theme.colors.text }]}>{label}</Text>
+      {minuteButtons(values, current, set)}
     </View>
   );
   const handleModeChange = (next: SelectableMode) => {
@@ -161,7 +177,7 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
       style={[styles.root, { backgroundColor: theme.colors.canvas }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <AppHeader />
+      <AppHeader title={tr('tabs.sessionShort')} />
       <HapticPulseBanner />
       <MiniTimer />
 
@@ -265,14 +281,21 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
           <Card key={mode} animateIn style={{ gap: 14 }}>
             {mode === 'deep_work' && (
               <>
-                {options(
+                <View style={{ gap: 8 }}>
                   <ChoiceHeading
                     title="Pomodoro · focus block"
                     expanded={moreFocus}
                     toggle={() => setMoreFocus((open) => !open)}
-                  />,
-                  focusChoices, focus, selectFocus,
-                )}
+                  />
+                  <View>
+                    {minuteButtons(focusChoices, focus, selectFocus)}
+                    <DisclosurePanel expanded={moreFocus}>
+                      <View style={{ paddingTop: 6 }}>
+                        {minuteButtons([25, 30, 40, 45, 50, 60, 75, 90], focus, selectFocus)}
+                      </View>
+                    </DisclosurePanel>
+                  </View>
+                </View>
                 {!!focus && (
                   <>
                     {options('Rest between blocks', [3, 5, 10, 15], rest, setRest)}
@@ -292,21 +315,14 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
               expanded={moreSounds}
               toggle={() => setMoreSounds((open) => !open)}
             />
-            <View style={{ gap: 6 }}>
-              {soundRows.map((row) => (
-                <View key={row[0]} style={{ flexDirection: 'row', gap: 6 }}>
-                  {row.map((v) => (
-                    <ActionButton
-                      key={v}
-                      compact
-                      label={v}
-                      style={{ flex: 1, minWidth: 0, paddingHorizontal: 2 }}
-                      variant={sound === v ? 'primary' : 'secondary'}
-                      onPress={() => setSound(v)}
-                    />
-                  ))}
+            <View>
+              {soundRow(firstSounds)}
+              <DisclosurePanel expanded={moreSounds}>
+                <View style={{ gap: 6, paddingTop: 6 }}>
+                  {soundRow(sounds.slice(3, 6))}
+                  {soundRow(sounds.slice(6))}
                 </View>
-              ))}
+              </DisclosurePanel>
             </View>
           </Card>
         )}

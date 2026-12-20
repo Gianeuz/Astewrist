@@ -30,7 +30,7 @@
     - `(tabs)/`: `home.tsx`, `session.tsx`, `study.tsx`, `log.tsx`, `settings.tsx`.
     - Modals & details: `active-session/[id].tsx`, `wristband-settings.tsx`, `alerts/session-alert.tsx`, `alerts/safety-net.tsx`, `design-system.tsx`.
   - `src/store/useAstewristStore.ts` — Central Zustand store (hardware transport, escalation loop, session, jobs, logs, Supabase auth/sync/Realtime).
-  - `src/services/supabase.ts`, `src/services/haptics.ts` (output coordinator), `src/services/webVibration.ts` (browser requests, fallback and visibility handling), `src/services/audio-tones.web.ts` (Web Audio API synth), and `src/services/audio-tones.ts` (native `expo-audio` playback with 24 WAV cues from `scripts/generate-earbud-tones.mjs`).
+  - `src/services/supabase.ts`, `src/services/haptics.ts` (output coordinator), `src/services/webVibration.ts` (browser requests, fallback and visibility handling), `src/services/audio-tones.web.ts` (Web Audio buffers rendered by earbud-synth.mjs, shared with the WAV generator), and `src/services/audio-tones.ts` (native `expo-audio` playback with 24 WAV cues from `scripts/generate-earbud-tones.mjs`).
   - `src/components/`: `ui.tsx`, `ModeIcons.ts`, `DemoControlDeck.tsx`, `MobileFrame.tsx`.
   - `src/theme/tokens.ts` — Light & Dark design tokens.
   - `src/theme/changeTheme.ts` — Coordinates the root view transition with the browser theme-color meta tag. The root layout passes the mobile intro panel color on /intro, the canvas on other mobile pages and the desktop backdrop on large screens.

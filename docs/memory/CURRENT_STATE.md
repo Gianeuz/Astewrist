@@ -10,13 +10,18 @@
 - **Cloud Backend:** Supabase project `ginpooevqszyhvwvnqct` (`pabantay_*` tables + 4 active Edge Functions).
 
 ## Roadmap Progress
-- Web theme transitions animate switches on the active tab only. Reduced motion skips the slide.
-- **Daily Brief (local)** — The sparkle floats on a 4.4-second loop above a shifting shadow, wiggles on touch and opens a time-aware summary of focus, deadlines, tasks, study, wristband and notifications.
+- Earbuds Chime defaults to Soft Chime. Clear Ping and Deep Pulse use the same renderer on web and in generated native WAVs. Existing style IDs are unchanged.
+- Light mode uses an outlined circular back button in the shared header.
+- Home keeps ASTEWRIST. Other tab headers match their localized tab labels.
+- The web theme button and notification bell stay transparent on press. Theme transitions animate switches on the active tab only. Reduced motion skips the slide.
+- **Daily Insight (local)** — The sparkle floats on a 4.4-second loop above a shifting shadow, wiggles on touch and opens a time-aware summary of focus, deadlines, tasks, study statistics (streak, accuracy and XP) and wristband status. Tap minutes to expand the animated goal picker. The bell stays beside the theme toggle.
+- Pomodoro and sound dropdowns share Daily Insight’s animation and respect reduced motion.
 - Quick session cards open a fresh setup form with the chosen mode and a required blank name.
+- Reviewer scrolls MATH 4 clear of the floating navigation bar on web.
 - Reviewer exam banner uses solid blue (#2857DB) and SVG rotate transforms with explicit pivots to avoid the React DOM transform-origin warning.
 - Header logos rotate the star 120° during theme switches and respect reduced motion.
 - Notification titles are black in light mode. Blue dots identify unread items.
-- **Launch animation (local)** — The wordmark and star enter together at 140 ms. The three-second intro includes a 240° turn over 2260 ms and a 600 ms slide. The watch slides from the center to the measured header logo on startup. Welcome shares Home’s upper-left position. Reduced motion and headerless onboarding skip the slide.
+- **Launch animation (local)** — The wordmark and star enter together at 140 ms. The two-second intro includes a 240° turn over 1360 ms and a 500 ms slide. The watch slides from the center to the measured header logo on startup. Welcome shares Home’s upper-left position. Reduced motion and headerless onboarding skip the slide.
 - Settings preference icons and Home Core protection icons share primary blue and primarySoft tiles across output modes.
 - **Mobile browser theme (local)** — The status bar color requested from Chrome follows the visible theme fade. Verified in emulated mobile Chrome. Physical Android rendering remains unverified.
 - **Onboarding (local)** — All three intro slides use two solid panels. The top uses primarySoft and the bottom uses canvas. The logo tile uses canvas with no border. The mobile browser color follows the top. The EN and FIL switch supports web dragging and taps. The tagline sits beneath ASTEWRIST in the logo area.
@@ -25,7 +30,7 @@
 - **Lesson games (local)** — Six puzzles, Lesson Quest and Boss Battle cover seven subjects and 56 lessons. Includes 224 sorting examples, hints, retries, stars and local best scores.
 - [x] **Architecture & Plan** — Approved; diagrams & specs captured in `docs/memory/`.
 - [x] **Phase 0: Monorepo, `@astewrist/core` & `@astewrist/ble`** — Domain schemas (including `AlertOutputMode` & `AlertToneStyle`), 6 haptic patterns + 4-byte GATT encoder + synchronized earbud `buildToneSchedule`, EN/FIL translations, 3 state machines (with no-wristband Phone/Earbuds routing & Safety Net support), `HardwareTransport` + `SimulatedBleTransport` + Phase 4 stub.
-- [x] **Phase 1: Expo Mobile & Web App (`apps/mobile`)** — Onboarding (4 screens, including no-wristband Phone Vibration & Earbuds Toot setup), 5-tab navigation (`Home`, `Start Session`, `Reviewer`, `Activity Log`, `Settings`), detail/alert screens, Alert Output & Wristband hub (BLE Band / Phone Vibration / Earbuds Toot / Phone + Earbuds, Web Audio API synth + native `expo-audio` ducking cues), Figma Prototyping Kit-inspired Light Mode + Midnight Navy Dark Mode (`#0A1224` / `#111C36`), quick header Light/Dark toggle, `Inter` + `JetBrains Mono`, EN/FIL toggle, custom brand logos, Pitch/Demo Control Deck, and `mobile-native` web platform baseline + responsive layout pass.
+- [x] **Phase 1: Expo Mobile & Web App (`apps/mobile`)** — Onboarding (4 screens, including no-wristband Phone Vibration & Earbuds Chime setup), 5-tab navigation (`Home`, `Start Session`, `Reviewer`, `Activity Log`, `Settings`), detail/alert screens, Alert Output & Wristband hub (BLE Band / Phone Vibration / Earbuds Chime / Phone + Earbuds, Web Audio API synth + native `expo-audio` ducking cues), Figma Prototyping Kit-inspired Light Mode + Midnight Navy Dark Mode (`#0A1224` / `#111C36`), quick header Light/Dark toggle, `Inter` + `JetBrains Mono`, EN/FIL toggle, custom brand logos, Pitch/Demo Control Deck, and `mobile-native` web platform baseline + responsive layout pass.
 - [x] **Phase 2: Supabase Backend & Realtime Sync** — 8 `pabantay_*` tables + RLS + Realtime publications, 3 Edge Functions (`pabantay-cli-pair`, `pabantay-job-events`, `pabantay-heartbeat-sweep`), mobile auth/sync/webhook integration, Vercel web deployment.
 - [ ] **Phase 3 (local)** — Node CLI pair/run/status mock tested directly with Node 22. Settings now includes a bilingual Windows, macOS and Linux laptop guide and hides expired pairing commands. Live pairing, notify/demo and richer progress reporting remain.
 - [ ] **Phase 4: Real BLE Hardware** — Expo Dev Build + `react-native-ble-plx` ESP32/nRF52 integration in `packages/ble/src/real-ble-transport.ts`.

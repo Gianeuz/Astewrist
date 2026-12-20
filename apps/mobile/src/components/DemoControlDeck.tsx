@@ -128,7 +128,7 @@ export function DemoControlDeck() {
                       : alertOutputMode === 'phone_vibrate'
                         ? 'Phone Motor'
                         : alertOutputMode === 'earbuds_tone'
-                          ? 'Earbuds Toot'
+                          ? 'Earbuds Chime'
                           : 'Phone + Earbuds'
                   }
                   variant={

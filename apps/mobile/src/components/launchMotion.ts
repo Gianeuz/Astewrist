@@ -10,8 +10,8 @@ export type LaunchProps = {
 };
 
 // Match the end of the asterisk animation in public/index.html.
-export const SLIDE_MS = 600;
-export const INTRO_MS = 3000 - SLIDE_MS;
+export const SLIDE_MS = 500;
+export const INTRO_MS = 2000 - SLIDE_MS;
 export const REVEAL_MS = 250;
 export const HEADER_TIMEOUT_MS = 1500;
 
