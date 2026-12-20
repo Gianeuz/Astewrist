@@ -44,7 +44,7 @@ describe('study journal', () => {
   });
 });
 
-describe('daily brief', () => {
+describe('daily insight', () => {
   const now = new Date(2026, 11, 20, 12).getTime();
   it('summarizes deadlines, pending tasks and due reviews together', () => {
     const j = record(empty(), cards[0], false, 'Hard', now - 600000);

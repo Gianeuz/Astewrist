@@ -119,10 +119,10 @@ export default function SessionAlertScreen() {
               : isWristbandMode
               ? 'Tap your Astewrist Band or confirm below.'
               : alertOutputMode === 'earbuds_tone'
-                ? 'Earbuds toot cue active — tap below to confirm and silence.'
+                ? 'Earbud chime active — tap below to confirm and silence.'
                 : alertOutputMode === 'phone_vibrate'
                   ? 'Phone vibration active — tap below to confirm and stop.'
-                  : 'Phone vibration + earbuds toot active — tap below to confirm.'}
+                  : 'Phone vibration + earbud chime active — tap below to confirm.'}
           </Text>
 
           <View style={styles.rowWrap}>

@@ -890,8 +890,8 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
       const modeNames: Record<AlertOutputMode, string> = {
         wristband: 'BLE Wristband',
         phone_vibrate: 'Phone Vibration (no wristband needed)',
-        earbuds_tone: 'Earbuds Toot (mimics vibration rhythm)',
-        phone_and_earbuds: 'Phone Vibration + Earbuds Toot',
+        earbuds_tone: 'Earbuds Chime (mimics vibration rhythm)',
+        phone_and_earbuds: 'Phone Vibration + Earbuds Chime',
       };
       set({
         alertOutputMode: mode,
@@ -1145,7 +1145,7 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
 
       const modeTag =
         targetMode === 'earbuds_tone'
-          ? 'Earbuds toot'
+          ? 'Earbuds Chime'
           : targetMode === 'phone_vibrate'
             ? 'Phone vibration'
             : targetMode === 'phone_and_earbuds'

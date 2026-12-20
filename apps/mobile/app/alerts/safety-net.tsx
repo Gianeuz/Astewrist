@@ -90,7 +90,7 @@ export default function SafetyNetScreen() {
                 ? isWristbandMode
                   ? 'Your Astewrist Band link, battery monitors, and fallback notifications are standing by.'
                   : `No wristband required — alerts play directly via ${tr(`output.${alertOutputMode}`)}. SSH/CLI heartbeats remain monitored.`
-                : 'Your Astewrist Band is not currently connected, so silent wrist vibration alerts may not reach you. You can reconnect or switch to Phone Vibration / Earbuds Toot right now.'}
+                : 'Your Astewrist Band is not currently connected, so silent wrist vibration alerts may not reach you. You can reconnect or switch to Phone Vibration / Earbuds Chime right now.'}
           </Text>
 
           <View style={{ gap: 8 }}>
@@ -99,7 +99,7 @@ export default function SafetyNetScreen() {
               isWristbandMode
                 ? 'Keep the wristband within BLE range of your phone.'
                 : 'Keep phone vibration or Bluetooth earbuds connected for instant cues.',
-              'Phone vibration & earbuds toot fallback stay armed automatically.',
+              'Phone vibration & earbud chime fallback stay armed automatically.',
             ].map((line) => (
               <View key={line} style={styles.checkLineRow}>
                 <Ionicons

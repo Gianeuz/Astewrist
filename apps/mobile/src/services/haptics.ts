@@ -211,7 +211,7 @@ export async function unlockLocalAlertAudio(): Promise<void> {
 }
 
 /**
- * Stops all active local phone vibrations and earbud toot tone loops immediately.
+ * Stops all active local phone vibrations and earbud chime loops immediately.
  */
 export function stopLocalAlertOutput(): void {
   stopPhoneVibration();
@@ -219,7 +219,7 @@ export function stopLocalAlertOutput(): void {
 }
 
 /**
- * Dispatches local alert feedback (Phone Vibration and/or Earbuds Toot sound)
+ * Dispatches local alert feedback (Phone Vibration and/or Earbuds Chime sound)
  * according to the active AlertOutputMode.
  */
 export async function playAlertOutput(options: PlayAlertOutputOptions): Promise<void> {

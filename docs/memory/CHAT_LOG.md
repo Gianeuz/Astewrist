@@ -4,6 +4,97 @@
 
 ---
 
+## 2026-12-20 — Earbuds Chime
+- Updated onboarding, settings, alerts and localized labels. Kept the stored style IDs.
+- Shared earbud-synth.mjs across web and 24 regenerated native cues for Soft Chime, Clear Ping and Deep Pulse.
+- Preview Sound uses the two-note wellness rhythm. Volume presets retain the percentage readout.
+- Verified distinct Chrome preview buffers, volume and style selection on return, and native WAV format and peaks. Physical earbuds untested.
+- All 79 tests, typecheck and web build passed.
+
+## 2026-12-20 — Light theme back button
+- Added a 1 px outline and subtle fill to the light header back button in ui.tsx.
+- Retained the 44 px touch target and dark styling.
+- Compared both themes and verified back navigation in Chrome.
+- All 75 tests, typecheck and web build passed.
+
+## 2026-12-20 — Tab header titles
+- Updated session.tsx, log.tsx and settings.tsx to use their localized tab labels.
+- Kept ASTEWRIST on Home and the existing Reviewer title.
+- Confirmed all five titles and both header buttons in Chrome.
+- All 75 tests, typecheck and web build passed.
+
+## 2026-12-20 — Notification bell press highlight
+- Removed the toolbar press fill and inset shadow in controls.css.
+- Preserved the selected tab highlight and keyboard focus.
+- Checked both buttons during held presses and opened Notifications in both themes in Chrome.
+- All 75 tests, typecheck and web build passed.
+
+## 2026-12-20 — Session dropdown motion
+- Shared Disclosure.tsx between Daily Insight and Session for animated height, opacity and arrow rotation.
+- Pomodoro and background sounds retain a compact first row and hide collapsed actions from accessibility tools.
+- Chrome checks confirmed independent transitions, selection visibility, reduced motion and Daily Insight reversal.
+- All 75 tests, typecheck and web build passed. Physical devices untested.
+
+## 2026-12-20 — Theme button press highlight
+- Excluded the header theme toggle from the blue pressed background in controls.css.
+- Kept the bell feedback and keyboard focus outline.
+- Checked both theme directions in Chrome with touch emulation and held mouse presses.
+- All 75 tests, typecheck and web build passed.
+
+## 2026-12-20 — Smooth Daily Insight goal picker
+- Animated panel height, opacity and arrow rotation in DailyBrief.tsx.
+- Measured content for wrapped text and kept collapsed choices out of keyboard navigation.
+- Checked Chrome frames for opening, closing, quick reversal and reduced motion. Verified selecting 30 minutes.
+- All 75 tests, typecheck and web build passed.
+
+## 2026-12-20 — Separate focus goal and study statistics
+- DailyBrief.tsx now expands the goal row instead of opening statistics.
+- Dashboard.tsx and learning.tsx share the planner’s minute choices with Daily Insight.
+- Verified changing 60 to 90 minutes, planner selection and separate statistics navigation in Chrome.
+- All 75 tests, typecheck and web build passed.
+
+## 2026-12-20 — Reviewer scrolling
+- Reproduced 64 px of MATH 4 hidden behind the web dock.
+- Moved Reviewer content padding into a stylesheet in (tabs)/study.tsx.
+- Opened MATH 4 at 320, 404 and 780 px widths in Chrome with 16 px clearance at each size.
+- All 75 tests, typecheck and web build passed.
+
+## 2026-12-20 — Daily Insight statistics
+- Added a tappable study statistics card above My tasks in DailyBrief.tsx.
+- Reused journal streak, accuracy and total XP. Accuracy shows a dash before the first attempt.
+- Verified both themes at mobile widths in Chrome and tested opening statistics and returning.
+- All 75 tests, typecheck and web build passed.
+
+## 2026-12-20 — Daily Insight
+- Renamed the English header, floating button, time-based heading and privacy copy.
+- Retained the Filipino wording and existing brief route.
+- Verified the button, heading, header and notification flow in Chrome.
+- All 75 tests, typecheck and web build passed.
+
+## 2026-12-20 — Reverted Daily Brief title change
+- Restored Daily Brief and Buod ng araw in learning.tsx.
+- Kept the header bell beside the theme toggle.
+- Verified scrolling and notification navigation in Chrome.
+- All 75 tests, typecheck and web build passed.
+
+## 2026-12-20 — Daily Brief branding
+- Restored ASTEWRIST in the Daily Brief header using the shared title in learning.tsx.
+- Kept the back button, theme toggle and bell.
+- Verified the header after scrolling and tested notification navigation in Chrome.
+- All 75 tests, typecheck and web build passed.
+
+## 2026-12-20 — Daily Brief notification bell
+- Enabled the shared header bell on Daily Brief in learning.tsx.
+- Removed the bottom Notifications preview in DailyBrief.tsx.
+- Confirmed fixed positioning while scrolling, theme switching, opening Notifications and returning in mobile Chrome emulation.
+- All 75 tests, typecheck and web build passed.
+
+## 2026-12-20 — Two-second startup logo
+- Shortened the launch animation from three seconds to two.
+- Updated launchMotion.ts and public/index.html for a 1500 ms entrance and 500 ms slide.
+- Chrome measured 2.04 seconds including frame scheduling. Reduced motion skipped the turn and slide.
+- All 75 tests, typecheck and web build passed.
+
 ## 2026-12-20 — Hidden Settings switches during theme changes
 - Reproduced two Settings switches over Home in Chrome.
 - Scoped switch and theme icon transitions in controls.css to exclude inactive tabs.

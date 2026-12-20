@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
+import { DisclosureArrow, DisclosurePanel } from '../components/Disclosure';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Card, HairlineDivider, ListRow, useAppTheme } from '../components/ui';
 import { useAstewristStore } from '../store/useAstewristStore';
 import { TYPE } from '../theme/tokens';
-import { Ring, useBriefClock } from './Dashboard';
+import { FocusGoalOptions, Ring, useBriefClock } from './Dashboard';
 import { useJournal } from './Journal';
 import { dailyBrief, day, percent, stats, type BriefTask } from './model';
 
@@ -76,12 +77,12 @@ function Checklist({ tasks, fil }: { tasks: BriefTask[]; fil: boolean }) {
 
 export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => void }) {
   const { data } = useJournal();
+  const [goalOpen, setGoalOpen] = useState(false);
   const now = useBriefClock();
   const { colors: c } = useAppTheme();
   const router = useRouter();
   const band = useAstewristStore((s) => s.band);
   const physical = useAstewristStore((s) => !!s.physical);
-  const logs = useAstewristStore((s) => s.activityLogs);
   const seconds = useAstewristStore((s) =>
     ['active', 'paused', 'alerting'].includes(s.session.status) ? s.session.elapsedSec : 0);
   const summary = useMemo(() => dailyBrief(data, now, fil), [data, now, fil]);
@@ -92,7 +93,11 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
   const previous = Math.floor(data.runs.reduce((total, run) =>
     day(run.at) === yesterday ? total + run.seconds : total, 0) / 60);
   const next = progress.deadlines[0];
-  const unread = logs.filter((log) => log.createdAtMs > data.readAt);
+  const metrics = [
+    { label: fil ? 'Sunod na araw' : 'Day streak', value: progress.streak },
+    { label: fil ? 'Katumpakan' : 'Accuracy', value: progress.tries ? `${progress.accuracy}%` : '—' },
+    { label: fil ? 'Kabuuang XP' : 'Total XP', value: progress.xp },
+  ];
   const date = new Date(now);
   const hour = date.getHours();
   const period = hour < 12 ? (fil ? 'umaga' : 'morning') : hour < 18 ? (fil ? 'hapon' : 'afternoon') : (fil ? 'gabi' : 'evening');
@@ -107,7 +112,7 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
           {date.toLocaleDateString(fil ? 'fil-PH' : 'en-PH', { weekday: 'long', month: 'long', day: 'numeric' })}
         </Text>
         <Text accessibilityRole="header" style={[TYPE.h1, { color: c.text }]}>
-          {fil ? 'Buod ngayong ' + period : 'Your ' + period + ' brief'}
+          {fil ? 'Buod ngayong ' + period : 'Your ' + period + ' insight'}
         </Text>
         {previous > 0 && (
           <Text style={[TYPE.bodyM, { color: c.textSecondary }]}>
@@ -117,18 +122,30 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
         )}
       </View>
       <Card tone="tinted" style={{ gap: 10 }}>
-        <Pressable accessibilityRole="button" onPress={() => go('stats')}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Ring value={Math.min(100, percent(minutes, data.goal))} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text style={[TYPE.h2, { color: c.text }]}>{minutes} / {data.goal} min</Text>
-            <Text style={[TYPE.bodyM, { color: c.textSecondary }]}>
-              {left ? (fil ? `${left} min pa sa layunin mo` : `${left} min left to reach your focus goal`)
-                : fil ? 'Naabot mo ang layunin mo!' : 'Focus goal reached!'}
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={c.textMuted} />
-        </Pressable>
+        <View>
+          <Pressable accessibilityRole="button"
+            accessibilityState={{ expanded: goalOpen }}
+            aria-expanded={goalOpen}
+            accessibilityHint={fil ? 'Baguhin ang layunin sa pagpokus' : 'Adjust daily focus goal'}
+            onPress={() => setGoalOpen((open) => !open)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Ring value={Math.min(100, percent(minutes, data.goal))} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={[TYPE.h2, { color: c.text }]}>{minutes} / {data.goal} min</Text>
+              <Text style={[TYPE.bodyM, { color: c.textSecondary }]}>
+                {left ? (fil ? `${left} min pa sa layunin mo` : `${left} min left to reach your focus goal`)
+                  : fil ? 'Naabot mo ang layunin mo!' : 'Focus goal reached!'}
+              </Text>
+            </View>
+            <DisclosureArrow expanded={goalOpen} size={18} color={c.textMuted} />
+          </Pressable>
+          <DisclosurePanel expanded={goalOpen}>
+            <View style={{ paddingTop: 10, gap: 10 }}>
+              <Text style={[TYPE.h4, { color: c.text }]}>{fil ? 'Layunin sa pagpokus' : 'Daily focus goal'}</Text>
+              <FocusGoalOptions />
+            </View>
+          </DisclosurePanel>
+        </View>
         <HairlineDivider />
         {row('calendar-outline', fil ? 'Iskedyul' : 'Schedule',
           next ? (next.date === summary.today ? (fil ? 'Ngayon' : 'Today') : next.date) + ' · ' + next.title +
@@ -142,6 +159,25 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
             : fil ? 'Subukan ang 10 tanong ngayong araw' : 'Try today’s 10-question challenge',
           () => go(summary.due ? 'due' : summary.complete ? 'stats' : 'daily'))}
       </Card>
+      <Pressable accessibilityRole="button" onPress={() => go('stats')}
+        accessibilityHint={fil ? 'Tingnan ang buong istatistika' : 'View detailed study statistics'}>
+        <Card style={{ gap: 14 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Ionicons name="stats-chart-outline" size={19} color={c.focusRing} />
+            <Text style={[TYPE.h3, { flex: 1, color: c.text }]}>{fil ? 'Istatistika' : 'Study statistics'}</Text>
+            <Ionicons name="chevron-forward" size={18} color={c.textMuted} />
+          </View>
+          <View style={{ flexDirection: 'row' }}>
+            {metrics.map(({ label, value }, i) => (
+              <View key={label} style={{ flex: 1, gap: 3, paddingHorizontal: 4,
+                borderLeftWidth: i ? 1 : 0, borderLeftColor: c.border }}>
+                <Text style={[TYPE.h2, { color: c.text, textAlign: 'center' }]}>{value}</Text>
+                <Text style={[TYPE.bodyS, { color: c.textSecondary, textAlign: 'center' }]}>{label}</Text>
+              </View>
+            ))}
+          </View>
+        </Card>
+      </Pressable>
       <Checklist tasks={summary.tasks} fil={fil} />
       <Card style={{ gap: 8 }}>
         {row('watch-outline', 'Wristband',
@@ -149,10 +185,6 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
             ? (physical ? band.name : fil ? 'Simulasyon' : 'Simulated band') + ' · ' + band.batteryPct + '%'
             : fil ? 'Walang koneksyon' : 'Disconnected · Set up alerts',
           () => router.push('/wristband-settings'))}
-        <HairlineDivider />
-        {row('notifications-outline', fil ? 'Mga abiso' : 'Notifications',
-          unread.length ? `${unread.length} ${fil ? 'di pa nababasa' : 'unread'} · ${unread[0].title}`
-            : fil ? 'Walang bagong abiso' : 'No unread alerts', () => go('news'))}
       </Card>
     </>
   );

@@ -3,8 +3,8 @@ import {
   type AlertToneStyle,
   type EscalationStage,
   type HapticPatternId,
-  type TonePulse,
 } from '@astewrist/core';
+import { renderEarbudPulse } from './earbud-synth.mjs';
 
 export interface PlayEarbudToneOptions {
   patternId: HapticPatternId;
@@ -20,7 +20,7 @@ type AudioContextCtor = typeof AudioContext;
 let sharedCtx: AudioContext | null = null;
 let repeatTimer: ReturnType<typeof setInterval> | null = null;
 let activeBus: GainNode | null = null;
-let activeOscillators: OscillatorNode[] = [];
+let activeSource: AudioBufferSourceNode | null = null;
 let playbackGeneration = 0;
 
 function getWebAudioContext(): AudioContext | null {
@@ -64,17 +64,9 @@ function clearActiveNodes(): void {
       // Ignore teardown race
     }
   }
-  const toStop = activeOscillators;
-  activeOscillators = [];
+  activeSource?.stop(ctx ? ctx.currentTime + 0.025 : 0);
+  activeSource = null;
   activeBus = null;
-
-  for (const osc of toStop) {
-    try {
-      osc.stop(ctx ? ctx.currentTime + 0.025 : 0);
-    } catch {
-      // Oscillator may already have ended
-    }
-  }
 }
 
 export function stopEarbudTone(): void {
@@ -86,77 +78,6 @@ export function stopEarbudTone(): void {
   clearActiveNodes();
 }
 
-function schedulePulse(
-  ctx: AudioContext,
-  destination: AudioNode,
-  baseTime: number,
-  pulse: TonePulse,
-  masterVolume: number,
-  toneStyle: AlertToneStyle,
-  tracked: OscillatorNode[],
-): void {
-  const startSec = baseTime + pulse.startMs / 1000;
-  const durSec = Math.max(0.04, pulse.durationMs / 1000);
-  const endSec = startSec + durSec;
-  const peakGain = Math.max(0.02, Math.min(0.85, pulse.gain * masterVolume * 0.55));
-
-  const attackSec = Math.min(0.014, durSec * 0.25);
-  const releaseSec = Math.min(0.024, durSec * 0.35);
-
-  const envGain = ctx.createGain();
-  envGain.gain.setValueAtTime(0.0001, startSec);
-  envGain.gain.linearRampToValueAtTime(peakGain, startSec + attackSec);
-  envGain.gain.setValueAtTime(peakGain, Math.max(startSec + attackSec, endSec - releaseSec));
-  envGain.gain.linearRampToValueAtTime(0.0001, endSec);
-  envGain.connect(destination);
-
-  // Fundamental oscillator
-  const osc = ctx.createOscillator();
-  osc.type = pulse.waveform;
-  osc.frequency.setValueAtTime(pulse.frequencyHz, startSec);
-  if (pulse.endFrequencyHz !== pulse.frequencyHz) {
-    osc.frequency.linearRampToValueAtTime(pulse.endFrequencyHz, endSec);
-  }
-  osc.connect(envGain);
-
-  // Warm 2nd harmonic gives soft earbud "toot" richness without harsh buzzing
-  const overtone = ctx.createOscillator();
-  const overtoneGain = ctx.createGain();
-  overtone.type = 'sine';
-  overtone.frequency.setValueAtTime(pulse.frequencyHz * 2, startSec);
-  if (pulse.endFrequencyHz !== pulse.frequencyHz) {
-    overtone.frequency.linearRampToValueAtTime(pulse.endFrequencyHz * 2, endSec);
-  }
-  overtoneGain.gain.setValueAtTime(toneStyle === 'low_hum' ? 0.28 : 0.16, startSec);
-  overtone.connect(overtoneGain);
-  overtoneGain.connect(envGain);
-
-  // Optional 24Hz micro-vibrato for low-hum tactile motor mimic
-  if (pulse.vibratoHz) {
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(pulse.vibratoHz, startSec);
-    lfoGain.gain.setValueAtTime(pulse.frequencyHz * 0.02, startSec);
-    lfo.connect(lfoGain);
-    lfoGain.connect(osc.frequency);
-    lfo.start(startSec);
-    lfo.stop(endSec + 0.015);
-    tracked.push(lfo);
-  }
-
-  osc.start(startSec);
-  osc.stop(endSec + 0.015);
-  overtone.start(startSec);
-  overtone.stop(endSec + 0.015);
-
-  tracked.push(osc, overtone);
-}
-
-/**
- * Plays an earbud-friendly synthesized "toot" sequence synchronized to a Astewrist
- * haptic pattern waveform using the browser Web Audio API.
- */
 export async function playEarbudTonePattern(options: PlayEarbudToneOptions): Promise<void> {
   const {
     patternId,
@@ -186,28 +107,23 @@ export async function playEarbudTonePattern(options: PlayEarbudToneOptions): Pro
   const schedule = buildToneSchedule(patternId, stage, intensityPct, toneStyle);
   const masterVolume = Math.max(0.15, Math.min(1, volumePct / 100));
 
+  // Render once and reuse the buffer for repeating alerts.
+  const sampleRate = 16000;
+  const cue = ctx.createBuffer(1, Math.ceil(schedule.cycleDurationMs * sampleRate / 1000), sampleRate);
+  const samples = cue.getChannelData(0);
+  for (const pulse of schedule.pulses) renderEarbudPulse(samples, sampleRate, toneStyle, pulse);
+
   const playCycle = () => {
-    if (gen !== playbackGeneration) return;
-    if (!sharedCtx || sharedCtx.state !== 'running') return;
-
-    const filter = sharedCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value =
-      toneStyle === 'crisp_beep' ? 2800 : toneStyle === 'low_hum' ? 760 : 1750;
-
-    const bus = sharedCtx.createGain();
-    bus.gain.value = 1;
-    filter.connect(bus);
-    bus.connect(sharedCtx.destination);
-
-    const tracked: OscillatorNode[] = [];
-    const baseTime = sharedCtx.currentTime + 0.015;
-    for (const pulse of schedule.pulses) {
-      schedulePulse(sharedCtx, filter, baseTime, pulse, masterVolume, toneStyle, tracked);
-    }
-
+    if (gen !== playbackGeneration || ctx.state !== 'running') return;
+    const source = ctx.createBufferSource();
+    const bus = ctx.createGain();
+    bus.gain.value = masterVolume * 0.55;
+    source.buffer = cue;
+    source.connect(bus);
+    bus.connect(ctx.destination);
+    source.start();
     activeBus = bus;
-    activeOscillators = tracked;
+    activeSource = source;
   };
 
   playCycle();

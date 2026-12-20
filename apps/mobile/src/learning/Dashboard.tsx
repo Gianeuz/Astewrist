@@ -14,6 +14,24 @@ import { TYPE } from '../theme/tokens';
 import { useJournal } from './Journal';
 import { dailyBrief, stats, percent } from './model';
 
+export function FocusGoalOptions() {
+  const { data, update } = useJournal();
+  return (
+    <View style={{ flexDirection: 'row', gap: 6 }}>
+      {[30, 60, 90, 120].map((goal) => (
+        <ActionButton
+          style={{ flex: 1 }}
+          compact
+          variant={data.goal === goal ? 'primary' : 'secondary'}
+          key={goal}
+          label={goal + 'm'}
+          onPress={() => update(() => ({ goal }))}
+        />
+      ))}
+    </View>
+  );
+}
+
 export function Ring({ value }: { value: number }) {
   const { colors } = useAppTheme();
   const [progress, setProgress] = useState(value);
@@ -143,7 +161,7 @@ export function DailyBriefButton() {
   const fil = useAstewristStore((state) => state.locale === 'fil');
   const now = useBriefClock();
   const brief = React.useMemo(() => dailyBrief(data, now, fil), [data, now, fil]);
-  const label = fil ? 'Buod ng araw' : 'Daily Brief';
+  const label = fil ? 'Buod ng araw' : 'Daily Insight';
   const reduced = useReducedMotion();
   const focused = useIsFocused();
   const lift = useSharedValue(0);

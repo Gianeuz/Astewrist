@@ -52,9 +52,9 @@ export default function PairBandScreen() {
     alertOutputMode === 'phone_vibrate'
       ? 'PHONE VIBRATION · No wristband needed'
       : alertOutputMode === 'earbuds_tone'
-        ? 'EARBUDS TOOT · Mimics buzz rhythm'
+        ? 'EARBUDS CHIME · Mimics buzz rhythm'
         : alertOutputMode === 'phone_and_earbuds'
-          ? 'PHONE + EARBUDS · Vibrate & Toot'
+          ? 'PHONE + EARBUDS · Vibrate & Chime'
           : `BLE GATT · ${isConnected ? 'Linked (Simulated)' : 'Ready to pair'}`;
 
   const handleSelectNoBandMode = (mode: AlertOutputMode) => {
@@ -69,7 +69,7 @@ export default function PairBandScreen() {
     }
     const msg =
       alertOutputMode === 'earbuds_tone'
-        ? 'Earbuds toot sent — soft double toot mimicking the wellness pulse.'
+        ? 'Playing the two-note wellness reminder.'
         : alertOutputMode === 'phone_vibrate'
           ? tr('vibration.requested')
           : alertOutputMode === 'phone_and_earbuds'

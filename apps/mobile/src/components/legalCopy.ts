@@ -18,7 +18,7 @@ export const legalCopy = {
     privacy: {
       title: 'Privacy Policy',
       sections: [
-        ['Guest and device storage', 'Guest study progress is temporary. The app may keep preferences and cached files on this device. Signed-in study journals, Daily Brief tasks, custom exams and practice results are stored locally. Clearing app or site data may erase them.'],
+        ['Guest and device storage', 'Guest study progress is temporary. The app may keep preferences and cached files on this device. Signed-in study journals, Daily Insight tasks, custom exams and practice results are stored locally. Clearing app or site data may erase them.'],
         ['Accounts and sync', 'Supabase handles sign-in and email verification. We use your email, account ID, sign-in history, display name, course and preferences to manage access and personalize the app. Session titles, settings, times and activity logs can sync to your account. Avoid sensitive details in names or titles.'],
         ['Devices and job alerts', 'The paired CLI sends the computer name, program name, job ID, heartbeats and exit status for alerts. Command arguments and output stay on your computer.'],
         ['PDF access and administration', 'Lecture PDFs display your CvSU email and access time as a watermark. We record access requests, approval status and links issued for lecture PDFs. Authorized administrators can review account details, synced records and PDF access history to manage permissions, troubleshoot and investigate misuse.'],

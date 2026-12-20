@@ -103,10 +103,10 @@ export default function WristbandSettingsScreen() {
     void previewPattern(
       'WELLNESS_NUDGE',
       2,
-      `Earbuds tone: ${tr(`output.tone.${next}`)}`,
+      `Alert sound · ${tr(`output.tone.${next}`)}`,
       'earbuds_tone',
     );
-    setToast(`Earbuds tone switched to ${tr(`output.tone.${next}`)}.`);
+    setToast(`Alert sound set to ${tr(`output.tone.${next}`)}.`);
   };
 
   const handlePreview = async (id: HapticPatternId, toastKey: string) => {
@@ -223,15 +223,13 @@ export default function WristbandSettingsScreen() {
           </Card>
         ) : null}
 
-        {/* Earbuds Toot Controls */}
+        {/* Earbuds Chime Controls */}
         <Card tone={usesEarbuds ? 'warm' : 'default'} style={{ gap: 12 }}>
           <View style={styles.rowBetween}>
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('output.toneStyle')}</Text>
               <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                {usesEarbuds
-                  ? 'Mirrors each vibration rhythm in your Bluetooth earbuds & ducks music.'
-                  : 'Used whenever Earbuds Toot or Phone + Earbuds fallback triggers.'}
+                {tr('output.toneDescription')}
               </Text>
             </View>
             <StatusPill
@@ -261,9 +259,9 @@ export default function WristbandSettingsScreen() {
             value={String(earbudsVolumePct)}
             onChange={(val) => setEarbudsVolume(Number(val))}
             options={[
-              { value: '45', label: 'Soft (45%)' },
-              { value: '70', label: 'Balanced (70%)' },
-              { value: '100', label: 'Loud (100%)' },
+              { value: '45', label: 'Soft' },
+              { value: '70', label: 'Balanced' },
+              { value: '100', label: 'Loud' },
             ]}
           />
 
@@ -274,14 +272,12 @@ export default function WristbandSettingsScreen() {
             compact
             onPress={() => {
               void previewPattern(
-                'TIMER_JOB_WAKEUP',
-                previewStage,
-                `Earbuds toot preview (${tr(`output.tone.${toneStyle}`)} · Stage ${previewStage})`,
+                'WELLNESS_NUDGE',
+                2,
+                tr(`output.tone.${toneStyle}`),
                 'earbuds_tone',
               );
-              setToast(
-                `Playing earbuds toot (${tr(`output.tone.${toneStyle}`)} · Stage ${previewStage}).`,
-              );
+              setToast(`${tr('output.testEarbuds')} · ${tr(`output.tone.${toneStyle}`)}`);
             }}
           />
         </Card>

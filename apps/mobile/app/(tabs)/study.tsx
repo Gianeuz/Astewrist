@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTabReady } from '../../src/components/TabLoading';
 import { AppHeader, ScreenScrollView, useAppTheme, useT } from '../../src/components/ui';
 import { MiniTimer } from '../../src/learning/Dashboard';
@@ -13,9 +13,14 @@ export default function ReviewerTab() {
     <View style={{ flex: 1, backgroundColor: colors.canvas }}>
       <AppHeader title={tr('review.title')} />
       <MiniTimer />
-      <ScreenScrollView tabScreen contentContainerStyle={{ padding: 16, gap: 14 }}>
+      <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
         <ReviewerLibrary />
       </ScreenScrollView>
     </View>
   );
 }
+
+// Keep padding in a class so the web dock can reserve its safe area below the last subject.
+const styles = StyleSheet.create({
+  content: { padding: 16, gap: 14 },
+});

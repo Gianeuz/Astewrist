@@ -67,7 +67,7 @@ export default function BuzzPatternsScreen() {
 
         <Card style={{ gap: 10 }}>
           <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-            Test patterns via wristband, phone motor, or earbud toot cues
+            Test patterns via wristband, phone motor, or earbud chimes
           </Text>
           <SegmentedControl<AlertOutputMode>
             value={alertOutputMode}

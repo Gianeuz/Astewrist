@@ -71,7 +71,7 @@ export default function ActivityLogTab() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader />
+      <AppHeader title={tr('tabs.logShort')} />
       <HapticPulseBanner />
 
       <ScreenScrollView tabScreen contentContainerStyle={styles.content}>

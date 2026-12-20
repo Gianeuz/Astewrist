@@ -81,7 +81,7 @@ export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
     }
   };
 
-  // 1. Astewrist Band link watchdog (skipped when user intentionally uses Phone Vibration / Earbuds Toot)
+  // 1. Astewrist Band link watchdog (skipped when user intentionally uses Phone Vibration / Earbuds Chime)
   const bandMissing = requiresWristband && band.connectionState !== 'connected';
   if (bandMissing && band.connectionState === 'disconnected' && band.disconnectedSinceMs !== null) {
     const downMs = nowMs - band.disconnectedSinceMs;

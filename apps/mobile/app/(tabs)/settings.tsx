@@ -66,7 +66,7 @@ export default function SettingsTab() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
-      <AppHeader />
+      <AppHeader title={tr('tabs.settings')} />
       <HapticPulseBanner />
 
       <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
@@ -318,7 +318,7 @@ export default function SettingsTab() {
           <Card style={styles.groupedCard}>
             <ListRow
               title={tr('home.wristbandSettings')}
-              subtitle="BLE Band, Phone Vibration, Earbuds Toot, and 6 pattern previews"
+              subtitle="BLE Band, Phone Vibration, Earbuds Chime, and 6 pattern previews"
               onPress={() => router.push('/wristband-settings')}
               showChevron
               leading={
