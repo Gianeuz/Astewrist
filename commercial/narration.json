@@ -1,122 +1,97 @@
 [
   {
-    "start": 0.42,
-    "end": 3.201,
-    "text": "Your exam is at eight. Your code is still running."
+    "start": 0.45,
+    "end": 3.743,
+    "text": "Your exam is at eight. Your training run is still crawling."
   },
   {
-    "start": 4.14,
-    "end": 6.803,
+    "start": 4.2,
+    "end": 6.8,
     "text": "Twenty minutes later, it’s moved one percent."
   },
   {
-    "start": 8.26,
-    "end": 10.965,
-    "text": "With Astewrist, that’s time you could spend studying."
+    "start": 8.3,
+    "end": 11.655,
+    "text": "With Astewrist, turn waiting time into focused study time."
   },
   {
-    "start": 12.22,
-    "end": 15.177,
-    "text": "Start with one goal. Tonight, it’s algorithms."
+    "start": 12.35,
+    "end": 17.073,
+    "text": "Start from one dashboard. Pick your time, launch quick focus, and see what to study next."
   },
   {
-    "start": 16.68,
-    "end": 18.904,
-    "text": "Pair your laptop, then start your build."
+    "start": 17.85,
+    "end": 21.861,
+    "text": "Pair your laptop CLI so long builds alert you when they finish or crash."
   },
   {
-    "start": 20.28,
-    "end": 23.087,
-    "text": "Choose a buzz on your phone, or a tone in your earbuds."
+    "start": 22.35,
+    "end": 27.062,
+    "text": "No wristband yet? Choose phone vibration, rhythmic earbud chimes, or both in sync."
   },
   {
-    "start": 24.22,
-    "end": 28.042,
-    "text": "Pair a Bluetooth wristband or smartwatch that supports Astewrist."
+    "start": 27.85,
+    "end": 32.996,
+    "text": "Have a compatible Bluetooth wristband or smartwatch? Pair it right in Astewrist over BLE."
   },
   {
-    "start": 29.74,
-    "end": 35.069,
-    "text": "Taking a power nap? In Overnight mode, gentle vibrations on your wrist help wake you up."
+    "start": 33.9,
+    "end": 41.876,
+    "text": "Taking a power nap? Stay undisturbed until wake time, feel escalating wrist vibrations, and tap your band to confirm you’re awake."
   },
   {
-    "start": 36.33,
-    "end": 39.645,
-    "text": "There’s a mode for exams, overnight sessions, and builds."
+    "start": 42.85,
+    "end": 48.495,
+    "text": "Four tailored modes: Deep Work, strictly silent Quiz and Exam, Overnight naps, and Build monitoring."
   },
   {
-    "start": 41.1,
-    "end": 43.576,
-    "text": "For now, let’s give deep work fifty minutes."
+    "start": 49.3,
+    "end": 53.089,
+    "text": "Start a fifty-minute deep work block, and open your reviewer while the timer runs."
   },
   {
-    "start": 45.34,
-    "end": 48.646,
-    "text": "Open the reviewer. Your timer stays with you as you study."
+    "start": 53.85,
+    "end": 59.972,
+    "text": "Search any concept like Big O across seven subjects and jump right into practice without losing your timer."
   },
   {
-    "start": 50.2,
-    "end": 52.23,
-    "text": "How fast does the running time grow?"
+    "start": 60.85,
+    "end": 66.639,
+    "text": "Check your recall with real explanations, rate each card, or unlock lecture PDFs with a verified account."
   },
   {
-    "start": 53.27,
-    "end": 55.276,
-    "text": "Flip the card. Exponentially."
+    "start": 67.35,
+    "end": 73.643,
+    "text": "Turn review into momentum with Lesson Quest, six study puzzles, and Boss Battles against Loop Warden."
   },
   {
-    "start": 56.22,
-    "end": 59.748,
-    "text": "Need the lecture notes? Request access through your school account."
+    "start": 74.35,
+    "end": 80.963,
+    "text": "Build custom exams across ten formats, including live bar charts and graphs with instant step-by-step checks."
   },
   {
-    "start": 60.29,
-    "end": 65.332,
-    "text": "Build a practice exam from your lessons. Set a passing score and try a chart problem."
+    "start": 81.85,
+    "end": 86.206,
+    "text": "Track daily insights, plan tomorrow’s review, and watch your study streak climb."
   },
   {
-    "start": 66.05,
-    "end": 68.018,
-    "text": "What’s the mean of these five values?"
+    "start": 87.35,
+    "end": 91.858,
+    "text": "Switch between English and Filipino, or Midnight Navy Dark and crisp Light mode anytime."
   },
   {
-    "start": 69.26,
-    "end": 71.09,
-    "text": "Twelve. And here’s how you get there."
+    "start": 92.35,
+    "end": 97.51,
+    "text": "And when your training job wraps up, Activity Log confirms both your code and your review are done."
   },
   {
-    "start": 72.26,
-    "end": 77.136,
-    "text": "Come back to the questions you missed, plan tomorrow’s review, and watch your streak grow."
-  },
-  {
-    "start": 78.32,
-    "end": 81.791,
-    "text": "In the gear demo, see what happens when someone moves your laptop."
-  },
-  {
-    "start": 84.16,
-    "end": 86.787,
-    "text": "Switch to Filipino, or brighten up the screen."
-  },
-  {
-    "start": 88.43,
-    "end": 90.396,
-    "text": "Hear that? Your build is almost done."
-  },
-  {
-    "start": 92.2,
-    "end": 94.694,
-    "text": "The job’s complete. And so is your review."
-  },
-  {
-    "start": 96.52,
-    "end": 97.482,
+    "start": 98.55,
+    "end": 99.382,
     "text": "Astewrist."
   },
   {
-    "start": 98.48,
-    "end": 100.093,
+    "start": 100.15,
+    "end": 101.385,
     "text": "Focus on what matters."
   }
 ]

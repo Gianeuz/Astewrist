@@ -1,17 +1,19 @@
-// Render each shot group at 120 fps. Keep the soundtrack continuous across cuts.
+// Render each shot group at 3840x2160 @ 120fps. Keep the soundtrack continuous across cuts.
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const { musicLevel } = require("./mix.cjs");
 
 process.chdir(__dirname);
-const cuts = [0, 12, 24, 36, 50, 66, 78, 88, 102];
-const duration = cuts.at(-1);
+// Every boundary * 120 is an exact integer frame index!
+const cuts = [0, 12, 27.5, 42.5, 53.5, 67, 81.5, 92, 104];
+const duration = cuts.at(-1); // 104s
 const fps = 120;
 const sampleRate = 48000;
 const dir = "out/uhd";
 const audio = dir + "/soundtrack.m4a";
 const master = "out/Astewrist-4K120.mp4";
+const wearableExcerpt = "out/Astewrist-wristband-4K120.mp4";
 const resume = process.argv.includes("--resume");
 fs.mkdirSync(dir + "/work", { recursive: true });
 
@@ -37,10 +39,10 @@ function samples(name) {
       "f32le",
       "pipe:1",
     ],
-    { maxBuffer: 64 * 1024 * 1024 },
+    { maxBuffer: 96 * 1024 * 1024 },
   );
   if (data.length !== duration * sampleRate * 2 * 4)
-    throw Error(name + " duration differs from the film");
+    throw Error(name + " duration differs from the film (" + data.length + " bytes)");
   return new Float32Array(data.buffer, data.byteOffset, data.length / 4);
 }
 
@@ -67,7 +69,7 @@ function mixAudio() {
       "-i",
       "pipe:0",
       "-af",
-      "volume=3.2dB,alimiter=limit=0.85:attack=5:release=100:level=false:latency=true",
+      "volume=-1.4dB,alimiter=limit=0.85:attack=5:release=100:level=false:latency=true",
       "-c:a",
       "aac",
       "-b:a",
@@ -106,10 +108,13 @@ function complete(file, frames) {
 }
 
 function renderClip(start, end) {
+  const f0 = Math.round(start * fps);
+  const f1 = Math.round(end * fps);
+  const frames = f1 - f0;
   const name = start + "-" + end + ".mp4";
   const file = dir + "/" + name;
-  const frames = (end - start) * fps;
   if (!resume || !complete(file, frames)) {
+    console.log(`Rendering 4K 120fps segment ${name} (${frames} frames)...`);
     execFileSync(
       path.resolve("node_modules/.bin/remotion"),
       [
@@ -118,12 +123,12 @@ function renderClip(start, end) {
         "Astewrist120",
         file,
         "--scale=2",
-        "--frames=" + start * fps + "-" + (end * fps - 1),
+        "--frames=" + f0 + "-" + (f1 - 1),
         "--muted",
-        "--crf=15",
+        "--crf=16",
         "--x264-preset=veryfast",
-        "--jpeg-quality=96",
-        "--concurrency=3",
+        "--jpeg-quality=95",
+        "--concurrency=2",
       ],
       {
         stdio: "inherit",
@@ -137,6 +142,12 @@ function renderClip(start, end) {
 
 mixAudio();
 if (!process.argv.includes("--audio-only")) {
+  // Clean stale clips if fresh render (not resuming)
+  if (!resume) {
+    for (const f of fs.readdirSync(dir)) {
+      if (f.endsWith(".mp4")) fs.unlinkSync(path.join(dir, f));
+    }
+  }
   const clips = cuts.slice(1).map((end, i) => renderClip(cuts[i], end));
   fs.writeFileSync(dir + "/clips.txt", clips.join("\n") + "\n");
   ffmpeg(
@@ -170,5 +181,101 @@ if (!process.argv.includes("--audio-only")) {
   );
   if (!complete(master, duration * fps))
     throw Error("Check the assembled master");
-  console.log("Finished", master);
+
+  // Also package the standalone 15-second Bluetooth Wearable & Power Nap excerpt (27.5s - 42.5s)!
+  const bandClip = dir + "/27.5-42.5.mp4";
+  if (fs.existsSync(bandClip)) {
+    ffmpeg(
+      "-i",
+      bandClip,
+      "-ss",
+      "27.5",
+      "-t",
+      "15",
+      "-i",
+      audio,
+      "-map",
+      "0:v:0",
+      "-map",
+      "1:a:0",
+      "-c:v",
+      "copy",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "192k",
+      "-movflags",
+      "+faststart",
+      wearableExcerpt,
+    );
+  }
+
+  // Music + SFX only 4K 120fps master (stream copy video, near-instant)
+  ffmpeg(
+    "-i",
+    master,
+    "-i",
+    "public/score.wav",
+    "-map",
+    "0:v:0",
+    "-map",
+    "1:a:0",
+    "-c:v",
+    "copy",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-movflags",
+    "+faststart",
+    "out/Astewrist-instrumental-4K120.mp4",
+  );
+
+  // Supersampled 1080p24 lightweight shareable copy + captions
+  ffmpeg(
+    "-i",
+    master,
+    "-i",
+    "out/Astewrist.srt",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a:0",
+    "-map",
+    "1:s:0",
+    "-vf",
+    "fps=24,scale=1920:1080:flags=lanczos",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "17",
+    "-preset",
+    "fast",
+    "-pix_fmt",
+    "yuv420p",
+    "-c:a",
+    "copy",
+    "-c:s",
+    "mov_text",
+    "-metadata:s:s:0",
+    "language=eng",
+    "-disposition:s:0",
+    "0",
+    "-movflags",
+    "+faststart",
+    "out/Astewrist.mp4",
+  );
+
+  // Extract 4K cover thumbnail at 102.0s (Brand Signature with "Focus on what matters.")
+  ffmpeg(
+    "-ss",
+    "102.0",
+    "-i",
+    master,
+    "-frames:v",
+    "1",
+    "out/Astewrist-cover.png",
+  );
+
+  console.log("Finished", master, wearableExcerpt, "out/Astewrist.mp4", "and out/Astewrist-cover.png");
 }

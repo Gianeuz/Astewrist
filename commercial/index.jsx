@@ -42,7 +42,9 @@ const navy = "#071326",
   ice = "#eff6ff",
   mint = "#54efd4",
   blue = "#2267e5",
+  sky = "#5ea7ff",
   gold = "#ffbe70";
+
 const mono = { fontFamily: "Mono", fontWeight: 600, letterSpacing: 1 };
 const center = {
   display: "flex",
@@ -57,7 +59,7 @@ const move = (v, a, b, lo = 0, hi = 1) =>
   });
 const useSeconds = () => useCurrentFrame() / useVideoConfig().fps;
 
-function Field({ light = false, x = 960, warm = false }) {
+function Field({ light = false, x = 960, warm = false, opacity = 1 }) {
   const t = useSeconds();
   const glow = warm ? "#643438" : light ? "#b5d9ff" : "#153f85";
   const color = light ? "#4984c5" : "#81b7ff";
@@ -65,8 +67,9 @@ function Field({ light = false, x = 960, warm = false }) {
     <AbsoluteFill
       style={{
         overflow: "hidden",
+        opacity,
         background:
-          "radial-gradient(ellipse 930px 880px at " +
+          "radial-gradient(ellipse 950px 900px at " +
           x +
           "px 49%, " +
           glow +
@@ -78,7 +81,7 @@ function Field({ light = false, x = 960, warm = false }) {
       <svg width="1920" height="1080">
         <defs>
           <pattern
-            id="dots"
+            id={"dots-" + (light ? "l" : warm ? "w" : "d")}
             width="42"
             height="42"
             patternUnits="userSpaceOnUse"
@@ -86,7 +89,12 @@ function Field({ light = false, x = 960, warm = false }) {
             <circle cx="2" cy="2" r="1.45" fill={color} />
           </pattern>
         </defs>
-        <rect width="1920" height="1080" opacity=".15" fill="url(#dots)" />
+        <rect
+          width="1920"
+          height="1080"
+          opacity=".15"
+          fill={"url(#dots-" + (light ? "l" : warm ? "w" : "d") + ")"}
+        />
         <g transform={"translate(" + x + " 540)"}>
           {[310, 406, 510, 633, 780].map((r, i) => (
             <g
@@ -132,27 +140,29 @@ function Signal({ color = mint }) {
     </div>
   );
 }
+
 function Copy({
   label,
   first,
   last,
   body,
+  pill,
   right = false,
   light = false,
   accent = light ? blue : mint,
-  size = 102,
+  size = 100,
 }) {
   const t = useSeconds();
   const lift = (d) => ({
-    opacity: move(t, d, d + 0.38),
-    transform: "translateY(" + move(t, d, d + 0.6, 54, 0) + "px)",
+    opacity: move(t, d, d + 0.36),
+    transform: "translateY(" + move(t, d, d + 0.56, 50, 0) + "px)",
   });
   return (
     <div
       style={{
         position: "absolute",
-        left: right ? 912 : 138,
-        width: 900,
+        left: right ? 912 : 132,
+        width: 910,
         top: 535,
         transform: "translateY(-50%)",
         color: light ? navy : ice,
@@ -165,10 +175,10 @@ function Copy({
           display: "flex",
           gap: 22,
           alignItems: "center",
-          fontSize: 29,
+          fontSize: 28,
           color: accent,
           letterSpacing: 2.5,
-          marginBottom: 37,
+          marginBottom: 34,
         }}
       >
         <Signal color={accent} />
@@ -177,21 +187,21 @@ function Copy({
       <div
         style={{
           fontSize: size,
-          letterSpacing: -size * 0.058,
-          lineHeight: 1.055,
+          letterSpacing: -size * 0.056,
+          lineHeight: 1.05,
           fontWeight: 800,
           whiteSpace: "nowrap",
         }}
       >
-        <div style={lift(0.04)}>{first}</div>
-        <div style={{ ...lift(0.13), color: accent }}>{last}</div>
+        <div style={lift(0.05)}>{first}</div>
+        <div style={{ ...lift(0.14), color: accent }}>{last}</div>
       </div>
       <div
         style={{
-          ...lift(0.25),
-          marginTop: 43,
-          fontSize: 42,
-          letterSpacing: -1.15,
+          ...lift(0.24),
+          marginTop: 40,
+          fontSize: 40,
+          letterSpacing: -1.05,
           fontWeight: 500,
           lineHeight: 1.36,
           whiteSpace: "pre-line",
@@ -200,11 +210,31 @@ function Copy({
       >
         {body}
       </div>
+      {pill && (
+        <div
+          style={{
+            ...mono,
+            ...lift(0.36),
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 14,
+            marginTop: 34,
+            padding: "14px 26px",
+            borderRadius: 18,
+            fontSize: 23,
+            color: light ? blue : mint,
+            background: light ? "#dcebff" : "#10284acc",
+            border: "2px solid " + (light ? "#9cc5ff" : "#2d5ea0"),
+          }}
+        >
+          {pill}
+        </div>
+      )}
     </div>
   );
 }
 
-// Device dimensions and tap coordinates use the 390 × 844 capture viewport.
+// Device dimensions and tap coordinates match the 390 x 844 capture viewport (4x PNGs = 1560 x 3376).
 function Device({
   shot,
   x = 1430,
@@ -216,9 +246,9 @@ function Device({
   delay = 0,
 }) {
   const t = useSeconds() - delay;
-  const intro = move(t, 0, 0.71);
-  const z = scale * (0.953 + 0.047 * intro + 0.006 * Math.sin(t * 1.3));
-  const y = top + (1 - intro) * 150 + Math.sin(t * 1.3) * 4;
+  const intro = move(t, 0, 0.68);
+  const z = scale * (0.955 + 0.045 * intro + 0.005 * Math.sin(t * 1.3));
+  const y = top + (1 - intro) * 145 + Math.sin(t * 1.3) * 3.5;
   return (
     <div
       style={{
@@ -228,10 +258,10 @@ function Device({
         top: y,
         left: x - 210,
         transformOrigin: "top center",
-        opacity: move(t, 0, 0.32),
+        opacity: move(t, 0, 0.3),
         transform:
           "perspective(2400px) rotateY(" +
-          (1 - intro) * -12 +
+          (1 - intro) * -11 +
           "deg) rotate(" +
           tilt +
           "deg) scale(" +
@@ -240,7 +270,7 @@ function Device({
         background:
           "linear-gradient(115deg,#dcecff,#576981 13%,#1d293c 29%,#7a90ab 52%,#23344b 80%,#b8cbe4)",
         borderRadius: 53,
-        boxShadow: "0 34px 63px #00133948, 0 9px 20px #03091842",
+        boxShadow: "0 36px 68px #00133952, 0 10px 22px #03091848",
       }}
     >
       <div
@@ -261,12 +291,12 @@ function Device({
         }}
       >
         {[[0, shot], ...shots].map(([at, name], i, all) => {
-          if (t < at - 0.24 || (all[i + 1] && t > all[i + 1][0] + 0.31))
+          if (t < at - 0.24 || (all[i + 1] && t > all[i + 1][0] + 0.32))
             return null;
-          const enter = i ? move(t, at, at + 0.27) : 1;
+          const enter = i ? move(t, at, at + 0.28) : 1;
           return (
             <Img
-              key={name}
+              key={name + "-" + i}
               src={staticFile("screens/" + name + ".png")}
               style={{
                 position: "absolute",
@@ -279,11 +309,11 @@ function Device({
             />
           );
         })}
-        {taps.map(([at, cx, cy]) => {
-          const f = move(t, at - 0.42, at + 0.15);
+        {taps.map(([at, cx, cy], idx) => {
+          const f = move(t, at - 0.4, at + 0.16);
           return f > 0 && f < 1 ? (
             <div
-              key={at}
+              key={at + "-" + idx}
               style={{
                 position: "absolute",
                 left: cx - 38,
@@ -291,8 +321,8 @@ function Device({
                 width: 76,
                 height: 76,
                 borderRadius: 80,
-                border: "3px solid white",
-                background: "#9ef9ff70",
+                border: "3.5px solid white",
+                background: "#9ef9ff78",
                 transform: "scale(" + f + ")",
                 opacity: 1 - f * f,
               }}
@@ -314,7 +344,7 @@ function Shot({
   top,
   ...copy
 }) {
-  const x = right ? 483 : 1437;
+  const x = right ? 475 : 1445;
   return (
     <AbsoluteFill>
       <Field x={x} light={light} />
@@ -336,10 +366,10 @@ function Problem() {
       <div
         style={{
           position: "absolute",
-          top: 274 + rise,
-          left: 1060,
-          transform: "rotate(" + move(t, 0, 7.99, -5, 1) + "deg)",
-          width: 718,
+          top: 248 + rise,
+          left: 1055,
+          transform: "rotate(" + move(t, 0, 7.99, -4.5, 1) + "deg)",
+          width: 726,
         }}
       >
         <div
@@ -349,7 +379,7 @@ function Problem() {
             border: "3px solid #495269",
             borderRadius: 32,
             overflow: "hidden",
-            boxShadow: "0 34px 70px #020511a0",
+            boxShadow: "0 36px 75px #020511a8",
           }}
         >
           <div
@@ -357,7 +387,7 @@ function Problem() {
               display: "flex",
               alignItems: "center",
               gap: 14,
-              padding: "26px 36px",
+              padding: "24px 34px",
               background: "#20293b",
             }}
           >
@@ -372,26 +402,26 @@ function Problem() {
                 }}
               />
             ))}
-            <div style={{ fontSize: 25, marginLeft: 107, color: "#bac9e5" }}>
-              train.py
+            <div style={{ fontSize: 24, marginLeft: 96, color: "#bac9e5" }}>
+              thinkpad-arch · train.py
             </div>
           </div>
-          <div style={{ padding: "55px 45px 75px", color: ice, fontSize: 34 }}>
-            <span style={{ color: mint }}>$ </span>python train.py
+          <div style={{ padding: "52px 44px 70px", color: ice, fontSize: 33 }}>
+            <span style={{ color: mint }}>$ </span>python train.py --epochs 50
             <div
               style={{
                 color: gold,
                 fontSize: 88,
-                marginTop: 49,
+                marginTop: 46,
                 display: "flex",
                 alignItems: "center",
-                gap: 37,
+                gap: 36,
               }}
             >
               <div
                 style={{
-                  width: 69,
-                  height: 69,
+                  width: 68,
+                  height: 68,
                   borderRadius: 80,
                   border: "8px solid #433538",
                   borderTopColor: gold,
@@ -403,42 +433,64 @@ function Problem() {
             <div
               style={{
                 background: "#253350",
-                height: 15,
+                height: 16,
                 borderRadius: 10,
                 marginTop: 26,
               }}
             >
               <div
                 style={{
-                  height: 15,
+                  height: 16,
                   width: percent + "%",
                   borderRadius: 10,
                   background: gold,
                 }}
               />
             </div>
+            <div
+              style={{
+                marginTop: 26,
+                fontSize: 22,
+                color: "#9db0d1",
+                display: "flex",
+                justifyContent: "space-between",
+              }}
+            >
+              <span>ResNet50 Fine-tune</span>
+              <span style={{ color: "#ff9a7a" }}>ETA 1h 48m</span>
+            </div>
           </div>
         </div>
         <div
           style={{
             ...mono,
-            fontSize: 27,
-            marginTop: 36,
-            textAlign: "center",
-            color: "#f5d4bd",
+            display: "flex",
+            justifyContent: "center",
+            marginTop: 32,
           }}
         >
-          ResNet50 Fine-tune
+          <div
+            style={{
+              padding: "12px 26px",
+              borderRadius: 999,
+              background: "#351b23cc",
+              border: "2px solid #914756",
+              color: "#ffd6c2",
+              fontSize: 24,
+            }}
+          >
+            COSC 90 ALGORITHMS EXAM · 8:00 AM
+          </div>
         </div>
       </div>
       <Sequence durationInFrames={4 * fps}>
         <Copy
           label="11:47 PM"
           first="Exam at 8."
-          last="Code still running."
-          size={92}
+          last="Run still crawling."
+          size={90}
           accent={gold}
-          body={"You’ve got one night to review."}
+          body={"One night left to study—and you\ncan’t babysit a terminal."}
         />
       </Sequence>
       <Sequence from={4 * fps}>
@@ -446,9 +498,9 @@ function Problem() {
           label="12:07 AM"
           first="20 minutes."
           last="Just 1% more."
-          size={100}
+          size={98}
           accent={gold}
-          body={"What if you could study while\nyour laptop did the work?"}
+          body={"What if you could study or nap\nwhile your laptop did the work?"}
         />
       </Sequence>
     </AbsoluteFill>
@@ -457,6 +509,7 @@ function Problem() {
 
 function Brand({ end = false, line }) {
   const t = useSeconds();
+  const starSpin = move(t, 0.08, 1.35, -240, 0);
   return (
     <AbsoluteFill style={{ ...center, color: ice }}>
       <Field />
@@ -465,41 +518,48 @@ function Brand({ end = false, line }) {
           ...center,
           position: "absolute",
           flexDirection: "column",
-          transform: "translateY(-15px)",
+          transform: "translateY(-14px)",
         }}
       >
         <div
           style={{
             position: "relative",
-            width: 224,
-            height: 224,
-            transform: "scale(" + move(t, 0, 0.54, 0.6, 1) + ")",
-            opacity: move(t, 0, 0.38),
-            boxShadow: "0 15px 80px #348aff55",
-            borderRadius: 53,
+            width: 230,
+            height: 230,
+            transform: "scale(" + move(t, 0, 0.56, 0.62, 1) + ")",
+            opacity: move(t, 0, 0.36),
+            boxShadow: "0 18px 88px #348aff66",
+            borderRadius: 54,
           }}
         >
-          {["braces", "asterisk"].map((piece, i) => (
-            <Img
-              key={piece}
-              src={staticFile("launch-" + piece + ".png")}
-              style={{
-                position: "absolute",
-                inset: 0,
-                width: 224,
-                opacity: move(t, i * 0.11, i * 0.11 + 0.19),
-              }}
-            />
-          ))}
+          <Img
+            src={staticFile("launch-braces.png")}
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: 230,
+              opacity: move(t, 0, 0.24),
+            }}
+          />
+          <Img
+            src={staticFile("launch-asterisk.png")}
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: 230,
+              opacity: move(t, 0.1, 0.34),
+              transform: "rotate(" + starSpin + "deg)",
+            }}
+          />
         </div>
         <div
           style={{
             fontWeight: 800,
-            fontSize: 155,
+            fontSize: 156,
             letterSpacing: -9,
             marginTop: 22,
-            opacity: move(t, 0.1, 0.65),
-            transform: "translateY(" + move(t, 0.1, 0.7, 56, 0) + "px)",
+            opacity: move(t, 0.12, 0.65),
+            transform: "translateY(" + move(t, 0.12, 0.68, 54, 0) + "px)",
           }}
         >
           Astewrist<span style={{ color: mint }}>.</span>
@@ -507,15 +567,15 @@ function Brand({ end = false, line }) {
         {line && (
           <div
             style={{
-              marginTop: 16,
-              fontSize: end ? 72 : 57,
+              marginTop: 18,
+              fontSize: end ? 74 : 56,
               fontWeight: 500,
               letterSpacing: -2,
-              maxWidth: 1600,
+              maxWidth: 1620,
               textAlign: "center",
-              opacity: end ? move(t, 2.08, 2.5) : move(t, 0.52, 0.93),
+              opacity: end ? move(t, 2.05, 2.52) : move(t, 0.5, 0.92),
               transform: end
-                ? "translateY(" + move(t, 2.08, 2.75, 24, 0) + "px)"
+                ? "translateY(" + move(t, 2.05, 2.7, 24, 0) + "px)"
                 : undefined,
             }}
           >
@@ -526,16 +586,168 @@ function Brand({ end = false, line }) {
           <div
             style={{
               ...mono,
-              marginTop: 73,
+              marginTop: 72,
               color: mint,
               fontSize: 32,
-              opacity: move(t, 3.78, 4.22),
+              opacity: move(t, 3.6, 4.1),
             }}
           >
             Open Astewrist. Start a session.
           </div>
         )}
       </div>
+    </AbsoluteFill>
+  );
+}
+
+// Animated Bluetooth BLE pairing scene with concentric live signal indicator
+function WearablePairScene() {
+  const t = useSeconds();
+  const linked = t >= 2.75;
+  return (
+    <AbsoluteFill>
+      <Field light x={1445} />
+      {/* Subtle animated BLE radio waves behind phone */}
+      <svg
+        width="1920"
+        height="1080"
+        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+      >
+        {[0, 1, 2].map((i) => {
+          const cycle = (t * 0.72 + i * 0.33) % 1;
+          const r = 240 + cycle * 260;
+          return (
+            <circle
+              key={i}
+              cx="1445"
+              cy="520"
+              r={r}
+              fill="none"
+              stroke={linked ? "#10b981" : blue}
+              strokeWidth={linked ? 3.5 : 2.5}
+              opacity={(1 - cycle) * 0.45}
+            />
+          );
+        })}
+      </svg>
+      <Device
+        x={1445}
+        shot="band-pair"
+        shots={[[2.75, "band-linked"]]}
+        taps={[[2.75, 195, 326]]}
+        scale={1.22}
+        top={34}
+      />
+      <Copy
+        light
+        label="WEB BLUETOOTH  /  BLE DEMO"
+        first="Pair your"
+        last="wearable."
+        body={
+          "Connect a compatible Bluetooth\nwristband or smartwatch over BLE\nfor live battery & haptic alerts."
+        }
+        pill={
+          linked
+            ? "CONNECTED · ASTEWRIST DEMO BAND · 85%"
+            : "BLE GATT · 6e400001 · READY TO PAIR"
+        }
+      />
+    </AbsoluteFill>
+  );
+}
+
+function ModesScene() {
+  const t = useSeconds();
+  const idx = Math.min(3, Math.max(0, Math.floor((t - 0.1) / 1.55)));
+  const items = [
+    ["Deep Work", "Pomodoro blocks & 9 ambient sounds"],
+    ["Quiz/Exam", "Strictly silent checkpoints"],
+    ["Overnight", "Power nap wake-up or Stay awake"],
+    ["Build", "Laptop CLI completion & crash alerts"],
+  ];
+  return (
+    <AbsoluteFill>
+      <Field light x={1435} />
+      <div style={{ position: "absolute", left: 132, top: 130, color: navy }}>
+        <div style={{ ...mono, color: blue, fontSize: 28, letterSpacing: 3 }}>
+          START SESSION
+        </div>
+        <div
+          style={{
+            fontSize: 94,
+            fontWeight: 800,
+            letterSpacing: -5,
+            margin: "18px 0 44px",
+          }}
+        >
+          Pick your pace.
+        </div>
+        {items.map(([label, desc], i) => {
+          const active = idx === i;
+          return (
+            <div
+              key={label}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 28,
+                height: 132,
+                opacity: move(t, i * 0.08, i * 0.08 + 0.34),
+                transform: "translateX(" + (active ? 24 : 0) + "px)",
+              }}
+            >
+              <span
+                style={{
+                  ...mono,
+                  fontSize: 32,
+                  color: active ? blue : "#7d90a9",
+                }}
+              >
+                0{i + 1}
+              </span>
+              <div>
+                <div
+                  style={{
+                    fontSize: 62,
+                    fontWeight: 800,
+                    letterSpacing: -2.6,
+                    lineHeight: 1.05,
+                    color: active ? blue : "#5d7391",
+                  }}
+                >
+                  {label}
+                </div>
+                <div
+                  style={{
+                    fontSize: 27,
+                    fontWeight: 500,
+                    color: active ? "#274166" : "#7e91ab",
+                    marginTop: 4,
+                  }}
+                >
+                  {desc}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <Device
+        shot="modes-deep"
+        shots={[
+          [1.65, "modes-exam"],
+          [3.2, "modes-overnight"],
+          [4.75, "modes-build"],
+        ]}
+        taps={[
+          [1.65, 287, 241],
+          [3.2, 105, 386],
+          [4.75, 287, 386],
+        ]}
+        x={1435}
+        top={42}
+        scale={1.18}
+      />
     </AbsoluteFill>
   );
 }
@@ -549,26 +761,26 @@ function Desk() {
         style={{
           textAlign: "center",
           position: "absolute",
-          top: 82,
+          top: 72,
           width: "100%",
           color: navy,
         }}
       >
-        <div style={{ ...mono, color: blue, fontSize: 31, letterSpacing: 4 }}>
-          STUDY TOOLS
+        <div style={{ ...mono, color: blue, fontSize: 29, letterSpacing: 4 }}>
+          DAILY INSIGHT & STUDY TOOLS
         </div>
         <div
           style={{
-            fontSize: 92,
+            fontSize: 88,
             fontWeight: 800,
-            letterSpacing: -5,
-            marginTop: 16,
+            letterSpacing: -4.8,
+            marginTop: 14,
           }}
         >
-          Plan the next session.
+          See what to review next.
         </div>
       </div>
-      {["study", "plan", "progress"].map((shot, i) => (
+      {["brief", "plan", "progress"].map((shot, i) => (
         <React.Fragment key={shot}>
           <div
             style={{
@@ -576,21 +788,22 @@ function Desk() {
               left: 100 + i * 560,
               width: 600,
               textAlign: "center",
-              top: 292,
-              fontSize: 39,
+              top: 274,
+              fontSize: 38,
+              fontWeight: 800,
               color: blue,
-              letterSpacing: -1.5,
-              opacity: move(t, 0.16 + i * 0.42, 0.55 + i * 0.42),
+              letterSpacing: -1.4,
+              opacity: move(t, 0.14 + i * 0.36, 0.52 + i * 0.36),
             }}
           >
-            {["Retry mistakes", "Set a daily goal", "Track your streak"][i]}
+            {["Daily Insight & Tasks", "Study plan", "Streaks & XP"][i]}
           </div>
           <Device
             shot={shot}
             x={400 + i * 560}
-            scale={1.17}
-            top={383}
-            delay={0.14 + i * 0.42}
+            scale={1.12}
+            top={358}
+            delay={0.12 + i * 0.36}
           />
         </React.Fragment>
       ))}
@@ -598,76 +811,47 @@ function Desk() {
   );
 }
 
-function Modes() {
+// Smooth Navy Dark -> Crisp Light + EN -> FIL transformation scene
+function ThemeLangScene() {
   const t = useSeconds();
-  const idx = Math.min(3, Math.max(0, Math.floor((t - 0.06) / 1.22)));
+  const toLight = move(t, 1.55, 2.15);
   return (
     <AbsoluteFill>
-      <Field light x={1425} />
-      <div style={{ position: "absolute", left: 144, top: 160, color: navy }}>
-        <div style={{ ...mono, color: blue, fontSize: 30, letterSpacing: 3 }}>
-          START SESSION
-        </div>
-        <div
-          style={{
-            fontSize: 99,
-            fontWeight: 800,
-            letterSpacing: -5,
-            margin: "20px 0 58px",
-          }}
-        >
-          Pick your pace.
-        </div>
-        {["Deep Work", "Quiz/Exam", "Overnight", "Build"].map((label, i) => (
-          <div
-            key={label}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 29,
-              height: 120,
-              opacity: move(t, i * 0.08, i * 0.08 + 0.34),
-              transform: "translateX(" + (idx === i ? 22 : 0) + "px)",
-            }}
-          >
-            <span
-              style={{
-                ...mono,
-                fontSize: 34,
-                color: idx === i ? blue : "#7d90a9",
-              }}
-            >
-              0{i + 1}
-            </span>
-            <span
-              style={{
-                fontSize: 68,
-                fontWeight: 800,
-                letterSpacing: -3,
-                color: idx === i ? blue : "#5d7391",
-              }}
-            >
-              {label}
-            </span>
-          </div>
-        ))}
-      </div>
+      <Field x={475} />
+      <Field light x={475} opacity={toLight} />
       <Device
-        shot="modes"
+        x={475}
+        shot="settings-dark"
         shots={[
-          [1.28, "quiz"],
-          [2.5, "overnight"],
-          [3.72, "build"],
+          [1.65, "settings-fil-light"],
+          [3.35, "home-light"],
         ]}
-        taps={[
-          [1.28, 298, 422],
-          [2.5, 111, 579],
-          [3.72, 306, 568],
-        ]}
-        x={1425}
-        top={-228}
-        scale={1.65}
+        scale={1.15}
+        top={48}
       />
+      <div style={{ opacity: 1 - toLight }}>
+        <Copy
+          right
+          label="SETTINGS  /  EN · FIL"
+          first="English or"
+          last="Filipino?"
+          body={
+            "Switch languages instantly, or\ntoggle Midnight Navy Dark and\ncrisp Light mode."
+          }
+        />
+      </div>
+      <div style={{ opacity: toLight }}>
+        <Copy
+          right
+          light
+          label="LIGHT MODE  /  BILINGUAL"
+          first="English or"
+          last="Filipino?"
+          body={
+            "Switch languages instantly, or\ntoggle Midnight Navy Dark and\ncrisp Light mode."
+          }
+        />
+      </div>
     </AbsoluteFill>
   );
 }
@@ -689,306 +873,322 @@ function Film({ narration }) {
       />
       {narration && <Audio src={staticFile("narration.wav")} />}
       <Track name="One night with Astewrist">
-        <Sequence name="The wait" durationInFrames={8 * fps}>
+        {/* 1. Problem (0 - 8s) */}
+        <Sequence name="The Problem" durationInFrames={8 * fps}>
           <Problem />
         </Sequence>
+
+        {/* 2. Brand Reveal (8 - 12s) */}
         <Sequence
           name="Meet Astewrist"
           from={8 * fps}
           durationInFrames={4 * fps}
         >
-          <Brand line="Turn waiting time into study time." />
+          <Brand line="Turn waiting time into focused study time." />
         </Sequence>
+
+        {/* 3. Welcome & Redesigned Home Dashboard (12 - 17.5s) */}
         <Sequence
           name="Welcome and Home"
           from={12 * fps}
-          durationInFrames={4.5 * fps}
-        >
-          <Shot
-            light
-            label="WELCOME  /  HOME"
-            first="Start with"
-            last="one goal."
-            body={
-              "Sign in or try a guest session.\nGuest activity is temporary."
-            }
-            shot="welcome"
-            shots={[[2.15, "home"]]}
-            taps={[[2.15, 290, 676]]}
-          />
-        </Sequence>
-        <Sequence
-          name="Laptop pairing"
-          from={16.5 * fps}
-          durationInFrames={3.5 * fps}
-        >
-          <Shot
-            label="LAPTOP PAIRING  /  DEMO"
-            first="Let the code"
-            last="run."
-            body={"Sign in and pair your laptop.\nRun the job with Astewrist."}
-            shot="cli"
-            scale={1.82}
-            top={-370}
-          />
-        </Sequence>
-        <Sequence
-          name="Alert output"
-          from={20 * fps}
-          durationInFrames={4 * fps}
-        >
-          <Shot
-            right
-            label="ALERT OUTPUT"
-            first="A buzz."
-            last="A tone. Or both."
-            size={96}
-            body={
-              "Choose phone vibration or earbud\ncues. No wristband needed."
-            }
-            shot="alerts"
-            shots={[[2, "output"]]}
-            taps={[[2, 248, 509]]}
-            scale={1.42}
-            top={61}
-          />
-        </Sequence>
-        <Sequence
-          name="Bluetooth wearable"
-          from={24 * fps}
           durationInFrames={5.5 * fps}
         >
           <Shot
             light
-            label="WEB BLUETOOTH  /  DEMO"
-            first="Pair your"
-            last="wearable."
-            body={"Choose a wristband or smartwatch\nwith Astewrist support."}
-            shot="band-pair"
-            shots={[[2.68, "band-linked"]]}
-            taps={[[2.68, 195, 666]]}
-            scale={1.66}
-            top={-311}
+            label="WELCOME  /  HOME DASHBOARD"
+            first="Start from"
+            last="one dashboard."
+            size={94}
+            body={
+              "Sign in with CvSU or try guest mode.\nOne-tap Quick focus, Daily Insight,\nand time-based study picks."
+            }
+            shot="welcome"
+            shots={[[2.1, "home"]]}
+            taps={[[2.1, 287, 659]]}
+            scale={1.12}
+            top={56}
           />
         </Sequence>
+
+        {/* 4. Dedicated Laptop CLI Pairing (17.5 - 22s) */}
         <Sequence
-          name="Power nap"
-          from={29.5 * fps}
-          durationInFrames={6.5 * fps}
+          name="Laptop CLI Pairing"
+          from={17.5 * fps}
+          durationInFrames={4.5 * fps}
         >
-          <Field x={459} />
+          <Shot
+            label="LAPTOP CLI  /  BUILD WATCH"
+            first="Let the code"
+            last="run itself."
+            body={
+              "Pair Windows, macOS, or Linux CLI.\nGet alerted when jobs finish,\nfail, or lose heartbeat."
+            }
+            pill="$ astewrist run python train.py"
+            shot="cli"
+            scale={1.16}
+            top={46}
+          />
+        </Sequence>
+
+        {/* 5. Multi-Channel Alert Output & Earbuds Chime (22 - 27.5s) */}
+        <Sequence
+          name="Alert Output"
+          from={22 * fps}
+          durationInFrames={5.5 * fps}
+        >
+          <Shot
+            right
+            label="MULTI-CHANNEL ALERTS"
+            first="A buzz."
+            last="A chime. Or both."
+            size={94}
+            body={
+              "No wristband required. Pick phone\nvibration, Soft Chime earbud cues,\nor synchronized alerts."
+            }
+            shot="alerts"
+            shots={[[2.45, "output"]]}
+            taps={[[2.45, 210, 494]]}
+            scale={1.15}
+            top={48}
+          />
+        </Sequence>
+
+        {/* 6. Bluetooth Wristband / Smartwatch Pairing (27.5 - 33.5s) */}
+        <Sequence
+          name="Bluetooth Wearable Pairing"
+          from={27.5 * fps}
+          durationInFrames={6 * fps}
+        >
+          <WearablePairScene />
+        </Sequence>
+
+        {/* 7. Overnight Power Nap & Escalating Wrist Vibration Hero (33.5 - 42.5s) */}
+        <Sequence
+          name="Power Nap Wrist Vibration"
+          from={33.5 * fps}
+          durationInFrames={9 * fps}
+        >
+          <Field x={460} />
           <Device
-            x={372}
+            x={358}
             shot="band-nap"
             shots={[
-              [2.9, "band-wake"],
-              [5.8, "band-awake"],
+              [3.2, "band-wake"],
+              [7.65, "band-awake"],
             ]}
-            scale={1.41}
-            top={55}
+            scale={1.14}
+            top={52}
           />
           <NapWatch />
           <Copy
             right
-            label="OVERNIGHT  /  DEMO"
+            label="OVERNIGHT  /  POWER NAP"
             first="Power nap?"
             last="Wake gently."
-            body={"Keep Astewrist open. Tap your band\nto stop the vibration."}
-          />
-        </Sequence>
-        <Sequence
-          name="Four session modes"
-          from={36 * fps}
-          durationInFrames={5 * fps}
-        >
-          <Modes />
-        </Sequence>
-        <Sequence name="Deep Work" from={41 * fps} durationInFrames={4 * fps}>
-          <Shot
-            label="DEEP WORK"
-            first="50 minutes."
-            last="One lesson."
-            body={
-              "Set a timer with break reminders.\nKeep Astewrist open for alerts."
-            }
-            shot="focus"
-            scale={1.47}
-            top={64}
-            taps={[[3.94, 187, 528]]}
-          />
-        </Sequence>
-        <Sequence name="Reviewer" from={45 * fps} durationInFrames={5 * fps}>
-          <Shot
-            light
-            right
-            label="REVIEWER"
-            first="Seven subjects."
-            last="Where to start?"
-            size={95}
-            body={"Pick a lesson in Algorithms.\nThe timer keeps running."}
-            shot="reviewer"
-            shots={[
-              [1.72, "subjects"],
-              [3.32, "lesson"],
-            ]}
-            taps={[
-              [1.72, 201, 480],
-              [3.32, 209, 516],
-            ]}
-            scale={1.41}
-            top={55}
-          />
-        </Sequence>
-        <Sequence
-          name="Active recall"
-          from={50 * fps}
-          durationInFrames={6 * fps}
-        >
-          <Shot
-            label="FLASHCARDS"
-            first="Think it over."
-            last="Then reveal."
-            body={"Rate each answer or mark a card\nto study again."}
-            shot="question"
-            shots={[[3, "answer"]]}
-            taps={[[3, 201, 440]]}
-            scale={1.71}
-            top={-193}
-          />
-        </Sequence>
-        <Sequence
-          name="Private lectures"
-          from={56 * fps}
-          durationInFrames={4 * fps}
-        >
-          <Shot
-            right
-            label="LECTURE LIBRARY"
-            first="Need the"
-            last="original notes?"
-            size={98}
-            body={
-              "Lecture PDFs require a verified\nCvSU account and admin approval."
-            }
-            shot="pdf"
-            scale={1.48}
-            top={-289}
-          />
-        </Sequence>
-        <Sequence
-          name="Exam builder"
-          from={60 * fps}
-          durationInFrames={6 * fps}
-        >
-          <Shot
-            light
-            label="EXAM BUILDER"
-            first="Write your"
-            last="own test."
-            body={
-              "Mix lessons, set a pass mark\nand choose when to see feedback."
-            }
-            shot="builder"
-            shots={[[2.8, "preview"]]}
-            taps={[
-              [2.8, 199, 275],
-              [5.97, 183, 494],
-            ]}
-            scale={1.38}
-            top={75}
-          />
-        </Sequence>
-        <Sequence
-          name="Visual practice"
-          from={66 * fps}
-          durationInFrames={6 * fps}
-        >
-          <Shot
-            right
-            label="VISUAL CHALLENGE"
-            first="Can you find"
-            last="the mean?"
-            body={
-              "Try a chart problem. Check your\nanswer and see the calculation."
-            }
-            shot="graph"
-            shots={[[3, "correct"]]}
-            scale={1.38}
-            top={32}
-          />
-        </Sequence>
-        <Sequence name="Study tools" from={72 * fps} durationInFrames={6 * fps}>
-          <Desk />
-        </Sequence>
-        <Sequence name="Gear demo" from={78 * fps} durationInFrames={6 * fps}>
-          <Shot
-            label="MY GEAR  /  SIMULATION"
-            first="Laptop moved?"
-            last="Feel the alert."
-            size={100}
             accent={gold}
             body={
-              "Try a motion alert or a leave-behind\nwarning with simulated tags."
+              "Zero alerts before wake time.\nEscalating wrist pulses wake you—\ntap your band to silence."
             }
-            shot="cleangear"
-            shots={[[2.9, "alertgear"]]}
-            scale={1.33}
-            top={69}
+            pill="COMPATIBLE BLE WRISTBAND / SMARTWATCH"
           />
         </Sequence>
+
+        {/* 8. Four Session Modes (42.5 - 49s) */}
         <Sequence
-          name="Personal settings"
-          from={84 * fps}
-          durationInFrames={4 * fps}
+          name="Four Session Modes"
+          from={42.5 * fps}
+          durationInFrames={6.5 * fps}
+        >
+          <ModesScene />
+        </Sequence>
+
+        {/* 9. Deep Work Active Session (49 - 53.5s) */}
+        <Sequence
+          name="Deep Work Active"
+          from={49 * fps}
+          durationInFrames={4.5 * fps}
+        >
+          <Shot
+            label="DEEP WORK  /  ACTIVE TIMER"
+            first="50 minutes."
+            last="Zero drift."
+            body={
+              "Solid focus card, calm Armed state,\nand 9 ambient sound loops.\nJump straight to your Reviewer."
+            }
+            shot="focus"
+            scale={1.15}
+            top={48}
+            taps={[[3.85, 290, 503]]}
+          />
+        </Sequence>
+
+        {/* 10. 2-Segment Reviewer & Instant "Big O" Concept Search (53.5 - 60.5s) */}
+        <Sequence
+          name="Reviewer & Big O Search"
+          from={53.5 * fps}
+          durationInFrames={7 * fps}
         >
           <Shot
             light
             right
-            label="SETTINGS"
-            first="English or"
-            last="Filipino?"
-            body={"Switch languages and choose\na light or dark theme."}
-            shot="cleanprefs"
-            shots={[[1.95, "cleanlight"]]}
-            scale={1.22}
-            top={31}
-          />
-        </Sequence>
-        <Sequence
-          name="Build alerts"
-          from={88 * fps}
-          durationInFrames={4 * fps}
-        >
-          <Shot
-            label="BUILD  /  DEMO"
-            first="That build?"
-            last="Almost done."
-            body={"At 94%, a quick cue tells you\nto head back to your laptop."}
-            shot="job"
-            scale={1.7}
-            top={56}
-          />
-        </Sequence>
-        <Sequence name="Completion" from={92 * fps} durationInFrames={4 * fps}>
-          <Shot
-            right
-            label="ACTIVITY LOG  /  DEMO"
-            first="Job complete."
-            last="Lesson reviewed."
-            size={93}
-            body={"Check the result in Activity Log.\nThen close the laptop."}
-            shot="jobs"
-            scale={1.73}
+            label="REVIEWER  /  CONCEPT SEARCH"
+            first="Seven subjects."
+            last="Find “Big O” fast."
+            size={92}
+            body={
+              "515 cards & 61 lecture PDFs.\nSearch any concept and practice\nwhile your mini timer stays live."
+            }
+            shot="reviewer-subjects"
+            shots={[
+              [2.05, "reviewer-search"],
+              [4.7, "lesson"],
+            ]}
+            taps={[
+              [2.05, 212, 284],
+              [4.7, 322, 403],
+            ]}
+            scale={1.14}
             top={50}
           />
         </Sequence>
-        <Sequence name="Signature" from={96 * fps} durationInFrames={6 * fps}>
+
+        {/* 11. Active Recall Feedback & Private Lecture PDFs (60.5 - 67s) */}
+        <Sequence
+          name="Active Recall & PDFs"
+          from={60.5 * fps}
+          durationInFrames={6.5 * fps}
+        >
+          <Shot
+            label="ACTIVE RECALL  /  LECTURES"
+            first="Honest checks."
+            last="Verified PDFs."
+            size={96}
+            body={
+              "Instant explanations, Hard/Medium/Easy\nrating, and school lecture PDFs\ngated by verified CvSU accounts."
+            }
+            shot="question"
+            shots={[
+              [2.15, "answer"],
+              [4.35, "pdf"],
+            ]}
+            taps={[[2.15, 195, 393]]}
+            scale={1.15}
+            top={48}
+          />
+        </Sequence>
+
+        {/* 12. Lesson Games, Lesson Quest & Boss Battle (67 - 74s) */}
+        <Sequence
+          name="Lesson Games & Boss Battle"
+          from={67 * fps}
+          durationInFrames={7 * fps}
+        >
+          <Shot
+            right
+            label="PRACTICE & TOOLS  /  GAMES"
+            first="Lesson Quest."
+            last="Boss Battles."
+            accent={sky}
+            body={
+              "Six study puzzles, Lesson Quest,\nand Boss Battles vs Loop Warden\nwith hearts, energy, and 3 stars."
+            }
+            shot="practice-tools"
+            shots={[
+              [2.15, "games-hub"],
+              [4.45, "boss-battle"],
+            ]}
+            taps={[
+              [2.15, 200, 521],
+              [4.45, 220, 431],
+            ]}
+            scale={1.15}
+            top={48}
+          />
+        </Sequence>
+
+        {/* 13. Custom Exam Builder & Visual Chart Math (74 - 81.5s) */}
+        <Sequence
+          name="Custom Exam Builder"
+          from={74 * fps}
+          durationInFrames={7.5 * fps}
+        >
+          <Shot
+            light
+            label="CUSTOM EXAM BUILDER"
+            first="Build your test."
+            last="Solve live charts."
+            size={92}
+            body={
+              "Ten question formats, editable bar\ncharts and weighted graphs—with\ninstant worked calculations."
+            }
+            shot="builder"
+            shots={[
+              [1.9, "preview"],
+              [3.7, "graph"],
+              [5.55, "correct"],
+            ]}
+            taps={[
+              [1.9, 207, 286],
+              [3.7, 207, 500],
+            ]}
+            scale={1.15}
+            top={48}
+          />
+        </Sequence>
+
+        {/* 14. Daily Insight, Study Plan & Progress (81.5 - 87s) */}
+        <Sequence
+          name="Daily Insight & Progress"
+          from={81.5 * fps}
+          durationInFrames={5.5 * fps}
+        >
+          <Desk />
+        </Sequence>
+
+        {/* 15. Bilingual EN/FIL & Light/Dark Themes (87 - 92s) */}
+        <Sequence
+          name="Bilingual & Themes"
+          from={87 * fps}
+          durationInFrames={5 * fps}
+        >
+          <ThemeLangScene />
+        </Sequence>
+
+        {/* 16. Build Complete & Date-Grouped Activity Log (92 - 98s) */}
+        <Sequence
+          name="Build Complete & Activity Log"
+          from={92 * fps}
+          durationInFrames={6 * fps}
+        >
+          <Shot
+            label="BUILD ALERT  /  ACTIVITY LOG"
+            first="Job complete."
+            last="Review done."
+            size={96}
+            accent={mint}
+            body={
+              "94% finishing cue, exit 0 confirmed\nin date-grouped Activity Log—\nnow close the laptop."
+            }
+            shot="build-alert"
+            shots={[[2.85, "activity-log"]]}
+            scale={1.15}
+            top={48}
+          />
+        </Sequence>
+
+        {/* 17. Signature Brand Ending (98 - 104s) */}
+        <Sequence
+          name="Signature"
+          from={98 * fps}
+          durationInFrames={6 * fps}
+        >
           <Brand end line="Focus on what matters." />
         </Sequence>
       </Track>
     </AbsoluteFill>
   );
 }
+
 const Root = () => (
   <>
     <Composition
@@ -998,7 +1198,7 @@ const Root = () => (
       width={1920}
       height={1080}
       fps={24}
-      durationInFrames={102 * 24}
+      durationInFrames={104 * 24}
     />
     <Composition
       id="Astewrist120"
@@ -1007,7 +1207,7 @@ const Root = () => (
       width={1920}
       height={1080}
       fps={120}
-      durationInFrames={102 * 120}
+      durationInFrames={104 * 120}
     />
   </>
 );
