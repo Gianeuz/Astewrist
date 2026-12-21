@@ -4,6 +4,18 @@
 
 ---
 
+## 2026-12-22 — Student UX review PDF
+- Exported the requested review to `output/pdf/Astewrist-UX-Review.pdf` with 12 screenshots and illustrative student comments.
+- Included the ratings, product suggestions, prioritized changes and a short classmate test.
+- Rendered and visually inspected all nine A4 pages with Poppler.
+- No application code changed.
+
+## 2026-12-22 — Student perspective walkthrough
+- Reviewed the local web export at b2c3b0a as a guest in Chrome at 390 × 844. No student interviews, hardware checks or app changes.
+- Reproduced a 0/9 Time complexity score followed by 100% lesson coverage and a failed “Big O” search. Recommended explicit attempt and accuracy labels and topic search.
+- Verified conflicting Quiz/Exam alert labels against the vibration routing logic. Checked that the 25-minute Power nap name leaves a check-in scheduled at 10 minutes.
+- Created `docs/ux-review.html` with 12 screenshots, illustrative reactions, quick-start and alert recommendations, and a short classmate test. Verified images loaded and layout fit at 360 and 1280 px. Workspace typecheck passed.
+
 ## 2026-12-22 — UX & layout redesign
 - Decluttered Home (`home.tsx`, `Dashboard.tsx`) into 4 sections with an inline Alert Output pill, expandable focus goal + stats link, labeled `Daily Insight & Tasks` row (replacing the floating FAB), unified study/exam `Resume`, and horizontal Quick Session Modes carousel.
 - Reorganized `ReviewerLibrary.tsx` into a 2-segment hub (`Subjects` above the fold with instant search; `Practice & Tools` distinguishing Quick Mock Exam vs. Custom Exam Builder, Games, Review Queue, Workspace) and compacted `reviewer.tsx` Course/Activities views with elevated Lecture PDFs.
