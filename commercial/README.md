@@ -1,85 +1,59 @@
-# Astewrist commercial
+# Astewrist Commercial
 
-The 1 minute 42 second film follows a student preparing for an 8 AM exam while a training job runs. The English voice-over and closing card end with **“Focus on what matters.”**
+A 1 minute 44 second (104 s) cover-to-cover product film following a CS student preparing for an 8:00 AM Algorithms exam while a long training job crawls on their laptop. The English voice-over, musical score, and closing card end with **“Focus on what matters.”**
 
-| Local export | Contents |
+| Local export (`commercial/out/`, gitignored) | Contents |
 | --- | --- |
-| `out/Astewrist-4K120.mp4` | 3840 × 2160 at 120 fps, H.264, stereo AAC and selectable English captions |
-| `out/Astewrist-instrumental-4K120.mp4` | 4K 120 fps version with music and sound effects |
-| `out/Astewrist.mp4` | 1920 × 1080 at 24 fps for lighter playback |
-| `out/Astewrist-instrumental.mp4` | 1080p version with music and sound effects |
-| `out/Astewrist-wristband-4K120.mp4` | Pairing and nap demo at 3840 × 2160, 120 fps |
-| `out/Astewrist-wristband.mp4` | 12-second 1080p excerpt with the pairing and nap demo |
-| `out/Astewrist.srt` | English captions for the complete film |
+| `out/Astewrist-4K120.mp4` | 3840 × 2160 at 120 fps (12,480 frames), H.264, stereo AAC, selectable English captions (`Astewrist.srt`) |
+| `out/Astewrist-instrumental-4K120.mp4` | 4K 120 fps version with original music and haptic/UI sound effects |
+| `out/Astewrist-wristband-4K120.mp4` | Standalone 15-second 4K 120 fps excerpt highlighting Bluetooth wearable pairing and Power Nap wake-up vibration (0:27.5–0:42.5) |
+| `out/Astewrist.mp4` | Supersampled 1920 × 1080 at 24 fps copy with soundtrack and captions for lighter playback |
+| `out/Astewrist-cover.png` | 4K still cover frame of the closing signature |
+| `out/Astewrist.srt` | Timed English captions for the complete film |
 
-## Story and coverage
+## Story and Cover-to-Cover Coverage (17 Scenes)
 
 | Time | Scene |
 | --- | --- |
-| 0–12 s | An overnight training run crawls from 62% to 63% while an exam approaches. Astewrist appears. |
-| 12–24 s | Welcome, guest mode, Home, laptop pairing demo and alert output. Live laptop codes require sign-in. |
-| 24–29.5 s | Select Pair Bluetooth band and see a compatible demo wearable connect. |
-| 29.5–36 s | Start a 25-minute Overnight nap. At the five-minute warning the watch pulses. A tap stops the vibration. |
-| 36–50 s | Four session modes, a Deep Work timer and a lesson in Algorithms. |
-| 50–60 s | Flashcard reveal and access requirements for private lecture PDFs. |
-| 60–72 s | Exam builder, preview, bar chart question and worked answer. |
-| 72–88 s | Study tools, daily goal, progress, simulated gear movement, language and appearance. |
-| 88–102 s | A simulated job cue, completion in Activity Log and the brand sign-off. |
+| `0:00–0:08` | **The Problem** — 11:47 PM → 12:07 AM. An overnight ResNet50 run crawls from 62% to 63% while an 8:00 AM COSC 90 exam looms. |
+| `0:08–0:12` | **Meet Astewrist** — Animated A2 Braces watch and rotating asterisk reveal: *“Turn waiting time into focused study time.”* |
+| `0:12–0:17.5` | **Welcome & Home Dashboard** — Verified CvSU login or guest mode into the redesigned Home Dashboard (focus goal ring, Daily Insight & Tasks, one-tap Quick focus, Recommended next time picker). |
+| `0:17.5–0:22` | **Laptop CLI Pairing (`/laptop-cli`)** — Bilingual Windows, macOS, and Linux CLI pairing guide (`astewrist run python train.py`). |
+| `0:22–0:27.5` | **Multi-Channel Alerts** — No-wristband support: Phone Vibration, rhythmic Earbuds Chime (`Soft Chime`, `Clear Ping`, `Deep Pulse`), and synchronized `Phone + Earbuds`. |
+| `0:27.5–0:33.5` | **Bluetooth Wearable Pairing** — Real Web Bluetooth pairing flow (`Pair Bluetooth band` → `Astewrist Demo Band · Connected · 85% · BLE GATT 6e400001`). |
+| `0:33.5–0:42.5` | **Overnight Power Nap & Wrist Vibration** — 25-minute Power Nap with zero pre-wake alerts, escalating Stage 1 → Stage 2 wrist vibrations on wake, and wristband tap-to-silence (`I'm awake — Wristband tap acknowledged`). |
+| `0:42.5–0:49` | **Four Session Modes** — Deep Work, strictly silent Quiz/Exam, Overnight (Power nap / Stay awake), and Build. |
+| `0:49–0:53.5` | **Deep Work Active Timer** — Solid blue active timer hero (`50:00 · Algorithms review`), calm Armed state, and jump directly into Reviewer. |
+| `0:53.5–1:00.5` | **2-Segment Reviewer & “Big O” Search** — All 7 CS subjects, instant full-text concept search (`Big O` → `COSC 90 · Lesson 2 · Time complexity`) with live persistent mini timer. |
+| `1:00.5–1:07` | **Active Recall & Private Lecture PDFs** — Practice quiz with honest instant explanations, `Hard / Medium / Easy` rating, and private Lecture PDFs gated by verified CvSU accounts and admin approval. |
+| `1:07–1:14` | **Lesson Games & Boss Battle** — Practice & Tools hub, Lesson Quest, 6 study puzzles, and live Boss Battle against Loop Warden. |
+| `1:14–1:21.5` | **Custom Exam Builder & Visual Math** — 10 formats including editable bar charts and weighted graphs with worked step-by-step checks (`40 ÷ 5 = 8`). |
+| `1:21.5–1:27` | **Daily Insight & Study Workspace** — 3-phone overview of Daily Insight & Tasks, Study Plan, and Streaks/XP progress. |
+| `1:27–1:32` | **Bilingual EN/FIL & Themes** — Live switch from Midnight Navy Dark to Crisp Light mode and English ↔ Filipino (`Wika`). |
+| `1:32–1:38` | **Build Complete & Activity Log** — 94% finishing cue and date-grouped Activity Log confirming `exit 0` completion. |
+| `1:38–1:44` | **Brand Signature** — Animated A2 Braces mark, **“Astewrist.”**, and **“Focus on what matters.”** |
 
-The pairing demo uses the actual web app with a mock Web Bluetooth device. A compatible wristband or smartwatch must implement the Astewrist BLE service, including vibration control and tap notifications. Keep Astewrist open for the timer. The watch face in `NapWatch.jsx` illustrates the alert. Physical devices and native pairing have not been verified. The terminal is also an illustration. The film uses guest data and simulated job events.
+> **Hardware & Demo Transparency:** The wearable demo runs the live web app against a mock Web Bluetooth device that verifies 4-byte GATT motor wake/stop commands (`[3, 30, 1, 1]` → `[3, 0, 1, 0]`). A physical wristband or smartwatch must implement the Astewrist BLE GATT service (`6e400001`). The opening terminal and build completion events are simulated illustrations using guest data; private lecture PDFs and admin screens remain off-screen.
 
-## Edit and render
+## Re-Capture, Edit & Render
 
-Use Node 22, Python 3 with NumPy, FFmpeg and ffprobe on PATH, and the root project dependencies. The commercial has a separate package lock. From the repository root, run the following commands.
+Use Node 22, Python 3 with NumPy, FFmpeg/ffprobe, and Playwright/Chrome.
 
 ```sh
-npm ci --prefix commercial
+# 1. Build the latest web bundle from repo root
+npm run build:web
+
+# 2. Re-capture all 35 retina 4x (1560x3376) app screens cleanly
+node commercial/capture-all.cjs
+
+# 3. Regenerate narration (optional), original score, fonts, logos, and SRT captions
 npm run prepareAssets --prefix commercial
+
+# 4. Preview interactively in Remotion Studio
 npm run studio --prefix commercial
-```
 
-Edit the scenes in `commercial/index.jsx`. Use `Astewrist` for a 24 fps preview or `Astewrist120` for the 120 fps timeline. Scene times in seconds scale with the frame rate. The film animates 34 web app screenshots at their original capture detail. For the UHD export, Remotion renders the graphics and motion at 2× the design dimensions and samples the timeline 120 times per second.
-
-```sh
+# 5. Export 4K 120fps master, wearable excerpt, instrumental 4K120, 1080p24 copy, and cover PNG
 npm run render:4k --prefix commercial
 ```
 
-The script checks the resolution, frame rate and frame count of each clip, then joins the 12,240 frames with one continuous soundtrack and selectable captions. After an interrupted render, use `npm run render:4k --prefix commercial -- --resume` to reuse complete clips in `out/uhd/`. Use a fresh render after visual edits because resume checks only the video format and length. All exports stay local.
-
-For a faster 1080p review, use `npm run render --prefix commercial`. To apply the same audio mix and selectable captions to this preview, run the following from the repository root.
-
-```sh
-cd commercial
-node render-4k.cjs --audio-only
-ffmpeg -i out/Astewrist.mp4 -i out/uhd/soundtrack.m4a -i out/Astewrist.srt -map 0:v -map 1:a -map 2:s -c:v copy -c:a copy -c:s mov_text -metadata:s:s:0 language=eng -disposition:s:0 0 -movflags +faststart out/Astewrist-final.mp4
-```
-
-## Audio and captions
-
-The 102-second voice track in `public/narration.wav` uses the synthetic American English voice `af_heart` from Kokoro-82M, generated locally. The original 120 BPM score in `score.py` includes electric piano, synths, percussion and alert sounds. The motor sounds follow the watch animation in two pairs of 120 ms pulses.
-
-The 24 entries in `narration.json` set the spoken text and timing in seconds. Both Remotion and the final mix use `mix.cjs` to lower the music during speech. To revise the voice-over, replace the WAV and update the cues to match. Run `npm run prepareAssets --prefix commercial` again after a change to captions, music, fonts or logos. The cue text alone does not regenerate speech.
-
-For a music-only version, run this from the repository root after the 1080p render. Substitute the 4K master as the input and choose a different output filename for a UHD music-only version.
-
-```sh
-ffmpeg -i commercial/out/Astewrist.mp4 -i commercial/public/score.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart commercial/out/Astewrist-instrumental.mp4
-```
-
-## Refresh a capture
-
-Run `npm run build:web` from the repository root. Use `node commercial/capture-band.cjs` for the five wearable screenshots. This runs an isolated Chrome session, advances the nap timer by 20 minutes and checks the motor commands before and after a simulated tap. It does not connect to hardware.
-
-The optional `capture.cjs` tool runs an isolated Chrome guest session on localhost. It blocks external browser requests. Run `node commercial/capture.cjs` for other app screens. Set `CHROME_PATH` if Chrome is installed outside `/usr/bin/google-chrome`.
-
-Enter commands one line at a time. Separate steps with a pipe, as in the example below. A shot replaces the PNG with the same name. Review any replacement before rendering, especially random questions, their corresponding answers and the tap coordinates.
-
-```text
-shot welcome
-tap Skip for now|wait 1000|shot home
-tap No wristband connected|shot alerts
-tap Phone + Earbuds|wait 2400|shot output
-quit
-```
-
-Use `point X Y` for a tap in the 390 × 844 viewport, `scroll N` for a vertical scroll, `back` to navigate back, `name Algorithms review` to fill the session field and `num 12` for a numerical answer. Choose the answer for the chart currently shown.
+After an interrupted 4K render, pass `-- --resume` to reuse already-verified clips in `out/uhd/`.

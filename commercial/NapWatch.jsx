@@ -8,8 +8,11 @@ const center = {
 };
 const aqua = "#54efd4";
 const amber = "#ffbe70";
+const deepAmber = "#ff8c2e";
+const sleepBlue = "#82c4ff";
 const caseMetal =
   "linear-gradient(120deg,#25364b, #dce8fa 7%, #8396aa 14%, #324357 24%, #aab9cc 43%, #eef8ff 50%, #5b6d82 63%, #c0cedb 84%, #1a2839)";
+
 const smooth = (t, a, b) =>
   interpolate(t, [a, b], [0, 1], {
     extrapolateLeft: "clamp",
@@ -17,11 +20,34 @@ const smooth = (t, a, b) =>
     easing: Easing.bezier(0.2, 0.78, 0.15, 1),
   });
 
-// A conceptual wearable. The phone beside it is the app running against a mock band.
-// The stage-one TIMER_JOB_WAKEUP pattern pulses for 120 ms, rests for 600, then repeats once.
-const pulseTimes = [2.9, 3.62, 4.69, 5.41];
-function WatchFace({ t, awake, confirmed }) {
-  const color = confirmed ? aqua : awake ? amber : "#90cbff";
+// Conceptual smartwatch/wristband synced to the Power Nap wake-up scene (9.0s total).
+// Stage 1 gentle double-pulse (3.20, 3.92) -> Stage 2 stronger escalating pulses (4.95, 5.67, 6.50)
+// -> Wristband tap (7.40-7.85) -> Confirmed awake (7.65+).
+const pulseSpecs = [
+  { at: 3.2, dur: 0.14, amp: 5.5, stage: 1 },
+  { at: 3.92, dur: 0.14, amp: 6.0, stage: 1 },
+  { at: 4.95, dur: 0.19, amp: 8.5, stage: 2 },
+  { at: 5.67, dur: 0.19, amp: 9.2, stage: 2 },
+  { at: 6.5, dur: 0.19, amp: 10.0, stage: 2 },
+];
+
+function WatchFace({ t, awake, stage2, confirmed }) {
+  const color = confirmed ? aqua : stage2 ? deepAmber : awake ? amber : sleepBlue;
+  const label = confirmed
+    ? "Awake"
+    : stage2
+      ? "Tap to stop"
+      : awake
+        ? "Wake up"
+        : "Power nap";
+  const sub = confirmed
+    ? "GATT · STOPPED"
+    : stage2
+      ? "STAGE 2 · STRONG"
+      : awake
+        ? "STAGE 1 · PULSE"
+        : "UNDISTURBED";
+
   return (
     <div
       style={{
@@ -31,27 +57,27 @@ function WatchFace({ t, awake, confirmed }) {
         borderRadius: 68,
         overflow: "hidden",
         background:
-          "radial-gradient(ellipse at 50% 35%," + color + "22, #040b16 78%)",
+          "radial-gradient(ellipse at 50% 34%," + color + "28, #040b16 78%)",
         color,
       }}
     >
       <svg viewBox="0 0 260 300" width="100%" height="100%">
-        <g transform="translate(130 110)">
+        <g transform="translate(130 104)">
           <circle
-            r="72"
+            r="70"
             fill="none"
             stroke={color}
             strokeOpacity=".18"
             strokeWidth="5"
           />
           <circle
-            r="72"
+            r="70"
             fill="none"
             stroke={color}
-            strokeWidth="5"
+            strokeWidth="5.5"
             strokeLinecap="round"
-            strokeDasharray={452}
-            strokeDashoffset={452 * (1 - smooth(t, 0.5, 2.9))}
+            strokeDasharray={440}
+            strokeDashoffset={440 * (1 - smooth(t, 0.35, 3.15))}
             transform="rotate(-90)"
           />
           {confirmed ? (
@@ -64,18 +90,18 @@ function WatchFace({ t, awake, confirmed }) {
               strokeLinejoin="round"
             />
           ) : awake ? (
-            <g stroke={amber} strokeWidth="7" strokeLinecap="round" fill="none">
-              <circle r="32" cy="3" />
+            <g stroke={color} strokeWidth="7" strokeLinecap="round" fill="none">
+              <circle r="31" cy="3" />
               <path d="M0 -16 V3 L14 12 M-20 29 l-6 9 M20 29 l6 9 M-38 -25 l14 -12 M38 -25 l-14 -12" />
             </g>
           ) : (
             <>
               <path
-                d="M4 -37 A39 39 0 1 0 38 17 A39 39 0 0 1 4 -37"
+                d="M4 -36 A38 38 0 1 0 37 16 A38 38 0 0 1 4 -36"
                 fill={color}
               />
               <path
-                d="M26 -38 Q26 -23 41 -23 Q26 -23 26 -8 Q26 -23 11 -23 Q26 -23 26 -38Z"
+                d="M25 -37 Q25 -22 40 -22 Q25 -22 25 -7 Q25 -22 10 -22 Q25 -22 25 -37Z"
                 fill="#fff"
               />
             </>
@@ -85,18 +111,32 @@ function WatchFace({ t, awake, confirmed }) {
       <div
         style={{
           position: "absolute",
-          top: 218,
+          top: 204,
           fontFamily: "Inter",
           fontWeight: 800,
-          fontSize: 35,
+          fontSize: 33,
           color: "#f2f7ff",
           letterSpacing: -1,
         }}
       >
-        {confirmed ? "Awake" : awake ? "Wake up" : "Power nap"}
+        {label}
       </div>
-      <div style={{ ...center, position: "absolute", top: 274, gap: 7 }}>
-        {[9, 17, 26, 17, 9].map((height, i) => (
+      <div
+        style={{
+          position: "absolute",
+          top: 248,
+          fontFamily: "Mono",
+          fontWeight: 600,
+          fontSize: 13.5,
+          letterSpacing: 1.4,
+          color,
+          opacity: 0.92,
+        }}
+      >
+        {sub}
+      </div>
+      <div style={{ ...center, position: "absolute", top: 277, gap: 6 }}>
+        {[9, 17, 25, 17, 9].map((height, i) => (
           <div
             key={i}
             style={{
@@ -105,7 +145,8 @@ function WatchFace({ t, awake, confirmed }) {
               background: color,
               height: confirmed
                 ? 5
-                : height * (0.75 + 0.25 * Math.sin(t * (awake ? 18 : 5) - i)),
+                : height *
+                  (0.72 + 0.28 * Math.sin(t * (stage2 ? 26 : awake ? 18 : 5) - i)),
             }}
           />
         ))}
@@ -116,24 +157,27 @@ function WatchFace({ t, awake, confirmed }) {
 
 export default function NapWatch() {
   const t = useCurrentFrame() / useVideoConfig().fps;
-  const rise = smooth(t, 0.3, 1.1);
-  const confirmed = t >= 5.85;
-  const awake = t >= pulseTimes[0];
-  const vibration = pulseTimes.reduce((x, at) => {
+  const rise = smooth(t, 0.25, 1.05);
+  const confirmed = t >= 7.65;
+  const awake = t >= pulseSpecs[0].at && !confirmed;
+  const stage2 = t >= 4.95 && !confirmed;
+
+  const vibration = pulseSpecs.reduce((x, { at, dur, amp }) => {
     const dt = t - at;
     return (
       x +
-      (dt >= 0 && dt <= 0.12
-        ? Math.sin(dt * 2 * Math.PI * 25) * Math.sin((dt * Math.PI) / 0.12) * 6
+      (dt >= 0 && dt <= dur
+        ? Math.sin(dt * 2 * Math.PI * 28) * Math.sin((dt * Math.PI) / dur) * amp
         : 0)
     );
   }, 0);
+
   return (
     <div
       style={{
         position: "absolute",
-        left: 495,
-        top: 521,
+        left: 515,
+        top: 505,
         width: 320,
         height: 360,
         opacity: rise,
@@ -143,14 +187,15 @@ export default function NapWatch() {
           "px," +
           (1 - rise) * 165 +
           "px) rotate(" +
-          (6 + (1 - rise) * 10) +
+          (5.5 + (1 - rise) * 10) +
           "deg)",
       }}
     >
+      {/* Top & bottom fluoroelastomer strap */}
       <div
         style={{
           position: "absolute",
-          inset: "-138px 52px -235px",
+          inset: "-142px 52px -235px",
           borderRadius: 56,
           background:
             "linear-gradient(90deg,#071222,#344664 7%,#213957 16%,#162c4c 50%,#233957 90%,#0f203d)",
@@ -163,7 +208,7 @@ export default function NapWatch() {
             style={{
               position: "absolute",
               left: 87,
-              top: 517 + i * 38,
+              top: 520 + i * 38,
               width: 42,
               height: 15,
               borderRadius: 15,
@@ -173,43 +218,63 @@ export default function NapWatch() {
           />
         ))}
       </div>
-      {pulseTimes.map((at) => {
-        const p = smooth(t, at, at + 0.78);
+
+      {/* Concentric haptic shockwave rings synced to each buzz */}
+      {pulseSpecs.map(({ at, stage }) => {
+        const p = smooth(t, at, at + 0.82);
         if (p === 0 || p === 1 || confirmed) return null;
+        const ringColor = stage === 2 ? deepAmber : amber;
         return (
-          <div
-            key={at}
-            style={{
-              position: "absolute",
-              inset: 0,
-              borderRadius: 86,
-              border: "5px solid " + amber,
-              transform: "scale(" + (1 + p * 0.48) + ")",
-              opacity: (1 - p) * 0.93,
-            }}
-          />
+          <React.Fragment key={at}>
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                borderRadius: 86,
+                border: (stage === 2 ? 6 : 5) + "px solid " + ringColor,
+                transform: "scale(" + (1 + p * (stage === 2 ? 0.56 : 0.45)) + ")",
+                opacity: (1 - p) * 0.94,
+              }}
+            />
+            {stage === 2 && (
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  borderRadius: 86,
+                  border: "3px solid " + amber,
+                  transform: "scale(" + (1 + p * 0.34) + ")",
+                  opacity: (1 - p) * 0.65,
+                }}
+              />
+            )}
+          </React.Fragment>
         );
       })}
+
+      {/* Precision knurled digital crown */}
       <div
         style={{
           position: "absolute",
           right: -13,
           top: 92,
           width: 23,
-          height: 56,
+          height: 58,
           borderRadius: 9,
           background:
             "repeating-linear-gradient(#93a7c1 0 2px,#42536c 2px 4px)",
           border: "2px solid #c0d1e5",
         }}
       />
+
+      {/* Metallic watch bezel & glass */}
       <div
         style={{
           position: "absolute",
           inset: 0,
           background: caseMetal,
           borderRadius: 86,
-          boxShadow: "0 14px 6px #132136,0 22px 30px #010a1e90",
+          boxShadow: "0 14px 6px #132136,0 24px 36px #010a1e95",
         }}
       >
         <div
@@ -222,28 +287,29 @@ export default function NapWatch() {
             boxShadow: "inset 3px 3px 6px #cddfff99",
           }}
         />
-        <WatchFace t={t} awake={awake} confirmed={confirmed} />
+        <WatchFace t={t} awake={awake} stage2={stage2} confirmed={confirmed} />
         <div
           style={{
             position: "absolute",
             inset: 13,
             borderRadius: 76,
-            background: "linear-gradient(125deg,#ffffff1d,transparent 39%)",
+            background: "linear-gradient(125deg,#ffffff22,transparent 39%)",
           }}
         />
-        {t > 5.52 && t < 6.1 && (
+        {/* Physical finger tap ripple to silence vibration */}
+        {t > 7.35 && t < 7.95 && (
           <div
             style={{
               position: "absolute",
-              left: 103,
-              top: 118,
-              width: 110,
-              height: 110,
+              left: 105,
+              top: 120,
+              width: 112,
+              height: 112,
               borderRadius: "50%",
-              background: "#d6f6ff70",
+              background: "#9ef9ff70",
               border: "4px solid white",
-              transform: "scale(" + smooth(t, 5.52, 6.1) + ")",
-              opacity: 1 - smooth(t, 5.72, 6.1),
+              transform: "scale(" + smooth(t, 7.35, 7.95) + ")",
+              opacity: 1 - smooth(t, 7.55, 7.95),
             }}
           />
         )}

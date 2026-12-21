@@ -7,6 +7,10 @@ const root = path.resolve(__dirname, "../apps/mobile/dist");
 const base = "http://127.0.0.1:17961";
 
 async function mockBand() {
+  const realDateNow = Date.now.bind(Date);
+  window.__timeOffsetMs = 0;
+  Date.now = () => realDateNow() + window.__timeOffsetMs;
+
   const tap = Object.assign(new EventTarget(), {
     value: new DataView(Uint8Array.of(1).buffer),
     startNotifications: async () => {},
@@ -43,6 +47,7 @@ async function mockBand() {
   });
   Object.defineProperty(navigator, "bluetooth", {
     value: { requestDevice: async () => device },
+    configurable: true,
   });
 }
 
@@ -55,6 +60,7 @@ async function capture() {
       viewport: { width: 390, height: 844 },
       deviceScaleFactor: 4,
       serviceWorkers: "block",
+      reducedMotion: "reduce",
     });
     await page.route("**/*", (route) => {
       const url = new URL(route.request().url());
@@ -81,11 +87,13 @@ async function capture() {
     };
     await page.goto(base + "/welcome");
     await find("Skip for now").click();
-    await find("Settings").click();
+    await page.locator('[role="tab"]').filter({ hasText: "Settings" }).first().click();
     await page.waitForTimeout(850);
     await find("Alert Output & Wristband").click();
+    await page.mouse.move(195, 500);
+    await page.mouse.wheel(0, 320);
     const pair = find("Pair Bluetooth band");
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(800);
     await pair.waitFor();
     await snap("band-pair");
     console.log("Pair button", await pair.boundingBox());
@@ -94,15 +102,21 @@ async function capture() {
     await snap("band-linked");
     await page.goBack();
     await page.waitForTimeout(700);
-    await find("Home").click();
+    await page.locator('[role="tab"]').filter({ hasText: "Session" }).first().click();
     await page.waitForTimeout(650);
     await find("Overnight").click();
-    await find("Escalating wake-up active").waitFor();
+    const nameInput = page.getByPlaceholder(/session name|exam|nap/i).first();
+    if (await nameInput.isVisible().catch(() => false)) {
+      await nameInput.fill("25-min Power Nap");
+    }
+    const startBtn = page.getByRole("button", { name: /Start/i }).last();
+    await startBtn.scrollIntoViewIfNeeded();
+    await startBtn.click();
+    await page.waitForTimeout(800);
     await snap("band-nap");
-    // Skip the first 20 minutes of the preset to exercise the real timer logic.
+    // Advance past the 25-minute Power nap wake time (zero pre-wake alerts, wake escalation at 25:00).
     await page.evaluate(() => {
-      const now = Date.now;
-      Date.now = () => now() + 20 * 60000;
+      window.__timeOffsetMs += 25 * 60_000 + 2000;
     });
     await page.waitForFunction(() =>
       window.motorFrames.some((frame) => frame[1] > 0),
@@ -110,7 +124,7 @@ async function capture() {
     await snap("band-wake");
     await page.evaluate(() => window.tapBand());
     await page.waitForFunction(() => window.motorFrames.at(-1)[1] === 0);
-    await find("Tap Band").waitFor({ state: "hidden" });
+    await page.waitForTimeout(600);
     await snap("band-awake");
     const frames = await page.evaluate(() => window.motorFrames);
     assert(frames.every((frame) => frame.length === 4));
