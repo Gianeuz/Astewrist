@@ -5,7 +5,7 @@
 
 ## Status Summary
 - **Project:** **Astewrist** — CS student capstone project (Expo mobile/web app + BLE haptic band simulator + Supabase realtime backend + local CLI wrapper).
-- **Repo:** `https://github.com/Gianeuz/Astewrist.git` (local `/home/gianeuz/Documents/astewrist`; local origin/main at `099ac2b`).
+- **Repo:** `https://github.com/Gianeuz/Astewrist.git` (local `/home/gianeuz/Documents/astewrist`; `origin/main` at `3e52d02` includes the UX review and PDF via PR #22).
 - **Live Production Web App:** `https://pabantay.vercel.app` (Vercel project `astewrist`, auto-deploys from `main`).
 - **Cloud Backend:** Supabase project `ginpooevqszyhvwvnqct` (`pabantay_*` tables + 4 active Edge Functions).
 
@@ -54,6 +54,7 @@
 - **Brand and commercial (local)** — “Focus on what matters.” is final in English and Filipino mode. Onboarding displays it as live text. The 102-second Remotion film includes 34 captures, a Web Bluetooth pairing and nap demo at 0:24–0:36, original music, synthetic English narration and captions. The wearable is simulated and needs Astewrist BLE support. See `commercial/README.md` for 4K120 and 1080p24 exports in ignored `commercial/out/`.
 
 ## Active Next Step
+Prepared `docs/ux-improvement-prompt.md` for a future implementation pass with regression scenarios and performance measurements. Cross-device sync is scoped as a follow-up proposal in this prompt. No changes to app behavior.
 Student UX review of `feat/ux-layout-redesign` at `b2c3b0a` in `docs/ux-review.html` and `output/pdf/Astewrist-UX-Review.pdf` (local Chrome guest walkthrough). Priorities include labeling attempted vs correct answers, showing actual exam alert output, separating naps from check-ins, searching study terms and simplifying quick starts. Recommendations only. Validate with students and on phones.
 Local English and Filipino terms and privacy pages and Settings credit Gianeuz as developer and show © 2026 Asterwrist. No automatic cloud retention schedule is configured.
 

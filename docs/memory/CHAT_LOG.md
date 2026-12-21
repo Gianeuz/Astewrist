@@ -4,6 +4,13 @@
 
 ---
 
+## 2026-12-22 — UX and optimization prompt
+- Turned the nine-page review into a reusable implementation prompt in `docs/ux-improvement-prompt.md`.
+- Included acceptance checks for progress, alerts, naps, search, timers and study recommendations.
+- Specified before and after performance measurements and scoped cross-device sync as a separate proposal.
+- Checked the prompt against the PDF and ran `git diff --check`. No app changes.
+- User requested a local commit and merge into `main`. Verified the remote already includes the prior review via PR #22. Only the prompt and project notes remain in scope.
+
 ## 2026-12-22 — Student UX review PDF
 - Exported the requested review to `output/pdf/Astewrist-UX-Review.pdf` with 12 screenshots and illustrative student comments.
 - Included the ratings, product suggestions, prioritized changes and a short classmate test.
