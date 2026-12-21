@@ -1,13 +1,16 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
+import { DisclosureArrow, DisclosurePanel } from '../../src/components/Disclosure';
+import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
+import { nativePressStyle } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
   Countdown,
+  HairlineDivider,
   HapticPulseBanner,
   ScreenScrollView,
   SessionProgress,
@@ -26,6 +29,7 @@ export default function ActiveSessionScreen() {
 
   const session = useAstewristStore((s) => s.session);
   const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const demoModeEnabled = useAstewristStore((s) => s.demoModeEnabled);
   const topAlert = useAstewristStore(selectTopAlert);
   const pauseOrResume = useAstewristStore((s) => s.pauseOrResumeSession);
   const endSession = useAstewristStore((s) => s.endSession);
@@ -35,13 +39,18 @@ export default function ActiveSessionScreen() {
   const demoAdvanceEscalation = useAstewristStore((s) => s.demoAdvanceEscalation);
   const demoTriggerJobScenario = useAstewristStore((s) => s.demoTriggerJobScenario);
 
+  const [simulatorOpen, setSimulatorOpen] = useState(false);
+
   const bandConnected = useAstewristStore((s) => s.band.connectionState === 'connected');
   const needsBand = alertOutputMode === 'wristband' && !bandConnected;
   const isWristbandMode = alertOutputMode === 'wristband' && bandConnected;
 
   const config = session.config;
   const activeJob = session.activeJob;
-  const currentStage = topAlert?.stage ?? session.currentEscalationStage ?? 1;
+  const isAlerting = Boolean(topAlert) || session.status === 'alerting';
+  const activeStage = isAlerting
+    ? (topAlert?.stage ?? session.currentEscalationStage ?? 1)
+    : null;
 
   const progressPct = activeJob
     ? activeJob.progressPct
@@ -154,7 +163,8 @@ export default function ActiveSessionScreen() {
             Waiting for a paired laptop. Run your command with astewrist run.
           </Text>
         )}
-        {/* Progress & Session Controls Card */}
+
+        {/* Progress & Everyday Session Controls Card */}
         <Card style={{ gap: 14, borderRadius: RADII.button + SPACING.md }}>
           <View style={styles.rowBetween}>
             <View style={{ gap: 2 }}>
@@ -188,9 +198,13 @@ export default function ActiveSessionScreen() {
                       : 'Pause'
               }
               icon={
-                session.status === 'paused' ? 'play' :
-                session.status === 'alerting' ? 'checkmark-outline' :
-                session.status === 'completed' ? 'stats-chart-outline' : 'pause'
+                session.status === 'paused'
+                  ? 'play'
+                  : session.status === 'alerting'
+                    ? 'checkmark-outline'
+                    : session.status === 'completed'
+                      ? 'stats-chart-outline'
+                      : 'pause'
               }
               compact
               style={styles.flexBtn}
@@ -202,44 +216,40 @@ export default function ActiveSessionScreen() {
                     : pauseOrResume
               }
             />
-            {activeJob ? (
-              <ActionButton
-                label="Simulate OOM"
-                icon="bug-outline"
-                variant="danger"
-                compact
-                style={styles.flexBtn}
-                onPress={() => demoTriggerJobScenario('oom')}
-              />
-            ) : (
-              <ActionButton
-                label="Advance Alert"
-                icon="pulse-outline"
-                variant="secondary"
-                compact
-                style={styles.flexBtn}
-                onPress={demoAdvanceEscalation}
-              />
-            )}
+            <ActionButton
+              icon="book-outline"
+              variant="secondary"
+              label="Open Reviewer"
+              compact
+              style={styles.flexBtn}
+              onPress={() => router.navigate('/(tabs)/study')}
+            />
           </View>
         </Card>
 
-        <ActionButton
-          icon="book-outline"
-          variant="secondary"
-          label="Open Reviewer"
-          onPress={() => router.push('/reviewer')}
-        />
-
-        {/* Alert Stages Escalation Card (Amber Haptic Highlight) */}
-        <Card tone="warm" style={{ gap: 12 }}>
-          <Text style={[TYPE.h3, { color: theme.colors.text }]}>
-            {needsBand
-              ? 'Session reminders'
-              : isWristbandMode
-                ? 'Escalating wrist alerts'
-                : `Escalating ${tr(`output.${alertOutputMode}Short`).toLowerCase()} alerts`}
-          </Text>
+        {/* Alert Stages Escalation Card */}
+        <Card tone={isAlerting ? 'warm' : 'default'} style={{ gap: 12 }}>
+          <View style={styles.rowBetween}>
+            <Text style={[TYPE.h3, { color: theme.colors.text, flex: 1 }]}>
+              {needsBand
+                ? 'Session reminders'
+                : isWristbandMode
+                  ? 'Escalating wrist alerts'
+                  : `Escalating ${tr(`output.${alertOutputMode}Short`).toLowerCase()} alerts`}
+            </Text>
+            {isAlerting ? (
+              <StatusPill
+                label={
+                  topAlert?.patternId === 'JOB_CRASH_ERROR'
+                    ? 'Alert'
+                    : `Stage ${activeStage} of 3`
+                }
+                variant={topAlert?.patternId === 'JOB_CRASH_ERROR' ? 'danger' : 'warning'}
+              />
+            ) : (
+              <StatusPill label={tr('session.armed')} variant="primary" />
+            )}
+          </View>
 
           <View>
             {[
@@ -256,14 +266,24 @@ export default function ActiveSessionScreen() {
                 label: `${config?.leadStage3Min ?? 1} min · Strong continuous vibration`,
               },
             ].map((row, idx) => {
-              const isCurrent = currentStage === row.stage;
-              const isPassed = currentStage > row.stage;
+              const isTriggered =
+                (row.stage === 1 && session.triggeredStage1) ||
+                (row.stage === 2 && session.triggeredStage2) ||
+                (row.stage === 3 && session.triggeredStage3);
+              const isCurrent = isAlerting && activeStage === row.stage;
+              const isPassed = isAlerting
+                ? activeStage !== null && activeStage > row.stage
+                : isTriggered;
+
               return (
                 <View
                   key={row.stage}
                   style={[
                     styles.stageRow,
-                    idx > 0 && { borderTopWidth: 1, borderTopColor: theme.colors.warmBorder },
+                    idx > 0 && {
+                      borderTopWidth: 1,
+                      borderTopColor: isAlerting ? theme.colors.warmBorder : theme.colors.border,
+                    },
                   ]}
                 >
                   <Text
@@ -278,7 +298,7 @@ export default function ActiveSessionScreen() {
                     {row.label}
                   </Text>
                   {isCurrent ? (
-                    <StatusPill label="Current" variant="success" />
+                    <StatusPill label="Current" variant="warning" />
                   ) : (
                     <Text style={[styles.upcomingText, { color: theme.colors.textMuted }]}>
                       {isPassed ? 'Passed' : 'Upcoming'}
@@ -293,50 +313,122 @@ export default function ActiveSessionScreen() {
             {needsBand
               ? tr('home.setupHint')
               : isWristbandMode
-                ? 'You can also tap your Astewrist Band to confirm hands-free.'
+                ? 'Tap your Astewrist Band or confirm here when an alert fires.'
                 : alertOutputMode === 'earbuds_tone'
-                  ? 'Earbud chimes escalate in pitch & speed until you confirm below.'
+                  ? 'Earbud chimes escalate automatically when a lead milestone is reached.'
                   : alertOutputMode === 'phone_vibrate'
-                    ? 'Phone vibration motor escalates across stages until you confirm below.'
-                    : 'Phone vibration + earbud chimes escalate together until you confirm below.'}
+                    ? 'Phone vibration escalates automatically when a lead milestone is reached.'
+                    : 'Phone vibration and earbud chimes escalate together when a milestone fires.'}
           </Text>
 
-          <View style={styles.rowWrap}>
+          {isAlerting ? (
             <ActionButton
               label={confirmText}
               variant="amber"
-              compact
-              style={styles.flexBtn}
+              icon="checkmark-circle-outline"
               onPress={() => confirmTopAlert('phone_ui')}
             />
-            {isWristbandMode ? (
-              <ActionButton
-                label={tr('action.simulateTap')}
-                variant="secondary"
-                compact
-                style={styles.flexBtn}
-                onPress={simulateWristbandTap}
-              />
-            ) : (
-              <ActionButton
-                label="Replay Cue"
-                icon={
-                  alertOutputMode === 'phone_vibrate' ? 'phone-portrait-outline' : 'headset-outline'
-                }
-                variant="secondary"
-                compact
-                style={styles.flexBtn}
-                onPress={() =>
-                  void previewPattern(topAlert?.patternId ?? 'TIMER_JOB_WAKEUP', currentStage)
-                }
-              />
-            )}
-          </View>
+          ) : null}
 
           {session.lastConfirmationMessage ? (
             <ToastBanner message={session.lastConfirmationMessage} />
           ) : null}
         </Card>
+
+        {/* Collapsible Simulator Controls (Capstone Demo Mode Only) */}
+        {demoModeEnabled ? (
+          <Card style={styles.simulatorCard}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr('session.simulatorControls')}
+              accessibilityState={{ expanded: simulatorOpen }}
+              aria-expanded={simulatorOpen}
+              onPress={() => setSimulatorOpen((open) => !open)}
+              style={({ pressed }) => [
+                styles.simulatorTrigger,
+                pressed && { opacity: 0.78 },
+                nativePressStyle(pressed),
+              ]}
+            >
+              <View
+                style={[
+                  styles.simulatorIconWrap,
+                  { backgroundColor: theme.colors.surfaceMuted },
+                ]}
+              >
+                <Ionicons name="flask-outline" size={17} color={theme.colors.actionText} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+                  {tr('session.simulatorControls')}
+                </Text>
+                <Text numberOfLines={1} style={[TYPE.bodyS, { color: theme.colors.textMuted }]}>
+                  {tr('settings.demoTitle')}
+                </Text>
+              </View>
+              <DisclosureArrow
+                expanded={simulatorOpen}
+                size={18}
+                color={theme.colors.textMuted}
+              />
+            </Pressable>
+
+            <DisclosurePanel expanded={simulatorOpen}>
+              <View style={styles.simulatorBody}>
+                <HairlineDivider />
+                <View style={styles.rowWrap}>
+                  <ActionButton
+                    label="Advance Alert"
+                    icon="pulse-outline"
+                    variant="secondary"
+                    compact
+                    style={styles.flexBtn}
+                    onPress={demoAdvanceEscalation}
+                  />
+                  {activeJob ? (
+                    <ActionButton
+                      label="Simulate OOM"
+                      icon="bug-outline"
+                      variant="danger"
+                      compact
+                      style={styles.flexBtn}
+                      onPress={() => demoTriggerJobScenario('oom')}
+                    />
+                  ) : null}
+                  {bandConnected ? (
+                    <ActionButton
+                      label={tr('action.simulateTap')}
+                      icon="hand-left-outline"
+                      variant="secondary"
+                      compact
+                      style={styles.flexBtn}
+                      onPress={simulateWristbandTap}
+                    />
+                  ) : null}
+                  <ActionButton
+                    label="Replay Cue"
+                    icon={
+                      alertOutputMode === 'phone_vibrate'
+                        ? 'phone-portrait-outline'
+                        : alertOutputMode === 'wristband'
+                          ? 'watch-outline'
+                          : 'headset-outline'
+                    }
+                    variant="secondary"
+                    compact
+                    style={styles.flexBtn}
+                    onPress={() =>
+                      void previewPattern(
+                        topAlert?.patternId ?? 'TIMER_JOB_WAKEUP',
+                        activeStage ?? 1,
+                      )
+                    }
+                  />
+                </View>
+              </View>
+            </DisclosurePanel>
+          </Card>
+        ) : null}
 
         <ActionButton
           label={tr('action.endSession')}
@@ -446,5 +538,27 @@ const styles = StyleSheet.create({
   upcomingText: {
     fontFamily: FONTS.medium,
     fontSize: 12,
+  },
+  simulatorCard: {
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
+  simulatorTrigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: MIN_TOUCH_TARGET,
+  },
+  simulatorIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  simulatorBody: {
+    paddingTop: 12,
+    gap: 12,
   },
 });

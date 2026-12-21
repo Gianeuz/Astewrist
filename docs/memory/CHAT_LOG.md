@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-12-22 — UX & layout redesign
+- Decluttered Home (`home.tsx`, `Dashboard.tsx`) into 4 sections with an inline Alert Output pill, expandable focus goal + stats link, labeled `Daily Insight & Tasks` row (replacing the floating FAB), unified study/exam `Resume`, and horizontal Quick Session Modes carousel.
+- Reorganized `ReviewerLibrary.tsx` into a 2-segment hub (`Subjects` above the fold with instant search; `Practice & Tools` distinguishing Quick Mock Exam vs. Custom Exam Builder, Games, Review Queue, Workspace) and compacted `reviewer.tsx` Course/Activities views with elevated Lecture PDFs.
+- Streamlined `session.tsx` (active-session summary card, Mode → Duration → Name + quick-fill chips → collapsed Focus & Alert Options) and `active-session/[id].tsx` (calm `Armed` stage state, `/(tabs)/study` Reviewer nav, simulator buttons moved into a collapsed `Simulator controls` disclosure when Demo Mode is enabled).
+- Trimmed `settings.tsx` to a single Alert Output row, moved Laptop CLI pairing & test crash trigger to dedicated `/laptop-cli` (`laptop-cli.tsx`, registered in `_layout.tsx`), and collapsed Capstone & Developer Tools; flipped onboarding `pair-band.tsx` to lead with alert channels.
+- Focused `learning.tsx` Notifications on an actionable inbox + styled `stats` cards, grouped `log.tsx` by Today/Yesterday/Earlier with horizontal chip scroll metadata, added shared `ProgressBar` + header bell indicator dot in `ui.tsx`, bumped `Widgets.tsx` chips to 44 px, paired `theme-color` meta tags in `index.html`, and added 45 EN/FIL keys in `translations.ts`.
+- Verified `npm test` (13 files, 79/79 passed), `npm run typecheck` (all 4 workspaces clean), and `npm run build:web` (31 bundles exported to `dist`). Physical hardware testing pending.
+
 ## 2026-12-20 — Earbuds Chime
 - Updated onboarding, settings, alerts and localized labels. Kept the stored style IDs.
 - Shared earbud-synth.mjs across web and 24 regenerated native cues for Soft Chime, Clear Ping and Deep Pulse.

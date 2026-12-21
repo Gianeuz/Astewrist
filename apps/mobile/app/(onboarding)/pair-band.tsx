@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { AlertOutputMode } from '@astewrist/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
-import { useResponsiveLayout } from '../../src/theme/responsive';
+import { nativePressStyle, useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
@@ -14,7 +14,6 @@ import {
   HapticPulseBanner,
   OptionCard,
   ScreenScrollView,
-  SectionHeader,
   StatusPill,
   ToastBanner,
   useAppTheme,
@@ -101,10 +100,10 @@ export default function PairBandScreen() {
       >
         <View style={{ gap: 6 }}>
           <Text style={[TYPE.h1, { color: theme.colors.text }]}>
-            {isWristbandMode ? tr('pairBand.title') : tr('output.noBandTitle')}
+            {tr('settings.alertOutput')}
           </Text>
           <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
-            {isWristbandMode ? tr('pairBand.subtitle') : tr('output.noBandSub')}
+            {tr('settings.alertOutputSub')}
           </Text>
         </View>
 
@@ -116,16 +115,57 @@ export default function PairBandScreen() {
         >
           <View style={styles.heroRing} />
           <View style={styles.watchBadge}>
-            <Ionicons name={heroIcon} size={34} color="#FFFFFF" />
+            <Ionicons name={heroIcon} size={26} color="#FFFFFF" />
           </View>
-          <Text style={styles.heroCaption}>{heroCaption}</Text>
+          <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+            <Text style={styles.heroTitle} numberOfLines={1}>
+              {tr(`output.${alertOutputMode}`)}
+            </Text>
+            <Text style={styles.heroCaption} numberOfLines={2}>
+              {heroCaption}
+            </Text>
+          </View>
         </LinearGradient>
 
+        {/* Choose alert output channel first — Phone & Earbuds work immediately with no band */}
+        <View style={{ gap: 10 }}>
+          <OptionCard
+            title={tr('output.phone_vibrate')}
+            subtitle={tr('output.phone_vibrateSub')}
+            icon="phone-portrait-outline"
+            selected={alertOutputMode === 'phone_vibrate'}
+            onPress={() => handleSelectNoBandMode('phone_vibrate')}
+          />
+          <OptionCard
+            title={tr('output.earbuds_tone')}
+            subtitle={tr('output.earbuds_toneSub')}
+            icon="headset-outline"
+            selected={alertOutputMode === 'earbuds_tone'}
+            onPress={() => handleSelectNoBandMode('earbuds_tone')}
+          />
+          <OptionCard
+            title={tr('output.phone_and_earbuds')}
+            subtitle={tr('output.phone_and_earbudsSub')}
+            icon="volume-medium-outline"
+            selected={alertOutputMode === 'phone_and_earbuds'}
+            onPress={() => handleSelectNoBandMode('phone_and_earbuds')}
+          />
+          <OptionCard
+            title={tr('output.wristband')}
+            subtitle={tr('output.wristbandSub')}
+            icon="watch-outline"
+            selected={alertOutputMode === 'wristband'}
+            onPress={() => handleSelectNoBandMode('wristband')}
+          />
+        </View>
+
         {isWristbandMode ? (
-          <>
-            <Card style={styles.bandRow}>
+          <View style={{ gap: 12 }}>
+            <Card animateIn style={styles.bandRow}>
               <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-                <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('home.simulatedBand')}</Text>
+                <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+                  {tr('home.simulatedBand')}
+                </Text>
                 <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
                   {isConnected && band.lastSyncedAtMs > 0
                     ? `Connected · ${band.batteryPct}% battery · Synced just now`
@@ -158,7 +198,7 @@ export default function PairBandScreen() {
                 onPress={() => void connectBand()}
               />
             ) : null}
-          </>
+          </View>
         ) : null}
 
         {(isConnected && isWristbandMode) || !isWristbandMode ? (
@@ -182,43 +222,10 @@ export default function PairBandScreen() {
           </View>
         ) : null}
 
-        {/* No Wristband? Switch right here during onboarding */}
-        <View style={{ gap: 10, marginTop: 4 }}>
-          <SectionHeader title={tr('output.noBandTitle')} />
-          <OptionCard
-            title={tr('output.wristband')}
-            subtitle={tr('output.wristbandSub')}
-            icon="watch-outline"
-            selected={alertOutputMode === 'wristband'}
-            onPress={() => handleSelectNoBandMode('wristband')}
-          />
-          <OptionCard
-            title={tr('output.phone_vibrate')}
-            subtitle={tr('output.phone_vibrateSub')}
-            icon="phone-portrait-outline"
-            selected={alertOutputMode === 'phone_vibrate'}
-            onPress={() => handleSelectNoBandMode('phone_vibrate')}
-          />
-          <OptionCard
-            title={tr('output.earbuds_tone')}
-            subtitle={tr('output.earbuds_toneSub')}
-            icon="headset-outline"
-            selected={alertOutputMode === 'earbuds_tone'}
-            onPress={() => handleSelectNoBandMode('earbuds_tone')}
-          />
-          <OptionCard
-            title={tr('output.phone_and_earbuds')}
-            subtitle={tr('output.phone_and_earbudsSub')}
-            icon="volume-medium-outline"
-            selected={alertOutputMode === 'phone_and_earbuds'}
-            onPress={() => handleSelectNoBandMode('phone_and_earbuds')}
-          />
-        </View>
-
         <Pressable
           accessibilityRole="button"
           onPress={() => router.push('/(onboarding)/buzz-patterns')}
-          style={styles.skipBtn}
+          style={({ pressed }) => [styles.skipBtn, nativePressStyle(pressed)]}
         >
           <Text style={[styles.skipText, { color: theme.colors.textSecondary }]}>
             {tr('pairBand.skip')}
@@ -241,44 +248,51 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: SPACING.lg,
-    gap: 18,
+    gap: 16,
     paddingBottom: 28,
   },
   contentCompact: {
     padding: SPACING.md,
   },
   heroCard: {
-    minHeight: 168,
+    minHeight: 84,
     borderRadius: RADII.lg,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     overflow: 'hidden',
-    gap: 12,
-    padding: 16,
+    gap: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
   },
   heroCardShort: {
-    minHeight: 136,
+    minHeight: 74,
   },
   heroRing: {
     position: 'absolute',
     top: -40,
     right: -30,
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    borderWidth: 16,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    borderWidth: 14,
     borderColor: 'rgba(255, 255, 255, 0.1)',
   },
   watchBadge: {
-    width: 62,
-    height: 62,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 15,
     backgroundColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
+  },
+  heroTitle: {
+    color: '#FFFFFF',
+    fontFamily: FONTS.bold,
+    fontSize: 15,
   },
   heroCaption: {
-    color: 'rgba(255,255,255,0.9)',
+    color: 'rgba(255,255,255,0.88)',
     fontFamily: FONTS.mono,
     fontSize: 11,
   },

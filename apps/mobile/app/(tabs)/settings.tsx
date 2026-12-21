@@ -1,15 +1,15 @@
-import { LaptopPairing } from '../../src/components/LaptopPairing';
 import { InstallPrompt } from '../../src/components/InstallPrompt';
+import { DisclosureArrow, DisclosurePanel } from '../../src/components/Disclosure';
 import { useJournal } from '../../src/learning/Journal';
 import { Image } from 'react-native';
 import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { legalCopy } from '../../src/components/legalCopy';
 import { useRouter } from 'expo-router';
-import { FONTS, MIN_TOUCH_TARGET, SPACING, TYPE } from '../../src/theme/tokens';
+import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle } from '../../src/theme/responsive';
 import {
   ActionButton,
@@ -34,6 +34,7 @@ export default function SettingsTab() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const [capstoneOpen, setCapstoneOpen] = useState(false);
 
   const { data: student } = useJournal();
   const original = useAstewristStore((s) => s.profileName);
@@ -44,14 +45,12 @@ export default function SettingsTab() {
   const locale = useAstewristStore((s) => s.locale);
   const setLocale = useAstewristStore((s) => s.setLocale);
   const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
-  const needsBand = useAstewristStore(
-    (s) => s.alertOutputMode === 'wristband' && s.band.connectionState !== 'connected',
-  );
+  const band = useAstewristStore((s) => s.band);
+  const physical = useAstewristStore((s) => s.physical);
   const toneStyle = useAstewristStore((s) => s.toneStyle);
   const phoneFallbackEnabled = useAstewristStore((s) => s.phoneFallbackEnabled);
   const setPhoneFallbackEnabled = useAstewristStore((s) => s.setPhoneFallbackEnabled);
   const pairedCliHosts = useAstewristStore((s) => s.pairedCliHosts);
-  const revokeCliHost = useAstewristStore((s) => s.revokeCliHost);
   const demoModeEnabled = useAstewristStore((s) => s.demoModeEnabled);
   const setDemoDrawerOpen = useAstewristStore((s) => s.setDemoDrawerOpen);
   const resetOnboarding = useAstewristStore((s) => s.resetOnboarding);
@@ -61,8 +60,22 @@ export default function SettingsTab() {
   const cloudError = useAstewristStore((s) => s.cloudError);
   const realtimeStatus = useAstewristStore((s) => s.realtimeStatus);
   const signOutCloud = useAstewristStore((s) => s.signOutCloud);
-  const testCloudJobRoundtrip = useAstewristStore((s) => s.testCloudJobRoundtrip);
   const lastToast = useAstewristStore((s) => s.lastToastMessage);
+
+  const bandConnected = band.connectionState === 'connected';
+  const alertSubtitle =
+    alertOutputMode === 'wristband'
+      ? bandConnected
+        ? `${physical ? band.name : tr('home.simulatedBand')}${band.batteryPct > 0 ? ` · ${band.batteryPct}%` : ''}`
+        : tr('output.wristband')
+      : alertOutputMode === 'earbuds_tone' || alertOutputMode === 'phone_and_earbuds'
+        ? `${tr(`output.${alertOutputMode}`)} · ${tr(`output.tone.${toneStyle}`)}`
+        : tr(`output.${alertOutputMode}`);
+
+  const cliSubtitle =
+    pairedCliHosts.length > 0
+      ? `${pairedCliHosts.length} ${tr('settings.laptopPaired')}`
+      : tr('settings.laptopNone');
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
@@ -114,7 +127,7 @@ export default function SettingsTab() {
                   compact
                   variant="secondary"
                   style={styles.editProfile}
-                  label="Edit profile"
+                  label={locale === 'fil' ? 'I-edit ang profile' : 'Edit profile'}
                   onPress={() => router.push('/learning?page=profile')}
                 />
                 <View>
@@ -123,8 +136,12 @@ export default function SettingsTab() {
                       cloudStatus !== 'connected'
                         ? tr('auth.pending')
                         : realtimeStatus === 'SUBSCRIBED'
-                          ? 'Realtime Live'
-                          : 'Cloud Synced'
+                          ? locale === 'fil'
+                            ? 'Realtime Aktibo'
+                            : 'Realtime Live'
+                          : locale === 'fil'
+                            ? 'Naka-sync'
+                            : 'Cloud Synced'
                     }
                     variant={cloudStatus === 'connected' ? 'success' : 'neutral'}
                   />
@@ -155,13 +172,13 @@ export default function SettingsTab() {
           )}
         </View>
 
-        {/* Appearance & Alerts Grouped Section */}
+        {/* Preferences Section */}
         <View style={{ gap: 8 }}>
-          <SectionHeader title="Preferences" />
+          <SectionHeader title={tr('settings.preferences')} />
           <Card style={styles.groupedCard}>
             <ListRow
-              title="Navy Dark Mode"
-              subtitle="Deep midnight navy theme for late-night coding"
+              title={tr('settings.darkModeTitle')}
+              subtitle={tr('settings.darkModeDesc')}
               leading={
                 <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
                   <Ionicons name="moon-outline" size={17} color={theme.colors.primary} />
@@ -169,7 +186,7 @@ export default function SettingsTab() {
               }
               trailing={
                 <Switch
-                  accessibilityLabel="Navy Dark Mode"
+                  accessibilityLabel={tr('settings.darkModeTitle')}
                   value={themeMode === 'dark'}
                   onValueChange={(val) => setThemeMode(val ? 'dark' : 'light')}
                   trackColor={{ false: theme.colors.borderStrong, true: theme.colors.primary }}
@@ -199,16 +216,16 @@ export default function SettingsTab() {
                 </View>
               }
             />
-            <HairlineDivider inset={48} />
+          </Card>
+        </View>
+
+        {/* Alerts & Devices Section */}
+        <View style={{ gap: 8 }}>
+          <SectionHeader title={tr('settings.alertsDevices')} />
+          <Card style={styles.groupedCard}>
             <ListRow
-              title={tr('settings.alertOutput')}
-              subtitle={
-                needsBand
-                  ? `${tr('output.wristband')} · ${tr('status.disconnected')}`
-                  : alertOutputMode === 'earbuds_tone' || alertOutputMode === 'phone_and_earbuds'
-                    ? `${tr(`output.${alertOutputMode}`)} · ${tr(`output.tone.${toneStyle}`)}`
-                    : tr(`output.${alertOutputMode}`)
-              }
+              title={tr('home.wristbandSettings')}
+              subtitle={alertSubtitle}
               onPress={() => router.push('/wristband-settings')}
               showChevron
               leading={
@@ -226,6 +243,24 @@ export default function SettingsTab() {
                     color={theme.colors.primary}
                   />
                 </View>
+              }
+              trailing={
+                <StatusPill
+                  label={
+                    alertOutputMode === 'wristband'
+                      ? bandConnected
+                        ? tr('status.connected')
+                        : tr('status.disconnected')
+                      : tr('output.activeTag')
+                  }
+                  variant={
+                    alertOutputMode === 'wristband'
+                      ? bandConnected
+                        ? 'success'
+                        : 'danger'
+                      : 'success'
+                  }
+                />
               }
             />
             <HairlineDivider inset={48} />
@@ -247,121 +282,32 @@ export default function SettingsTab() {
                 />
               }
             />
-          </Card>
-        </View>
-
-        {/* Laptop CLI Pairing Card */}
-        <View style={{ gap: 8 }}>
-          <SectionHeader title={tr('settings.cliPairing')} />
-          <Card style={{ gap: 12 }}>
-            <LaptopPairing />
-
-            {pairedCliHosts.length > 0 ? (
-              <View style={{ gap: 6 }}>
-                <Text style={[TYPE.caption, { color: theme.colors.textMuted }]}>
-                  PAIRED LAPTOPS / SERVERS ({pairedCliHosts.length})
-                </Text>
-                {pairedCliHosts.map((host, idx) => (
-                  <React.Fragment key={host.id}>
-                    {idx > 0 ? <HairlineDivider /> : null}
-                    <View style={styles.hostRow}>
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text numberOfLines={1} style={[TYPE.h4, { color: theme.colors.text }]}>
-                          {host.label}
-                        </Text>
-                        <Text
-                          selectable
-                          style={[styles.hostPrefix, { color: theme.colors.textMuted }]}
-                        >
-                          {host.tokenPrefix}...
-                        </Text>
-                      </View>
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => void revokeCliHost(host.id)}
-                        style={({ pressed }) => [
-                          styles.revokeBtn,
-                          { backgroundColor: theme.colors.dangerBg },
-                          nativePressStyle(pressed),
-                        ]}
-                      >
-                        <Text style={[styles.revokeText, { color: theme.colors.dangerText }]}>
-                          Revoke
-                        </Text>
-                      </Pressable>
-                    </View>
-                  </React.Fragment>
-                ))}
-              </View>
-            ) : null}
-
-            {signedIn && (
-              <View style={{ gap: 6, marginTop: 4 }}>
-                <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                  Sends a sample job crash to your cloud alerts and activity log.
-                </Text>
-                <ActionButton
-                  label="Send test crash event"
-                  icon="cloud-upload-outline"
-                  variant="secondary"
-                  compact
-                  onPress={() => void testCloudJobRoundtrip()}
-                />
-              </View>
-            )}
-          </Card>
-        </View>
-
-        {/* Devices & System Hairline List (Figma Settings List) */}
-        <View style={{ gap: 8 }}>
-          <SectionHeader title="Devices & System" />
-          <Card style={styles.groupedCard}>
+            <HairlineDivider inset={48} />
             <ListRow
-              title={tr('home.wristbandSettings')}
-              subtitle="BLE Band, Phone Vibration, Earbuds Chime, and 6 pattern previews"
-              onPress={() => router.push('/wristband-settings')}
+              title={tr('settings.cliPairing')}
+              subtitle={cliSubtitle}
+              onPress={() => router.push('/laptop-cli')}
               showChevron
               leading={
                 <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name="watch-outline" size={17} color={theme.colors.primary} />
-                </View>
-              }
-            />
-            <HairlineDivider inset={48} />
-            <ListRow
-              title={tr('settings.accessibility')}
-              subtitle="Color tokens, Inter typography, and status semantics"
-              onPress={() => router.push('/design-system')}
-              showChevron
-              leading={
-                <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name="color-palette-outline" size={17} color={theme.colors.primary} />
-                </View>
-              }
-            />
-            <HairlineDivider inset={48} />
-            <ListRow
-              title={tr('settings.privacy')}
-              subtitle={tr('settings.privacySub')}
-              leading={
-                <View style={[styles.rowIcon, { backgroundColor: theme.colors.surfaceMuted }]}>
-                  <Ionicons
-                    name="lock-closed-outline"
-                    size={17}
-                    color={theme.colors.textSecondary}
-                  />
+                  <Ionicons name="terminal-outline" size={17} color={theme.colors.primary} />
                 </View>
               }
             />
           </Card>
         </View>
 
+        {/* Help & Guides Section */}
         <View style={{ gap: 8 }}>
-          <SectionHeader title="Help & Guides" />
+          <SectionHeader title={tr('settings.helpGuides')} />
           <Card style={styles.groupedCard}>
             <ListRow
-              title="How to use Astewrist"
-              subtitle="Step-by-step help with sessions, study tools and alerts"
+              title={locale === 'fil' ? 'Paano gamitin ang Astewrist' : 'How to use Astewrist'}
+              subtitle={
+                locale === 'fil'
+                  ? 'Gabay sa mga session, study tools, at alerto'
+                  : 'Step-by-step help with sessions, study tools and alerts'
+              }
               onPress={() => router.push('/learning?page=tour')}
               showChevron
               leading={
@@ -372,8 +318,14 @@ export default function SettingsTab() {
             />
             <HairlineDivider inset={48} />
             <ListRow
-              title="Replay Onboarding Walkthrough"
-              subtitle="Re-visit setup slides, permissions, and alert setup"
+              title={
+                locale === 'fil' ? 'Ulitin ang Onboarding' : 'Replay Onboarding Walkthrough'
+              }
+              subtitle={
+                locale === 'fil'
+                  ? 'Balikan ang mga slide, permiso, at alert setup'
+                  : 'Re-visit setup slides, permissions, and alert setup'
+              }
               onPress={() => {
                 resetOnboarding();
                 router.replace('/(onboarding)/intro');
@@ -394,7 +346,11 @@ export default function SettingsTab() {
                   showChevron
                   leading={
                     <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                      <Ionicons name={page === 'terms' ? 'document-text-outline' : 'shield-checkmark-outline'} size={17} color={theme.colors.primary} />
+                      <Ionicons
+                        name={page === 'terms' ? 'document-text-outline' : 'shield-checkmark-outline'}
+                        size={17}
+                        color={theme.colors.primary}
+                      />
                     </View>
                   }
                 />
@@ -404,28 +360,95 @@ export default function SettingsTab() {
           </Card>
         </View>
 
-        {demoModeEnabled && (
-          <Card tone="warm" style={{ gap: 10 }}>
-            <Text style={[TYPE.caption, { color: theme.colors.amber }]}>
-              {tr('settings.demoKicker')}
-            </Text>
-            <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('settings.demoTitle')}</Text>
-            <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-              {tr('settings.demoBody')}
-            </Text>
-            <ActionButton
-              label={tr('action.openDemoMode')}
-              variant="amber"
-              icon="flask-outline"
-              onPress={() => setDemoDrawerOpen(true)}
-            />
-          </Card>
-        )}
+        {/* Collapsible Capstone & Developer Tools */}
+        <Card style={styles.groupedCard}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr('settings.capstoneTools')}
+            accessibilityState={{ expanded: capstoneOpen }}
+            aria-expanded={capstoneOpen}
+            onPress={() => setCapstoneOpen((open) => !open)}
+            style={({ pressed }) => [
+              styles.disclosureHeader,
+              pressed && { backgroundColor: theme.colors.surfaceMuted },
+              nativePressStyle(pressed),
+            ]}
+          >
+            <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
+              <Ionicons name="construct-outline" size={17} color={theme.colors.primary} />
+            </View>
+            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+              <Text style={[styles.disclosureTitle, { color: theme.colors.text }]}>
+                {tr('settings.capstoneTools')}
+              </Text>
+              <Text style={[styles.disclosureSub, { color: theme.colors.textSecondary }]}>
+                {demoModeEnabled
+                  ? locale === 'fil'
+                    ? 'Demo Mode at Design System'
+                    : 'Demo Mode & Design System'
+                  : tr('settings.accessibility')}
+              </Text>
+            </View>
+            <DisclosureArrow expanded={capstoneOpen} size={18} color={theme.colors.textMuted} />
+          </Pressable>
+
+          <DisclosurePanel expanded={capstoneOpen}>
+            <View style={{ paddingBottom: 10 }}>
+              <HairlineDivider inset={48} />
+              <ListRow
+                title={tr('settings.accessibility')}
+                subtitle={
+                  locale === 'fil'
+                    ? 'Mga kulay, Inter typography, at status semantics'
+                    : 'Color tokens, Inter typography, and status semantics'
+                }
+                onPress={() => router.push('/design-system')}
+                showChevron
+                leading={
+                  <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                    <Ionicons name="color-palette-outline" size={17} color={theme.colors.primary} />
+                  </View>
+                }
+              />
+              {demoModeEnabled && (
+                <>
+                  <HairlineDivider />
+                  <View
+                    style={[
+                      styles.demoBox,
+                      {
+                        backgroundColor: theme.colors.warmSurface,
+                        borderColor: theme.colors.warmBorder,
+                      },
+                    ]}
+                  >
+                    <Text style={[TYPE.caption, { color: theme.colors.amber }]}>
+                      {tr('settings.demoKicker')}
+                    </Text>
+                    <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+                      {tr('settings.demoTitle')}
+                    </Text>
+                    <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                      {tr('settings.demoBody')}
+                    </Text>
+                    <ActionButton
+                      label={tr('action.openDemoMode')}
+                      variant="amber"
+                      icon="flask-outline"
+                      compact
+                      onPress={() => setDemoDrawerOpen(true)}
+                    />
+                  </View>
+                </>
+              )}
+            </View>
+          </DisclosurePanel>
+        </Card>
 
         {signedIn && (
           <View style={{ marginTop: SPACING.sm }}>
             <ActionButton
-              label="Sign out"
+              label={locale === 'fil' ? 'Mag-sign out' : 'Sign out'}
               icon="log-out-outline"
               variant="secondary"
               onPress={() => void signOutCloud()}
@@ -498,26 +521,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  hostRow: {
+  disclosureHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 8,
+    gap: 12,
+    paddingVertical: 13,
+    paddingHorizontal: 2,
+    minHeight: MIN_TOUCH_TARGET + 8,
+    borderRadius: RADII.sm,
   },
-  hostPrefix: {
-    fontFamily: FONTS.mono,
-    fontSize: 11,
+  disclosureTitle: {
+    fontFamily: FONTS.semibold,
+    fontSize: 14,
+    lineHeight: 19,
   },
-  revokeBtn: {
-    minHeight: MIN_TOUCH_TARGET,
-    paddingHorizontal: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  revokeText: {
-    fontFamily: FONTS.bold,
+  disclosureSub: {
+    fontFamily: FONTS.regular,
     fontSize: 12,
+    lineHeight: 16,
+  },
+  demoBox: {
+    marginTop: 10,
+    padding: 14,
+    borderRadius: RADII.button,
+    borderWidth: 1,
+    gap: 8,
   },
 });

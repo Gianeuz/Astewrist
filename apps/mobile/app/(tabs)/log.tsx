@@ -1,10 +1,11 @@
 import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import type { ActivityLogCategory } from '@astewrist/core';
+import type { ActivityLogCategory, Locale } from '@astewrist/core';
 import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
+import { webDataSet } from '../../src/theme/responsive';
 import {
   AppHeader,
   Card,
@@ -12,6 +13,7 @@ import {
   HairlineDivider,
   HapticPulseBanner,
   ScreenScrollView,
+  SectionHeader,
   formatRelativeTime,
   useAppTheme,
   useT,
@@ -19,6 +21,7 @@ import {
 import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 type FilterType = 'all' | ActivityLogCategory;
+type DayBucket = 'today' | 'yesterday' | 'earlier';
 
 const FILTERS: Array<{ id: FilterType; labelKey: string }> = [
   { id: 'all', labelKey: 'log.filter.all' },
@@ -28,15 +31,55 @@ const FILTERS: Array<{ id: FilterType; labelKey: string }> = [
   { id: 'devices', labelKey: 'log.filter.devices' },
 ];
 
+const BUCKETS: readonly DayBucket[] = ['today', 'yesterday', 'earlier'];
+
+function getDayBucket(timestampMs: number, startOfTodayMs: number, startOfYesterdayMs: number): DayBucket {
+  if (timestampMs >= startOfTodayMs) return 'today';
+  if (timestampMs >= startOfYesterdayMs) return 'yesterday';
+  return 'earlier';
+}
+
+function formatEntryTime(timestampMs: number, bucket: DayBucket, locale: Locale): string {
+  if (bucket === 'today') return formatRelativeTime(timestampMs);
+  const tag = locale === 'fil' ? 'fil-PH' : 'en-PH';
+  const date = new Date(timestampMs);
+  if (bucket === 'yesterday') {
+    return date.toLocaleTimeString(tag, { hour: 'numeric', minute: '2-digit' });
+  }
+  return date.toLocaleDateString(tag, { month: 'short', day: 'numeric' });
+}
+
 export default function ActivityLogTab() {
   useTabReady();
   const loading = useAstewristStore((s) => s.loadingSnapshot);
+  const locale = useAstewristStore((s) => s.locale);
   const theme = useAppTheme();
   const tr = useT();
   const logs = useAstewristStore((s) => s.activityLogs);
   const [filter, setFilter] = useState<FilterType>('all');
 
-  const filtered = filter === 'all' ? logs : logs.filter((item) => item.category === filter);
+  const filtered = useMemo(
+    () => (filter === 'all' ? logs : logs.filter((item) => item.category === filter)),
+    [filter, logs],
+  );
+
+  const grouped = useMemo(() => {
+    const now = new Date();
+    const startOfTodayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const startOfYesterdayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).getTime();
+    const buckets: Record<DayBucket, typeof filtered> = {
+      today: [],
+      yesterday: [],
+      earlier: [],
+    };
+    for (const item of filtered) {
+      buckets[getDayBucket(item.createdAtMs, startOfTodayMs, startOfYesterdayMs)].push(item);
+    }
+    return BUCKETS.filter((bucket) => buckets[bucket].length > 0).map((bucket) => ({
+      bucket,
+      items: buckets[bucket],
+    }));
+  }, [filtered]);
 
   const severityMeta = (
     severity: 'info' | 'success' | 'warning' | 'critical',
@@ -83,6 +126,7 @@ export default function ActivityLogTab() {
         </View>
 
         <ScrollView
+          {...webDataSet({ scroll: 'horizontal' })}
           horizontal
           showsHorizontalScrollIndicator={false}
           style={{ flexGrow: 0 }}
@@ -113,7 +157,7 @@ export default function ActivityLogTab() {
               <Ionicons name="albums-outline" size={30} color={theme.colors.primary} />
             </View>
             <Text style={[TYPE.h3, { color: theme.colors.text, textAlign: 'center' }]}>
-              No activity yet
+              {locale === 'fil' ? 'Wala pang aktibidad' : 'No activity yet'}
             </Text>
             <Text
               style={[
@@ -122,42 +166,56 @@ export default function ActivityLogTab() {
               ]}
             >
               {filter === 'all'
-                ? 'Start a session or try Demo Mode in Settings to see events here.'
-                : 'No events in this category. Choose All to see your full history.'}
+                ? locale === 'fil'
+                  ? 'Magsimula ng session o subukan ang Demo Mode sa Settings para makita ang mga event dito.'
+                  : 'Start a session or try Demo Mode in Settings to see events here.'
+                : locale === 'fil'
+                  ? 'Walang event sa kategoryang ito. Piliin ang Lahat para makita ang buong kasaysayan.'
+                  : 'No events in this category. Choose All to see your full history.'}
             </Text>
           </View>
         ) : (
-          <Card style={styles.listCard}>
-            {filtered.map((item, idx) => {
-              const meta = severityMeta(item.severity);
-              return (
-                <React.Fragment key={item.id}>
-                  {idx > 0 ? <HairlineDivider inset={46} /> : null}
-                  <View style={styles.entryRow}>
-                    <View style={[styles.entryIconTile, { backgroundColor: meta.bg }]}>
-                      <Ionicons name={meta.icon} size={17} color={meta.fg} />
-                    </View>
-                    <View style={styles.entryBody}>
-                      <View style={styles.entryTopRow}>
-                        <Text selectable style={[styles.entryTitle, { color: theme.colors.text }]}>
-                          {item.title}
-                        </Text>
-                        <Text style={[styles.entryTime, { color: theme.colors.textMuted }]}>
-                          {formatRelativeTime(item.createdAtMs)}
-                        </Text>
-                      </View>
-                      <Text
-                        selectable
-                        style={[styles.entrySub, { color: theme.colors.textSecondary }]}
-                      >
-                        {item.subtitle}
-                      </Text>
-                    </View>
-                  </View>
-                </React.Fragment>
-              );
-            })}
-          </Card>
+          <View style={{ gap: 16 }}>
+            {grouped.map((group) => (
+              <View key={group.bucket} style={{ gap: 8 }}>
+                <SectionHeader title={tr(`log.${group.bucket}`)} />
+                <Card style={styles.listCard}>
+                  {group.items.map((item, idx) => {
+                    const meta = severityMeta(item.severity);
+                    return (
+                      <React.Fragment key={item.id}>
+                        {idx > 0 ? <HairlineDivider inset={46} /> : null}
+                        <View style={styles.entryRow}>
+                          <View style={[styles.entryIconTile, { backgroundColor: meta.bg }]}>
+                            <Ionicons name={meta.icon} size={17} color={meta.fg} />
+                          </View>
+                          <View style={styles.entryBody}>
+                            <View style={styles.entryTopRow}>
+                              <Text
+                                selectable
+                                style={[styles.entryTitle, { color: theme.colors.text }]}
+                              >
+                                {item.title}
+                              </Text>
+                              <Text style={[styles.entryTime, { color: theme.colors.textMuted }]}>
+                                {formatEntryTime(item.createdAtMs, group.bucket, locale)}
+                              </Text>
+                            </View>
+                            <Text
+                              selectable
+                              style={[styles.entrySub, { color: theme.colors.textSecondary }]}
+                            >
+                              {item.subtitle}
+                            </Text>
+                          </View>
+                        </View>
+                      </React.Fragment>
+                    );
+                  })}
+                </Card>
+              </View>
+            ))}
+          </View>
         )}
       </ScreenScrollView>
     </View>

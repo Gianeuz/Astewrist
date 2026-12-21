@@ -19,7 +19,8 @@
 ## 3 Core Pillars
 1. **Smart Session & Job Alerts**
    - Escalating wrist vibrations (**gentle pulse → stronger pulse → continuous buzz**) with **wristband tap-to-confirm** (`"I'm awake"`, `"Break taken"`, `"Checking error"`).
-   - Start Session requires a user-entered name, preserved across mode changes. Home quick starts use preset names.
+   - Start Session requires a user-entered name (with 3 mode-contextual 1-tap quick-fill suggestion chips) and orders Mode (2×2 grid) → Target Duration → Session Name → collapsed Focus & Alert Options, with an active-session top summary card whenever a session is already running. Home quick starts open Session with the selected mode.
+   - Active Session shows a calm `Armed` state until an alert fires and routes `Open Reviewer` to `/(tabs)/study`; simulator triggers (`Advance Alert`, `Simulate OOM`, `Simulate wristband tap`, `Replay Cue`) live in a collapsed `Simulator controls` disclosure when Demo Mode is enabled.
    - **4 selectable session modes in a 2×2 grid**
      - `Deep Work` (default) — 50-minute focus sessions with eye breaks and hydration nudges.
      - `Quiz/Exam` — Silent timed checkpoints & submission countdowns for quiet labs/exams.
@@ -29,7 +30,7 @@
    - Lessons, flashcards, exams, games and personal study tools are available from the center tab.
 3. **Safety Net (Device + Run Reliability)**
    - Monitors wristband disconnects, low band/laptop battery (`<20%`), and lost CLI/SSH job heartbeats (`>45s`).
-   - Chronological, filterable **Activity Log** (`All`, `Sessions`, `Jobs`, `Alerts`, `Devices`).
+   - Chronological, date-grouped (`Today`, `Yesterday`, `Earlier`) and filterable **Activity Log** (`All`, `Sessions`, `Jobs`, `Alerts`, `Devices`). The header bell opens an actionable Notifications inbox (active alerts, upcoming deadlines, due cards, alert-level events, plus a link to the full Activity Log) and shows a subtle indicator dot when items need attention.
 
 ## 6 Distinct Haptic Patterns ("Know every buzz")
 | Pattern ID | Purpose | Feel |
@@ -58,7 +59,8 @@
 - **Typography & Spacing:** `Inter` (400/500/600/700/800) + `JetBrains Mono` (code/GATT/CLI), Figma type scale (`H1 24`, `H2 18`, `H3 16`, `H4 14`, `Body M 14`, `Body S 12`), 8px spacing rhythm, 12px button/input radius, 16px flat card radius, ≥44px touch targets.
 - **Accessibility:** Status pills pair **tinted badge + label (+ optional icon)** with zero circular dots; 16px input font size prevents iOS Safari auto-zoom.
 - **Navigation:** 4-screen Onboarding (full-bleed hero + thin segmented progress bar + step bar) → 5-Tab Bar (`Home` | `Start Session` | `Reviewer` | `Activity Log` | `Settings`). Home shows ASTEWRIST in the header. Other tabs use their localized tab labels.
-- **Pitch / Demo Mode:** Settings → Open Demo Mode is the sole entry point. The **Demo Control Deck** (`DemoControlDeck.tsx`) triggers wristband taps, escalating alerts, disconnects, and simulated CLI job events without physical hardware.
+- **Pitch / Demo Mode:** Settings → Capstone & Developer Tools (collapsed disclosure) → Open Demo Mode is the sole entry point, alongside Accessibility & Design System. The **Demo Control Deck** (`DemoControlDeck.tsx`) triggers wristband taps, escalating alerts, disconnects, and simulated CLI job events without physical hardware.
+- **Onboarding Step 2 (`pair-band.tsx`):** Leads with the 4 alert output channel cards (`Phone Vibration`, `Earbuds Chime`, `Phone + Earbuds`, `BLE Wristband`) at the top and reveals BLE band scan/connect controls only when `BLE Wristband` is selected.
 
 ## Study Reviewer
 Mock exams draw without replacement from all seven subjects, one subject or one lesson. The timer allows one minute per question and continues while away. The custom exam builder accepts the selected subject and lesson.
@@ -67,7 +69,7 @@ Lesson games include Case Sort, Word Forge, Letter Rescue, Concept Hunt, Spot th
 
 Boss Battle uses all cards in a lesson. Missed questions return until solved. Spend two energy to heal or remove a wrong choice. Rebuilding an answer restores three hearts at zero health. Battle accuracy counts all attacks. Each game awards up to three stars based on the best full round (50%, 75% and 100%).
 
-The center Reviewer tab and Home shortcut open seven third-year second-semester subjects. Choose a single lesson or all lessons. The 56 groups have 459 ordered checkpoints with page ranges, optional written responses, typed recall with hints and pair matching. Flashcards and quizzes also include the original 56 questions. Retry missed items or matching sets. Guests can study and search lecture titles. Reading PDFs requires a verified CvSU account and one admin approval per student for the entire library. Admins can deny, revoke or reconsider a request. The request identifies the selected file. Students see a notice about filename and link issuance logging. Approval still covers all PDFs. Other study activities remain available.
+The center Reviewer tab uses a 2-segment switcher: **Subjects** (default, with conditional study/exam `Resume`, instant subject/lesson search, and all seven third-year second-semester subjects visible above the fold with shared progress bars) and **Practice & Tools** (clearly contrasting Custom Exam Builder vs. Quick Mock Exam alongside Lesson Games, Daily Challenge, Review Queue, and Study Workspace). Course views use a compact 3-button action row (`All lessons`, `Games`, `Exam`), and Lesson Activities pair a 44 px header bookmark toggle with a 2×2 Core Study grid, grouped More Practice card, and elevated Lecture PDFs. Choose a single lesson or all lessons. The 56 groups have 459 ordered checkpoints with page ranges, optional written responses, typed recall with hints and pair matching. Flashcards and quizzes also include the original 56 questions. Retry missed items or matching sets. Guests can study and search lecture titles. Reading PDFs requires a verified CvSU account and one admin approval per student for the entire library. Admins can deny, revoke or reconsider a request. The request identifies the selected file. Students see a notice about filename and link issuance logging. Approval still covers all PDFs. Other study activities remain available.
 
 Students can bookmark lessons and questions, resume one activity, practice missed and due cards, rate confidence, and try true/false, daily or timed practice. Study tools include account-local progress, deadlines, XP, recommendations and custom question sets from TXT, TSV or pasted text. The tutor uses cards and an available on-device browser model, falling back to matched notes. Private PDFs remain online only.
 
@@ -80,11 +82,11 @@ Students can start from blank, a preset or a filtered selection of lessons, prom
 ### Phone installation
 Mobile browsers offer a Home card outside active sessions and safety lapses. Dismiss for seven days or use Settings → Help & Guides → Add to Home Screen at any time before installation. The browser controls installation. Manual instructions cover Android Chrome and iPhone Safari.
 
-### Daily Insight
-The floating sparkle button above Home’s bottom bar shows a dot for today’s deadlines, pending tasks or due cards. The sparkle floats 6 px every 4.4 seconds over a fixed touch area and wiggles for 300 ms on press. Reduced motion disables both effects. Tap for an English or Filipino overview of focus, planner, review, checklist and wristband. The inline focus goal picker expands in 240 ms and closes in 190 ms with a rotating arrow. Reduced motion skips the transition. A study statistics card shows streak, accuracy and total XP and opens detailed statistics. The fixed header places the notification bell beside the theme toggle. Unfinished tasks carry forward. Signed-in tasks stay in the local journal and guest tasks are temporary.
+### Daily Insight & Home Dashboard
+Home surfaces 4 focused blocks: `Dashboard` (greeting + inline Alert Output status pill + Today’s focus goal ring with inline animated goal picker & stats link + labeled `Daily Insight & Tasks` row showing pending tasks, deadlines or due-card counts), conditional protection warning (shown only when protection is off or in safety-net lapse), context-aware active session hero + unified study/exam `Resume`, and a horizontal Quick Session Modes carousel. Tapping `Daily Insight & Tasks` opens `/learning?page=brief` for the English or Filipino overview of focus, planner, review, checklist and wristband. The fixed header places the notification bell (with an actionable dot indicator) beside the theme toggle. Unfinished tasks carry forward. Signed-in tasks stay in the local journal and guest tasks are temporary.
 
 ### Laptop pairing
-Settings → Connect Laptop CLI shows a direct Node command for a current live code. Select Windows, macOS or Linux under How to pair your laptop for prerequisites, pairing, status and a test job in English or Filipino.
+Settings → Alerts & Devices → Connect Laptop CLI navigates to `/laptop-cli`, hosting `LaptopPairing` (direct Node command + bilingual Windows/macOS/Linux guide), paired host revocation, revocable-host privacy note, and signed-in test crash trigger.
 
 ### App guide
 Settings groups How to use Astewrist and Replay Onboarding Walkthrough under Help & Guides above Demo Mode. Study tools and the last onboarding slide also open the guide. Expand topics independently for numbered instructions. Topic headers respond to presses, chevrons rotate and steps ease open and closed unless reduced motion is enabled. Feature shortcuts are available after setup.
