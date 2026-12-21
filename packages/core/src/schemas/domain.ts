@@ -110,6 +110,9 @@ export const BackgroundSoundSchema = z.enum([
 ]);
 export type BackgroundSound = z.infer<typeof BackgroundSoundSchema>;
 
+export const OvernightPresetSchema = z.enum(['power_nap', 'stay_awake']);
+export type OvernightPreset = z.infer<typeof OvernightPresetSchema>;
+
 export const SessionConfigSchema = z.object({
   mode: SessionModeSchema,
   title: z.string().min(1),
@@ -117,6 +120,7 @@ export const SessionConfigSchema = z.object({
   focusBlockMin: z.number().int().min(5).max(90).optional(),
   breakMin: z.number().int().min(1).max(20).optional(),
   checkInMin: z.number().int().min(5).max(60).optional(),
+  overnightPreset: OvernightPresetSchema.optional(),
   sound: BackgroundSoundSchema.optional(),
   /** Deep Work: 20-20-20 eye break & hydration intervals */
   eyeBreakIntervalMin: z.number().int().min(5).max(60).default(20),

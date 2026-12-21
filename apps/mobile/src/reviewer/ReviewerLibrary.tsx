@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import {
+  ActionButton,
   Card,
   HairlineDivider,
   ListRow,
@@ -16,11 +17,12 @@ import {
 import { ExamBanner } from '../exam/Widgets';
 import { Resume } from '../learning/Dashboard';
 import { useJournal } from '../learning/Journal';
-import { coverage, day, key } from '../learning/model';
+import { day, key, lessonProgress } from '../learning/model';
 import { nativePressStyle } from '../theme/responsive';
-import { MIN_TOUCH_TARGET, TYPE } from '../theme/tokens';
+import { MIN_TOUCH_TARGET, RADII, TYPE } from '../theme/tokens';
 import { GameLink } from './Arcade';
-import { cards, lectures, lessons, subjects } from './decks';
+import { cards, cardsBySubject, lectures, lessons, subjects } from './decks';
+import { searchStudyLibrary, type LessonSearchHit } from './search';
 
 type ReviewerTab = 'subjects' | 'tools';
 
@@ -31,35 +33,50 @@ export function ReviewerLibrary() {
   const tr = useT();
   const [tab, setTab] = useState<ReviewerTab>('subjects');
   const [query, setQuery] = useState('');
+  const [toolsNow, setToolsNow] = useState(Date.now);
 
-  const search = query.trim().toLowerCase();
+  useEffect(() => {
+    if (tab !== 'tools') return;
+    setToolsNow(Date.now());
+    const timer = setInterval(() => setToolsNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, [tab]);
 
-  const matchingLessons = useMemo(() => {
-    if (!search) return [];
-    return lessons.filter(
-      (l) =>
-        l.title.toLowerCase().includes(search) ||
-        l.number.toLowerCase().includes(search) ||
-        l.source.code.toLowerCase().includes(search) ||
-        l.files.some((f) => f.title.toLowerCase().includes(search)),
-    );
-  }, [search]);
+  const search = query.trim();
 
-  const matchingSubjects = useMemo(() => {
-    if (!search) return subjects;
-    return subjects.filter(
-      ([code, name]) =>
-        code.toLowerCase().includes(search) ||
-        name.toLowerCase().includes(search) ||
-        matchingLessons.some((l) => l.source.code === code),
-    );
-  }, [search, matchingLessons]);
+  const searchResults = useMemo(() => {
+    if (!search) return null;
+    return searchStudyLibrary(search, data.custom);
+  }, [search, data.custom]);
 
-  const pool = useMemo(() => [...cards, ...data.custom], [data.custom]);
-  const dueCount = pool.filter((x) => data.marks[key(x)]?.due <= Date.now()).length;
-  const missCount = pool.filter((x) => data.marks[key(x)]?.last === false).length;
-  const starCount = pool.filter((x) => data.stars.includes(key(x))).length;
-  const pinnedCount = lessons.filter((l) => data.stars.includes('lesson:' + l.id)).length;
+  const matchingLessons: LessonSearchHit[] = searchResults ? searchResults.lessons : [];
+  const matchingSubjects = searchResults ? searchResults.subjects : subjects;
+
+  const { dueCount, missCount, starCount, pinnedCount } = useMemo(() => {
+    if (tab !== 'tools') {
+      return { dueCount: 0, missCount: 0, starCount: 0, pinnedCount: 0 };
+    }
+    const pool = [...cards, ...data.custom];
+    const starSet = new Set(data.stars);
+    let due = 0;
+    let miss = 0;
+    let star = 0;
+    for (const item of pool) {
+      const k = key(item);
+      const mark = data.marks[k];
+      if (mark) {
+        if (mark.due <= toolsNow) due++;
+        if (mark.last === false) miss++;
+      }
+      if (starSet.has(k)) star++;
+    }
+    let pinned = 0;
+    for (const l of lessons) {
+      if (starSet.has('lesson:' + l.id)) pinned++;
+    }
+    return { dueCount: due, missCount: miss, starCount: star, pinnedCount: pinned };
+  }, [tab, data.marks, data.stars, data.custom, toolsNow]);
+
   const dailyDone = data.daily === day();
 
   const goLearning = (page: string) =>
@@ -138,16 +155,107 @@ export function ReviewerLibrary() {
             </Card>
           )}
 
+          {search.length > 0 && matchingLessons.length > 0 && (
+            <>
+              <SectionHeader title={`${tr('review.lessons')} · ${matchingLessons.length}`} />
+              <Card style={styles.groupedCard}>
+                {matchingLessons.slice(0, 12).map((hit, i) => {
+                  const promptLabel =
+                    hit.matchCount === 1 ? tr('search.prompt') : tr('search.prompts');
+                  return (
+                    <React.Fragment key={hit.lesson.id}>
+                      {i > 0 && <HairlineDivider />}
+                      <View style={styles.hitBlock}>
+                        <View style={styles.hitTopRow}>
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`${hit.lesson.title} · ${hit.course} · ${tr('review.lesson')} ${hit.lesson.number}`}
+                            onPress={() =>
+                              router.push({
+                                pathname: '/reviewer',
+                                params: { course: hit.course, lesson: String(hit.lesson.id) },
+                              })
+                            }
+                            style={({ pressed }) => [
+                              styles.hitPressable,
+                              { backgroundColor: pressed ? colors.surfaceMuted : 'transparent' },
+                              nativePressStyle(pressed),
+                            ]}
+                          >
+                            <View
+                              style={[
+                                styles.lessonBadge,
+                                { backgroundColor: colors.primarySoft },
+                              ]}
+                            >
+                              <Text style={[TYPE.h5, { color: colors.focusRing }]}>
+                                {hit.lesson.number}
+                              </Text>
+                            </View>
+                            <View style={styles.hitCopy}>
+                              <Text style={[TYPE.h4, { color: colors.text }]}>
+                                {hit.lesson.title}
+                              </Text>
+                              <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                                {hit.course} · {tr('review.lesson')} {hit.lesson.number}
+                                {hit.matchCount > 0
+                                  ? ` · ${hit.matchCount} ${promptLabel}`
+                                  : ''}
+                              </Text>
+                              {hit.matchedTerms.length > 0 && (
+                                <Text
+                                  numberOfLines={1}
+                                  style={[TYPE.caption, { color: colors.actionText }]}
+                                >
+                                  {tr('search.matchedIn')}: {hit.matchedTerms.slice(0, 2).join(', ')}
+                                </Text>
+                              )}
+                            </View>
+                          </Pressable>
+                          <ActionButton
+                            compact
+                            variant="primary"
+                            label={tr('search.practice')}
+                            onPress={() =>
+                              router.push({
+                                pathname: '/reviewer',
+                                params: hit.practiceParams,
+                              })
+                            }
+                            style={styles.practiceBtn}
+                          />
+                        </View>
+                        {hit.previewQuestion ? (
+                          <Text
+                            numberOfLines={2}
+                            style={[TYPE.bodyS, styles.hitPreview, { color: colors.textSecondary }]}
+                          >
+                            {hit.previewQuestion}
+                          </Text>
+                        ) : null}
+                      </View>
+                    </React.Fragment>
+                  );
+                })}
+              </Card>
+            </>
+          )}
+
+          {search.length > 0 && matchingSubjects.length > 0 && (
+            <SectionHeader title={`${tr('review.tabSubjects')} · ${matchingSubjects.length}`} />
+          )}
+
           {matchingSubjects.map(([code, name, icon]) => {
-            const pct = coverage(
-              data,
-              cards.filter((c) => c.lecture.code === code),
-            );
+            const subjectCards = cardsBySubject[code];
+            const prog = lessonProgress(data, subjectCards);
+            const progressLabel = prog.unattempted
+              ? tr('progress.notStarted')
+              : `${prog.masteryPct}% ${tr('progress.mastered')} · ${prog.attempted}/${prog.total} ${tr('progress.attempted')}`;
             return (
               <Pressable
                 key={code}
                 accessibilityRole="button"
-                accessibilityLabel={code + ' ' + name}
+                accessibilityLabel={`${code} ${name} · ${progressLabel}`}
                 onPress={() => router.push({ pathname: '/reviewer', params: { course: code } })}
                 style={({ pressed }) => nativePressStyle(pressed)}
               >
@@ -158,51 +266,18 @@ export function ReviewerLibrary() {
                     <Ionicons name={icon} size={22} color={colors.primary} />
                   </View>
                   <View style={styles.subjectBody}>
-                    <Text style={[TYPE.h3, { color: colors.text }]}>
-                      {code} · {pct}%
-                    </Text>
+                    <Text style={[TYPE.h3, { color: colors.text }]}>{code}</Text>
                     <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>{name}</Text>
-                    <ProgressBar value={pct} />
+                    <Text style={[TYPE.caption, { color: colors.textSecondary }]}>
+                      {progressLabel}
+                    </Text>
+                    <ProgressBar value={prog.masteryPct} />
                   </View>
                   <Ionicons name="chevron-forward" size={17} color={colors.textMuted} />
                 </Card>
               </Pressable>
             );
           })}
-
-          {search.length > 0 && matchingLessons.length > 0 && (
-            <>
-              <SectionHeader title={`${tr('review.lessons')} · ${matchingLessons.length}`} />
-              <Card style={styles.groupedCard}>
-                {matchingLessons.slice(0, 12).map((l, i) => (
-                  <React.Fragment key={l.id}>
-                    {i > 0 && <HairlineDivider inset={48} />}
-                    <ListRow
-                      title={l.title}
-                      subtitle={`${l.source.code} · ${tr('review.lesson')} ${l.number} · ${l.cards.length} ${tr('review.cards')}`}
-                      leading={
-                        <View
-                          style={[
-                            styles.lessonBadge,
-                            { backgroundColor: colors.primarySoft },
-                          ]}
-                        >
-                          <Text style={[TYPE.h5, { color: colors.focusRing }]}>{l.number}</Text>
-                        </View>
-                      }
-                      showChevron
-                      onPress={() =>
-                        router.push({
-                          pathname: '/reviewer',
-                          params: { course: l.source.code, lesson: String(l.id) },
-                        })
-                      }
-                    />
-                  </React.Fragment>
-                ))}
-              </Card>
-            </>
-          )}
         </>
       ) : (
         <>
@@ -373,6 +448,37 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 14,
   },
+  hitBlock: {
+    paddingVertical: 10,
+    gap: 6,
+  },
+  hitTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  hitPressable: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: MIN_TOUCH_TARGET,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: RADII.sm,
+    paddingVertical: 2,
+  },
+  hitCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  hitPreview: {
+    paddingLeft: 46,
+  },
+  practiceBtn: {
+    flexShrink: 0,
+    paddingHorizontal: 12,
+  },
   rowIcon: {
     width: 36,
     height: 36,
@@ -386,5 +492,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
 });
+

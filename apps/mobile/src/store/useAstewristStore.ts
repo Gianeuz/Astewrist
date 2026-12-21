@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { changeTheme } from '../theme/changeTheme';
 import { chooseBand, type BrowserBand } from '../services/browserBand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -14,6 +15,7 @@ import {
   getScaledIntensity,
   getTopActiveAlert,
   getWaveformDurationMs,
+  resolveEffectiveAlertOutput,
   sessionReducer,
   type ActiveSessionState,
   type ActivityLogCategory,
@@ -97,6 +99,7 @@ export interface LocalAlertPlaybackState {
 export interface AstewristStoreState {
   // Preferences & Onboarding
   hasCompletedOnboarding: boolean;
+  welcomePreviewMinutes: number | null;
   themeMode: ThemeMode;
   locale: Locale;
   profileName: string;
@@ -158,6 +161,7 @@ export interface AstewristStoreState {
   tick: () => void;
   completeOnboarding: () => void;
   resetOnboarding: () => void;
+  setWelcomePreviewMinutes: (minutes: number) => void;
   grantPermission: (key: keyof PermissionsState) => void;
   setThemeMode: (mode: ThemeMode) => void;
   setLocale: (locale: Locale) => void;
@@ -187,6 +191,7 @@ export interface AstewristStoreState {
   findMyWristband: () => Promise<void>;
   // Session & Alert Actions
   startSession: (config: SessionConfig) => string;
+  endAndStartSession: (config: SessionConfig) => string;
   sessionPreset: { mode: SessionMode; revision: number };
   prepareSession: (mode: SessionMode) => void;
   pauseOrResumeSession: () => void;
@@ -213,6 +218,18 @@ function generate6DigitCode(): string {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
+function getRuntimeAlertCapabilities() {
+  const platform: 'web' | 'ios' | 'android' =
+    Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'web';
+  const webVibrationSupported =
+    platform === 'web'
+      ? typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
+      : true;
+  const webTabHidden =
+    platform === 'web' && typeof document !== 'undefined' ? Boolean(document.hidden) : false;
+  return { platform, webVibrationSupported, webTabHidden };
+}
+
 const INITIAL_SESSION = createInitialSessionState();
 
 const INITIAL_SAFETY_NET = evaluateSafetyNet({
@@ -228,6 +245,8 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
   let themeChosenLocally = false;
   let unsubscribeRealtime: (() => void) | null = null;
   let previewCleanupTimer: ReturnType<typeof setTimeout> | null = null;
+  let lastSessionStartAtMs: number | null = null;
+  let bypassDuplicateStartGuard = false;
 
   const clearPreviewTimer = () => {
     if (previewCleanupTimer) {
@@ -269,13 +288,32 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
   const applyAlertEffects = (effects: ReturnType<typeof alertEngineReducer>['effects']) => {
     const s = get();
     const transport = s.physical ?? s.transport;
-    const silentExam = s.session.config?.mode === 'lab_exam';
+    const caps = getRuntimeAlertCapabilities();
+    const sessionMode = s.session.config?.mode ?? null;
+    const silentOnly = s.session.config?.silentOnly;
+    const liveVibrationStatus =
+      s.vibrationStatus === 'hidden' && !caps.webTabHidden ? null : s.vibrationStatus;
+
     for (const eff of effects) {
       if (eff.type === 'PLAY_HAPTIC') {
         clearPreviewTimer();
-        const outputMode =
-          silentExam && eff.outputMode !== 'wristband' ? 'phone_vibrate' : eff.outputMode;
-        if (eff.outputMode === 'wristband') {
+        const resolved = resolveEffectiveAlertOutput({
+          selectedOutput: s.alertOutputMode,
+          sessionMode,
+          silentOnly,
+          bandConnection: s.band.connectionState,
+          phoneFallbackEnabled: s.phoneFallbackEnabled,
+          platform: caps.platform,
+          webVibrationSupported: caps.webVibrationSupported,
+          webTabHidden: caps.webTabHidden,
+          vibrationStatus: liveVibrationStatus,
+        });
+
+        if (resolved.effectiveChannel === 'visual_only') {
+          void transport.stopHaptic().catch(() => undefined);
+          stopLocalAlertOutput();
+          set({ localPlayback: null });
+        } else if (resolved.effectiveChannel === 'wristband') {
           stopLocalAlertOutput();
           set({ localPlayback: null });
           void transport
@@ -289,6 +327,7 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
             previewOnly: true,
           });
         } else {
+          const outputMode: AlertOutputMode = resolved.effectiveChannel;
           void transport.stopHaptic().catch(() => undefined);
           void playAlertOutput({
             onVibrationStatus,
@@ -331,31 +370,58 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
       } else if (eff.type === 'NOTIFY_PHONE_FALLBACK') {
         clearPreviewTimer();
         void transport.stopHaptic().catch(() => undefined);
-        const fallbackMode: AlertOutputMode = silentExam ? 'phone_vibrate' : 'phone_and_earbuds';
-        void playAlertOutput({
-          onVibrationStatus,
-          outputMode: fallbackMode,
-          patternId: eff.patternId,
-          stage: eff.stage,
-          intensityPct: eff.intensityPct,
-          repeat: eff.repeat,
-          toneStyle: s.toneStyle,
-          earbudsVolumePct: s.earbudsVolumePct,
+        const fallbackResolved = resolveEffectiveAlertOutput({
+          selectedOutput: 'wristband',
+          sessionMode,
+          silentOnly,
+          bandConnection: 'disconnected',
+          phoneFallbackEnabled: true,
+          platform: caps.platform,
+          webVibrationSupported: caps.webVibrationSupported,
+          webTabHidden: caps.webTabHidden,
+          vibrationStatus: liveVibrationStatus,
         });
-        const playback: LocalAlertPlaybackState = {
-          outputMode: fallbackMode,
-          patternId: eff.patternId,
-          stage: eff.stage,
-          intensityPct: eff.intensityPct,
-          toneStyle: s.toneStyle,
-          earbudsVolumePct: s.earbudsVolumePct,
-          repeat: eff.repeat,
-          timestampMs: Date.now(),
-        };
-        set({
-          localPlayback: playback,
-          lastToastMessage: silentExam ? eff.title : `Phone + Earbuds fallback: ${eff.title}`,
-        });
+
+        if (fallbackResolved.effectiveChannel === 'visual_only') {
+          stopLocalAlertOutput();
+          set({
+            localPlayback: null,
+            lastToastMessage: eff.title,
+          });
+        } else {
+          const fallbackMode: AlertOutputMode =
+            fallbackResolved.effectiveChannel === 'wristband'
+              ? 'phone_vibrate'
+              : fallbackResolved.effectiveChannel;
+          void playAlertOutput({
+            onVibrationStatus,
+            outputMode: fallbackMode,
+            patternId: eff.patternId,
+            stage: eff.stage,
+            intensityPct: eff.intensityPct,
+            repeat: eff.repeat,
+            toneStyle: s.toneStyle,
+            earbudsVolumePct: s.earbudsVolumePct,
+          });
+          const playback: LocalAlertPlaybackState = {
+            outputMode: fallbackMode,
+            patternId: eff.patternId,
+            stage: eff.stage,
+            intensityPct: eff.intensityPct,
+            toneStyle: s.toneStyle,
+            earbudsVolumePct: s.earbudsVolumePct,
+            repeat: eff.repeat,
+            timestampMs: Date.now(),
+          };
+          set({
+            localPlayback: playback,
+            lastToastMessage: fallbackResolved.isSilentExam
+              ? eff.title
+              : fallbackMode === 'earbuds_tone'
+                ? `Earbuds Chime fallback: ${eff.title}`
+                : `Phone + Earbuds fallback: ${eff.title}`,
+          });
+        }
       } else if (eff.type === 'LOG_EVENT') {
         pushLog('alerts', eff.title, eff.subtitle, eff.severity);
       }
@@ -382,6 +448,17 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
       cooldowns: s.safetyCooldowns,
     });
 
+    const sameSafetyNet =
+      res.summary.status === s.safetyNet.status &&
+      res.summary.issues.length === s.safetyNet.issues.length &&
+      res.summary.issues.every((it, i) => it.id === s.safetyNet.issues[i]?.id);
+
+    const prevCooldownKeys = Object.keys(s.safetyCooldowns);
+    const nextCooldownKeys = Object.keys(res.nextCooldowns);
+    const sameCooldowns =
+      prevCooldownKeys.length === nextCooldownKeys.length &&
+      nextCooldownKeys.every((key) => s.safetyCooldowns[key] === res.nextCooldowns[key]);
+
     let nextSession = s.session;
     if (res.jobTimedOut && s.session.activeJob && s.session.activeJob.status !== 'heartbeat_lost') {
       nextSession = {
@@ -391,11 +468,20 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
       };
     }
 
-    set({
-      safetyNet: res.summary,
-      safetyCooldowns: res.nextCooldowns,
-      session: nextSession,
-    });
+    const sessionChanged = nextSession !== s.session;
+    if (
+      !sameSafetyNet ||
+      !sameCooldowns ||
+      sessionChanged ||
+      res.jobTimedOut ||
+      res.newlyTriggeredIssues.length > 0
+    ) {
+      set({
+        ...(sameSafetyNet ? {} : { safetyNet: res.summary }),
+        ...(sameCooldowns ? {} : { safetyCooldowns: res.nextCooldowns }),
+        ...(sessionChanged ? { session: nextSession } : {}),
+      });
+    }
 
     for (const issue of res.newlyTriggeredIssues) {
       pushLog('devices', issue.title, issue.subtitle, issue.severity);
@@ -469,6 +555,7 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
 
   return {
     hasCompletedOnboarding: false,
+    welcomePreviewMinutes: null,
     themeMode: 'dark',
     locale: 'en',
     profileName: '',
@@ -679,6 +766,7 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
           return;
         }
         themeChosenLocally = false;
+        lastSessionStartAtMs = null;
         unsubscribeRealtime?.();
         unsubscribeRealtime = null;
         clearPreviewTimer();
@@ -875,6 +963,10 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
       const id = get().cloudUserId;
       if (id) void AsyncStorage.removeItem(onboardingKey(id)).catch(() => undefined);
       set({ hasCompletedOnboarding: false });
+    },
+    setWelcomePreviewMinutes: (minutes) => {
+      if (!Number.isFinite(minutes) || minutes <= 0) return;
+      set({ welcomePreviewMinutes: Math.round(minutes) });
     },
     grantPermission: (key) => set((s) => ({ permissions: { ...s.permissions, [key]: true } })),
     setThemeMode: (themeMode) => {
@@ -1090,11 +1182,42 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
         1600,
         getWaveformDurationMs(spec.waveformsMs[stage]) + 400,
       );
+      const caps = getRuntimeAlertCapabilities();
+      const activeSessionMode =
+        s.session.id &&
+        (s.session.status === 'active' ||
+          s.session.status === 'paused' ||
+          s.session.status === 'alerting')
+          ? (s.session.config?.mode ?? null)
+          : null;
+      const resolved = resolveEffectiveAlertOutput({
+        selectedOutput: targetMode,
+        sessionMode: activeSessionMode,
+        silentOnly: activeSessionMode ? s.session.config?.silentOnly : undefined,
+        bandConnection: s.band.connectionState,
+        phoneFallbackEnabled:
+          overrideOutputMode === 'wristband' ? true : s.phoneFallbackEnabled,
+        platform: caps.platform,
+        webVibrationSupported: caps.webVibrationSupported,
+        webTabHidden: caps.webTabHidden,
+        vibrationStatus: null,
+      });
 
       clearPreviewTimer();
 
+      if (resolved.effectiveChannel === 'visual_only') {
+        void (s.physical ?? s.transport).stopHaptic().catch(() => undefined);
+        stopLocalAlertOutput();
+        set({ localPlayback: null });
+        const message = resolved.vibrationUnavailable
+          ? t(s.locale, 'alertOut.vibrationUnavailable')
+          : t(s.locale, 'home.noBand');
+        set({ lastToastMessage: message });
+        return message;
+      }
+
       // Start vibration in the tap handler. Audio playback unlocks its own context.
-      if (targetMode === 'wristband' && s.band.connectionState === 'connected') {
+      if (resolved.effectiveChannel === 'wristband') {
         await playAlertOutput({
           outputMode: 'wristband',
           patternId,
@@ -1109,8 +1232,7 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
           }
         }, previewDurationMs);
       } else {
-        const effectiveLocalMode: AlertOutputMode =
-          targetMode === 'wristband' ? 'phone_and_earbuds' : targetMode;
+        const effectiveLocalMode: AlertOutputMode = resolved.effectiveChannel;
         await playAlertOutput({
           onVibrationStatus,
           outputMode: effectiveLocalMode,
@@ -1144,22 +1266,33 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
       }
 
       const modeTag =
-        targetMode === 'earbuds_tone'
-          ? 'Earbuds Chime'
-          : targetMode === 'phone_vibrate'
-            ? 'Phone vibration'
-            : targetMode === 'phone_and_earbuds'
-              ? 'Phone + Earbuds'
-              : s.band.connectionState === 'connected'
-                ? 'Band'
-                : 'Phone + Earbuds fallback';
+        resolved.effectiveChannel === 'earbuds_tone'
+          ? resolved.usesFallback
+            ? 'Earbuds Chime fallback'
+            : 'Earbuds Chime'
+          : resolved.effectiveChannel === 'phone_vibrate'
+            ? resolved.isSilentExam
+              ? 'Exam vibration'
+              : 'Phone vibration'
+            : resolved.effectiveChannel === 'phone_and_earbuds'
+              ? resolved.usesFallback
+                ? 'Phone + Earbuds fallback'
+                : 'Phone + Earbuds'
+              : 'Band';
 
       const status = get().vibrationStatus;
-      const usesMotor = targetMode === 'phone_vibrate' || targetMode === 'phone_and_earbuds';
-      const message =
-        usesMotor && status && status !== 'requested'
-          ? t(s.locale, `vibration.${status}`)
-          : (toastText ?? `Preview (${modeTag}): ${spec.glyph} (${intensity}% strength)`);
+      let message: string;
+      if (resolved.willVibratePhone && status && status !== 'requested') {
+        message = t(s.locale, `vibration.${status}`);
+      } else if (
+        caps.platform === 'web' &&
+        resolved.effectiveChannel === 'phone_vibrate' &&
+        status === 'requested'
+      ) {
+        message = t(s.locale, 'alertOut.vibrationRequested');
+      } else {
+        message = toastText ?? `Preview (${modeTag}): ${spec.glyph} (${intensity}% strength)`;
+      }
       set({ lastToastMessage: message });
       return message;
     },
@@ -1172,10 +1305,33 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
     startSession: (config) => {
       const nowMs = Date.now();
       const s0 = get();
+      const isCurrentlyActive =
+        Boolean(s0.session.id) &&
+        (s0.session.status === 'active' ||
+          s0.session.status === 'paused' ||
+          s0.session.status === 'alerting');
+
       if (
-        s0.alertOutputMode === 'earbuds_tone' ||
-        s0.alertOutputMode === 'phone_and_earbuds' ||
-        s0.phoneFallbackEnabled
+        !bypassDuplicateStartGuard &&
+        isCurrentlyActive &&
+        s0.session.id &&
+        s0.session.config &&
+        lastSessionStartAtMs !== null &&
+        nowMs - lastSessionStartAtMs < 600 &&
+        s0.session.config.mode === config.mode &&
+        s0.session.config.title === config.title &&
+        s0.session.config.durationMinutes === config.durationMinutes
+      ) {
+        return s0.session.id;
+      }
+
+      lastSessionStartAtMs = nowMs;
+
+      if (
+        config.mode !== 'lab_exam' &&
+        (s0.alertOutputMode === 'earbuds_tone' ||
+          s0.alertOutputMode === 'phone_and_earbuds' ||
+          s0.phoneFallbackEnabled)
       ) {
         void unlockLocalAlertAudio();
       }
@@ -1198,6 +1354,24 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
       return id;
     },
 
+    endAndStartSession: (config) => {
+      const s0 = get();
+      const isRunning =
+        Boolean(s0.session.id) &&
+        (s0.session.status === 'active' ||
+          s0.session.status === 'paused' ||
+          s0.session.status === 'alerting');
+      if (isRunning) {
+        get().endSession();
+      }
+      bypassDuplicateStartGuard = true;
+      try {
+        return get().startSession(config);
+      } finally {
+        bypassDuplicateStartGuard = false;
+      }
+    },
+
     sessionPreset: { mode: 'deep_work', revision: 0 },
     prepareSession: (mode) => set((state) => ({
       sessionPreset: { mode, revision: state.sessionPreset.revision + 1 },
@@ -1216,6 +1390,7 @@ export const useAstewristStore = create<AstewristStoreState>((set, get, api) => 
 
     endSession: () => {
       const nowMs = Date.now();
+      lastSessionStartAtMs = null;
       const res = sessionReducer(get().session, { type: 'END_SESSION' }, nowMs);
       set({ session: res.state, lastToastMessage: 'Session ended.' });
       applySessionEffects(res.effects, nowMs);

@@ -15,13 +15,13 @@ import {
   useT,
 } from '../../src/components/ui';
 import { selectTopAlert, useAstewristStore } from '../../src/store/useAstewristStore';
+import { useEffectiveAlertOutput } from '../../src/services/alertOutput';
 
 export default function SessionAlertScreen() {
   const theme = useAppTheme();
   const tr = useT();
   const topAlert = useAstewristStore(selectTopAlert);
-  const bandConnected = useAstewristStore((s) => s.band.connectionState === 'connected');
-  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const sessionConfig = useAstewristStore((s) => s.session.config);
   const confirmTopAlert = useAstewristStore((s) => s.confirmTopAlert);
   const simulateWristbandTap = useAstewristStore((s) => s.simulateWristbandTap);
   const previewPattern = useAstewristStore((s) => s.previewPattern);
@@ -29,10 +29,20 @@ export default function SessionAlertScreen() {
   const demoTriggerJobScenario = useAstewristStore((s) => s.demoTriggerJobScenario);
   const [confirmBanner, setConfirmBanner] = useState<string | null>(null);
 
-  const isWristbandMode = alertOutputMode === 'wristband' && bandConnected;
+  const alertOut = useEffectiveAlertOutput(sessionConfig?.mode, sessionConfig?.silentOnly);
+  const isWristbandMode = alertOut.resolved.willBuzzWristband;
   const isCrash = topAlert?.patternId === 'JOB_CRASH_ERROR';
   const stage = topAlert?.stage ?? 3;
   const pattern = HAPTIC_PATTERNS[topAlert?.patternId ?? 'TIMER_JOB_WAKEUP'];
+
+  const deliveryStatusText =
+    alertOut.resolved.effectiveChannel === 'wristband'
+      ? `${alertOut.activeStatus} — tap your Astewrist Band or confirm below.`
+      : alertOut.resolved.effectiveChannel === 'earbuds_tone'
+        ? `${alertOut.activeStatus} — tap below to confirm and silence.`
+        : alertOut.resolved.effectiveChannel === 'phone_vibrate'
+          ? `${alertOut.activeStatus} — tap below to confirm and stop.`
+          : `${alertOut.activeStatus} — tap below to confirm.`;
 
   const handleConfirm = (via: 'phone_ui' | 'wristband_tap') => {
     const label = topAlert?.confirmLabel ?? tr('action.imAwake');
@@ -113,17 +123,16 @@ export default function SessionAlertScreen() {
             </Text>
           </View>
 
-          <Text style={[TYPE.bodyS, { color: theme.colors.textMuted }]}>
-            {alertOutputMode === 'wristband' && !bandConnected
-              ? tr('home.noBand')
-              : isWristbandMode
-              ? 'Tap your Astewrist Band or confirm below.'
-              : alertOutputMode === 'earbuds_tone'
-                ? 'Earbud chime active — tap below to confirm and silence.'
-                : alertOutputMode === 'phone_vibrate'
-                  ? 'Phone vibration active — tap below to confirm and stop.'
-                  : 'Phone vibration + earbud chime active — tap below to confirm.'}
-          </Text>
+          <View style={{ gap: 4 }}>
+            <Text style={[TYPE.bodyS, { color: theme.colors.textMuted }]}>
+              {deliveryStatusText}
+            </Text>
+            {alertOut.warningText ? (
+              <Text style={[TYPE.bodyS, { color: theme.colors.warningText }]}>
+                {alertOut.warningText}
+              </Text>
+            ) : null}
+          </View>
 
           <View style={styles.rowWrap}>
             <ActionButton
@@ -145,9 +154,11 @@ export default function SessionAlertScreen() {
               <ActionButton
                 label="Replay Pattern"
                 icon={
-                  alertOutputMode === 'phone_vibrate'
+                  alertOut.resolved.effectiveChannel === 'phone_vibrate'
                     ? 'phone-portrait-outline'
-                    : 'headset-outline'
+                    : alertOut.resolved.effectiveChannel === 'visual_only'
+                      ? 'eye-outline'
+                      : 'headset-outline'
                 }
                 variant="secondary"
                 compact

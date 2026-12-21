@@ -22,11 +22,20 @@ import { Ionicons } from '@expo/vector-icons';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HAPTIC_PATTERNS, buildToneSchedule, t } from '@astewrist/core';
-import { DARK_THEME, FONTS, LIGHT_THEME, RADII, SPACING, TYPE, getTheme } from '../theme/tokens';
+import {
+  DARK_THEME,
+  FONTS,
+  LIGHT_THEME,
+  MIN_TOUCH_TARGET,
+  RADII,
+  SPACING,
+  TYPE,
+  getTheme,
+} from '../theme/tokens';
 import { nativePressStyle, useResponsiveLayout, webDataSet } from '../theme/responsive';
 import { selectTopAlert, useAstewristStore } from '../store/useAstewristStore';
-import { useJournal } from '../learning/Journal';
-import { day } from '../learning/model';
+import { useJournalSelector } from '../learning/Journal';
+import { day } from '../learning/journalCore';
 
 export function useAppTheme() {
   const themeMode = useAstewristStore((s) => s.themeMode);
@@ -760,12 +769,14 @@ function HeaderBellWithJournal({
   topAlert: ReturnType<typeof selectTopAlert>;
   onPress: () => void;
 }) {
-  const { data } = useJournal();
-  const now = Date.now();
-  const today = day(now);
-  const hasTodayDeadline = data.deadlines.some((item) => item.date === today);
-  const hasDueCards = Object.values(data.marks).some((mark) => mark.due <= now);
-  const hasIndicator = Boolean(topAlert) || hasTodayDeadline || hasDueCards;
+  const hasStudyAttention = useJournalSelector((data) => {
+    const now = Date.now();
+    const today = day(now);
+    const hasTodayDeadline = data.deadlines.some((item) => item.date === today);
+    if (hasTodayDeadline) return true;
+    return Object.values(data.marks).some((mark) => mark.due <= now);
+  });
+  const hasIndicator = Boolean(topAlert) || hasStudyAttention;
   return (
     <HeaderBellPressable
       topAlert={topAlert}
@@ -992,10 +1003,24 @@ export function HapticPulseBanner() {
   }
 
   if (!isBand && localPlayback?.outputMode !== 'earbuds_tone' && vibrationStatus) {
-    if (vibrationStatus === 'pulse') detailSuffix = 'Single pulse';
-    else if (vibrationStatus !== 'requested') {
-      titlePrefix = tr('vibration.failed');
-      detailSuffix = tr(`vibration.${vibrationStatus}`);
+    if (vibrationStatus === 'requested' && Platform.OS === 'web') {
+      if (localPlayback?.outputMode === 'phone_vibrate') {
+        titlePrefix = 'Phone vibration requested';
+        detailSuffix = 'Browser request sent';
+      } else {
+        detailSuffix = detailSuffix.replace(/^Vibrate \+/, 'Vibrate requested +');
+      }
+    } else if (vibrationStatus === 'pulse') {
+      detailSuffix = 'Single pulse requested';
+    } else if (vibrationStatus !== 'requested') {
+      if (localPlayback?.outputMode === 'phone_and_earbuds') {
+        titlePrefix = 'Earbuds Chime (no vibration)';
+        detailSuffix = tr(`vibration.${vibrationStatus}`);
+      } else {
+        titlePrefix =
+          vibrationStatus === 'hidden' ? tr('vibration.hidden') : tr('vibration.failed');
+        detailSuffix = tr(`vibration.${vibrationStatus}`);
+      }
     }
   }
 
@@ -1206,7 +1231,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   sectionAction: {
-    minHeight: 32,
+    minHeight: MIN_TOUCH_TARGET,
     justifyContent: 'center',
     paddingHorizontal: 2,
   },
@@ -1280,7 +1305,7 @@ const styles = StyleSheet.create({
   },
   segmentItem: {
     flex: 1,
-    minHeight: 36,
+    minHeight: MIN_TOUCH_TARGET,
     borderRadius: RADII.button,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1406,7 +1431,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   hapticTapBtn: {
-    minHeight: 36,
+    minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: 12,
     borderRadius: RADII.button,
     alignItems: 'center',
