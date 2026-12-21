@@ -1,11 +1,10 @@
 import { InstallPrompt } from '../../src/components/InstallPrompt';
-import { DailyBriefButton, Dashboard, StudyLinks } from '../../src/learning/Dashboard';
+import { Dashboard, Resume } from '../../src/learning/Dashboard';
 import { useTabReady } from '../../src/components/TabLoading';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { ReviewerShortcut } from '../../src/reviewer/ReviewerShortcut';
 import type { SessionMode } from '@astewrist/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, webDataSet } from '../../src/theme/responsive';
@@ -13,16 +12,12 @@ import {
   ActionButton,
   AppHeader,
   Card,
-  HairlineDivider,
   HapticPulseBanner,
-  ListRow,
   ScreenScrollView,
   SectionHeader,
   SessionProgress,
-  StatusPill,
   ToastBanner,
   formatDuration,
-  formatRelativeTime,
   useAppTheme,
   useT,
 } from '../../src/components/ui';
@@ -36,26 +31,14 @@ export default function HomeScreen() {
   const tr = useT();
   const router = useRouter();
 
+  const locale = useAstewristStore((s) => s.locale);
   const protectionEnabled = useAstewristStore((s) => s.protectionEnabled);
-  const toggleProtection = useAstewristStore((s) => s.toggleProtection);
   const restoreProtection = useAstewristStore((s) => s.restoreProtection);
   const safetyNet = useAstewristStore((s) => s.safetyNet);
-  const physical = useAstewristStore((s) => s.physical);
-  const band = useAstewristStore((s) => s.band);
-  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
-  const toneStyle = useAstewristStore((s) => s.toneStyle);
-  const earbudsVolumePct = useAstewristStore((s) => s.earbudsVolumePct);
   const session = useAstewristStore((s) => s.session);
   const prepareSession = useAstewristStore((s) => s.prepareSession);
   const lastToast = useAstewristStore((s) => s.lastToastMessage);
 
-  const needsBand = alertOutputMode === 'wristband' && band.connectionState !== 'connected';
-  const outputLabel =
-    alertOutputMode === 'wristband'
-      ? physical
-        ? band.name
-        : tr('home.simulatedBand')
-      : tr(`output.${alertOutputMode}Short`);
   const isLapse = safetyNet.status === 'lapse';
   const isOff = !protectionEnabled;
   const hasActiveSession =
@@ -75,6 +58,19 @@ export default function HomeScreen() {
     router.push('/(tabs)/session');
   };
 
+  const activeCountdownSec = session.breakSec || session.blockSec || session.remainingSec;
+  const activeTimerLabel = session.breakSec
+    ? locale === 'fil'
+      ? 'Pahinga sa Pomodoro'
+      : 'Pomodoro break'
+    : session.config?.focusBlockMin
+      ? locale === 'fil'
+        ? 'Focus block'
+        : 'Focus block'
+      : locale === 'fil'
+        ? 'Natitirang oras'
+        : 'Time remaining';
+
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
       <AppHeader />
@@ -84,96 +80,134 @@ export default function HomeScreen() {
         <Dashboard />
         {lastToast ? <ToastBanner message={lastToast} /> : null}
 
-        <View style={{ gap: SPACING.sm }}>
-          <Text accessibilityRole="header" style={[TYPE.h2, { color: theme.colors.text }]}>
-            {hasActiveSession && session.config ? session.config.title : tr('home.startFirstSession')}
-          </Text>
-          <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary, fontVariant: ['tabular-nums'] }]}>
-            {hasActiveSession && session.config
-              ? session.activeJob
-                ? `${session.activeJob.progressPct}% · ${session.activeJob.hostName} · ${session.activeJob.status.replace('_', ' ')}`
-                : `${formatDuration(session.remainingSec)} left · ${tr(`mode.${session.config.mode}`)}`
-              : tr('home.sessionHint')}
-          </Text>
-          {hasActiveSession && (
+        {(isOff || isLapse) && (
+          <Card tone={isLapse ? 'danger' : 'warm'} style={{ gap: SPACING.sm }}>
+            <View style={styles.protectionRow}>
+              <Ionicons
+                name={isLapse ? 'warning-outline' : 'shield-outline'}
+                size={22}
+                color={isLapse ? theme.colors.dangerText : theme.colors.warningText}
+              />
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+                  {isLapse ? tr('home.protectionLapse') : tr('home.protectionOff')}
+                </Text>
+                <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                  {isLapse
+                    ? (safetyNet.issues[0]?.title ??
+                      (locale === 'fil'
+                        ? 'Suriin ang koneksyon ng wristband o job heartbeat.'
+                        : 'Check wristband link or job heartbeat status.'))
+                    : locale === 'fil'
+                      ? 'Ibalik ang proteksyon bago magsimula ng session.'
+                      : 'Restore protection before starting a session.'}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.bannerActions}>
+              <ActionButton
+                label={tr('home.restoreProtection')}
+                variant="amber"
+                compact
+                style={{ flex: 1 }}
+                onPress={() => void restoreProtection()}
+              />
+              {isLapse && (
+                <ActionButton
+                  label="Safety Net"
+                  variant="secondary"
+                  icon="shield-checkmark-outline"
+                  compact
+                  style={{ flex: 1 }}
+                  onPress={() => router.push('/alerts/safety-net')}
+                />
+              )}
+            </View>
+          </Card>
+        )}
+
+        {hasActiveSession && session.config && (
+          <View style={styles.activeHero}>
+            <View style={styles.activeHeroTop}>
+              <Text style={styles.activeHeroKicker}>{tr('home.activeSession')}</Text>
+              <View style={styles.activeModeBadge}>
+                <Ionicons name={getModeIconName(session.config.mode)} size={12} color="#FFFFFF" />
+                <Text numberOfLines={1} style={styles.activeModeBadgeText}>
+                  {tr(`mode.${session.config.mode}`)}
+                  {session.status === 'paused'
+                    ? locale === 'fil'
+                      ? ' · Naka-pause'
+                      : ' · Paused'
+                    : session.status === 'alerting'
+                      ? locale === 'fil'
+                        ? ' · Alerto'
+                        : ' · Alerting'
+                      : ''}
+                </Text>
+              </View>
+            </View>
+
+            <Text accessibilityRole="header" numberOfLines={2} style={styles.activeHeroTitle}>
+              {session.config.title}
+            </Text>
+
+            {session.activeJob ? (
+              <View style={styles.activeJobRow}>
+                <Text style={styles.activeBigStat}>{session.activeJob.progressPct}%</Text>
+                <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-end', gap: 2 }}>
+                  <Text numberOfLines={1} style={styles.activeSubStat}>
+                    {session.activeJob.hostName} · {session.activeJob.status.replace('_', ' ')}
+                  </Text>
+                  <Text numberOfLines={1} style={styles.activeSubStat}>
+                    $ {session.activeJob.command}
+                  </Text>
+                </View>
+              </View>
+            ) : (
+              <View style={styles.activeTimerRow}>
+                <Text style={styles.activeBigTimer}>{formatDuration(activeCountdownSec)}</Text>
+                <Text style={styles.activeSubStat}>{activeTimerLabel}</Text>
+              </View>
+            )}
+
             <SessionProgress
               percent={sessionProgressPct}
               crashed={session.activeJob?.status === 'crashed'}
             />
-          )}
-          <ActionButton
-            label={tr(hasActiveSession ? 'home.openActiveSession' : 'action.startSession')}
-            icon={hasActiveSession ? 'timer-outline' : 'play'}
-            style={{ minHeight: 54, marginTop: SPACING.xs }}
-            onPress={() => hasActiveSession
-              ? router.push(`/active-session/${session.id}` as never)
-              : router.push('/(tabs)/session')}
-          />
-        </View>
 
-        <Card tone={isOff || isLapse ? 'warm' : 'default'} style={{ gap: SPACING.sm }}>
-          <View style={styles.protectionRow}>
-            <Ionicons
-              name={needsBand ? 'watch-outline' : isOff || isLapse ? 'shield-outline' : 'shield-checkmark-outline'}
-              size={24}
-              color={isOff || isLapse ? theme.colors.warningText : theme.colors.actionText}
-            />
-            <View style={{ flex: 1, gap: SPACING.xs }}>
-              <Text style={[TYPE.h4, { color: theme.colors.text }]}>
-                {needsBand
-                  ? tr('home.noBand')
-                  : isOff
-                    ? tr('home.protectionOff')
-                    : isLapse
-                      ? tr('home.protectionLapse')
-                      : tr('home.protected')}
-              </Text>
-              <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                {needsBand
-                  ? tr('home.setupHint')
-                  : isOff
-                    ? 'Tap power or restore before starting a session.'
-                    : isLapse
-                      ? safetyNet.issues[0]?.title
-                      : outputLabel}
-              </Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                needsBand ? tr('home.setupAlerts') : isOff ? 'Enable protection' : 'Pause protection'
-              }
-              onPress={needsBand ? () => router.push('/wristband-settings') : toggleProtection}
-              style={({ pressed }) => [styles.powerBtn, nativePressStyle(pressed)]}
-            >
-              <Ionicons
-                name={needsBand ? 'chevron-forward' : 'power-outline'}
-                size={20}
-                color={theme.colors.actionText}
+            {session.status === 'alerting' ? (
+              <ActionButton
+                label={tr('home.openActiveSession')}
+                icon="notifications-outline"
+                variant="amber"
+                onPress={() => router.push(`/active-session/${session.id}` as never)}
               />
-            </Pressable>
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={tr('home.openActiveSession')}
+                {...webDataSet({ glass: 'control' })}
+                onPress={() => router.push(`/active-session/${session.id}` as never)}
+                style={({ pressed }) => [
+                  styles.activeHeroBtn,
+                  { backgroundColor: pressed ? '#EAF2FF' : '#FFFFFF' },
+                  nativePressStyle(pressed),
+                ]}
+              >
+                <Ionicons name="timer-outline" size={16} color="#075CD5" />
+                <Text style={styles.activeHeroBtnText}>{tr('home.openActiveSession')}</Text>
+              </Pressable>
+            )}
           </View>
-          {!needsBand && (isOff || isLapse) && (
-            <ActionButton
-              label={tr('home.restoreProtection')}
-              variant="amber"
-              compact
-              onPress={() => void restoreProtection()}
-            />
-          )}
-        </Card>
+        )}
 
-        <View style={{ gap: SPACING.sm }}>
-          <ReviewerShortcut />
-          <StudyLinks />
-        </View>
-        {!hasActiveSession && !isLapse && <InstallPrompt />}
+        <Resume />
 
-        {/* Quick Launch Horizontal Carousel (Figma Events/Vertical Cards feel) */}
+        {/* Quick Launch Horizontal Carousel */}
         <View style={{ gap: 12 }}>
           <SectionHeader
             title={tr('home.quickModes')}
-            actionLabel="Customize"
+            actionLabel={tr('home.customize')}
             onAction={() => router.push('/(tabs)/session')}
           />
           <ScrollView
@@ -187,6 +221,7 @@ export default function HomeScreen() {
                 key={mode}
                 {...webDataSet({ scrollItem: 'snap' })}
                 accessibilityRole="button"
+                accessibilityLabel={`${tr(`mode.${mode}`)} — ${tr(`mode.${mode}.desc`)}`}
                 onPress={() => handleQuickMode(mode)}
                 style={({ pressed }) => [
                   styles.modeTile,
@@ -218,96 +253,8 @@ export default function HomeScreen() {
           </ScrollView>
         </View>
 
-        {/* Devices & Protection Pillars (Clean grouped Figma List Card) */}
-        <View style={{ gap: 10 }}>
-          <SectionHeader title={tr('home.coreProtection')} />
-          <Card style={styles.groupedCard}>
-            <ListRow
-              title={
-                alertOutputMode === 'wristband'
-                  ? physical
-                    ? band.name
-                    : tr('home.simulatedBand')
-                  : tr(`output.${alertOutputMode}`)
-              }
-              subtitle={
-                alertOutputMode === 'wristband'
-                  ? band.connectionState === 'connected' && band.lastSyncedAtMs > 0
-                    ? `${band.batteryPct}% battery · Synced ${formatRelativeTime(band.lastSyncedAtMs)}`
-                    : tr('home.noBand')
-                  : alertOutputMode === 'phone_vibrate'
-                    ? 'Phone motor active · No wristband needed'
-                    : `${tr(`output.tone.${toneStyle}`)} · ${earbudsVolumePct}% volume · Mimics buzz rhythms`
-              }
-              onPress={() => router.push('/wristband-settings')}
-              showChevron
-              leading={
-                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons
-                    name={
-                      alertOutputMode === 'phone_vibrate'
-                        ? 'phone-portrait-outline'
-                        : alertOutputMode === 'earbuds_tone' ||
-                            alertOutputMode === 'phone_and_earbuds'
-                          ? 'headset-outline'
-                          : 'watch-outline'
-                    }
-                    size={18}
-                    color={theme.colors.primary}
-                  />
-                </View>
-              }
-              trailing={
-                <StatusPill
-                  label={
-                    alertOutputMode === 'wristband'
-                      ? band.connectionState === 'connected'
-                        ? tr('status.connected')
-                        : tr('status.disconnected')
-                      : tr('output.activeTag')
-                  }
-                  variant={
-                    alertOutputMode === 'wristband'
-                      ? band.connectionState === 'connected'
-                        ? 'success'
-                        : 'danger'
-                      : 'success'
-                  }
-                />
-              }
-            />
-            <HairlineDivider inset={48} />
-            <ListRow
-              title="Smart Session & Job Alerts"
-              subtitle="Silent escalating wrist pulses for timers & ML runs"
-              onPress={() => router.push('/alerts/session-alert')}
-              showChevron
-              leading={
-                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name="alarm-outline" size={18} color={theme.colors.primary} />
-                </View>
-              }
-            />
-            <HairlineDivider inset={48} />
-            <ListRow
-              title="Safety Net"
-              subtitle="Band link, low battery, and SSH/CLI heartbeat watch"
-              onPress={() => router.push('/alerts/safety-net')}
-              showChevron
-              leading={
-                <View style={[styles.rowIconTile, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons
-                    name="shield-checkmark-outline"
-                    size={18}
-                    color={theme.colors.primary}
-                  />
-                </View>
-              }
-            />
-          </Card>
-        </View>
+        {!hasActiveSession && !isLapse && <InstallPrompt />}
       </ScreenScrollView>
-      <DailyBriefButton />
     </View>
   );
 }
@@ -317,20 +264,100 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: SPACING.md,
     paddingTop: 18,
-    paddingBottom: 82,
-    gap: 20,
+    paddingBottom: 28,
+    gap: 18,
   },
   protectionRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  bannerActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  activeHero: {
+    backgroundColor: '#2857DB',
+    borderRadius: RADII.lg,
+    padding: 18,
     gap: 12,
   },
-  powerBtn: {
-    width: MIN_TOUCH_TARGET,
-    height: MIN_TOUCH_TARGET,
-    borderRadius: 14,
+  activeHeroTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  activeHeroKicker: {
+    color: 'rgba(255,255,255,0.82)',
+    fontFamily: FONTS.bold,
+    fontSize: 11,
+    letterSpacing: 0.6,
+  },
+  activeModeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(10, 18, 36, 0.36)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADII.pill,
+    flexShrink: 1,
+  },
+  activeModeBadgeText: {
+    color: '#FFFFFF',
+    fontFamily: FONTS.semibold,
+    fontSize: 11,
+  },
+  activeHeroTitle: {
+    color: '#FFFFFF',
+    ...TYPE.h2,
+  },
+  activeTimerRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  activeBigTimer: {
+    color: '#FFFFFF',
+    fontFamily: FONTS.extrabold,
+    fontVariant: ['tabular-nums'],
+    fontSize: 30,
+    lineHeight: 34,
+  },
+  activeJobRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  activeBigStat: {
+    color: '#8FFFE6',
+    fontFamily: FONTS.extrabold,
+    fontVariant: ['tabular-nums'],
+    fontSize: 28,
+    lineHeight: 32,
+  },
+  activeSubStat: {
+    color: 'rgba(255,255,255,0.88)',
+    fontFamily: FONTS.medium,
+    fontSize: 12,
+  },
+  activeHeroBtn: {
+    minHeight: MIN_TOUCH_TARGET + 4,
+    borderRadius: RADII.button,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
+  },
+  activeHeroBtnText: {
+    color: '#075CD5',
+    fontFamily: FONTS.bold,
+    fontSize: 14,
   },
   carouselRow: {
     gap: 10,
@@ -338,6 +365,7 @@ const styles = StyleSheet.create({
   },
   modeTile: {
     width: 156,
+    minHeight: MIN_TOUCH_TARGET,
     borderRadius: RADII.card,
     padding: 14,
     gap: 8,
@@ -357,16 +385,5 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.regular,
     fontSize: 11.5,
     lineHeight: 15.5,
-  },
-  groupedCard: {
-    paddingVertical: 4,
-    paddingHorizontal: 14,
-  },
-  rowIconTile: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

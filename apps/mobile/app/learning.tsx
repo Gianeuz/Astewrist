@@ -9,14 +9,19 @@ import {
   ActionButton,
   AppHeader,
   Card,
+  HairlineDivider,
   ListRow,
+  ProgressBar,
   ScreenScrollView,
   SectionHeader,
+  StatusPill,
   useAppTheme,
+  useT,
   formatDuration,
 } from '../src/components/ui';
+import { nativePressStyle } from '../src/theme/responsive';
 import { TYPE } from '../src/theme/tokens';
-import { useAstewristStore } from '../src/store/useAstewristStore';
+import { selectTopAlert, useAstewristStore } from '../src/store/useAstewristStore';
 import { cards, lessons, subjects } from '../src/reviewer/decks';
 import { MockExam, mockQuestions, mockScope } from '../src/learning/MockExam';
 import { DailyBrief } from '../src/learning/DailyBrief';
@@ -57,9 +62,11 @@ export default function Learning() {
   } = useLocalSearchParams<Record<string, string>>();
   const router = useRouter();
   const { colors: c, mode } = useAppTheme();
+  const tr = useT();
   const { data: j, update } = useJournal();
   const fil = useAstewristStore((s) => s.locale === 'fil');
   const logs = useAstewristStore((s) => s.activityLogs);
+  const topAlert = useAstewristStore(selectTopAlert);
   const signed = useAstewristStore((s) => !!s.cloudUserId);
   const profile = useAstewristStore((s) => s.profileName);
   const course = useAstewristStore((s) => s.studentCourse);
@@ -145,7 +152,7 @@ export default function Learning() {
     <Card style={{ alignItems: 'center', padding: 26, gap: 12 }}>
       <Ionicons name="book-outline" size={46} color={c.focusRing} />
       <Text style={tx}>{msg}</Text>
-      <ActionButton label="Browse lessons" onPress={() => router.push('/reviewer')} />
+      <ActionButton label="Browse lessons" onPress={() => router.navigate('/(tabs)/study')} />
     </Card>
   );
   const addDate = () => {
@@ -204,6 +211,23 @@ export default function Learning() {
     }
   };
   const max = Math.max(1, ...Object.values(s.days));
+  const alertLogs = logs
+    .filter(
+      (l) =>
+        l.category === 'alerts' || l.severity === 'warning' || l.severity === 'critical',
+    )
+    .slice(0, 10);
+  const achievements = [
+    ['First step', 'Complete your first review prompt', s.tries >= 1],
+    ['Century · 100 answers', 'Answer 100 review questions', s.tries >= 100],
+    ['Seven-day streak', 'Study or focus for 7 days in a row', s.streak >= 7],
+    [
+      'Perfect ten',
+      'Score 100% on a 10+ question set',
+      j.results.some((r) => r.total >= 10 && r.total === r.right),
+    ],
+    ['Focus hour', 'Complete a 60-minute focus session', j.runs.some((r) => r.seconds >= 3600)],
+  ] as const;
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas }}>
       <AppHeader
@@ -320,6 +344,7 @@ export default function Learning() {
                 <Text style={[TYPE.h2, { color: c.text }]}>
                   Level {s.level} · {s.xp} XP
                 </Text>
+                <ProgressBar value={percent(s.xp % 250, 250)} />
                 <Text style={tx}>
                   {s.streak} day streak · {s.right}/{s.tries} correct or recalled
                 </Text>
@@ -338,83 +363,157 @@ export default function Learning() {
                 </Text>
               </Card>
               <SectionHeader title="Last seven days" />
-              <View style={{ flexDirection: 'row', gap: 5 }}>
-                {Array.from({ length: 7 }, (_, i) => day(Date.now(), i - 6)).map((d) => (
-                  <View key={d} style={{ flex: 1, gap: 5, alignItems: 'center' }}>
-                    <View
-                      style={{
-                        width: '100%',
-                        height: 38,
-                        borderRadius: 10,
-                        backgroundColor: c.primary,
-                        opacity: 0.1 + (0.9 * (s.days[d] || 0)) / max,
-                      }}
-                    />
-                    <Text style={sub}>{d.slice(5)}</Text>
-                    <Text style={sub}>{s.days[d] || 0}</Text>
-                  </View>
-                ))}
-              </View>
-              <Text style={sub}>Questions answered + focus minutes</Text>
-              <SectionHeader title="Achievements" />
-              {(
-                [
-                  ['First step', s.tries >= 1],
-                  ['Century · 100 answers', s.tries >= 100],
-                  ['Seven-day streak', s.streak >= 7],
-                  ['Perfect ten', j.results.some((r) => r.total >= 10 && r.total === r.right)],
-                  ['Focus hour', j.runs.some((r) => r.seconds >= 3600)],
-                ] as const
-              ).map(([badge, ok]) => (
-                <Text style={[TYPE.bodyM, { color: ok ? c.successText : c.textMuted }]} key={badge}>
-                  {ok ? '★' : '☆'} {badge}
-                </Text>
-              ))}
-              <SectionHeader title="Subject mastery" />
-              {subjects.map(([code]) => {
-                const list = cards.filter((x) => x.lecture.code === code);
-                const value = percent(
-                  list.filter((x) => j.marks[key(x)]?.last).length,
-                  list.length,
-                );
-                return (
-                  <Pressable
-                    key={code}
-                    onPress={() => router.push({ pathname: '/reviewer', params: { course: code } })}
-                    style={{ gap: 7 }}
-                  >
-                    <Text style={tx}>
-                      {code} · {value}% mastered · {coverage(j, list)}% seen
-                    </Text>
-                    <View style={{ height: 6, borderRadius: 5, backgroundColor: c.surfaceMuted }}>
+              <Card style={{ gap: 10 }}>
+                <View style={{ flexDirection: 'row', gap: 5 }}>
+                  {Array.from({ length: 7 }, (_, i) => day(Date.now(), i - 6)).map((d) => (
+                    <View key={d} style={{ flex: 1, gap: 5, alignItems: 'center' }}>
                       <View
                         style={{
-                          height: 6,
-                          width: (value + '%') as `${number}%`,
+                          width: '100%',
+                          height: 38,
+                          borderRadius: 10,
                           backgroundColor: c.primary,
-                          borderRadius: 5,
+                          opacity: 0.1 + (0.9 * (s.days[d] || 0)) / max,
                         }}
                       />
+                      <Text style={sub}>{d.slice(5)}</Text>
+                      <Text style={sub}>{s.days[d] || 0}</Text>
                     </View>
-                  </Pressable>
-                );
-              })}
+                  ))}
+                </View>
+                <Text style={sub}>Questions answered + focus minutes</Text>
+              </Card>
+              <SectionHeader title="Achievements" />
+              <Card style={{ paddingVertical: 4, paddingHorizontal: 14 }}>
+                {achievements.map(([badge, desc, ok], i) => (
+                  <React.Fragment key={badge}>
+                    {i > 0 && <HairlineDivider inset={48} />}
+                    <ListRow
+                      title={badge}
+                      subtitle={desc}
+                      leading={
+                        <View
+                          style={{
+                            width: 36,
+                            height: 36,
+                            borderRadius: 10,
+                            backgroundColor: ok ? c.successBg : c.surfaceMuted,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <Ionicons
+                            name={ok ? 'star' : 'star-outline'}
+                            size={18}
+                            color={ok ? c.successText : c.textMuted}
+                          />
+                        </View>
+                      }
+                      trailing={
+                        <StatusPill
+                          label={ok ? 'Earned' : 'Locked'}
+                          variant={ok ? 'success' : 'neutral'}
+                        />
+                      }
+                    />
+                  </React.Fragment>
+                ))}
+              </Card>
+              <SectionHeader title="Subject mastery" />
+              <Card style={{ paddingVertical: 4, paddingHorizontal: 14 }}>
+                {subjects.map(([code, subjectName], i) => {
+                  const list = cards.filter((x) => x.lecture.code === code);
+                  const value = percent(
+                    list.filter((x) => j.marks[key(x)]?.last).length,
+                    list.length,
+                  );
+                  const seenPct = coverage(j, list);
+                  return (
+                    <React.Fragment key={code}>
+                      {i > 0 && <HairlineDivider />}
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`${code} ${subjectName}`}
+                        onPress={() =>
+                          router.push({ pathname: '/reviewer', params: { course: code } })
+                        }
+                        style={({ pressed }) => [
+                          { paddingVertical: 12, gap: 7 },
+                          nativePressStyle(pressed),
+                        ]}
+                      >
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                          <View style={{ flex: 1, gap: 2 }}>
+                            <Text style={[TYPE.h4, { color: c.text }]}>{code}</Text>
+                            <Text style={sub}>
+                              {value}% mastered · {seenPct}% seen
+                            </Text>
+                          </View>
+                          <Ionicons name="chevron-forward" size={16} color={c.textMuted} />
+                        </View>
+                        <ProgressBar value={value} />
+                      </Pressable>
+                    </React.Fragment>
+                  );
+                })}
+              </Card>
               <SectionHeader title="Recent scores" />
-              {!j.results.length && (
-                <Text style={sub}>Complete an activity to see your score.</Text>
+              {!j.results.length ? (
+                <Card>
+                  <Text style={sub}>Complete an activity to see your score.</Text>
+                </Card>
+              ) : (
+                <Card style={{ paddingVertical: 4, paddingHorizontal: 14 }}>
+                  {j.results.slice(0, 30).map((r, i) => {
+                    const scorePct = percent(r.right, r.total);
+                    return (
+                      <React.Fragment key={`${r.at}-${i}`}>
+                        {i > 0 && <HairlineDivider />}
+                        <ListRow
+                          title={r.label}
+                          subtitle={`${day(r.at)} · ${r.right}/${r.total} correct`}
+                          trailing={
+                            <StatusPill
+                              label={`${scorePct}%`}
+                              variant={
+                                scorePct >= 75
+                                  ? 'success'
+                                  : scorePct >= 50
+                                    ? 'warning'
+                                    : 'neutral'
+                              }
+                            />
+                          }
+                        />
+                      </React.Fragment>
+                    );
+                  })}
+                </Card>
               )}
-              {j.results.slice(0, 30).map((r, i) => (
-                <Text key={i} style={tx}>
-                  {day(r.at)} · {r.label} · {r.right}/{r.total} ({percent(r.right, r.total)}%)
-                </Text>
-              ))}
               <SectionHeader title="Session summaries" />
-              {j.runs.slice(0, 20).map((r) => (
-                <Text key={r.id} style={tx}>
-                  {day(r.at)} · {r.title} · {formatDuration(r.seconds)} ·{' '}
-                  {r.completed ? 'Complete' : 'Ended early'}
-                </Text>
-              ))}
+              {!j.runs.length ? (
+                <Card>
+                  <Text style={sub}>Finish a focus session to see summaries here.</Text>
+                </Card>
+              ) : (
+                <Card style={{ paddingVertical: 4, paddingHorizontal: 14 }}>
+                  {j.runs.slice(0, 20).map((r, i) => (
+                    <React.Fragment key={r.id}>
+                      {i > 0 && <HairlineDivider />}
+                      <ListRow
+                        title={r.title}
+                        subtitle={`${day(r.at)} · ${formatDuration(r.seconds)}`}
+                        trailing={
+                          <StatusPill
+                            label={r.completed ? 'Complete' : 'Ended early'}
+                            variant={r.completed ? 'success' : 'neutral'}
+                          />
+                        }
+                      />
+                    </React.Fragment>
+                  ))}
+                </Card>
+              )}
             </>
           )}
           {page === 'plan' && (
@@ -611,37 +710,175 @@ export default function Learning() {
           )}
           {page === 'news' && (
             <>
+              <Text style={sub}>{tr('news.inboxSub')}</Text>
               <ActionButton
                 label="Mark all as read"
                 variant="secondary"
+                compact
                 onPress={() => update(() => ({ readAt: Date.now() }))}
               />
-              {s.deadlines.map((d, i) => (
-                <ListRow
-                  key={i}
-                  title={d.title}
-                  subtitle={d.date + ' · ' + d.course}
-                  showChevron
-                  onPress={() => go('plan')}
-                />
-              ))}
-              {!!due.length && link('due', 'book-outline', due.length + ' ready for review')}
-              {!logs.length && !s.deadlines.length && !due.length && empty('You’re all caught up.')}
-              {logs.map((log) => {
-                const unread = log.createdAtMs > j.readAt;
-                const color = mode === 'light' ? '#000000' : unread ? c.focusRing : c.text;
-                return (
-                  <Card key={log.id} style={{ gap: 4 }}>
-                    <Text style={[TYPE.h3, { color }]}>
-                      {unread && <Text style={{ color: c.focusRing }}>● </Text>}
-                      {log.title}
-                    </Text>
-                    <Text style={sub}>
-                      {log.subtitle} · {new Date(log.createdAtMs).toLocaleString()}
-                    </Text>
+              {topAlert && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={topAlert.title}
+                  onPress={() =>
+                    router.push(
+                      topAlert.sourceType === 'safety_net'
+                        ? '/alerts/safety-net'
+                        : '/alerts/session-alert',
+                    )
+                  }
+                  style={({ pressed }) => nativePressStyle(pressed)}
+                >
+                  <Card
+                    tone={topAlert.sourceType === 'safety_net' ? 'danger' : 'warm'}
+                    style={{ gap: 6 }}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <Ionicons
+                        name={
+                          topAlert.sourceType === 'safety_net'
+                            ? 'shield-outline'
+                            : 'notifications'
+                        }
+                        size={18}
+                        color={
+                          topAlert.sourceType === 'safety_net'
+                            ? c.dangerText
+                            : c.warningText
+                        }
+                      />
+                      <Text
+                        style={[
+                          TYPE.h3,
+                          {
+                            flex: 1,
+                            color:
+                              topAlert.sourceType === 'safety_net'
+                                ? c.dangerText
+                                : c.warningText,
+                          },
+                        ]}
+                      >
+                        {topAlert.title}
+                      </Text>
+                      <StatusPill
+                        label={`Stage ${topAlert.stage}`}
+                        variant={topAlert.sourceType === 'safety_net' ? 'danger' : 'warning'}
+                      />
+                    </View>
+                    <Text style={sub}>{topAlert.subtitle}</Text>
                   </Card>
-                );
-              })}
+                </Pressable>
+              )}
+              {s.deadlines.length > 0 && (
+                <>
+                  <SectionHeader title="Upcoming deadlines" />
+                  <Card style={{ paddingVertical: 4, paddingHorizontal: 14 }}>
+                    {s.deadlines.map((d, i) => (
+                      <React.Fragment key={`${d.date}-${d.course}-${d.title}-${i}`}>
+                        {i > 0 && <HairlineDivider inset={48} />}
+                        <ListRow
+                          title={d.title}
+                          subtitle={d.date + ' · ' + d.course}
+                          leading={
+                            <View
+                              style={{
+                                width: 36,
+                                height: 36,
+                                borderRadius: 10,
+                                backgroundColor: c.primarySoft,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              }}
+                            >
+                              <Ionicons name="calendar-outline" size={18} color={c.primary} />
+                            </View>
+                          }
+                          trailing={
+                            d.date === day() ? (
+                              <StatusPill label="Today" variant="warning" />
+                            ) : undefined
+                          }
+                          showChevron
+                          onPress={() => go('plan')}
+                        />
+                      </React.Fragment>
+                    ))}
+                  </Card>
+                </>
+              )}
+              {due.length > 0 && (
+                <Card style={{ paddingVertical: 4, paddingHorizontal: 14 }}>
+                  <ListRow
+                    title="Due for review"
+                    subtitle={`${due.length} ready for review`}
+                    leading={
+                      <View
+                        style={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 10,
+                          backgroundColor: c.primarySoft,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Ionicons name="book-outline" size={18} color={c.primary} />
+                      </View>
+                    }
+                    trailing={<StatusPill label={String(due.length)} variant="primary" />}
+                    showChevron
+                    onPress={() => go('due')}
+                  />
+                </Card>
+              )}
+              {alertLogs.length > 0 && (
+                <>
+                  <SectionHeader title="Recent alerts" />
+                  <Card style={{ paddingVertical: 4, paddingHorizontal: 14 }}>
+                    {alertLogs.map((log, i) => {
+                      const unread = log.createdAtMs > j.readAt;
+                      const color = mode === 'light' ? '#000000' : unread ? c.focusRing : c.text;
+                      return (
+                        <React.Fragment key={log.id}>
+                          {i > 0 && <HairlineDivider />}
+                          <View style={{ paddingVertical: 12, gap: 4 }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                              <Text style={[TYPE.h4, { color, flex: 1 }]}>
+                                {unread && <Text style={{ color: c.focusRing }}>● </Text>}
+                                {log.title}
+                              </Text>
+                              {(log.severity === 'warning' || log.severity === 'critical') && (
+                                <StatusPill
+                                  label={log.severity === 'critical' ? 'Critical' : 'Warning'}
+                                  variant={log.severity === 'critical' ? 'danger' : 'warning'}
+                                />
+                              )}
+                            </View>
+                            <Text style={sub}>
+                              {log.subtitle} · {new Date(log.createdAtMs).toLocaleString()}
+                            </Text>
+                          </View>
+                        </React.Fragment>
+                      );
+                    })}
+                  </Card>
+                </>
+              )}
+              {!topAlert && !s.deadlines.length && !due.length && !alertLogs.length && (
+                <Card style={{ alignItems: 'center', padding: 24, gap: 8 }}>
+                  <Ionicons name="checkmark-circle-outline" size={40} color={c.successText} />
+                  <Text style={[TYPE.h3, { color: c.text }]}>You’re all caught up.</Text>
+                  <Text style={[sub, { textAlign: 'center' }]}>{tr('news.inboxSub')}</Text>
+                </Card>
+              )}
+              <ActionButton
+                label={tr('news.viewFullLog')}
+                icon="time-outline"
+                variant="secondary"
+                onPress={() => router.navigate('/(tabs)/log')}
+              />
             </>
           )}
           {page === 'tour' && <AppGuide setup={deck === 'intro'} onBack={back} />}

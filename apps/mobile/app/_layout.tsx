@@ -113,6 +113,24 @@ export default function RootLayout() {
     if (appleStatus) {
       appleStatus.setAttribute('content', themeMode === 'dark' ? 'black-translucent' : 'default');
     }
+
+    // Collapse initial media-scoped theme-color meta tags once JS takes over theme state
+    // so syncBrowserThemeColor updates a single active tag across both OS schemes.
+    const themeMetas = Array.from(
+      document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'),
+    );
+    if (themeMetas.length > 1 || themeMetas[0]?.media) {
+      const matched =
+        typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+          ? themeMetas.find((m) => !m.media || window.matchMedia(m.media).matches)
+          : undefined;
+      const primary = themeMetas[0];
+      if (primary) {
+        primary.content = matched?.content || statusColor;
+        primary.removeAttribute('media');
+        for (const extra of themeMetas.slice(1)) extra.remove();
+      }
+    }
     return syncBrowserThemeColor(statusColor);
   }, [themeMode, browserColor, statusColor]);
 
@@ -149,6 +167,7 @@ export default function RootLayout() {
                   <Stack.Screen name="alerts/safety-net" />
                   <Stack.Screen name="alerts/session-alert" />
                   <Stack.Screen name="wristband-settings" />
+                  <Stack.Screen name="laptop-cli" />
                   <Stack.Screen name="reviewer" />
                   <Stack.Screen name="exam" />
                   <Stack.Screen name="learning" />

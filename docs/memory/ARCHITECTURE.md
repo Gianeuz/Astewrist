@@ -28,12 +28,12 @@
     - `login.tsx` — optional CvSU login, signup, resend and Forgot password. PasswordRecovery uses the existing /login recovery fragment with a separate memory-only session. Root Stack.Protected admits signed-in users and explicit guests to local screens. AsyncStorage remembers onboarding completion per user. The app and Edge Functions import the eligibility check from supabase/functions/_shared/cvsu.ts.
     - `(onboarding)/`: `intro.tsx`, `permissions.tsx`, `pair-band.tsx`, `buzz-patterns.tsx`.
     - `(tabs)/`: `home.tsx`, `session.tsx`, `study.tsx`, `log.tsx`, `settings.tsx`.
-    - Modals & details: `active-session/[id].tsx`, `wristband-settings.tsx`, `alerts/session-alert.tsx`, `alerts/safety-net.tsx`, `design-system.tsx`.
+    - Modals & details: `active-session/[id].tsx`, `wristband-settings.tsx`, `laptop-cli.tsx` (dedicated CLI pairing, host revocation & test crash screen), `alerts/session-alert.tsx`, `alerts/safety-net.tsx`, `design-system.tsx`.
   - `src/store/useAstewristStore.ts` — Central Zustand store (hardware transport, escalation loop, session, jobs, logs, Supabase auth/sync/Realtime).
   - `src/services/supabase.ts`, `src/services/haptics.ts` (output coordinator), `src/services/webVibration.ts` (browser requests, fallback and visibility handling), `src/services/audio-tones.web.ts` (Web Audio buffers rendered by earbud-synth.mjs, shared with the WAV generator), and `src/services/audio-tones.ts` (native `expo-audio` playback with 24 WAV cues from `scripts/generate-earbud-tones.mjs`).
-  - `src/components/`: `ui.tsx`, `ModeIcons.ts`, `DemoControlDeck.tsx`, `MobileFrame.tsx`.
+  - `src/components/`: `ui.tsx` (includes shared `ProgressBar`, `SessionProgress`, and `AppHeader` with Journal-aware actionable bell indicator), `ModeIcons.ts`, `DemoControlDeck.tsx`, `MobileFrame.tsx`.
   - `src/theme/tokens.ts` — Light & Dark design tokens.
-  - `src/theme/changeTheme.ts` — Coordinates the root view transition with the browser theme-color meta tag. The root layout passes the mobile intro panel color on /intro, the canvas on other mobile pages and the desktop backdrop on large screens.
+  - `src/theme/changeTheme.ts` — Coordinates the root view transition with the browser theme-color meta tag. `public/index.html` declares paired dark/light `theme-color` tags + `color-scheme: dark light`; `_layout.tsx` collapses them to a single active tag on hydration so `syncBrowserThemeColor` tracks the active theme across both OS schemes. The root layout passes the mobile intro panel color on /intro, the canvas on other mobile pages and the desktop backdrop on large screens.
 - `supabase/`:
   - `config.toml` — Edge Function JWT flags.
   - `migrations/0001_pabantay_schema.sql` — 8 `pabantay_*` tables, 13 indexes, RLS, Realtime.
@@ -64,7 +64,7 @@
 - Native uses `expo-splash-screen` in app.json followed by `LaunchIntro.tsx`, which animates the watch and asterisk layers of `BrandMark` with Reanimated. The root layout owns the intro so navigation never replays it. `BrandMark` in `src/components/ui.tsx` uses react-native-svg and the app theme for page headers, welcome, onboarding, the install prompt and admin drawer.
 
 ## Reviewer
-- The center tab at /study shares ReviewerLibrary.tsx with the /reviewer stack screen.
+- The center tab at `/(tabs)/study` shares `ReviewerLibrary.tsx` (2-segment `Subjects` | `Practice & Tools` hub) with the `/reviewer` stack screen; `active-session/[id].tsx` and `learning.tsx` empty states navigate to `/(tabs)/study` to avoid stacking duplicate `/reviewer` library instances.
 - The reviewer mode `games` opens Arcade.tsx. The optional game parameter selects a board. games.ts builds rounds from decks and scenarios.ts uses primary lesson IDs. BossBattle.tsx manages a separate queue of unresolved cards. Journal.gameBest tracks best percentages by game and lesson. Word Forge, Letter Rescue, Concept Hunt and boss attacks update individual card marks. Shield repairs do not grade cards again.
 - `apps/mobile/app/reviewer.tsx` uses course, lesson (primary PDF ID or all) and mode parameters. Ordered checkpoints live in `lessons.ts`. `decks.ts` groups combined and alternate PDFs with the primary lessons. `src/reviewer/catalog.json` holds stable lecture IDs and object names. `decks.ts` links questions to those IDs. Keep IDs stable when adding materials.
 - `LibraryAccess` checks or requests access via pabantay_pdf_status for lessons, study sources and tutor. Only the server-side pabantay-reviewer-pdf signer issues 60-second links after checking the verified student session and approval. The dashboard returns pdfRequests via the guarded summary. pabantay_pdf_decide validates the same admin and expected state, storing the deciding user and timestamp.

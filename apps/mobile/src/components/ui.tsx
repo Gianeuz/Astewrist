@@ -25,6 +25,8 @@ import { HAPTIC_PATTERNS, buildToneSchedule, t } from '@astewrist/core';
 import { DARK_THEME, FONTS, LIGHT_THEME, RADII, SPACING, TYPE, getTheme } from '../theme/tokens';
 import { nativePressStyle, useResponsiveLayout, webDataSet } from '../theme/responsive';
 import { selectTopAlert, useAstewristStore } from '../store/useAstewristStore';
+import { useJournal } from '../learning/Journal';
+import { day } from '../learning/model';
 
 export function useAppTheme() {
   const themeMode = useAstewristStore((s) => s.themeMode);
@@ -74,13 +76,22 @@ export function ScreenScrollView({
   );
 }
 
-export function SessionProgress({ percent, crashed }: { percent: number; crashed: boolean }) {
+export function ProgressBar({
+  value,
+  color,
+  crashed = false,
+}: {
+  value: number;
+  color?: string;
+  crashed?: boolean;
+}) {
   const { colors } = useAppTheme();
-  const value = Math.min(100, Math.max(0, percent));
+  const clamped = Math.min(100, Math.max(0, Number.isFinite(value) ? value : 0));
+  const fillColor = crashed ? colors.danger : (color ?? colors.primary);
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: 100, now: value }}
+      accessibilityValue={{ min: 0, max: 100, now: clamped }}
       style={{ height: 7, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.surfaceMuted }}
     >
       <View
@@ -88,12 +99,16 @@ export function SessionProgress({ percent, crashed }: { percent: number; crashed
         style={{
           height: '100%',
           borderRadius: 4,
-          backgroundColor: crashed ? colors.danger : colors.primary,
-          transform: [{ translateX: `${value - 100}%` }],
+          backgroundColor: fillColor,
+          transform: [{ translateX: `${clamped - 100}%` }],
         }}
       />
     </View>
   );
+}
+
+export function SessionProgress({ percent, crashed }: { percent: number; crashed: boolean }) {
+  return <ProgressBar value={percent} crashed={crashed} />;
 }
 
 export function HairlineDivider({ inset = 0 }: { inset?: number }) {
@@ -666,6 +681,100 @@ function HeaderLogo({ size }: { size: number }) {
   );
 }
 
+class BellJournalBoundary extends React.Component<
+  { fallback: React.ReactNode; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    return this.state.hasError ? this.props.fallback : this.props.children;
+  }
+}
+
+function HeaderBellPressable({
+  topAlert,
+  hasIndicator,
+  onPress,
+}: {
+  topAlert: ReturnType<typeof selectTopAlert>;
+  hasIndicator: boolean;
+  onPress: () => void;
+}) {
+  const theme = useAppTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={
+        topAlert
+          ? 'View active alerts'
+          : hasIndicator
+            ? 'View notifications, items need attention'
+            : 'View active alerts'
+      }
+      hitSlop={4}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.iconBtn,
+        {
+          backgroundColor:
+            Platform.OS === 'web'
+              ? 'transparent'
+              : pressed
+                ? theme.colors.surfaceMuted
+                : topAlert
+                  ? theme.colors.warmSurface
+                  : theme.colors.surface,
+        },
+        nativePressStyle(pressed),
+      ]}
+    >
+      <Ionicons
+        name={topAlert ? 'notifications' : 'notifications-outline'}
+        size={18}
+        color={topAlert ? theme.colors.amber : theme.colors.text}
+      />
+      {hasIndicator ? (
+        <View
+          pointerEvents="none"
+          aria-hidden
+          style={[
+            styles.bellDot,
+            {
+              backgroundColor: topAlert ? theme.colors.amber : theme.colors.primary,
+              borderColor: theme.colors.surface,
+            },
+          ]}
+        />
+      ) : null}
+    </Pressable>
+  );
+}
+
+function HeaderBellWithJournal({
+  topAlert,
+  onPress,
+}: {
+  topAlert: ReturnType<typeof selectTopAlert>;
+  onPress: () => void;
+}) {
+  const { data } = useJournal();
+  const now = Date.now();
+  const today = day(now);
+  const hasTodayDeadline = data.deadlines.some((item) => item.date === today);
+  const hasDueCards = Object.values(data.marks).some((mark) => mark.due <= now);
+  const hasIndicator = Boolean(topAlert) || hasTodayDeadline || hasDueCards;
+  return (
+    <HeaderBellPressable
+      topAlert={topAlert}
+      hasIndicator={hasIndicator}
+      onPress={onPress}
+    />
+  );
+}
+
 export function AppHeader({
   leadingAction,
   title,
@@ -781,29 +890,17 @@ export function AppHeader({
         ) : null}
 
         {!hideBell ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="View active alerts"
-            hitSlop={4}
-            onPress={handleBellPress}
-            style={({ pressed }) => [
-              styles.iconBtn,
-              {
-                backgroundColor: pressed
-                  ? theme.colors.surfaceMuted
-                  : topAlert
-                    ? theme.colors.warmSurface
-                    : theme.colors.surface,
-              },
-              nativePressStyle(pressed),
-            ]}
+          <BellJournalBoundary
+            fallback={
+              <HeaderBellPressable
+                topAlert={topAlert}
+                hasIndicator={Boolean(topAlert)}
+                onPress={handleBellPress}
+              />
+            }
           >
-            <Ionicons
-              name={topAlert ? 'notifications' : 'notifications-outline'}
-              size={18}
-              color={topAlert ? theme.colors.amber : theme.colors.text}
-            />
-          </Pressable>
+            <HeaderBellWithJournal topAlert={topAlert} onPress={handleBellPress} />
+          </BellJournalBoundary>
         ) : null}
       </View>
     </View>
@@ -1281,6 +1378,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
+  },
+  bellDot: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    borderWidth: 1.5,
   },
   hapticBanner: {
     flexDirection: 'row',

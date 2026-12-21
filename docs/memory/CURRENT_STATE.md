@@ -1,7 +1,7 @@
 # Astewrist — Current State
 
 > **Read this file FIRST at the start of every conversation.** Kept intentionally compact (<90 lines) for minimal token usage.
-> Last Updated: 2026-12-20
+> Last Updated: 2026-12-22
 
 ## Status Summary
 - **Project:** **Astewrist** — CS student capstone project (Expo mobile/web app + BLE haptic band simulator + Supabase realtime backend + local CLI wrapper).
@@ -10,11 +10,12 @@
 - **Cloud Backend:** Supabase project `ginpooevqszyhvwvnqct` (`pabantay_*` tables + 4 active Edge Functions).
 
 ## Roadmap Progress
+- **UX & layout redesign (local)** — Decluttered Home to 4 sections (Dashboard with inline Alert Output pill, expandable focus goal and labeled Daily Insight & Tasks row; conditional lapse/off warning; solid blue active session hero + unified study/exam Resume; Quick Session Modes carousel; removed floating FAB and duplicate cards). Header bell shows an actionable badge and opens an inbox (alerts, deadlines, due cards, link to Activity Log); Activity Log groups entries by Today/Yesterday/Earlier. Reviewer uses a 2-segment hub (`Subjects` above the fold with instant lesson/subject search; `Practice & Tools` separating Quick Mock Exam from Custom Exam Builder, Games, Review Queue and Workspace), compact Course action bar, 2×2 Core Study grid and elevated Lecture PDFs. Start Session shows an active-session top card, orders Mode → Duration → Name + quick-fill chips → collapsed Focus & Alert Options; Active Session defaults to `Armed` and hides demo triggers in a collapsed Simulator Controls panel when Demo Mode is on. Settings keeps one Alert Output row, moves CLI pairing to `/laptop-cli`, and collapses Capstone & Developer Tools. Onboarding Step 2 leads with alert channel selection.
 - Earbuds Chime defaults to Soft Chime. Clear Ping and Deep Pulse use the same renderer on web and in generated native WAVs. Existing style IDs are unchanged.
 - Light mode uses an outlined circular back button in the shared header.
 - Home keeps ASTEWRIST. Other tab headers match their localized tab labels.
 - The web theme button and notification bell stay transparent on press. Theme transitions animate switches on the active tab only. Reduced motion skips the slide.
-- **Daily Insight (local)** — The sparkle floats on a 4.4-second loop above a shifting shadow, wiggles on touch and opens a time-aware summary of focus, deadlines, tasks, study statistics (streak, accuracy and XP) and wristband status. Tap minutes to expand the animated goal picker. The bell stays beside the theme toggle.
+- **Daily Insight (local)** — Promoted from Home’s floating FAB into a labeled `Daily Insight & Tasks` row inside the Home Dashboard card (with pending tasks, deadlines and due-card summary) and inline expandable focus goal picker. Opens the time-aware summary at `/learning?page=brief`. The header bell sits beside the theme toggle with an actionable indicator dot.
 - Pomodoro and sound dropdowns share Daily Insight’s animation and respect reduced motion.
 - Quick session cards open a fresh setup form with the chosen mode and a required blank name.
 - Reviewer scrolls MATH 4 clear of the floating navigation bar on web.
@@ -72,7 +73,7 @@ Validate paired CLI events and physical GATT tap, battery, haptic and stop behav
 - **Sibling / Cross-Tool Handoff:** Full Antigravity-to-ChatGPT memory snapshot saved in `docs/memory/CHATGPT_HANDOFF.md`. Sibling Antigravity conversation `"Pabantay Phase 3: CLI Wrapper & Deploy"` also exists in the workspace.
 
 ## Quick Commands
-- `npm test` — Run all Vitest suites (`75/75` passing).
+- `npm test` — Run all Vitest suites (`79/79` passing).
 - `npm run typecheck` — TypeScript check across all workspaces.
 - `npm run dev:web` / `npm run dev:mobile` — Local Expo dev server for browser or Expo Go. Run from repo root after `npm install`.
 - `npm run build:web` — Production Expo web export (`apps/mobile/dist`).

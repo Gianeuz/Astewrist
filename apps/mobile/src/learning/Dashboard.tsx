@@ -6,11 +6,20 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useIsFocused } from 'expo-router';
-import { webDataSet } from '../theme/responsive';
+import { nativePressStyle, webDataSet } from '../theme/responsive';
 import Svg, { Circle } from 'react-native-svg';
-import { ActionButton, Card, useAppTheme, formatDuration } from '../components/ui';
+import { DisclosureArrow, DisclosurePanel } from '../components/Disclosure';
+import {
+  ActionButton,
+  Card,
+  HairlineDivider,
+  ListRow,
+  useAppTheme,
+  useT,
+  formatDuration,
+} from '../components/ui';
 import { useAstewristStore } from '../store/useAstewristStore';
-import { TYPE } from '../theme/tokens';
+import { FONTS, MIN_TOUCH_TARGET, RADII, TYPE } from '../theme/tokens';
 import { useJournal } from './Journal';
 import { dailyBrief, stats, percent } from './model';
 
@@ -90,30 +99,118 @@ export function Ring({ value }: { value: number }) {
 
 export function Resume() {
   const {
-    data: { saved },
+    data: { saved, examAttempt },
   } = useJournal();
   const router = useRouter();
   const { colors } = useAppTheme();
-  if (!saved) return null;
+  const tr = useT();
+  const fil = useAstewristStore((s) => s.locale === 'fil');
+  if (!saved && !examAttempt) return null;
+
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() =>
-        router.push({
-          pathname: saved.params.course ? '/reviewer' : '/learning',
-          params: { ...saved.params, resume: '1' },
-        })
-      }
-    >
-      <Card style={{ gap: 5 }}>
-        <Text style={[TYPE.bodyS, { color: colors.focusRing }]}>Continue studying →</Text>
-        <Text style={[TYPE.h3, { color: colors.text }]}>{saved.title}</Text>
-        <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-          {saved.groups ? 'Set' : 'Question'} {saved.index + 1} of{' '}
-          {saved.groups?.length ?? saved.ids.length}
-        </Text>
-      </Card>
-    </Pressable>
+    <Card style={{ paddingVertical: 4, paddingHorizontal: 14 }}>
+      {examAttempt && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${tr('home.resumeExam')}: ${examAttempt.paper.name}`}
+          onPress={() => router.push('/exam')}
+          style={({ pressed }) => [
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 12,
+              paddingVertical: 12,
+              paddingHorizontal: 2,
+              minHeight: MIN_TOUCH_TARGET,
+              borderRadius: RADII.sm,
+              backgroundColor: pressed ? colors.surfaceMuted : 'transparent',
+            },
+            nativePressStyle(pressed),
+          ]}
+        >
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 11,
+              backgroundColor: colors.primarySoft,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <Ionicons name="document-text-outline" size={18} color={colors.primary} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text style={[TYPE.caption, { color: colors.focusRing }]}>{tr('home.resumeExam')}</Text>
+            <Text numberOfLines={1} style={[TYPE.h4, { color: colors.text }]}>
+              {examAttempt.paper.name}
+            </Text>
+            <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+              {examAttempt.submitted
+                ? fil
+                  ? 'Handa nang suriin ang mga sagot'
+                  : 'Ready to review answers'
+                : `${fil ? 'Tanong' : 'Question'} ${examAttempt.index + 1} ${fil ? 'sa' : 'of'} ${examAttempt.paper.items.length}`}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+        </Pressable>
+      )}
+      {examAttempt && saved ? <HairlineDivider inset={48} /> : null}
+      {saved && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${tr('home.continueStudying')}: ${saved.title}`}
+          onPress={() =>
+            router.push({
+              pathname: saved.params.course ? '/reviewer' : '/learning',
+              params: { ...saved.params, resume: '1' },
+            })
+          }
+          style={({ pressed }) => [
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 12,
+              paddingVertical: 12,
+              paddingHorizontal: 2,
+              minHeight: MIN_TOUCH_TARGET,
+              borderRadius: RADII.sm,
+              backgroundColor: pressed ? colors.surfaceMuted : 'transparent',
+            },
+            nativePressStyle(pressed),
+          ]}
+        >
+          <View
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 11,
+              backgroundColor: colors.primarySoft,
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <Ionicons name="play-circle-outline" size={18} color={colors.primary} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+            <Text style={[TYPE.caption, { color: colors.focusRing }]}>
+              {tr('home.continueStudying')}
+            </Text>
+            <Text numberOfLines={1} style={[TYPE.h4, { color: colors.text }]}>
+              {saved.title}
+            </Text>
+            <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+              {saved.groups ? 'Set' : fil ? 'Tanong' : 'Question'} {saved.index + 1}{' '}
+              {fil ? 'sa' : 'of'} {saved.groups?.length ?? saved.ids.length}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+        </Pressable>
+      )}
+    </Card>
   );
 }
 
@@ -251,65 +348,281 @@ export function DailyBriefButton() {
 export function Dashboard() {
   const { data } = useJournal();
   const { colors } = useAppTheme();
+  const tr = useT();
   const router = useRouter();
+  const [goalOpen, setGoalOpen] = useState(false);
+
   const profile = useAstewristStore((s) => s.profileName);
+  const fil = useAstewristStore((s) => s.locale === 'fil');
+  const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
+  const bandConnected = useAstewristStore((s) => s.band.connectionState === 'connected');
+  const protectionEnabled = useAstewristStore((s) => s.protectionEnabled);
+  const safetyLapse = useAstewristStore((s) => s.safetyNet.status === 'lapse');
   const seconds = useAstewristStore((s) =>
     ['active', 'paused', 'alerting'].includes(s.session.status) ? s.session.elapsedSec : 0,
   );
   const now = useBriefClock();
   const s = React.useMemo(() => stats(data, now), [data, now]);
+  const brief = React.useMemo(() => dailyBrief(data, now, fil), [data, now, fil]);
   const when = new Date(now),
     hour = when.getHours();
   const name = (data.name || profile).split(' ')[0];
   const minutes = Math.floor((seconds + s.today) / 60);
   const d = s.deadlines[0],
     last = data.runs[0];
+
+  const greeting =
+    hour < 12
+      ? tr('home.goodMorning')
+      : hour < 18
+        ? tr('home.goodAfternoon')
+        : tr('home.goodEvening');
+
+  const needsBand = alertOutputMode === 'wristband' && !bandConnected;
+  const outputPillLabel = needsBand
+    ? tr('home.setupAlerts')
+    : tr(`output.${alertOutputMode}Short`);
+  const outputIcon: keyof typeof Ionicons.glyphMap =
+    alertOutputMode === 'phone_vibrate'
+      ? 'phone-portrait-outline'
+      : alertOutputMode === 'earbuds_tone' || alertOutputMode === 'phone_and_earbuds'
+        ? 'headset-outline'
+        : 'watch-outline';
+  const pillWarning = needsBand || !protectionEnabled || safetyLapse;
+  const pillBg = pillWarning ? colors.warningBg : colors.successBg;
+  const pillFg = pillWarning ? colors.warningText : colors.successText;
+  const pillBorder = pillWarning ? colors.warningBorder : colors.successBorder;
+
+  const briefParts = [
+    brief.pending > 0 && `${brief.pending} ${tr('home.pendingTasks')}`,
+    brief.deadlines.length > 0 &&
+      (fil
+        ? `${brief.deadlines.length} deadline`
+        : `${brief.deadlines.length} deadline${brief.deadlines.length === 1 ? '' : 's'}`),
+    brief.due > 0 &&
+      (fil ? `${brief.due} card` : `${brief.due} card${brief.due === 1 ? '' : 's'} due`),
+  ].filter(Boolean);
+  const briefSummary = briefParts.length > 0 ? briefParts.join(' · ') : tr('home.allTasksDone');
+  const hasBriefItems = briefParts.length > 0;
+
   return (
     <View style={{ gap: 12 }}>
-      <View style={{ gap: 5 }}>
-        <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-          {when.toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric' })}
-        </Text>
+      <View style={{ gap: 2 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            flexWrap: 'wrap',
+          }}
+        >
+          <Text style={[TYPE.bodyS, { color: colors.textSecondary, flexShrink: 1 }]}>
+            {when.toLocaleDateString(fil ? 'fil-PH' : 'en-PH', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+            })}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${tr('settings.alertOutput')}: ${outputPillLabel}`}
+            onPress={() => router.push('/wristband-settings')}
+            style={({ pressed }) => [
+              {
+                minHeight: MIN_TOUCH_TARGET,
+                justifyContent: 'center',
+              },
+              nativePressStyle(pressed),
+            ]}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 5,
+                paddingHorizontal: 10,
+                paddingVertical: 6,
+                borderRadius: RADII.pill,
+                backgroundColor: pillBg,
+                borderWidth: 1,
+                borderColor: pillBorder,
+              }}
+            >
+              <Ionicons name={outputIcon} size={13} color={pillFg} />
+              <Text
+                numberOfLines={1}
+                style={{ fontFamily: FONTS.semibold, fontSize: 11.5, color: pillFg }}
+              >
+                {outputPillLabel}
+              </Text>
+            </View>
+          </Pressable>
+        </View>
         <Text style={[TYPE.h1, { color: colors.text }]}>
-          Good {hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}
+          {greeting}
           {name ? ', ' + name : ''}
         </Text>
       </View>
+
       <Card style={{ padding: 0 }}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Study dashboard"
-          onPress={() => router.push('/learning?page=stats')}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16 }}
+          accessibilityLabel={tr('home.focusGoal')}
+          accessibilityState={{ expanded: goalOpen }}
+          aria-expanded={goalOpen}
+          onPress={() => setGoalOpen((open) => !open)}
+          style={({ pressed }) => [
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 16,
+              padding: 16,
+              minHeight: MIN_TOUCH_TARGET,
+              opacity: pressed ? 0.85 : 1,
+            },
+          ]}
         >
           <Ring value={Math.min(100, percent(minutes, data.goal))} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text style={[TYPE.h4, { color: colors.accent }]}>Today’s focus goal</Text>
+          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+            <Text style={[TYPE.h4, { color: colors.accent }]}>{tr('home.focusGoal')}</Text>
             <Text style={[TYPE.h1, { color: colors.text, fontVariant: ['tabular-nums'] }]}>
               {minutes} / {data.goal} min
             </Text>
             {(s.streak > 0 || s.tries > 0) && (
               <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-                {s.streak} day streak · {s.tries ? s.accuracy + '% accuracy' : 'Level ' + s.level}
+                {s.streak} {fil ? 'araw na sunod' : 'day streak'} ·{' '}
+                {s.tries ? `${s.accuracy}% ${fil ? 'tama' : 'accuracy'}` : `Level ${s.level}`}
               </Text>
             )}
           </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          <DisclosureArrow expanded={goalOpen} size={18} color={colors.textMuted} />
         </Pressable>
+
+        <DisclosurePanel expanded={goalOpen}>
+          <View style={{ paddingHorizontal: 16, paddingBottom: 14, gap: 10 }}>
+            <FocusGoalOptions />
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/learning?page=stats')}
+              style={({ pressed }) => [
+                {
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  minHeight: MIN_TOUCH_TARGET,
+                  paddingHorizontal: 12,
+                  borderRadius: RADII.button,
+                  backgroundColor: pressed ? colors.surfaceMuted : colors.primarySoft,
+                },
+                nativePressStyle(pressed),
+              ]}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Ionicons name="stats-chart-outline" size={16} color={colors.actionText} />
+                <Text style={[TYPE.h4, { color: colors.actionText }]}>
+                  {fil ? 'Tingnan ang istatistika' : 'View full study stats'}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={colors.actionText} />
+            </Pressable>
+          </View>
+        </DisclosurePanel>
+
+        <HairlineDivider />
+
+        <View style={{ paddingHorizontal: 14, paddingVertical: 2 }}>
+          <ListRow
+            title={tr('home.dailyInsightTasks')}
+            subtitle={briefSummary}
+            showChevron
+            onPress={() => router.push('/learning?page=brief')}
+            leading={
+              <View
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 11,
+                  backgroundColor: colors.primarySoft,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  position: 'relative',
+                }}
+              >
+                <Ionicons name="sparkles" size={18} color={colors.primary} />
+                {hasBriefItems ? (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: -2,
+                      right: -2,
+                      width: 10,
+                      height: 10,
+                      borderRadius: 5,
+                      backgroundColor: colors.amber,
+                      borderWidth: 2,
+                      borderColor: colors.surface,
+                    }}
+                  />
+                ) : null}
+              </View>
+            }
+          />
+        </View>
       </Card>
-      {last && (
-        <Pressable onPress={() => router.push('/learning?page=stats')}>
-          <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-            Last session · {last.title} · {formatDuration(last.seconds)} →
-          </Text>
-        </Pressable>
-      )}
-      {d && (
-        <Pressable onPress={() => router.push('/learning?page=plan')}>
-          <Text style={[TYPE.bodyM, { color: colors.focusRing }]}>
-            {d.date} · {d.title} →
-          </Text>
-        </Pressable>
+
+      {(last || d) && (
+        <View style={{ gap: 2 }}>
+          {last && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/learning?page=stats')}
+              style={({ pressed }) => [
+                {
+                  minHeight: MIN_TOUCH_TARGET,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  paddingHorizontal: 4,
+                  opacity: pressed ? 0.7 : 1,
+                },
+                nativePressStyle(pressed),
+              ]}
+            >
+              <Ionicons name="time-outline" size={15} color={colors.textMuted} />
+              <Text numberOfLines={1} style={[TYPE.bodyS, { color: colors.textSecondary, flex: 1 }]}>
+                {tr('home.lastSession')} · {last.title} · {formatDuration(last.seconds)}
+              </Text>
+              <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+            </Pressable>
+          )}
+          {d && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push('/learning?page=plan')}
+              style={({ pressed }) => [
+                {
+                  minHeight: MIN_TOUCH_TARGET,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  paddingHorizontal: 4,
+                  opacity: pressed ? 0.7 : 1,
+                },
+                nativePressStyle(pressed),
+              ]}
+            >
+              <Ionicons name="calendar-outline" size={15} color={colors.focusRing} />
+              <Text
+                numberOfLines={1}
+                style={[TYPE.bodyS, { color: colors.focusRing, fontFamily: FONTS.semibold, flex: 1 }]}
+              >
+                {d.date} · {d.title}
+              </Text>
+              <Ionicons name="chevron-forward" size={14} color={colors.focusRing} />
+            </Pressable>
+          )}
+        </View>
       )}
     </View>
   );

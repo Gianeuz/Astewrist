@@ -3,8 +3,9 @@ import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path, Rect, G, Circle } from 'react-native-svg';
 import { useRouter } from 'expo-router';
-import { useAppTheme } from '../components/ui';
-import { TYPE } from '../theme/tokens';
+import { ProgressBar, useAppTheme } from '../components/ui';
+import { nativePressStyle } from '../theme/responsive';
+import { MIN_TOUCH_TARGET, TYPE } from '../theme/tokens';
 import { useJournal } from '../learning/Journal';
 
 export const styles = StyleSheet.create({
@@ -19,7 +20,7 @@ export const styles = StyleSheet.create({
   group: { gap: 12 },
   field: { borderWidth: 1, borderRadius: 12, padding: 12, fontSize: 16, minHeight: 46 },
   chip: {
-    minHeight: 42,
+    minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: 13,
     borderRadius: 13,
     flexDirection: 'row',
@@ -81,10 +82,17 @@ export function Chip({
         styles.chip,
         wide && { flexGrow: 1 },
         {
-          opacity: disabled ? 0.45 : pressed ? 0.7 : 1,
+          opacity: disabled ? 0.45 : 1,
           borderColor: active ? c.primary : c.borderStrong,
-          backgroundColor: active ? c.primary : c.canvas,
+          backgroundColor: active
+            ? pressed
+              ? c.primaryPressed
+              : c.primary
+            : pressed
+              ? c.surfaceMuted
+              : c.canvas,
         },
+        !disabled && nativePressStyle(pressed),
       ]}
     >
       {icon && <Ionicons name={icon} color={active ? fg : c.primary} size={17} />}
@@ -136,23 +144,7 @@ export function Field({
   );
 }
 export function Bar({ value, color }: { value: number; color?: string }) {
-  const { colors } = useAppTheme();
-  return (
-    <View
-      accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: 100, now: value }}
-      style={{ height: 7, borderRadius: 6, backgroundColor: colors.border, overflow: 'hidden' }}
-    >
-      <View
-        style={{
-          height: '100%',
-          width: `${Math.min(100, Math.max(0, value))}%`,
-          backgroundColor: color ?? colors.primary,
-          borderRadius: 6,
-        }}
-      />
-    </View>
-  );
+  return <ProgressBar value={value} color={color} />;
 }
 export function ExamBanner() {
   const router = useRouter();
@@ -164,7 +156,7 @@ export function ExamBanner() {
       accessibilityLabel={label}
       accessibilityRole="button"
       onPress={() => router.push('/exam')}
-      style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => nativePressStyle(pressed)}
     >
       <View
         style={{
