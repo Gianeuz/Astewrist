@@ -3,12 +3,13 @@ import { DisclosureArrow, DisclosurePanel } from '../components/Disclosure';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Card, HairlineDivider, ListRow, useAppTheme } from '../components/ui';
+import { Card, HairlineDivider, ListRow, useAppTheme, useT } from '../components/ui';
+import { cards } from '../reviewer/decks';
 import { useAstewristStore } from '../store/useAstewristStore';
 import { TYPE } from '../theme/tokens';
 import { FocusGoalOptions, Ring, useBriefClock } from './Dashboard';
 import { useJournal } from './Journal';
-import { dailyBrief, day, percent, stats, type BriefTask } from './model';
+import { dailyBrief, day, missedReviewStatus, percent, stats, type BriefTask } from './model';
 
 function Checklist({ tasks, fil }: { tasks: BriefTask[]; fil: boolean }) {
   const { colors: c } = useAppTheme();
@@ -80,12 +81,19 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
   const [goalOpen, setGoalOpen] = useState(false);
   const now = useBriefClock();
   const { colors: c } = useAppTheme();
+  const tr = useT();
   const router = useRouter();
   const band = useAstewristStore((s) => s.band);
   const physical = useAstewristStore((s) => !!s.physical);
-  const seconds = useAstewristStore((s) =>
-    ['active', 'paused', 'alerting'].includes(s.session.status) ? s.session.elapsedSec : 0);
+  const activeElapsedMin = useAstewristStore((s) =>
+    ['active', 'paused', 'alerting'].includes(s.session.status)
+      ? Math.floor(s.session.elapsedSec / 60)
+      : 0,
+  );
+  const seconds = activeElapsedMin * 60;
+  const pool = useMemo(() => [...cards, ...data.custom], [data.custom]);
   const summary = useMemo(() => dailyBrief(data, now, fil), [data, now, fil]);
+  const missStatus = useMemo(() => missedReviewStatus(data, pool, now), [data, pool, now]);
   const progress = useMemo(() => stats(data, now), [data, now]);
   const minutes = Math.floor((progress.today + seconds) / 60);
   const left = Math.max(0, data.goal - minutes);
@@ -153,11 +161,37 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
             : fil ? 'Walang deadline. Magdagdag sa planner.' : 'No upcoming deadlines. Open your planner.',
           () => go('plan'))}
         <HairlineDivider />
-        {row('albums-outline', fil ? 'Pagbabalik-aral' : 'Study review',
-          summary.due ? (fil ? `Balikan ang ${summary.due} card` : `${summary.due} card${summary.due === 1 ? '' : 's'} due for review`)
-            : summary.complete ? (fil ? 'Tapos na ang hamon' : 'Daily challenge complete')
-            : fil ? 'Subukan ang 10 tanong ngayong araw' : 'Try today’s 10-question challenge',
-          () => go(summary.due ? 'due' : summary.complete ? 'stats' : 'daily'))}
+        {row(
+          'albums-outline',
+          fil ? 'Pagbabalik-aral' : 'Study review',
+          missStatus.missedCount > 0
+            ? missStatus.dueNowCount > 0
+              ? `${missStatus.missedCount} ${tr('progress.missed')} · ${tr('progress.dueNow')}`
+              : missStatus.nextDueInMin !== null
+                ? `${missStatus.missedCount} ${tr('progress.missed')} · ${tr('progress.reviewInMin')} ${missStatus.nextDueInMin} min`
+                : `${missStatus.missedCount} ${tr('progress.missed')}`
+            : summary.due
+              ? fil
+                ? `Balikan ang ${summary.due} card`
+                : `${summary.due} card${summary.due === 1 ? '' : 's'} due for review`
+              : summary.complete
+                ? fil
+                  ? 'Tapos na ang hamon'
+                  : 'Daily challenge complete'
+                : fil
+                  ? 'Subukan ang 10 tanong ngayong araw'
+                  : 'Try today’s 10-question challenge',
+          () =>
+            go(
+              missStatus.missedCount > 0
+                ? 'misses'
+                : summary.due
+                  ? 'due'
+                  : summary.complete
+                    ? 'stats'
+                    : 'daily',
+            ),
+        )}
       </Card>
       <Pressable accessibilityRole="button" onPress={() => go('stats')}
         accessibilityHint={fil ? 'Tingnan ang buong istatistika' : 'View detailed study statistics'}>

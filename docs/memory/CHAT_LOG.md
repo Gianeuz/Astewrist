@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-12-22 — UX trust, study flow & performance pass
+- Implemented trustworthy study progress & real spaced-review timing: `lessonProgress()` separates unique attempts, correct count, last quiz score, and `Not started` vs `0/9` (`9/9 attempted · 0 correct · Last quiz 0/9` + inline `Retry 9`), and `missedReviewStatus()` shows real wait timing (`9 missed · review in 10 min`) + immediate retry on Home Dashboard and Daily Brief instead of `"All caught up"`.
+- Unified effective alert routing (`resolveEffectiveAlertOutput` in `@astewrist/core` + `alertOutput.ts` in mobile) across setup, active session, alert overlay, and playback: `Quiz/Exam` stays strictly silent even when `Earbuds Chime` is selected, honestly describing phone vibration / visual-only status and web tab visibility + `Test vibration` without over-claiming physical buzz delivery.
+- Split Overnight into independent `Power nap` (midnight-safe wake time, zero pre-wake check-ins/warnings, post-wake escalation until acknowledged) and `Stay awake` (configurable check-ins) with pure `getNextScheduledAlert()` across pause, resume, and midnight rollover.
+- Added lazily-indexed normalized study search (`searchStudyLibrary`: `"Big O"` finds `COSC 90 · Lesson 2 · Time complexity` with direct `Practice` CTA and hidden quiz answers), Home one-tap `Quick focus` (carrying Welcome preview duration, editable 16px name, `<600ms` rapid-tap guard, and `SessionReplaceModal`), `Recommended next` with `5m|10m|15m|30m|60m` time picker & `Exam timer` tile label, structured post-quiz feedback (`summarizeQuizOutcome` guarding against single-question generalization), and `docs/cross-device-sync-proposal.md` (no live DB changes).
+- Eliminated non-timer DOM churn during active timers (`180 → 0` non-timer mutations/30s) via referentially stable `runSafetyNetCheck`, leaf countdown components (`ActiveSessionHero`, `ActiveSessionSummaryCard`, `MiniTimerBar`), minute-granular Dashboard selectors, `useJournalSelector`, `journalCore.ts`, `DemoControlDeckGate`, and Web Audio/Ambience teardown; Reviewer open improved `43 ms → 35 ms`, `"Big O"` search `false → true` (`77 ms` incl. 60ms probe wait), initial cold JS `+49 KB` (`3,630 → 3,679 KB` due to shared `__common.js` route chunking + new features), intervals/listeners stable (`2→2`, `7→7`).
+- Verified `npm test` (14 files, 102/102 passed), `npm run typecheck` (4/4 workspaces), `npm run build:web` (31 bundles), and headless Chrome QA across `360×800`, `390×844`, `1280×800`, EN/FIL, Dark/Light, and guest mode (0 console errors, 0 raw keys, 0 dock overlap, 0 touch targets `<44px` after polish fixes). Physical phone/earbuds/BLE hardware verification remains pending.
+
 ## 2026-12-22 — UX and optimization prompt
 - Turned the nine-page review into a reusable implementation prompt in `docs/ux-improvement-prompt.md`.
 - Included acceptance checks for progress, alerts, naps, search, timers and study recommendations.

@@ -26,6 +26,11 @@ import { LaunchIntro } from '../src/components/LaunchIntro';
 import { LaunchTarget, type LogoView } from '../src/components/launchMotion';
 import { DemoControlDeck } from '../src/components/DemoControlDeck';
 
+function DemoControlDeckGate() {
+  const open = useAstewristStore((s) => s.demoDrawerOpen);
+  return open ? <DemoControlDeck /> : null;
+}
+
 export default function RootLayout() {
   const launchTarget = React.useRef<LogoView>(null);
   const [launching, setLaunching] = React.useState(true);
@@ -177,7 +182,7 @@ export default function RootLayout() {
               {canUseApp && (
                 <>
                   <Ambience />
-                  <DemoControlDeck />
+                  <DemoControlDeckGate />
                 </>
               )}
             </JournalProvider>

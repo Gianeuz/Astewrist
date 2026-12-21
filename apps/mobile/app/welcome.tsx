@@ -17,8 +17,15 @@ function TimerPreview() {
   const { colors } = useAppTheme();
   const tr = useT();
   const focused = useIsFocused();
-  const [minutes, setMinutes] = useState('25');
-  const [seconds, setSeconds] = useState(25 * 60);
+  const welcomePreviewMinutes = useAstewristStore((s) => s.welcomePreviewMinutes);
+  const setWelcomePreviewMinutes = useAstewristStore((s) => s.setWelcomePreviewMinutes);
+  const initialMin =
+    welcomePreviewMinutes &&
+    DURATION_OPTIONS.some((opt) => Number(opt.value) === welcomePreviewMinutes)
+      ? welcomePreviewMinutes
+      : 25;
+  const [minutes, setMinutes] = useState(String(initialMin));
+  const [seconds, setSeconds] = useState(initialMin * 60);
   const [end, setEnd] = useState<number | null>(null);
   const total = Number(minutes) * 60;
   const playLabel = end ? 'landing.pause' : seconds > 0 && seconds < total ? 'landing.resume' : 'landing.try';
@@ -38,10 +45,13 @@ function TimerPreview() {
     return () => clearInterval(timer);
   }, [end, focused]);
 
-  function reset(value: string) {
+  function reset(value: string, persist = false) {
     setEnd(null);
     setMinutes(value);
     setSeconds(Number(value) * 60);
+    if (persist) {
+      setWelcomePreviewMinutes(Number(value));
+    }
   }
 
   return (
@@ -56,7 +66,7 @@ function TimerPreview() {
       <SegmentedControl
         options={DURATION_OPTIONS}
         value={minutes}
-        onChange={(value) => { if (value !== minutes) reset(value); }}
+        onChange={(value) => { if (value !== minutes) reset(value, true); }}
       />
       <View style={styles.row}>
         <ActionButton

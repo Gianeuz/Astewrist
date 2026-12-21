@@ -55,18 +55,40 @@ export async function unlockEarbudAudio(): Promise<void> {
 
 function clearActiveNodes(): void {
   const ctx = sharedCtx;
-  if (activeBus && ctx && ctx.state === 'running') {
+  const source = activeSource;
+  const bus = activeBus;
+  activeSource = null;
+  activeBus = null;
+
+  if (bus && ctx && ctx.state === 'running') {
     try {
       const now = ctx.currentTime;
-      activeBus.gain.cancelScheduledValues(now);
-      activeBus.gain.setTargetAtTime(0.0001, now, 0.008);
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setTargetAtTime(0.0001, now, 0.008);
     } catch {
       // Ignore teardown race
     }
   }
-  activeSource?.stop(ctx ? ctx.currentTime + 0.025 : 0);
-  activeSource = null;
-  activeBus = null;
+  if (source) {
+    source.onended = null;
+    try {
+      source.stop(ctx ? ctx.currentTime + 0.025 : 0);
+    } catch {
+      // Ignore already-stopped source
+    }
+    try {
+      source.disconnect();
+    } catch {
+      // Ignore already-disconnected source
+    }
+  }
+  if (bus) {
+    try {
+      bus.disconnect();
+    } catch {
+      // Ignore already-disconnected bus
+    }
+  }
 }
 
 export function stopEarbudTone(): void {
@@ -115,12 +137,23 @@ export async function playEarbudTonePattern(options: PlayEarbudToneOptions): Pro
 
   const playCycle = () => {
     if (gen !== playbackGeneration || ctx.state !== 'running') return;
+    clearActiveNodes();
     const source = ctx.createBufferSource();
     const bus = ctx.createGain();
     bus.gain.value = masterVolume * 0.55;
     source.buffer = cue;
     source.connect(bus);
     bus.connect(ctx.destination);
+    source.onended = () => {
+      try {
+        source.disconnect();
+        bus.disconnect();
+      } catch {
+        // Ignore teardown race
+      }
+      if (activeSource === source) activeSource = null;
+      if (activeBus === bus) activeBus = null;
+    };
     source.start();
     activeBus = bus;
     activeSource = source;

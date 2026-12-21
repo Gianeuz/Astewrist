@@ -1,0 +1,259 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SessionConfig } from '@astewrist/core';
+
+const { mockPlayAlertOutput, mockStopLocalAlertOutput, mockUnlockLocalAlertAudio } = vi.hoisted(
+  () => ({
+    mockPlayAlertOutput: vi.fn().mockResolvedValue(undefined),
+    mockStopLocalAlertOutput: vi.fn(),
+    mockUnlockLocalAlertAudio: vi.fn().mockResolvedValue(undefined),
+  }),
+);
+
+vi.mock('react-native', () => ({
+  Platform: { OS: 'web' },
+}));
+
+vi.mock('@react-native-async-storage/async-storage', () => ({
+  default: {
+    getItem: vi.fn().mockResolvedValue(null),
+    setItem: vi.fn().mockResolvedValue(undefined),
+    removeItem: vi.fn().mockResolvedValue(undefined),
+  },
+}));
+
+vi.mock('../services/haptics', () => ({
+  playAlertOutput: mockPlayAlertOutput,
+  stopLocalAlertOutput: mockStopLocalAlertOutput,
+  unlockLocalAlertAudio: mockUnlockLocalAlertAudio,
+}));
+
+vi.mock('../services/supabase', () => ({
+  createLiveCliPairingCode: vi.fn(),
+  ensureCloudProfile: vi.fn(),
+  fetchCloudSnapshot: vi.fn(),
+  getSupabaseClient: vi.fn(() => null),
+  recoveryPage: false,
+  insertLogInCloud: vi.fn(),
+  isSupabaseConfigured: vi.fn(() => false),
+  recordSessionStartInCloud: vi.fn(),
+  revokeCliHostToken: vi.fn(),
+  sendCloudTestJobEvent: vi.fn(),
+  subscribeToAstewristRealtime: vi.fn(() => () => undefined),
+}));
+
+import { useAstewristStore } from './useAstewristStore';
+import { getAlertOutputCopy } from '../services/alertOutput';
+
+const BASE_DEEP_WORK: SessionConfig = {
+  mode: 'deep_work',
+  title: 'COSC 90 Focus',
+  durationMinutes: 25,
+  eyeBreakIntervalMin: 20,
+  hydrationIntervalMin: 45,
+  silentOnly: true,
+  leadStage1Min: 10,
+  leadStage2Min: 5,
+  leadStage3Min: 1,
+};
+
+const BASE_EXAM: SessionConfig = {
+  mode: 'lab_exam',
+  title: 'Algorithms Quiz',
+  durationMinutes: 60,
+  eyeBreakIntervalMin: 20,
+  hydrationIntervalMin: 45,
+  silentOnly: true,
+  leadStage1Min: 10,
+  leadStage2Min: 5,
+  leadStage3Min: 1,
+};
+
+describe('useAstewristStore session guards, performance & effective alert routing', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-22T10:00:00Z'));
+    mockPlayAlertOutput.mockClear();
+    mockStopLocalAlertOutput.mockClear();
+    mockUnlockLocalAlertAudio.mockClear();
+    // Reset store to initial state cleanly before every test.
+    useAstewristStore.setState(useAstewristStore.getInitialState(), true);
+    useAstewristStore.getState().endSession();
+    useAstewristStore.setState({ activityLogs: [], lastToastMessage: null, vibrationStatus: null });
+    vi.stubGlobal('navigator', { vibrate: vi.fn(() => true) });
+    vi.stubGlobal('document', { hidden: false });
+  });
+
+  afterEach(() => {
+    useAstewristStore.getState().endSession();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('prevents duplicate starts and duplicate logs on rapid double-taps (<600ms)', () => {
+    const firstId = useAstewristStore.getState().startSession(BASE_DEEP_WORK);
+    const logsAfterFirst = useAstewristStore.getState().activityLogs.length;
+
+    vi.advanceTimersByTime(250);
+    const secondId = useAstewristStore.getState().startSession(BASE_DEEP_WORK);
+
+    expect(secondId).toBe(firstId);
+    expect(useAstewristStore.getState().session.id).toBe(firstId);
+    expect(useAstewristStore.getState().activityLogs.length).toBe(logsAfterFirst);
+  });
+
+  it('endAndStartSession cleanly ends the prior active session before starting the new one', () => {
+    const firstId = useAstewristStore.getState().startSession(BASE_DEEP_WORK);
+    vi.advanceTimersByTime(10_000);
+    useAstewristStore.getState().tick();
+
+    const transitions: Array<{ prevId: string | null; prevStatus: string; nextStatus: string }> =
+      [];
+    const unsub = useAstewristStore.subscribe((next, prev) => {
+      if (next.session !== prev.session) {
+        transitions.push({
+          prevId: prev.session.id,
+          prevStatus: prev.session.status,
+          nextStatus: next.session.status,
+        });
+      }
+    });
+
+    // Even when replacing with an identical config within <600ms, endAndStartSession succeeds.
+    const nextId = useAstewristStore.getState().endAndStartSession(BASE_DEEP_WORK);
+    unsub();
+
+    expect(nextId).not.toBe(firstId);
+    expect(useAstewristStore.getState().session.id).toBe(nextId);
+    expect(useAstewristStore.getState().session.status).toBe('active');
+    // Verifies JournalProvider observes the clean ended_early transition on the previous session.
+    expect(
+      transitions.some(
+        (t) => t.prevId === firstId && t.prevStatus === 'active' && t.nextStatus === 'ended_early',
+      ),
+    ).toBe(true);
+    // Verifies early-end log entry was recorded alongside the new session start.
+    expect(
+      useAstewristStore
+        .getState()
+        .activityLogs.some((entry) => entry.title === `Ended ${BASE_DEEP_WORK.title}`),
+    ).toBe(true);
+  });
+
+  it('keeps safetyNet reference stable across unchanged ticks', () => {
+    useAstewristStore.getState().setAlertOutputMode('phone_vibrate');
+    useAstewristStore.getState().tick();
+    const initialSafetyNet = useAstewristStore.getState().safetyNet;
+
+    let safetyNetChanges = 0;
+    const unsub = useAstewristStore.subscribe((next, prev) => {
+      if (next.safetyNet !== prev.safetyNet) {
+        safetyNetChanges += 1;
+      }
+    });
+
+    for (let i = 0; i < 10; i++) {
+      vi.advanceTimersByTime(1000);
+      useAstewristStore.getState().tick();
+    }
+    unsub();
+
+    expect(useAstewristStore.getState().safetyNet).toBe(initialSafetyNet);
+    expect(safetyNetChanges).toBe(0);
+  });
+
+  it('never routes audio playback for lab_exam when Earbuds Chime is selected', async () => {
+    useAstewristStore.getState().setAlertOutputMode('earbuds_tone');
+    useAstewristStore.getState().startSession(BASE_EXAM);
+    mockPlayAlertOutput.mockClear();
+    mockStopLocalAlertOutput.mockClear();
+
+    // Case 1: Web vibration supported -> silent phone_vibrate only (never earbuds_tone / phone_and_earbuds).
+    useAstewristStore.getState().demoAdvanceEscalation();
+    expect(mockPlayAlertOutput).toHaveBeenCalled();
+    for (const call of mockPlayAlertOutput.mock.calls) {
+      expect(call[0].outputMode).toBe('phone_vibrate');
+      expect(call[0].outputMode).not.toBe('earbuds_tone');
+      expect(call[0].outputMode).not.toBe('phone_and_earbuds');
+    }
+
+    // Preview during active lab_exam also stays silent (phone_vibrate only).
+    mockPlayAlertOutput.mockClear();
+    await useAstewristStore.getState().previewPattern('TIMER_JOB_WAKEUP', 2);
+    expect(mockPlayAlertOutput).toHaveBeenCalledTimes(1);
+    expect(mockPlayAlertOutput.mock.calls[0][0].outputMode).toBe('phone_vibrate');
+
+    // Case 2: Browser without vibration support -> visual_only (stops audio/vibration, never plays audio).
+    vi.stubGlobal('navigator', {});
+    mockPlayAlertOutput.mockClear();
+    mockStopLocalAlertOutput.mockClear();
+
+    useAstewristStore.getState().demoAdvanceEscalation();
+    expect(mockPlayAlertOutput).not.toHaveBeenCalled();
+    expect(mockStopLocalAlertOutput).toHaveBeenCalled();
+    expect(useAstewristStore.getState().localPlayback).toBeNull();
+
+    await useAstewristStore.getState().previewPattern('TIMER_JOB_WAKEUP', 2);
+    expect(mockPlayAlertOutput).not.toHaveBeenCalled();
+  });
+
+  it('persists welcomePreviewMinutes without starting a tracked session', () => {
+    useAstewristStore.getState().setWelcomePreviewMinutes(50);
+    expect(useAstewristStore.getState().welcomePreviewMinutes).toBe(50);
+    expect(useAstewristStore.getState().session.id).toBeNull();
+    expect(useAstewristStore.getState().session.status).toBe('idle');
+  });
+
+  it('produces honest alert output copy for lab_exam + earbuds_tone across web states', () => {
+    const visibleWeb = getAlertOutputCopy(
+      {
+        selectedOutput: 'earbuds_tone',
+        sessionMode: 'lab_exam',
+        silentOnly: true,
+        bandConnection: 'disconnected',
+        phoneFallbackEnabled: true,
+        platform: 'web',
+        webVibrationSupported: true,
+        webTabHidden: false,
+      },
+      'en',
+    );
+    expect(visibleWeb.resolved.effectiveChannel).toBe('phone_vibrate');
+    expect(visibleWeb.resolved.willPlayAudio).toBe(false);
+    expect(visibleWeb.shortLabel).toBe('Exam timer · phone vibration only');
+    expect(visibleWeb.escalationHeading.toLowerCase()).toContain('vibration');
+    expect(visibleWeb.escalationHeading.toLowerCase()).not.toContain('earbud');
+    expect(visibleWeb.warningText).toBe('Keep this tab visible for web vibration.');
+
+    const hiddenTab = getAlertOutputCopy(
+      {
+        selectedOutput: 'earbuds_tone',
+        sessionMode: 'lab_exam',
+        silentOnly: true,
+        bandConnection: 'disconnected',
+        phoneFallbackEnabled: true,
+        platform: 'web',
+        webVibrationSupported: true,
+        webTabHidden: true,
+      },
+      'en',
+    );
+    expect(hiddenTab.warningText).toContain('tab is hidden');
+
+    const noVibrateWeb = getAlertOutputCopy(
+      {
+        selectedOutput: 'earbuds_tone',
+        sessionMode: 'lab_exam',
+        silentOnly: true,
+        bandConnection: 'disconnected',
+        phoneFallbackEnabled: true,
+        platform: 'web',
+        webVibrationSupported: false,
+        webTabHidden: false,
+      },
+      'en',
+    );
+    expect(noVibrateWeb.resolved.effectiveChannel).toBe('visual_only');
+    expect(noVibrateWeb.shortLabel).toBe('Exam timer · on-screen visual alerts only');
+    expect(noVibrateWeb.warningText).toContain('unavailable');
+  });
+});

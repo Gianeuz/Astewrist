@@ -221,9 +221,14 @@ export function sessionReducer(
         blockSec,
       };
 
+      const isPowerNap =
+        state.config.mode === 'hackathon_overnight' &&
+        state.config.overnightPreset === 'power_nap';
+
       const check = (state.config.checkInMin ?? 0) * 60;
       const wakeCheck =
         state.config.mode === 'hackathon_overnight' &&
+        !isPowerNap &&
         check &&
         remainingSec > state.config.leadStage1Min * 60 &&
         Math.floor(elapsedSec / check) > Math.floor(state.elapsedSec / check);
@@ -291,6 +296,7 @@ export function sessionReducer(
             : 'Break taken';
 
       if (
+        !isPowerNap &&
         remainingSec &&
         !nextState.triggeredStage1 &&
         remainingMin <= state.config.leadStage1Min
@@ -314,6 +320,7 @@ export function sessionReducer(
       }
 
       if (
+        !isPowerNap &&
         remainingSec &&
         !nextState.triggeredStage2 &&
         remainingMin <= state.config.leadStage2Min
@@ -328,6 +335,7 @@ export function sessionReducer(
       }
 
       if (
+        !isPowerNap &&
         remainingSec &&
         !nextState.triggeredStage3 &&
         remainingMin <= state.config.leadStage3Min
@@ -342,17 +350,35 @@ export function sessionReducer(
       }
 
       if (remainingSec === 0 && state.remainingSec > 0) {
-        nextState.status = 'alerting';
-        effects.push({
-          type: 'TRIGGER_ALERT',
-          patternId: 'TIMER_JOB_WAKEUP',
-          title: state.config.title + ' · Time is up',
-          subtitle: 'Your target time has elapsed.',
-          confirmLabel: 'Done',
-          initialStage: 3,
-          sourceType: 'session',
-          sourceId: state.id + '-end',
-        });
+        if (isPowerNap) {
+          nextState = {
+            ...nextState,
+            status: 'alerting',
+            currentEscalationStage: 1,
+          };
+          effects.push({
+            type: 'TRIGGER_ALERT',
+            patternId: 'TIMER_JOB_WAKEUP',
+            title: state.config.title + ' · Wake up',
+            subtitle: 'Power nap complete — escalating until confirmed.',
+            confirmLabel: "I'm awake",
+            initialStage: 1,
+            sourceType: 'session',
+            sourceId: state.id + '-end',
+          });
+        } else {
+          nextState.status = 'alerting';
+          effects.push({
+            type: 'TRIGGER_ALERT',
+            patternId: 'TIMER_JOB_WAKEUP',
+            title: state.config.title + ' · Time is up',
+            subtitle: 'Your target time has elapsed.',
+            confirmLabel: 'Done',
+            initialStage: 3,
+            sourceType: 'session',
+            sourceId: state.id + '-end',
+          });
+        }
       }
       if (remainingSec === 0 && state.config.mode !== 'hackathon_overnight') {
         nextState = { ...nextState, status: 'completed' };
@@ -518,4 +544,184 @@ export function sessionReducer(
       };
     }
   }
+}
+
+export interface ScheduledAlertInfo {
+  kind: 'wake' | 'checkin' | 'lead' | 'break' | 'focus' | 'complete' | 'none';
+  atMs: number | null;
+  remainingSec: number | null;
+  stage?: EscalationStage;
+  crossesMidnight: boolean;
+}
+
+function crossesLocalMidnight(nowMs: number, atMs: number): boolean {
+  if (atMs <= nowMs) return false;
+  const nowDate = new Date(nowMs);
+  const targetDate = new Date(atMs);
+  return (
+    targetDate.getFullYear() !== nowDate.getFullYear() ||
+    targetDate.getMonth() !== nowDate.getMonth() ||
+    targetDate.getDate() !== nowDate.getDate()
+  );
+}
+
+export function getNextScheduledAlert(
+  state: ActiveSessionState,
+  nowMs: number,
+): ScheduledAlertInfo {
+  const config = state.config;
+  if (
+    !config ||
+    state.startedAtMs === null ||
+    state.targetEndAtMs === null ||
+    state.status === 'idle' ||
+    state.status === 'completed' ||
+    state.status === 'ended_early' ||
+    state.remainingSec <= 0
+  ) {
+    return {
+      kind: 'none',
+      atMs: null,
+      remainingSec: null,
+      crossesMidnight: false,
+    };
+  }
+
+  const pendingPauseMs =
+    state.status === 'paused' && state.pausedAtMs !== null
+      ? Math.max(0, nowMs - state.pausedAtMs)
+      : 0;
+  const effectiveTotalPausedMs = state.totalPausedMs + pendingPauseMs;
+  const effectiveTargetEndAtMs = state.targetEndAtMs + pendingPauseMs;
+
+  if (effectiveTargetEndAtMs < nowMs) {
+    return {
+      kind: 'none',
+      atMs: null,
+      remainingSec: null,
+      crossesMidnight: false,
+    };
+  }
+
+  const makeInfo = (
+    kind: ScheduledAlertInfo['kind'],
+    atMs: number,
+    stage?: EscalationStage,
+  ): ScheduledAlertInfo => ({
+    kind,
+    atMs,
+    remainingSec: Math.max(0, Math.ceil((atMs - nowMs) / 1000)),
+    ...(stage !== undefined ? { stage } : {}),
+    crossesMidnight: crossesLocalMidnight(nowMs, atMs),
+  });
+
+  const isPowerNap =
+    config.mode === 'hackathon_overnight' && config.overnightPreset === 'power_nap';
+
+  if (isPowerNap) {
+    return makeInfo('wake', effectiveTargetEndAtMs, 1);
+  }
+
+  const startedAtMs = state.startedAtMs;
+  const wallSecToAtMs = (wallSec: number): number =>
+    startedAtMs + effectiveTotalPausedMs + wallSec * 1000;
+
+  const activeWallSec = Math.max(
+    0,
+    Math.floor((nowMs - startedAtMs - effectiveTotalPausedMs) / 1000),
+  );
+  const totalFocusSec = config.durationMinutes * 60;
+  const focusSec = (config.focusBlockMin ?? 0) * 60;
+  const restSec = (config.breakMin ?? 0) * 60;
+  const hasPomodoro = focusSec > 0 && restSec > 0;
+  const cycleSec = focusSec + restSec;
+
+  const focusElapsedToWallSec = (targetFocusSec: number): number => {
+    if (!hasPomodoro || targetFocusSec <= 0) return Math.max(0, targetFocusSec);
+    const priorRests = Math.floor((targetFocusSec - 1) / focusSec) * restSec;
+    return targetFocusSec + priorRests;
+  };
+
+  if (hasPomodoro) {
+    const positionInCycle = activeWallSec % cycleSec;
+    const currentFocusElapsedSec = Math.min(
+      totalFocusSec,
+      Math.floor(activeWallSec / cycleSec) * focusSec + Math.min(positionInCycle, focusSec),
+    );
+    const currentRemainingFocusSec = Math.max(0, totalFocusSec - currentFocusElapsedSec);
+    if (currentRemainingFocusSec > 0 && positionInCycle >= focusSec) {
+      const nextFocusStartWallSec = (Math.floor(activeWallSec / cycleSec) + 1) * cycleSec;
+      return makeInfo('focus', wallSecToAtMs(nextFocusStartWallSec));
+    }
+  }
+
+  type Candidate = {
+    kind: ScheduledAlertInfo['kind'];
+    atMs: number;
+    stage?: EscalationStage;
+    tieOrder: number;
+  };
+  const candidates: Candidate[] = [];
+
+  if (hasPomodoro) {
+    const completedBlocks = Math.floor(activeWallSec / cycleSec);
+    const blockEndFocusSec = (completedBlocks + 1) * focusSec;
+    if (blockEndFocusSec < totalFocusSec) {
+      const breakWallSec = completedBlocks * cycleSec + focusSec;
+      const breakAtMs = wallSecToAtMs(breakWallSec);
+      if (breakAtMs > nowMs) {
+        candidates.push({ kind: 'break', atMs: breakAtMs, tieOrder: 0 });
+      }
+    }
+  }
+
+  if (config.mode === 'hackathon_overnight') {
+    const checkSec = (config.checkInMin ?? 0) * 60;
+    if (checkSec > 0) {
+      const nextCheckIndex = Math.floor(Math.max(activeWallSec, state.elapsedSec) / checkSec) + 1;
+      const nextCheckElapsedSec = nextCheckIndex * checkSec;
+      const stage1StartElapsedSec = totalFocusSec - Math.round(config.leadStage1Min * 60);
+      if (nextCheckElapsedSec < stage1StartElapsedSec) {
+        const checkAtMs = wallSecToAtMs(nextCheckElapsedSec);
+        if (checkAtMs > nowMs) {
+          candidates.push({ kind: 'checkin', atMs: checkAtMs, tieOrder: 1 });
+        }
+      }
+    }
+  }
+
+  const leadStages: Array<{
+    stage: EscalationStage;
+    triggered: boolean;
+    leadMin: number;
+  }> = [
+    { stage: 1, triggered: state.triggeredStage1, leadMin: config.leadStage1Min },
+    { stage: 2, triggered: state.triggeredStage2, leadMin: config.leadStage2Min },
+    { stage: 3, triggered: state.triggeredStage3, leadMin: config.leadStage3Min },
+  ];
+
+  for (const item of leadStages) {
+    if (item.triggered) continue;
+    const targetFocusSec = totalFocusSec - Math.round(item.leadMin * 60);
+    if (targetFocusSec <= 0 || targetFocusSec >= totalFocusSec) continue;
+    const leadAtMs = wallSecToAtMs(focusElapsedToWallSec(targetFocusSec));
+    if (leadAtMs > nowMs) {
+      candidates.push({
+        kind: 'lead',
+        atMs: leadAtMs,
+        stage: item.stage,
+        tieOrder: 2 + item.stage,
+      });
+    }
+  }
+
+  candidates.push({
+    kind: 'complete',
+    atMs: effectiveTargetEndAtMs,
+    tieOrder: 10,
+  });
+
+  candidates.sort((a, b) => (a.atMs !== b.atMs ? a.atMs - b.atMs : a.tieOrder - b.tieOrder));
+  const next = candidates[0]!;
+  return makeInfo(next.kind, next.atMs, next.stage);
 }

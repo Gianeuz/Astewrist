@@ -1,19 +1,22 @@
 import { webDataSet } from '../theme/responsive';
 import { useJournal } from '../learning/Journal';
-import { day, key, record, type Level, type Saved } from '../learning/model';
+import { day, key, record, summarizeQuizOutcome, type Level, type Saved } from '../learning/model';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import {
   ActionButton,
   Card,
+  HairlineDivider,
   ScreenScrollView,
   SectionHeader,
+  StatusPill,
   useAppTheme,
   useT,
 } from '../components/ui';
 import { SwipeCard } from './SwipeCard';
-import { TYPE } from '../theme/tokens';
+import { MIN_TOUCH_TARGET, TYPE } from '../theme/tokens';
 import { matches, shuffled, type ReviewCard, type Lesson, type Activity } from './decks';
 import { Matching } from './Matching';
 import { LectureLink, LibraryAccess } from './LectureLink';
@@ -112,14 +115,26 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
       setSeconds(pool.length * 60);
     }
   };
+  const lastSavedRef = useRef('');
+  const outcome = useMemo(
+    () => (!card ? summarizeQuizOutcome(deck, missed, scope) : null),
+    [card, deck, missed, scope],
+  );
   const finish = (wrong: ReviewCard[]) => {
+    lastSavedRef.current = '';
     setMissed(wrong);
     setIndex(deck.length);
     update((j) => ({
       saved: undefined,
       daily: daily ? day() : j.daily,
       results: [
-        { at: Date.now(), label: title, right: deck.length - wrong.length, total: deck.length },
+        {
+          at: Date.now(),
+          label: title,
+          right: deck.length - wrong.length,
+          total: deck.length,
+          lessonId: scope.length === 1 ? scope[0].id : undefined,
+        },
         ...j.results,
       ].slice(0, 300),
     }));
@@ -151,8 +166,11 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
       draft,
       confidence: level,
     };
+    const serialized = JSON.stringify(snapshot);
+    if (serialized === lastSavedRef.current) return;
+    lastSavedRef.current = serialized;
     update(() => ({ saved: snapshot }));
-  }, [deck, index, answer, draft, level, end, missed]);
+  }, [card, deck, index, answer, draft, level, end, missed]);
   useEffect(() => {
     if (!end || !card) return;
     const tick = () => setSeconds(Math.max(0, Math.ceil((end - Date.now()) / 1000)));
@@ -173,26 +191,140 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
     }));
   return (
     <ScreenScrollView key={index} bottomSafeArea contentContainerStyle={{ padding: 16, gap: 16 }}>
-      {!card ? (
+      {!card && outcome ? (
         <>
-          <Card tone="tinted" style={{ gap: 12, alignItems: 'center' }}>
+          <Card tone="tinted" style={{ gap: 10, alignItems: 'center' }}>
             <Text style={[TYPE.h3, { color: colors.textSecondary }]}>
               {tr(graded ? 'review.scoreTotal' : 'review.reviewed')}
             </Text>
-            <Text style={[TYPE.h1, { color: colors.text }]}>
-              {graded ? deck.length - missed.length : deck.length} / {deck.length}
+            <Text style={[TYPE.h1, { color: colors.text, fontVariant: ['tabular-nums'] }]}>
+              {graded ? outcome.right : outcome.total} / {outcome.total}
             </Text>
+            {graded ? (
+              <View style={{ alignSelf: 'center' }}>
+                <StatusPill
+                  label={`${outcome.accuracyPct}%`}
+                  variant={
+                    outcome.accuracyPct >= 75
+                      ? 'success'
+                      : outcome.accuracyPct >= 50
+                        ? 'warning'
+                        : 'neutral'
+                  }
+                />
+              </View>
+            ) : missed.length > 0 ? (
+              <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                {outcome.right} {tr('review.known')} · {missed.length} {tr('review.revisit')}
+              </Text>
+            ) : null}
           </Card>
+
+          {graded && (outcome.strengths.length > 0 || outcome.singleItemTopics.length > 0) && (
+            <Card style={{ gap: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Ionicons name="checkmark-circle-outline" size={18} color={colors.successText} />
+                <Text style={[TYPE.h3, { color: colors.text, flex: 1 }]}>
+                  {tr('quiz.strengths')}
+                </Text>
+              </View>
+              {outcome.strengths.length > 0 ? (
+                outcome.strengths.map((topic, idx) => (
+                  <React.Fragment key={topic.lessonId}>
+                    {idx > 0 && <HairlineDivider />}
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 8,
+                      }}
+                    >
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={[TYPE.h4, { color: colors.text }]}>{topic.title}</Text>
+                        <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                          {topic.course}
+                        </Text>
+                      </View>
+                      <StatusPill label={`${topic.right}/${topic.total}`} variant="success" />
+                    </View>
+                  </React.Fragment>
+                ))
+              ) : (
+                <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                  {tr('quiz.singleItemNote')}
+                </Text>
+              )}
+            </Card>
+          )}
+
+          {outcome.missedTopics.length > 0 && (
+            <Card tone="warm" style={{ gap: 10 }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Ionicons name="refresh-outline" size={18} color={colors.warningText} />
+                  <Text style={[TYPE.h3, { color: colors.text }]}>
+                    {tr('quiz.missedTopics')}
+                  </Text>
+                </View>
+                {outcome.estimatedPracticeMin > 0 && (
+                  <StatusPill
+                    label={`${tr('quiz.estDuration')} ~${outcome.estimatedPracticeMin} min`}
+                    variant="warning"
+                    icon="time-outline"
+                  />
+                )}
+              </View>
+              {outcome.missedTopics.map((topic, idx) => (
+                <React.Fragment key={topic.lessonId}>
+                  {idx > 0 && <HairlineDivider />}
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                    }}
+                  >
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={[TYPE.h4, { color: colors.text }]}>{topic.title}</Text>
+                      <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                        {topic.course}
+                      </Text>
+                    </View>
+                    <StatusPill
+                      label={`${topic.missedCount} ${tr('progress.missed')}`}
+                      variant="warning"
+                    />
+                  </View>
+                </React.Fragment>
+              ))}
+            </Card>
+          )}
+
           {missed.length > 0 && (
             <ActionButton
-              label={tr(graded ? 'review.retry' : 'review.revisit') + ' · ' + missed.length}
+              icon="refresh-outline"
+              label={
+                graded
+                  ? `${tr('quiz.practiceWeak')} (~${outcome.estimatedPracticeMin} min)`
+                  : `${tr('review.revisit')} · ${missed.length} (~${outcome.estimatedPracticeMin} min)`
+              }
               onPress={() => retry(missed)}
             />
           )}
           <ActionButton label={tr('review.again')} variant="secondary" onPress={() => retry(all)} />
           <ActionButton label={tr('review.return')} variant="ghost" onPress={onBack} />
         </>
-      ) : (
+      ) : !card ? null : (
         <>
           {end && (
             <Text style={[TYPE.h3, { color: colors.focusRing }]}>
@@ -338,6 +470,8 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
                       disabled={!!answer}
                       onPress={() => setAnswer(choice)}
                       style={({ pressed }) => ({
+                        minHeight: MIN_TOUCH_TARGET,
+                        justifyContent: 'center',
                         padding: 14,
                         borderRadius: 12,
                         borderWidth: 1,

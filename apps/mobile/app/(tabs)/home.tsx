@@ -1,21 +1,25 @@
 import { InstallPrompt } from '../../src/components/InstallPrompt';
-import { Dashboard, Resume } from '../../src/learning/Dashboard';
+import { SessionReplaceModal } from '../../src/components/SessionReplaceModal';
+import { Dashboard, Resume, useBriefClock } from '../../src/learning/Dashboard';
+import { useJournal } from '../../src/learning/Journal';
+import { recommendNextActivity, type AvailableMinutes } from '../../src/learning/model';
 import { useTabReady } from '../../src/components/TabLoading';
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import type { SessionMode } from '@astewrist/core';
+import type { SessionConfig, SessionMode } from '@astewrist/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, webDataSet } from '../../src/theme/responsive';
 import {
   ActionButton,
   AppHeader,
   Card,
+  ChipButton,
   HapticPulseBanner,
   ScreenScrollView,
   SectionHeader,
-  SessionProgress,
+  StatusPill,
   ToastBanner,
   formatDuration,
   useAppTheme,
@@ -23,7 +27,351 @@ import {
 } from '../../src/components/ui';
 import { SESSION_MODES } from '../../src/sessionModes';
 import { getModeIconName } from '../../src/components/ModeIcons';
+import { unlockEarbudAudio } from '../../src/services/audio-tones';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
+
+const TIME_OPTIONS: readonly AvailableMinutes[] = [5, 10, 15, 30, 60];
+
+function ActiveSessionHero() {
+  const tr = useT();
+  const router = useRouter();
+  const locale = useAstewristStore((s) => s.locale);
+  const id = useAstewristStore((s) => s.session.id);
+  const status = useAstewristStore((s) => s.session.status);
+  const config = useAstewristStore((s) => s.session.config);
+  const activeJob = useAstewristStore((s) => s.session.activeJob);
+  const elapsedSec = useAstewristStore((s) => s.session.elapsedSec);
+  const remainingSec = useAstewristStore((s) => s.session.remainingSec);
+  const breakSec = useAstewristStore((s) => s.session.breakSec);
+  const blockSec = useAstewristStore((s) => s.session.blockSec);
+
+  if (!id || !config || (status !== 'active' && status !== 'paused' && status !== 'alerting')) {
+    return null;
+  }
+
+  const sessionProgressPct = activeJob
+    ? activeJob.progressPct
+    : Math.min(100, Math.round((elapsedSec / Math.max(1, config.durationMinutes * 60)) * 100));
+
+  const activeCountdownSec = breakSec || blockSec || remainingSec;
+  const activeTimerLabel = breakSec
+    ? locale === 'fil'
+      ? 'Pahinga sa Pomodoro'
+      : 'Pomodoro break'
+    : config.focusBlockMin
+      ? 'Focus block'
+      : locale === 'fil'
+        ? 'Natitirang oras'
+        : 'Time remaining';
+
+  return (
+    <View style={styles.activeHero}>
+      <View style={styles.activeHeroTop}>
+        <Text style={styles.activeHeroKicker}>{tr('home.activeSession')}</Text>
+        <View style={styles.activeModeBadge}>
+          <Ionicons name={getModeIconName(config.mode)} size={12} color="#FFFFFF" />
+          <Text numberOfLines={1} style={styles.activeModeBadgeText}>
+            {tr(`mode.${config.mode}`)}
+            {status === 'paused'
+              ? locale === 'fil'
+                ? ' · Naka-pause'
+                : ' · Paused'
+              : status === 'alerting'
+                ? locale === 'fil'
+                  ? ' · Alerto'
+                  : ' · Alerting'
+                : ''}
+          </Text>
+        </View>
+      </View>
+
+      <Text accessibilityRole="header" numberOfLines={2} style={styles.activeHeroTitle}>
+        {config.title}
+      </Text>
+
+      {activeJob ? (
+        <View style={styles.activeJobRow}>
+          <Text style={styles.activeBigStat}>{activeJob.progressPct}%</Text>
+          <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-end', gap: 2 }}>
+            <Text numberOfLines={1} style={styles.activeSubStat}>
+              {activeJob.hostName} · {activeJob.status.replace('_', ' ')}
+            </Text>
+            <Text numberOfLines={1} style={styles.activeSubStat}>
+              $ {activeJob.command}
+            </Text>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.activeTimerRow}>
+          <Text style={styles.activeBigTimer}>{formatDuration(activeCountdownSec)}</Text>
+          <Text style={styles.activeSubStat}>{activeTimerLabel}</Text>
+        </View>
+      )}
+
+      <View
+        accessibilityRole="progressbar"
+        accessibilityValue={{ min: 0, max: 100, now: sessionProgressPct }}
+        style={styles.activeProgressTrack}
+      >
+        <View
+          {...webDataSet({ motion: 'progress' })}
+          style={[
+            styles.activeProgressFill,
+            {
+              backgroundColor: activeJob?.status === 'crashed' ? '#FFA3AC' : '#8FFFE6',
+              transform: [{ translateX: `${sessionProgressPct - 100}%` }],
+            },
+          ]}
+        />
+      </View>
+
+      {status === 'alerting' ? (
+        <ActionButton
+          label={tr('home.openActiveSession')}
+          icon="notifications-outline"
+          variant="amber"
+          onPress={() => router.push(`/active-session/${id}` as never)}
+        />
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr('home.openActiveSession')}
+          {...webDataSet({ glass: 'control' })}
+          onPress={() => router.push(`/active-session/${id}` as never)}
+          style={({ pressed }) => [
+            styles.activeHeroBtn,
+            { backgroundColor: pressed ? '#EAF2FF' : '#FFFFFF' },
+            nativePressStyle(pressed),
+          ]}
+        >
+          <Ionicons name="timer-outline" size={16} color="#075CD5" />
+          <Text style={styles.activeHeroBtnText}>{tr('home.openActiveSession')}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+function QuickFocusCard() {
+  const theme = useAppTheme();
+  const tr = useT();
+  const router = useRouter();
+  const welcomePreviewMinutes = useAstewristStore((s) => s.welcomePreviewMinutes);
+  const startSession = useAstewristStore((s) => s.startSession);
+  const endAndStartSession = useAstewristStore((s) => s.endAndStartSession);
+  const prepareSession = useAstewristStore((s) => s.prepareSession);
+
+  const quickMinutes = welcomePreviewMinutes ?? 25;
+  const defaultName = `${tr('mode.deep_work')} · ${quickMinutes} min`;
+  const [customName, setCustomName] = useState<string | null>(null);
+  const [replaceOpen, setReplaceOpen] = useState(false);
+  const [pendingConfig, setPendingConfig] = useState<SessionConfig | null>(null);
+  const lastTapRef = useRef(0);
+
+  const inputName = customName ?? defaultName;
+
+  const buildConfig = (): SessionConfig => ({
+    mode: 'deep_work',
+    title: inputName.trim() || defaultName,
+    durationMinutes: quickMinutes,
+    eyeBreakIntervalMin: 20,
+    hydrationIntervalMin: 45,
+    silentOnly: true,
+    leadStage1Min: quickMinutes <= 15 ? 5 : 10,
+    leadStage2Min: quickMinutes <= 15 ? 2 : 5,
+    leadStage3Min: 1,
+  });
+
+  const handleQuickStart = () => {
+    const now = Date.now();
+    if (now - lastTapRef.current < 650) return;
+    lastTapRef.current = now;
+
+    const cfg = buildConfig();
+    const current = useAstewristStore.getState().session;
+    const isRunning =
+      Boolean(current.id) &&
+      (current.status === 'active' ||
+        current.status === 'paused' ||
+        current.status === 'alerting');
+
+    if (isRunning) {
+      setPendingConfig(cfg);
+      setReplaceOpen(true);
+      return;
+    }
+
+    void unlockEarbudAudio();
+    const id = startSession(cfg);
+    router.push(`/active-session/${id}` as never);
+  };
+
+  const handleCustomize = () => {
+    prepareSession('deep_work');
+    router.push('/(tabs)/session');
+  };
+
+  return (
+    <>
+      <Card style={styles.quickCard}>
+        <View style={styles.quickHeaderRow}>
+          <View style={styles.quickTitleGroup}>
+            <View
+              style={[styles.quickIconBadge, { backgroundColor: theme.colors.primarySoft }]}
+            >
+              <Ionicons name="flash-outline" size={17} color={theme.colors.primary} />
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[TYPE.h3, { color: theme.colors.text }]}>
+                {tr('home.quickFocus')}
+              </Text>
+              <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                {tr('mode.deep_work')} · {quickMinutes} min
+              </Text>
+            </View>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr('home.customize')}
+            onPress={handleCustomize}
+            style={({ pressed }) => [
+              styles.customizeLink,
+              { opacity: pressed ? 0.7 : 1 },
+              nativePressStyle(pressed),
+            ]}
+          >
+            <Text style={[TYPE.h5, { color: theme.colors.actionText }]}>
+              {tr('home.customize')}
+            </Text>
+            <Ionicons name="chevron-forward" size={14} color={theme.colors.actionText} />
+          </Pressable>
+        </View>
+
+        <TextInput
+          accessibilityLabel={tr('session.name')}
+          value={inputName}
+          onChangeText={setCustomName}
+          placeholder={defaultName}
+          placeholderTextColor={theme.colors.textMuted}
+          maxLength={80}
+          returnKeyType="done"
+          onSubmitEditing={handleQuickStart}
+          style={[
+            styles.quickInput,
+            {
+              color: theme.colors.text,
+              backgroundColor: theme.colors.canvas,
+              borderColor: theme.colors.borderStrong,
+            },
+          ]}
+        />
+
+        <ActionButton
+          label={`${tr('home.startFocusMin')} ${quickMinutes} min`}
+          icon="play"
+          onPress={handleQuickStart}
+        />
+      </Card>
+
+      <SessionReplaceModal
+        visible={replaceOpen}
+        onReturnOrResume={() => {
+          setReplaceOpen(false);
+          setPendingConfig(null);
+          const state = useAstewristStore.getState();
+          if (state.session.status === 'paused') {
+            state.pauseOrResumeSession();
+          }
+          if (state.session.id) {
+            router.push(`/active-session/${state.session.id}` as never);
+          }
+        }}
+        onEndAndStart={() => {
+          const cfg = pendingConfig ?? buildConfig();
+          setReplaceOpen(false);
+          setPendingConfig(null);
+          void unlockEarbudAudio();
+          const id = endAndStartSession(cfg);
+          router.push(`/active-session/${id}` as never);
+        }}
+        onCancel={() => {
+          setReplaceOpen(false);
+          setPendingConfig(null);
+        }}
+      />
+    </>
+  );
+}
+
+function RecommendedNextCard() {
+  const theme = useAppTheme();
+  const tr = useT();
+  const router = useRouter();
+  const { data } = useJournal();
+  const fil = useAstewristStore((s) => s.locale === 'fil');
+  const now = useBriefClock();
+  const [selectedMin, setSelectedMin] = useState<AvailableMinutes | null>(null);
+
+  const rec = useMemo(
+    () => recommendNextActivity(data, now, selectedMin, fil),
+    [data, now, selectedMin, fil],
+  );
+
+  return (
+    <Card style={styles.nextCard}>
+      <View style={styles.nextHeader}>
+        <Text style={[TYPE.h3, { color: theme.colors.text, flex: 1 }]}>
+          {tr('home.whatNext')}
+        </Text>
+        <StatusPill
+          label={`${tr('quiz.estDuration')} ~${rec.estimatedMin} min`}
+          variant="primary"
+          icon="time-outline"
+        />
+      </View>
+
+      <View style={styles.timePickerBlock}>
+        <Text style={[TYPE.caption, { color: theme.colors.textSecondary }]}>
+          {tr('home.timeAvailable')}
+        </Text>
+        <View style={styles.timeChipRow}>
+          {TIME_OPTIONS.map((mins) => {
+            const active = selectedMin === mins;
+            return (
+              <ChipButton
+                key={mins}
+                label={`${mins}m`}
+                active={active}
+                onPress={() => setSelectedMin(active ? null : mins)}
+                style={styles.timeChip}
+              />
+            );
+          })}
+        </View>
+      </View>
+
+      <View
+        style={[
+          styles.recBody,
+          {
+            backgroundColor: theme.colors.canvas,
+            borderColor: theme.colors.border,
+          },
+        ]}
+      >
+        <Text style={[TYPE.h4, { color: theme.colors.text }]}>{rec.title}</Text>
+        <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>{rec.reason}</Text>
+        <ActionButton
+          label={rec.actionLabel}
+          icon="arrow-forward"
+          variant={rec.kind === 'retry_mistakes' || rec.kind === 'deadline_mistakes' ? 'primary' : 'secondary'}
+          compact
+          onPress={() => router.push(rec.route as never)}
+        />
+      </View>
+    </Card>
+  );
+}
 
 export default function HomeScreen() {
   useTabReady();
@@ -34,42 +382,25 @@ export default function HomeScreen() {
   const locale = useAstewristStore((s) => s.locale);
   const protectionEnabled = useAstewristStore((s) => s.protectionEnabled);
   const restoreProtection = useAstewristStore((s) => s.restoreProtection);
-  const safetyNet = useAstewristStore((s) => s.safetyNet);
-  const session = useAstewristStore((s) => s.session);
+  const isLapse = useAstewristStore((s) => s.safetyNet.status === 'lapse');
+  const lapseIssueTitle = useAstewristStore((s) => s.safetyNet.issues[0]?.title ?? null);
+  const sessionId = useAstewristStore((s) => s.session.id);
+  const sessionStatus = useAstewristStore((s) => s.session.status);
+  const sessionConfig = useAstewristStore((s) => s.session.config);
+  const sessionHasJob = useAstewristStore((s) => Boolean(s.session.activeJob));
   const prepareSession = useAstewristStore((s) => s.prepareSession);
   const lastToast = useAstewristStore((s) => s.lastToastMessage);
 
-  const isLapse = safetyNet.status === 'lapse';
   const isOff = !protectionEnabled;
   const hasActiveSession =
-    session.status === 'active' || session.status === 'paused' || session.status === 'alerting';
-
-  const sessionProgressPct = session.activeJob
-    ? session.activeJob.progressPct
-    : session.config
-      ? Math.min(
-          100,
-          Math.round((session.elapsedSec / Math.max(1, session.config.durationMinutes * 60)) * 100),
-        )
-      : 0;
+    Boolean(sessionId) &&
+    Boolean(sessionConfig || sessionHasJob) &&
+    (sessionStatus === 'active' || sessionStatus === 'paused' || sessionStatus === 'alerting');
 
   const handleQuickMode = (mode: SessionMode) => {
     prepareSession(mode);
     router.push('/(tabs)/session');
   };
-
-  const activeCountdownSec = session.breakSec || session.blockSec || session.remainingSec;
-  const activeTimerLabel = session.breakSec
-    ? locale === 'fil'
-      ? 'Pahinga sa Pomodoro'
-      : 'Pomodoro break'
-    : session.config?.focusBlockMin
-      ? locale === 'fil'
-        ? 'Focus block'
-        : 'Focus block'
-      : locale === 'fil'
-        ? 'Natitirang oras'
-        : 'Time remaining';
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
@@ -94,7 +425,7 @@ export default function HomeScreen() {
                 </Text>
                 <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
                   {isLapse
-                    ? (safetyNet.issues[0]?.title ??
+                    ? (lapseIssueTitle ??
                       (locale === 'fil'
                         ? 'Suriin ang koneksyon ng wristband o job heartbeat.'
                         : 'Check wristband link or job heartbeat status.'))
@@ -126,82 +457,13 @@ export default function HomeScreen() {
           </Card>
         )}
 
-        {hasActiveSession && session.config && (
-          <View style={styles.activeHero}>
-            <View style={styles.activeHeroTop}>
-              <Text style={styles.activeHeroKicker}>{tr('home.activeSession')}</Text>
-              <View style={styles.activeModeBadge}>
-                <Ionicons name={getModeIconName(session.config.mode)} size={12} color="#FFFFFF" />
-                <Text numberOfLines={1} style={styles.activeModeBadgeText}>
-                  {tr(`mode.${session.config.mode}`)}
-                  {session.status === 'paused'
-                    ? locale === 'fil'
-                      ? ' · Naka-pause'
-                      : ' · Paused'
-                    : session.status === 'alerting'
-                      ? locale === 'fil'
-                        ? ' · Alerto'
-                        : ' · Alerting'
-                      : ''}
-                </Text>
-              </View>
-            </View>
-
-            <Text accessibilityRole="header" numberOfLines={2} style={styles.activeHeroTitle}>
-              {session.config.title}
-            </Text>
-
-            {session.activeJob ? (
-              <View style={styles.activeJobRow}>
-                <Text style={styles.activeBigStat}>{session.activeJob.progressPct}%</Text>
-                <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-end', gap: 2 }}>
-                  <Text numberOfLines={1} style={styles.activeSubStat}>
-                    {session.activeJob.hostName} · {session.activeJob.status.replace('_', ' ')}
-                  </Text>
-                  <Text numberOfLines={1} style={styles.activeSubStat}>
-                    $ {session.activeJob.command}
-                  </Text>
-                </View>
-              </View>
-            ) : (
-              <View style={styles.activeTimerRow}>
-                <Text style={styles.activeBigTimer}>{formatDuration(activeCountdownSec)}</Text>
-                <Text style={styles.activeSubStat}>{activeTimerLabel}</Text>
-              </View>
-            )}
-
-            <SessionProgress
-              percent={sessionProgressPct}
-              crashed={session.activeJob?.status === 'crashed'}
-            />
-
-            {session.status === 'alerting' ? (
-              <ActionButton
-                label={tr('home.openActiveSession')}
-                icon="notifications-outline"
-                variant="amber"
-                onPress={() => router.push(`/active-session/${session.id}` as never)}
-              />
-            ) : (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={tr('home.openActiveSession')}
-                {...webDataSet({ glass: 'control' })}
-                onPress={() => router.push(`/active-session/${session.id}` as never)}
-                style={({ pressed }) => [
-                  styles.activeHeroBtn,
-                  { backgroundColor: pressed ? '#EAF2FF' : '#FFFFFF' },
-                  nativePressStyle(pressed),
-                ]}
-              >
-                <Ionicons name="timer-outline" size={16} color="#075CD5" />
-                <Text style={styles.activeHeroBtnText}>{tr('home.openActiveSession')}</Text>
-              </Pressable>
-            )}
-          </View>
-        )}
+        {hasActiveSession ? <ActiveSessionHero /> : <QuickFocusCard />}
 
         <Resume />
+
+        <RecommendedNextCard />
+
+        {hasActiveSession ? <QuickFocusCard /> : null}
 
         {/* Quick Launch Horizontal Carousel */}
         <View style={{ gap: 12 }}>
@@ -216,40 +478,44 @@ export default function HomeScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.carouselRow}
           >
-            {SESSION_MODES.map((mode) => (
-              <Pressable
-                key={mode}
-                {...webDataSet({ scrollItem: 'snap' })}
-                accessibilityRole="button"
-                accessibilityLabel={`${tr(`mode.${mode}`)} — ${tr(`mode.${mode}.desc`)}`}
-                onPress={() => handleQuickMode(mode)}
-                style={({ pressed }) => [
-                  styles.modeTile,
-                  {
-                    backgroundColor: theme.colors.surface,
-                    borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
-                    borderWidth: 1,
-                  },
-                  nativePressStyle(pressed),
-                ]}
-              >
-                <View style={[styles.modeTileIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name={getModeIconName(mode)} size={18} color={theme.colors.primary} />
-                </View>
-                <Text
-                  numberOfLines={1}
-                  style={[styles.modeTileTitle, { color: theme.colors.text }]}
+            {SESSION_MODES.map((mode) => {
+              const modeLabel =
+                mode === 'lab_exam' ? tr('mode.lab_exam.homeLabel') : tr(`mode.${mode}`);
+              return (
+                <Pressable
+                  key={mode}
+                  {...webDataSet({ scrollItem: 'snap' })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${modeLabel} — ${tr(`mode.${mode}.desc`)}`}
+                  onPress={() => handleQuickMode(mode)}
+                  style={({ pressed }) => [
+                    styles.modeTile,
+                    {
+                      backgroundColor: theme.colors.surface,
+                      borderColor: theme.mode === 'dark' ? theme.colors.border : 'transparent',
+                      borderWidth: 1,
+                    },
+                    nativePressStyle(pressed),
+                  ]}
                 >
-                  {tr(`mode.${mode}`)}
-                </Text>
-                <Text
-                  numberOfLines={2}
-                  style={[styles.modeTileSub, { color: theme.colors.textSecondary }]}
-                >
-                  {tr(`mode.${mode}.desc`)}
-                </Text>
-              </Pressable>
-            ))}
+                  <View style={[styles.modeTileIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                    <Ionicons name={getModeIconName(mode)} size={18} color={theme.colors.primary} />
+                  </View>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.modeTileTitle, { color: theme.colors.text }]}
+                  >
+                    {modeLabel}
+                  </Text>
+                  <Text
+                    numberOfLines={2}
+                    style={[styles.modeTileSub, { color: theme.colors.textSecondary }]}
+                  >
+                    {tr(`mode.${mode}.desc`)}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </ScrollView>
         </View>
 
@@ -344,6 +610,16 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.medium,
     fontSize: 12,
   },
+  activeProgressTrack: {
+    height: 7,
+    borderRadius: 4,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+  },
+  activeProgressFill: {
+    height: '100%',
+    borderRadius: 4,
+  },
   activeHeroBtn: {
     minHeight: MIN_TOUCH_TARGET + 4,
     borderRadius: RADII.button,
@@ -358,6 +634,74 @@ const styles = StyleSheet.create({
     color: '#075CD5',
     fontFamily: FONTS.bold,
     fontSize: 14,
+  },
+  quickCard: {
+    gap: 12,
+  },
+  quickHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  quickTitleGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+    minWidth: 0,
+  },
+  quickIconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  customizeLink: {
+    minHeight: MIN_TOUCH_TARGET,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingHorizontal: 6,
+  },
+  quickInput: {
+    fontSize: 16,
+    minHeight: 46,
+    borderWidth: 1,
+    borderRadius: RADII.button,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontFamily: FONTS.medium,
+  },
+  nextCard: {
+    gap: 12,
+  },
+  nextHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  timePickerBlock: {
+    gap: 8,
+  },
+  timeChipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  timeChip: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+  recBody: {
+    gap: 8,
+    padding: 12,
+    borderRadius: RADII.button,
+    borderWidth: 1,
   },
   carouselRow: {
     gap: 10,

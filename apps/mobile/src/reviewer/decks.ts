@@ -529,6 +529,22 @@ export const lessons = lessonData.map(({ id, number, title, topics }) => {
 export type Lesson = (typeof lessons)[number];
 export const cards = lessons.flatMap((l) => l.cards);
 
+export const lessonsBySubject: Record<Subject, Lesson[]> = subjects.reduce(
+  (acc, [code]) => {
+    acc[code] = lessons.filter((l) => l.source.code === code);
+    return acc;
+  },
+  {} as Record<Subject, Lesson[]>,
+);
+
+export const cardsBySubject: Record<Subject, ReviewCard[]> = subjects.reduce(
+  (acc, [code]) => {
+    acc[code] = lessonsBySubject[code].flatMap((l) => l.cards);
+    return acc;
+  },
+  {} as Record<Subject, ReviewCard[]>,
+);
+
 export const activities = [
   ['guide', 'book-outline'],
   ['cards', 'albums-outline'],
@@ -539,7 +555,7 @@ export const activities = [
 ] as const;
 export type Activity = (typeof activities)[number][0];
 
-const accepted: Record<string, string[]> = {
+export const accepted: Readonly<Record<string, readonly string[]>> = {
   'Breadth-first search':['BFS'],
   'DAG':['directed acyclic graph'],
   'AST':['abstract syntax tree'],

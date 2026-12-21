@@ -1,6 +1,6 @@
 import { DisclosureArrow, DisclosurePanel } from '../../src/components/Disclosure';
 import { useTabReady } from '../../src/components/TabLoading';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -12,7 +12,12 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { BackgroundSoundSchema, type BackgroundSound } from '@astewrist/core';
+import {
+  BackgroundSoundSchema,
+  type BackgroundSound,
+  type OvernightPreset,
+  type SessionConfig,
+} from '@astewrist/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, webDataSet } from '../../src/theme/responsive';
 import { DURATION_OPTIONS, SESSION_MODES, type SelectableMode } from '../../src/sessionModes';
@@ -30,8 +35,30 @@ import {
   useT,
 } from '../../src/components/ui';
 import { getModeIconName } from '../../src/components/ModeIcons';
+import { SessionReplaceModal } from '../../src/components/SessionReplaceModal';
+import { useEffectiveAlertOutput } from '../../src/services/alertOutput';
 import { unlockEarbudAudio } from '../../src/services/audio-tones';
+import { testWebVibration } from '../../src/services/webVibration';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
+
+function formatClockTime(ms: number): string {
+  const d = new Date(ms);
+  const h24 = d.getHours();
+  const mins = String(d.getMinutes()).padStart(2, '0');
+  const period = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 || 12;
+  return `${h12}:${mins} ${period}`;
+}
+
+function isNextLocalDay(nowMs: number, targetMs: number): boolean {
+  const now = new Date(nowMs);
+  const target = new Date(targetMs);
+  return (
+    now.getFullYear() !== target.getFullYear() ||
+    now.getMonth() !== target.getMonth() ||
+    now.getDate() !== target.getDate()
+  );
+}
 
 function ChoiceHeading({
   title,
@@ -69,6 +96,198 @@ function ChoiceHeading({
   );
 }
 
+function PowerNapWakeCard({ durationMinutes }: { durationMinutes: number }) {
+  const theme = useAppTheme();
+  const tr = useT();
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    setNowMs(Date.now());
+    const interval = setInterval(() => {
+      setNowMs(Date.now());
+    }, 30_000);
+    return () => clearInterval(interval);
+  }, [durationMinutes]);
+
+  const wakeAtMs = nowMs + durationMinutes * 60_000;
+  const crossesMidnight = isNextLocalDay(nowMs, wakeAtMs);
+  const wakeLabel = `${tr('overnight.wakeAt')} ${formatClockTime(wakeAtMs)}${
+    crossesMidnight ? ` · ${tr('overnight.tomorrow')}` : ''
+  }`;
+
+  return (
+    <Card tone="tinted" style={styles.wakeCard}>
+      <View style={styles.wakeHeaderRow}>
+        <Ionicons name="alarm-outline" size={18} color={theme.colors.primary} />
+        <Text style={[TYPE.h4, { color: theme.colors.text, flex: 1 }]}>{wakeLabel}</Text>
+      </View>
+      <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+        {tr('overnight.noAlertsBeforeWake')}
+      </Text>
+    </Card>
+  );
+}
+
+// Isolated leaf subscriber so the 1-second session tick never re-renders SessionForm.
+function ActiveSessionSummaryCard() {
+  const tr = useT();
+  const router = useRouter();
+  const session = useAstewristStore((s) => s.session);
+  const pauseOrResume = useAstewristStore((s) => s.pauseOrResumeSession);
+
+  const hasActiveSession =
+    Boolean(session.id) &&
+    (session.status === 'active' || session.status === 'paused' || session.status === 'alerting');
+
+  if (!hasActiveSession || !session.config) return null;
+
+  const activeProgressPct = session.activeJob
+    ? session.activeJob.progressPct
+    : Math.min(
+        100,
+        Math.round((session.elapsedSec / Math.max(1, session.config.durationMinutes * 60)) * 100),
+      );
+
+  return (
+    <View style={styles.activeHeroCard}>
+      <View style={styles.activeHeroHeader}>
+        <View style={styles.activeHeroLabelRow}>
+          <Ionicons name="timer-outline" size={14} color="rgba(255, 255, 255, 0.9)" />
+          <Text style={styles.activeHeroKicker}>{tr('session.activeNow')}</Text>
+        </View>
+        <View
+          style={[
+            styles.activeHeroBadge,
+            session.status === 'alerting' && styles.activeHeroBadgeAlert,
+          ]}
+        >
+          <Text
+            style={[
+              styles.activeHeroBadgeText,
+              session.status === 'alerting' && styles.activeHeroBadgeTextAlert,
+            ]}
+          >
+            {session.status === 'paused'
+              ? 'Paused'
+              : session.status === 'alerting'
+                ? 'Alert'
+                : tr(`mode.${session.config.mode}`)}
+          </Text>
+        </View>
+      </View>
+
+      <View style={{ gap: 4 }}>
+        <Text numberOfLines={2} style={styles.activeHeroTitle}>
+          {session.config.title}
+        </Text>
+        {session.activeJob ? (
+          <View style={styles.activeStatRow}>
+            <Text style={styles.activeHeroMetric}>{session.activeJob.progressPct}%</Text>
+            <Text numberOfLines={1} style={styles.activeHeroSub}>
+              {session.activeJob.hostName} · {session.activeJob.status.replace('_', ' ')}
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.activeStatRow}>
+            <Text accessibilityRole="timer" style={styles.activeHeroMetric}>
+              {formatDuration(session.breakSec || session.blockSec || session.remainingSec)}
+            </Text>
+            <Text numberOfLines={1} style={styles.activeHeroSub}>
+              {session.breakSec
+                ? 'Pomodoro break'
+                : session.config.focusBlockMin
+                  ? `Focus block · ${formatDuration(session.remainingSec)} left`
+                  : 'remaining'}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      <View
+        accessibilityRole="progressbar"
+        accessibilityValue={{ min: 0, max: 100, now: activeProgressPct }}
+        style={styles.activeProgressTrack}
+      >
+        <View
+          {...webDataSet({ motion: 'progress' })}
+          style={[
+            styles.activeProgressFill,
+            {
+              backgroundColor:
+                session.activeJob?.status === 'crashed' ? '#FFA3AC' : '#8FFFE6',
+              transform: [{ translateX: `${activeProgressPct - 100}%` }],
+            },
+          ]}
+        />
+      </View>
+
+      <View style={styles.activeActionsRow}>
+        <Pressable
+          {...webDataSet({ glass: 'control' })}
+          accessibilityRole="button"
+          accessibilityLabel={tr('home.openActiveSession')}
+          onPress={() => router.push(`/active-session/${session.id}` as never)}
+          style={({ pressed }) => [
+            styles.activePrimaryBtn,
+            { backgroundColor: pressed ? 'rgba(255, 255, 255, 0.88)' : '#FFFFFF' },
+            nativePressStyle(pressed),
+          ]}
+        >
+          <Ionicons name="open-outline" size={16} color="#102653" />
+          <Text numberOfLines={1} style={styles.activePrimaryBtnText}>
+            {tr('home.openActiveSession')}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          {...webDataSet({ glass: 'control' })}
+          accessibilityRole="button"
+          accessibilityLabel={
+            session.status === 'paused'
+              ? tr('landing.resume')
+              : session.status === 'alerting'
+                ? 'View alert'
+                : tr('landing.pause')
+          }
+          onPress={
+            session.status === 'alerting'
+              ? () => router.push('/alerts/session-alert')
+              : pauseOrResume
+          }
+          style={({ pressed }) => [
+            styles.activeSecondaryBtn,
+            {
+              backgroundColor: pressed
+                ? 'rgba(10, 18, 36, 0.48)'
+                : 'rgba(10, 18, 36, 0.32)',
+            },
+            nativePressStyle(pressed),
+          ]}
+        >
+          <Ionicons
+            name={
+              session.status === 'paused'
+                ? 'play'
+                : session.status === 'alerting'
+                  ? 'notifications-outline'
+                  : 'pause'
+            }
+            size={16}
+            color="#FFFFFF"
+          />
+          <Text numberOfLines={1} style={styles.activeSecondaryBtnText}>
+            {session.status === 'paused'
+              ? tr('landing.resume')
+              : session.status === 'alerting'
+                ? 'Alert'
+                : tr('landing.pause')}
+          </Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
 const DEFAULT_MINUTES: Record<SelectableMode, number> = {
   deep_work: 50,
   lab_exam: 90,
@@ -79,9 +298,11 @@ const DEFAULT_MINUTES: Record<SelectableMode, number> = {
 const QUICK_NAME_SUGGESTIONS: Record<SelectableMode, readonly string[]> = {
   deep_work: ['Lecture review', 'Coding sprint', 'Problem set'],
   lab_exam: ['Quiz practice', 'Lab exam', 'Timed drill'],
-  hackathon_overnight: ['Overnight build', 'Power nap', 'Thesis sprint'],
+  hackathon_overnight: ['Overnight build', 'Thesis sprint', 'Late coding'],
   build_ml_watch: ['Model training', 'Build & test', 'Deploy check'],
 };
+
+const POWER_NAP_SUGGESTIONS = ['Power nap', 'Quick recharge', '25m nap'] as const;
 
 export default function StartSessionTab() {
   useTabReady();
@@ -94,11 +315,20 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
-  const session = useAstewristStore((s) => s.session);
-  const pauseOrResume = useAstewristStore((s) => s.pauseOrResumeSession);
+
+  const hasActiveSession = useAstewristStore(
+    (s) =>
+      Boolean(s.session.id) &&
+      (s.session.status === 'active' ||
+        s.session.status === 'paused' ||
+        s.session.status === 'alerting'),
+  );
   const startSession = useAstewristStore((s) => s.startSession);
+  const endAndStartSession = useAstewristStore((s) => s.endAndStartSession);
+  const previewPattern = useAstewristStore((s) => s.previewPattern);
 
   const [mode, setMode] = useState<SelectableMode>(initialMode);
+  const [overnightPreset, setOvernightPreset] = useState<OvernightPreset>('power_nap');
   const [title, setTitle] = useState('');
   const sessionName = title.trim();
   const [durationMinutes, setDurationMinutes] = useState(DEFAULT_MINUTES[initialMode]);
@@ -114,19 +344,15 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
   const [sound, setSound] = useState<'Off' | BackgroundSound>('Off');
   const [moreFocus, setMoreFocus] = useState(false);
   const [moreSounds, setMoreSounds] = useState(false);
+  const [vibTestMessage, setVibTestMessage] = useState<string | null>(null);
+  const [pendingConfig, setPendingConfig] = useState<SessionConfig | null>(null);
+  const [replaceModalOpen, setReplaceModalOpen] = useState(false);
+  const lastTapAtRef = useRef(0);
 
-  const hasActiveSession =
-    Boolean(session.id) &&
-    (session.status === 'active' || session.status === 'paused' || session.status === 'alerting');
+  const isPowerNap = mode === 'hackathon_overnight' && overnightPreset === 'power_nap';
+  const alertOut = useEffectiveAlertOutput(mode, mode === 'lab_exam' || mode === 'deep_work');
 
-  const activeProgressPct = session.activeJob
-    ? session.activeJob.progressPct
-    : session.config
-      ? Math.min(
-          100,
-          Math.round((session.elapsedSec / Math.max(1, session.config.durationMinutes * 60)) * 100),
-        )
-      : 0;
+  const nameSuggestions = isPowerNap ? POWER_NAP_SUGGESTIONS : QUICK_NAME_SUGGESTIONS[mode];
 
   const focusChoices = moreFocus
     ? [0, 5, 10, 15]
@@ -188,6 +414,8 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
     const parts: string[] = [];
     if (mode === 'deep_work') {
       parts.push(`Pomodoro: ${focus ? `${focus}m/${rest}m` : 'Off'}`);
+    } else if (isPowerNap) {
+      parts.push(tr('overnight.powerNap'));
     } else if (mode === 'hackathon_overnight') {
       parts.push(`Check-in: ${check ? `${check}m` : 'Off'}`);
     }
@@ -196,40 +424,131 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
     } else {
       parts.push(`Sound: ${sound}`);
     }
-    parts.push(`Lead: ${leadSummary}`);
+    if (isPowerNap) {
+      parts.push(tr('overnight.escalatesAtWake'));
+    } else {
+      parts.push(`Lead: ${leadSummary}`);
+    }
     return parts.join(' · ');
   })();
 
   const handleModeChange = (next: SelectableMode) => {
     setMode(next);
-    setDurationMinutes(DEFAULT_MINUTES[next]);
+    setVibTestMessage(null);
+    if (next === 'hackathon_overnight') {
+      setOvernightPreset('power_nap');
+      setDurationMinutes(25);
+    } else {
+      setDurationMinutes(DEFAULT_MINUTES[next]);
+    }
     if (next === 'deep_work' && focus > DEFAULT_MINUTES[next]) setFocus(0);
     setLeadPreset(next === 'hackathon_overnight' ? 'tight' : 'standard');
   };
 
+  const handleOvernightPresetChange = (next: OvernightPreset) => {
+    setOvernightPreset(next);
+    if (next === 'power_nap') {
+      setDurationMinutes(25);
+    }
+  };
+
+  const buildSessionConfig = (): SessionConfig => ({
+    mode,
+    title: sessionName,
+    overnightPreset: mode === 'hackathon_overnight' ? overnightPreset : undefined,
+    focusBlockMin: mode === 'deep_work' && focus ? focus : undefined,
+    breakMin: mode === 'deep_work' && focus ? rest : undefined,
+    checkInMin:
+      mode === 'hackathon_overnight' && !isPowerNap && check ? check : undefined,
+    sound: mode !== 'lab_exam' && sound !== 'Off' ? sound : undefined,
+    durationMinutes,
+    eyeBreakIntervalMin: 20,
+    hydrationIntervalMin: 45,
+    silentOnly: mode === 'lab_exam' || mode === 'deep_work',
+    leadStage1Min: leadPreset === 'tight' ? 5 : 10,
+    leadStage2Min: leadPreset === 'tight' ? 2 : 5,
+    leadStage3Min: 1,
+    hardCutoffLabel:
+      mode === 'hackathon_overnight' && !isPowerNap
+        ? '3:00 AM hard sleep cutoff'
+        : undefined,
+    watchedCommand: mode === 'build_ml_watch' ? watchedCmd : undefined,
+  });
+
   const handleStart = () => {
     if (!sessionName) return;
-    void unlockEarbudAudio();
-    const id = startSession({
-      mode,
-      title: sessionName,
-      focusBlockMin: mode === 'deep_work' && focus ? focus : undefined,
-      breakMin: mode === 'deep_work' && focus ? rest : undefined,
-      checkInMin: mode === 'hackathon_overnight' && check ? check : undefined,
-      sound: mode !== 'lab_exam' && sound !== 'Off' ? sound : undefined,
-      durationMinutes,
-      eyeBreakIntervalMin: 20,
-      hydrationIntervalMin: 45,
-      silentOnly: mode === 'lab_exam' || mode === 'deep_work',
-      leadStage1Min: leadPreset === 'tight' ? 5 : 10,
-      leadStage2Min: leadPreset === 'tight' ? 2 : 5,
-      leadStage3Min: 1,
-      hardCutoffLabel: mode === 'hackathon_overnight' ? '3:00 AM hard sleep cutoff' : undefined,
-      watchedCommand: mode === 'build_ml_watch' ? watchedCmd : undefined,
-    });
+    const now = Date.now();
+    if (now - lastTapAtRef.current < 600) return;
+
+    const config = buildSessionConfig();
+    const live = useAstewristStore.getState().session;
+    const isRunning =
+      Boolean(live.id) &&
+      (live.status === 'active' || live.status === 'paused' || live.status === 'alerting');
+
+    if (isRunning) {
+      setPendingConfig(config);
+      setReplaceModalOpen(true);
+      return;
+    }
+
+    lastTapAtRef.current = now;
+    if (config.mode !== 'lab_exam') {
+      void unlockEarbudAudio();
+    }
+    const id = startSession(config);
     setTitle('');
     router.push(`/active-session/${id}` as never);
   };
+
+  const handleReturnOrResume = () => {
+    setReplaceModalOpen(false);
+    setPendingConfig(null);
+    const state = useAstewristStore.getState();
+    if (state.session.status === 'paused') {
+      state.pauseOrResumeSession();
+    }
+    if (state.session.id) {
+      router.push(`/active-session/${state.session.id}` as never);
+    }
+  };
+
+  const handleEndAndStart = () => {
+    const config = pendingConfig;
+    setReplaceModalOpen(false);
+    setPendingConfig(null);
+    if (!config) return;
+
+    lastTapAtRef.current = Date.now();
+    if (config.mode !== 'lab_exam') {
+      void unlockEarbudAudio();
+    }
+    const id = endAndStartSession(config);
+    setTitle('');
+    router.push(`/active-session/${id}` as never);
+  };
+
+  const handleTestVibration = () => {
+    if (Platform.OS === 'web') {
+      const status = testWebVibration();
+      setVibTestMessage(
+        status === 'requested'
+          ? tr('alertOut.vibrationRequested')
+          : tr(`vibration.${status}`),
+      );
+      return;
+    }
+    void previewPattern('WELLNESS_NUDGE', 1, undefined, 'phone_vibrate').then(setVibTestMessage);
+  };
+
+  const alertChannelIcon: keyof typeof Ionicons.glyphMap =
+    alertOut.resolved.effectiveChannel === 'wristband'
+      ? 'watch-outline'
+      : alertOut.resolved.effectiveChannel === 'phone_vibrate'
+        ? 'phone-portrait-outline'
+        : alertOut.resolved.effectiveChannel === 'visual_only'
+          ? 'eye-outline'
+          : 'headset-outline';
 
   return (
     <KeyboardAvoidingView
@@ -240,145 +559,8 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
       <HapticPulseBanner />
 
       <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
-        {/* Active Session Top Summary Card */}
-        {hasActiveSession && session.config ? (
-          <View style={styles.activeHeroCard}>
-            <View style={styles.activeHeroHeader}>
-              <View style={styles.activeHeroLabelRow}>
-                <Ionicons name="timer-outline" size={14} color="rgba(255, 255, 255, 0.9)" />
-                <Text style={styles.activeHeroKicker}>{tr('session.activeNow')}</Text>
-              </View>
-              <View
-                style={[
-                  styles.activeHeroBadge,
-                  session.status === 'alerting' && styles.activeHeroBadgeAlert,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.activeHeroBadgeText,
-                    session.status === 'alerting' && styles.activeHeroBadgeTextAlert,
-                  ]}
-                >
-                  {session.status === 'paused'
-                    ? 'Paused'
-                    : session.status === 'alerting'
-                      ? 'Alert'
-                      : tr(`mode.${session.config.mode}`)}
-                </Text>
-              </View>
-            </View>
-
-            <View style={{ gap: 4 }}>
-              <Text numberOfLines={2} style={styles.activeHeroTitle}>
-                {session.config.title}
-              </Text>
-              {session.activeJob ? (
-                <View style={styles.activeStatRow}>
-                  <Text style={styles.activeHeroMetric}>{session.activeJob.progressPct}%</Text>
-                  <Text numberOfLines={1} style={styles.activeHeroSub}>
-                    {session.activeJob.hostName} · {session.activeJob.status.replace('_', ' ')}
-                  </Text>
-                </View>
-              ) : (
-                <View style={styles.activeStatRow}>
-                  <Text accessibilityRole="timer" style={styles.activeHeroMetric}>
-                    {formatDuration(session.breakSec || session.blockSec || session.remainingSec)}
-                  </Text>
-                  <Text numberOfLines={1} style={styles.activeHeroSub}>
-                    {session.breakSec
-                      ? 'Pomodoro break'
-                      : session.config.focusBlockMin
-                        ? `Focus block · ${formatDuration(session.remainingSec)} left`
-                        : 'remaining'}
-                  </Text>
-                </View>
-              )}
-            </View>
-
-            <View
-              accessibilityRole="progressbar"
-              accessibilityValue={{ min: 0, max: 100, now: activeProgressPct }}
-              style={styles.activeProgressTrack}
-            >
-              <View
-                {...webDataSet({ motion: 'progress' })}
-                style={[
-                  styles.activeProgressFill,
-                  {
-                    backgroundColor:
-                      session.activeJob?.status === 'crashed' ? '#FFA3AC' : '#8FFFE6',
-                    transform: [{ translateX: `${activeProgressPct - 100}%` }],
-                  },
-                ]}
-              />
-            </View>
-
-            <View style={styles.activeActionsRow}>
-              <Pressable
-                {...webDataSet({ glass: 'control' })}
-                accessibilityRole="button"
-                accessibilityLabel={tr('home.openActiveSession')}
-                onPress={() => router.push(`/active-session/${session.id}` as never)}
-                style={({ pressed }) => [
-                  styles.activePrimaryBtn,
-                  { backgroundColor: pressed ? 'rgba(255, 255, 255, 0.88)' : '#FFFFFF' },
-                  nativePressStyle(pressed),
-                ]}
-              >
-                <Ionicons name="open-outline" size={16} color="#102653" />
-                <Text numberOfLines={1} style={styles.activePrimaryBtnText}>
-                  {tr('home.openActiveSession')}
-                </Text>
-              </Pressable>
-
-              <Pressable
-                {...webDataSet({ glass: 'control' })}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  session.status === 'paused'
-                    ? tr('landing.resume')
-                    : session.status === 'alerting'
-                      ? 'View alert'
-                      : tr('landing.pause')
-                }
-                onPress={
-                  session.status === 'alerting'
-                    ? () => router.push('/alerts/session-alert')
-                    : pauseOrResume
-                }
-                style={({ pressed }) => [
-                  styles.activeSecondaryBtn,
-                  {
-                    backgroundColor: pressed
-                      ? 'rgba(10, 18, 36, 0.48)'
-                      : 'rgba(10, 18, 36, 0.32)',
-                  },
-                  nativePressStyle(pressed),
-                ]}
-              >
-                <Ionicons
-                  name={
-                    session.status === 'paused'
-                      ? 'play'
-                      : session.status === 'alerting'
-                        ? 'notifications-outline'
-                        : 'pause'
-                  }
-                  size={16}
-                  color="#FFFFFF"
-                />
-                <Text numberOfLines={1} style={styles.activeSecondaryBtnText}>
-                  {session.status === 'paused'
-                    ? tr('landing.resume')
-                    : session.status === 'alerting'
-                      ? 'Alert'
-                      : tr('landing.pause')}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        ) : null}
+        {/* Isolated Active Session Top Summary Card */}
+        <ActiveSessionSummaryCard />
 
         {/* Form Heading */}
         <View style={{ gap: 4 }}>
@@ -475,6 +657,24 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
           />
         </View>
 
+        {/* Overnight Independent Preset Switcher (Power nap vs Stay awake) */}
+        {mode === 'hackathon_overnight' ? (
+          <View style={{ gap: 10 }}>
+            <Text style={[TYPE.h4, { color: theme.colors.text }]}>
+              {tr('overnight.presetLabel')}
+            </Text>
+            <SegmentedControl<OvernightPreset>
+              value={overnightPreset}
+              onChange={handleOvernightPresetChange}
+              options={[
+                { value: 'power_nap', label: tr('overnight.powerNap') },
+                { value: 'stay_awake', label: tr('overnight.stayAwake') },
+              ]}
+            />
+            {isPowerNap ? <PowerNapWakeCard durationMinutes={durationMinutes} /> : null}
+          </View>
+        ) : null}
+
         {/* Step 3: Session Name + Quick-Fill Suggestion Chips */}
         <View style={{ gap: 8 }}>
           <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('session.name')}</Text>
@@ -500,7 +700,7 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
               {tr('session.quickNames')}
             </Text>
             <View style={styles.chipRow}>
-              {QUICK_NAME_SUGGESTIONS[mode].map((suggestion) => (
+              {nameSuggestions.map((suggestion) => (
                 <ChipButton
                   key={suggestion}
                   label={suggestion}
@@ -618,7 +818,7 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
                 </View>
               ) : null}
 
-              {mode === 'hackathon_overnight'
+              {mode === 'hackathon_overnight' && !isPowerNap
                 ? options('Check in every', [0, 5, 10, 15], check, setCheck)
                 : null}
 
@@ -639,40 +839,106 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
                 </View>
               ) : null}
 
-              <View style={{ gap: 8 }}>
-                <Text style={[TYPE.bodyM, { color: theme.colors.text }]}>
-                  {tr('session.lead')}
+              {!isPowerNap ? (
+                <View style={{ gap: 8 }}>
+                  <Text style={[TYPE.bodyM, { color: theme.colors.text }]}>
+                    {tr('session.lead')}
+                  </Text>
+                  <SegmentedControl
+                    value={leadPreset}
+                    onChange={setLeadPreset}
+                    options={[
+                      { value: 'standard', label: '10m · 5m · 1m' },
+                      { value: 'tight', label: '5m · 2m · 1m' },
+                    ]}
+                  />
+                </View>
+              ) : (
+                <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+                  {tr('overnight.noAlertsBeforeWake')}
                 </Text>
-                <SegmentedControl
-                  value={leadPreset}
-                  onChange={setLeadPreset}
-                  options={[
-                    { value: 'standard', label: '10m · 5m · 1m' },
-                    { value: 'tight', label: '5m · 2m · 1m' },
-                  ]}
-                />
-              </View>
+              )}
             </View>
           </DisclosurePanel>
         </Card>
 
-        {/* Step 6: Clean Summary + Primary Start Session CTA */}
+        {/* Step 6: Clean Summary + Honest Effective Alert Output + Primary CTA */}
         <View style={{ gap: 10 }}>
-          <Card tone="tinted" style={styles.summaryRow}>
-            <Ionicons name={getModeIconName(mode)} size={18} color={theme.colors.primary} />
-            <Text numberOfLines={2} style={[styles.summaryText, { color: theme.colors.text }]}>
-              {sessionName || tr(`mode.${mode}`)} · {durationMinutes} min · {optionsSummary}
-            </Text>
+          <Card tone="tinted" style={styles.summaryCard}>
+            <View style={styles.summaryRow}>
+              <Ionicons name={getModeIconName(mode)} size={18} color={theme.colors.primary} />
+              <Text numberOfLines={2} style={[styles.summaryText, { color: theme.colors.text }]}>
+                {sessionName || tr(`mode.${mode}`)} · {durationMinutes} min · {optionsSummary}
+              </Text>
+            </View>
+            <View style={styles.summaryRow}>
+              <Ionicons
+                name={alertChannelIcon}
+                size={16}
+                color={
+                  alertOut.resolved.effectiveChannel === 'visual_only'
+                    ? theme.colors.warningText
+                    : theme.colors.actionText
+                }
+              />
+              <Text
+                style={[
+                  styles.summaryAlertText,
+                  {
+                    color:
+                      alertOut.resolved.effectiveChannel === 'visual_only'
+                        ? theme.colors.warningText
+                        : theme.colors.actionText,
+                  },
+                ]}
+              >
+                {alertOut.shortLabel}
+              </Text>
+            </View>
+            {alertOut.warningText ? (
+              <Text style={[TYPE.bodyS, { color: theme.colors.warningText }]}>
+                {alertOut.warningText}
+              </Text>
+            ) : null}
           </Card>
 
-          <ActionButton
-            label={tr('action.startSession')}
-            icon="play"
-            disabled={!sessionName}
-            onPress={handleStart}
-          />
+          <View style={styles.ctaRow}>
+            <ActionButton
+              label={tr('action.startSession')}
+              icon="play"
+              disabled={!sessionName}
+              style={styles.startBtn}
+              onPress={handleStart}
+            />
+            {mode === 'lab_exam' && alertOut.resolved.willVibratePhone ? (
+              <ActionButton
+                label={tr('alertOut.testVibration')}
+                icon="phone-portrait-outline"
+                variant="secondary"
+                compact
+                style={styles.testVibBtn}
+                onPress={handleTestVibration}
+              />
+            ) : null}
+          </View>
+
+          {vibTestMessage ? (
+            <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+              {vibTestMessage}
+            </Text>
+          ) : null}
         </View>
       </ScreenScrollView>
+
+      <SessionReplaceModal
+        visible={replaceModalOpen}
+        onReturnOrResume={handleReturnOrResume}
+        onEndAndStart={handleEndAndStart}
+        onCancel={() => {
+          setReplaceModalOpen(false);
+          setPendingConfig(null);
+        }}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -802,6 +1068,16 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.semibold,
     fontSize: 13,
   },
+  wakeCard: {
+    gap: 6,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
+  wakeHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   input: {
     minHeight: 48,
     borderRadius: RADII.button,
@@ -896,17 +1172,39 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     gap: 14,
   },
+  summaryCard: {
+    gap: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
   summaryRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
   },
   summaryText: {
     flex: 1,
     fontFamily: FONTS.medium,
     fontSize: 12.5,
     lineHeight: 17,
+  },
+  summaryAlertText: {
+    flex: 1,
+    fontFamily: FONTS.semibold,
+    fontSize: 12.5,
+    lineHeight: 17,
+  },
+  ctaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  startBtn: {
+    flexGrow: 2,
+    flexBasis: 170,
+  },
+  testVibBtn: {
+    flexGrow: 1,
+    flexBasis: 132,
   },
 });

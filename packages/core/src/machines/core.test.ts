@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   CliJobEventSchema,
   HAPTIC_PATTERNS,
+  OvernightPresetSchema,
+  SessionConfigSchema,
+  TRANSLATIONS,
   alertEngineReducer,
   buildToneSchedule,
   createInitialAlertEngineState,
@@ -11,6 +14,7 @@ import {
   getScaledIntensity,
   getTopActiveAlert,
   getWaveformDurationMs,
+  resolveEffectiveAlertOutput,
   sessionReducer,
   t,
   type BandDevice,
@@ -379,5 +383,220 @@ describe('Safety Net Heartbeat & Reliability Monitor', () => {
     expect(res.summary.status).toBe('protected');
     expect(res.summary.issues).toHaveLength(0);
     expect(res.newlyTriggeredIssues).toHaveLength(0);
+  });
+});
+
+describe('Effective Alert Output Resolver (single source of truth)', () => {
+  it('forces Quiz/Exam with Earbuds Chime to silent phone vibration on vibration-capable web', () => {
+    const out = resolveEffectiveAlertOutput({
+      selectedOutput: 'earbuds_tone',
+      sessionMode: 'lab_exam',
+      silentOnly: true,
+      bandConnection: 'disconnected',
+      phoneFallbackEnabled: true,
+      platform: 'web',
+      webVibrationSupported: true,
+      webTabHidden: false,
+    });
+
+    expect(out).toEqual({
+      effectiveChannel: 'phone_vibrate',
+      willPlayAudio: false,
+      willVibratePhone: true,
+      willBuzzWristband: false,
+      isSilentExam: true,
+      usesFallback: true,
+      canDeliverNow: true,
+      needsVisibleTab: true,
+      vibrationUnavailable: false,
+      reason: 'silent_exam_phone_vibrate',
+    });
+  });
+
+  it('preserves connected wristband during Quiz/Exam and non-exam sessions', () => {
+    const examBand = resolveEffectiveAlertOutput({
+      selectedOutput: 'wristband',
+      sessionMode: 'lab_exam',
+      bandConnection: 'connected',
+      phoneFallbackEnabled: true,
+      platform: 'web',
+      webVibrationSupported: false,
+    });
+    expect(examBand.effectiveChannel).toBe('wristband');
+    expect(examBand.willBuzzWristband).toBe(true);
+    expect(examBand.willPlayAudio).toBe(false);
+    expect(examBand.usesFallback).toBe(false);
+    expect(examBand.canDeliverNow).toBe(true);
+    expect(examBand.needsVisibleTab).toBe(false);
+    expect(examBand.reason).toBe('silent_exam_band');
+
+    const focusBand = resolveEffectiveAlertOutput({
+      selectedOutput: 'wristband',
+      sessionMode: 'deep_work',
+      bandConnection: 'connected',
+      phoneFallbackEnabled: true,
+      platform: 'android',
+    });
+    expect(focusBand.effectiveChannel).toBe('wristband');
+    expect(focusBand.willBuzzWristband).toBe(true);
+    expect(focusBand.isSilentExam).toBe(false);
+    expect(focusBand.reason).toBe('connected_band');
+  });
+
+  it('handles disconnected wristband fallback honestly across exam and non-exam modes', () => {
+    const examFallback = resolveEffectiveAlertOutput({
+      selectedOutput: 'wristband',
+      sessionMode: 'lab_exam',
+      bandConnection: 'disconnected',
+      phoneFallbackEnabled: true,
+      platform: 'android',
+    });
+    expect(examFallback.effectiveChannel).toBe('phone_vibrate');
+    expect(examFallback.willPlayAudio).toBe(false);
+    expect(examFallback.willVibratePhone).toBe(true);
+    expect(examFallback.usesFallback).toBe(true);
+    expect(examFallback.reason).toBe('silent_exam_phone_vibrate');
+
+    const examNoFallback = resolveEffectiveAlertOutput({
+      selectedOutput: 'wristband',
+      sessionMode: 'lab_exam',
+      bandConnection: 'disconnected',
+      phoneFallbackEnabled: false,
+      platform: 'android',
+    });
+    expect(examNoFallback.effectiveChannel).toBe('visual_only');
+    expect(examNoFallback.canDeliverNow).toBe(false);
+    expect(examNoFallback.reason).toBe('band_disconnected_no_fallback');
+
+    const focusFallback = resolveEffectiveAlertOutput({
+      selectedOutput: 'wristband',
+      sessionMode: 'deep_work',
+      bandConnection: 'disconnected',
+      phoneFallbackEnabled: true,
+      platform: 'web',
+      webVibrationSupported: true,
+    });
+    expect(focusFallback.effectiveChannel).toBe('phone_and_earbuds');
+    expect(focusFallback.willPlayAudio).toBe(true);
+    expect(focusFallback.willVibratePhone).toBe(true);
+    expect(focusFallback.usesFallback).toBe(true);
+    expect(focusFallback.needsVisibleTab).toBe(true);
+    expect(focusFallback.reason).toBe('band_disconnected_fallback');
+
+    const focusFallbackNoVib = resolveEffectiveAlertOutput({
+      selectedOutput: 'wristband',
+      sessionMode: 'deep_work',
+      bandConnection: 'disconnected',
+      phoneFallbackEnabled: true,
+      platform: 'web',
+      webVibrationSupported: false,
+    });
+    expect(focusFallbackNoVib.effectiveChannel).toBe('earbuds_tone');
+    expect(focusFallbackNoVib.willPlayAudio).toBe(true);
+    expect(focusFallbackNoVib.willVibratePhone).toBe(false);
+    expect(focusFallbackNoVib.usesFallback).toBe(true);
+    expect(focusFallbackNoVib.vibrationUnavailable).toBe(true);
+    expect(focusFallbackNoVib.reason).toBe('band_disconnected_fallback');
+
+    const focusNoFallback = resolveEffectiveAlertOutput({
+      selectedOutput: 'wristband',
+      sessionMode: 'deep_work',
+      bandConnection: 'disconnected',
+      phoneFallbackEnabled: false,
+      platform: 'web',
+    });
+    expect(focusNoFallback.effectiveChannel).toBe('visual_only');
+    expect(focusNoFallback.canDeliverNow).toBe(false);
+    expect(focusNoFallback.reason).toBe('band_disconnected_no_fallback');
+  });
+
+  it('degrades unavailable or blocked web vibration to visual_only and flags hidden web tabs', () => {
+    const examNoVib = resolveEffectiveAlertOutput({
+      selectedOutput: 'earbuds_tone',
+      sessionMode: 'lab_exam',
+      bandConnection: 'disconnected',
+      phoneFallbackEnabled: true,
+      platform: 'web',
+      webVibrationSupported: false,
+    });
+    expect(examNoVib.effectiveChannel).toBe('visual_only');
+    expect(examNoVib.willPlayAudio).toBe(false);
+    expect(examNoVib.willVibratePhone).toBe(false);
+    expect(examNoVib.vibrationUnavailable).toBe(true);
+    expect(examNoVib.canDeliverNow).toBe(false);
+    expect(examNoVib.reason).toBe('silent_exam_visual_only');
+
+    const phoneBlocked = resolveEffectiveAlertOutput({
+      selectedOutput: 'phone_vibrate',
+      sessionMode: 'deep_work',
+      bandConnection: 'disconnected',
+      phoneFallbackEnabled: true,
+      platform: 'web',
+      webVibrationSupported: true,
+      vibrationStatus: 'blocked',
+    });
+    expect(phoneBlocked.effectiveChannel).toBe('visual_only');
+    expect(phoneBlocked.vibrationUnavailable).toBe(true);
+    expect(phoneBlocked.canDeliverNow).toBe(false);
+    expect(phoneBlocked.reason).toBe('web_vibration_unavailable');
+
+    const hiddenTab = resolveEffectiveAlertOutput({
+      selectedOutput: 'phone_vibrate',
+      sessionMode: 'lab_exam',
+      bandConnection: 'disconnected',
+      phoneFallbackEnabled: true,
+      platform: 'web',
+      webVibrationSupported: true,
+      webTabHidden: true,
+    });
+    expect(hiddenTab.effectiveChannel).toBe('phone_vibrate');
+    expect(hiddenTab.willVibratePhone).toBe(true);
+    expect(hiddenTab.needsVisibleTab).toBe(true);
+    expect(hiddenTab.canDeliverNow).toBe(false);
+
+    const hiddenByStatus = resolveEffectiveAlertOutput({
+      selectedOutput: 'phone_vibrate',
+      sessionMode: 'deep_work',
+      bandConnection: 'disconnected',
+      phoneFallbackEnabled: true,
+      platform: 'web',
+      webVibrationSupported: true,
+      vibrationStatus: 'hidden',
+    });
+    expect(hiddenByStatus.effectiveChannel).toBe('phone_vibrate');
+    expect(hiddenByStatus.needsVisibleTab).toBe(true);
+    expect(hiddenByStatus.canDeliverNow).toBe(false);
+
+    const bothNoVib = resolveEffectiveAlertOutput({
+      selectedOutput: 'phone_and_earbuds',
+      sessionMode: 'deep_work',
+      bandConnection: 'disconnected',
+      phoneFallbackEnabled: true,
+      platform: 'web',
+      webVibrationSupported: false,
+    });
+    expect(bothNoVib.effectiveChannel).toBe('earbuds_tone');
+    expect(bothNoVib.willPlayAudio).toBe(true);
+    expect(bothNoVib.willVibratePhone).toBe(false);
+    expect(bothNoVib.vibrationUnavailable).toBe(true);
+    expect(bothNoVib.canDeliverNow).toBe(true);
+    expect(bothNoVib.reason).toBe('selected_phone_and_earbuds');
+  });
+
+  it('keeps EN and FIL translation keys in parity and validates overnightPreset schema', () => {
+    expect(Object.keys(TRANSLATIONS.fil).sort()).toEqual(Object.keys(TRANSLATIONS.en).sort());
+    expect(t('en', 'mode.lab_exam.homeLabel')).toBe('Exam timer');
+    expect(t('fil', 'mode.lab_exam.homeLabel')).toBe('Timer ng exam');
+    expect(t('en', 'alertOut.examPhoneVibrate')).toBe('Exam timer · phone vibration only');
+    expect(t('fil', 'overnight.tomorrow')).toBe('Bukas');
+    expect(OvernightPresetSchema.parse('power_nap')).toBe('power_nap');
+    expect(
+      SessionConfigSchema.parse({
+        mode: 'hackathon_overnight',
+        title: 'Power nap',
+        durationMinutes: 25,
+        overnightPreset: 'power_nap',
+      }).overnightPreset,
+    ).toBe('power_nap');
   });
 });

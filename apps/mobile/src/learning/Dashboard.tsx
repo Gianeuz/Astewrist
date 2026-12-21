@@ -20,8 +20,9 @@ import {
 } from '../components/ui';
 import { useAstewristStore } from '../store/useAstewristStore';
 import { FONTS, MIN_TOUCH_TARGET, RADII, TYPE } from '../theme/tokens';
-import { useJournal } from './Journal';
-import { dailyBrief, stats, percent } from './model';
+import { cards } from '../reviewer/decks';
+import { useJournal, useJournalSelector } from './Journal';
+import { dailyBrief, missedReviewStatus, stats, percent } from './model';
 
 export function FocusGoalOptions() {
   const { data, update } = useJournal();
@@ -98,9 +99,8 @@ export function Ring({ value }: { value: number }) {
 }
 
 export function Resume() {
-  const {
-    data: { saved, examAttempt },
-  } = useJournal();
+  const saved = useJournalSelector((d) => d.saved);
+  const examAttempt = useJournalSelector((d) => d.examAttempt);
   const router = useRouter();
   const { colors } = useAppTheme();
   const tr = useT();
@@ -332,7 +332,7 @@ export function DailyBriefButton() {
             <Animated.View style={sparkleStyle}>
               <Ionicons name="sparkles" size={25} color={colors.primaryTextOn} />
             </Animated.View>
-            {!!(brief.pending || brief.due || brief.deadlines.length) && (
+            {!!(brief.pending || brief.due || brief.deadlines.length || brief.missedCount) && (
               <View style={{
                 position: 'absolute', top: 0, right: 1, width: 13, height: 13, borderRadius: 7,
                 backgroundColor: colors.amber, borderWidth: 2, borderColor: colors.canvas,
@@ -358,12 +358,17 @@ export function Dashboard() {
   const bandConnected = useAstewristStore((s) => s.band.connectionState === 'connected');
   const protectionEnabled = useAstewristStore((s) => s.protectionEnabled);
   const safetyLapse = useAstewristStore((s) => s.safetyNet.status === 'lapse');
-  const seconds = useAstewristStore((s) =>
-    ['active', 'paused', 'alerting'].includes(s.session.status) ? s.session.elapsedSec : 0,
+  const activeElapsedMin = useAstewristStore((s) =>
+    ['active', 'paused', 'alerting'].includes(s.session.status)
+      ? Math.floor(s.session.elapsedSec / 60)
+      : 0,
   );
+  const seconds = activeElapsedMin * 60;
   const now = useBriefClock();
+  const pool = React.useMemo(() => [...cards, ...data.custom], [data.custom]);
   const s = React.useMemo(() => stats(data, now), [data, now]);
   const brief = React.useMemo(() => dailyBrief(data, now, fil), [data, now, fil]);
+  const missStatus = React.useMemo(() => missedReviewStatus(data, pool, now), [data, pool, now]);
   const when = new Date(now),
     hour = when.getHours();
   const name = (data.name || profile).split(' ')[0];
@@ -393,14 +398,24 @@ export function Dashboard() {
   const pillFg = pillWarning ? colors.warningText : colors.successText;
   const pillBorder = pillWarning ? colors.warningBorder : colors.successBorder;
 
+  const missedSummary =
+    missStatus.missedCount > 0
+      ? missStatus.dueNowCount > 0
+        ? `${missStatus.missedCount} ${tr('progress.missed')} · ${tr('progress.dueNow')}`
+        : missStatus.nextDueInMin !== null
+          ? `${missStatus.missedCount} ${tr('progress.missed')} · ${tr('progress.reviewInMin')} ${missStatus.nextDueInMin} min`
+          : `${missStatus.missedCount} ${tr('progress.missed')}`
+      : null;
+  const otherDue = Math.max(0, brief.due - missStatus.dueNowCount);
   const briefParts = [
     brief.pending > 0 && `${brief.pending} ${tr('home.pendingTasks')}`,
     brief.deadlines.length > 0 &&
       (fil
         ? `${brief.deadlines.length} deadline`
         : `${brief.deadlines.length} deadline${brief.deadlines.length === 1 ? '' : 's'}`),
-    brief.due > 0 &&
-      (fil ? `${brief.due} card` : `${brief.due} card${brief.due === 1 ? '' : 's'} due`),
+    missedSummary,
+    otherDue > 0 &&
+      (fil ? `${otherDue} card` : `${otherDue} card${otherDue === 1 ? '' : 's'} due`),
   ].filter(Boolean);
   const briefSummary = briefParts.length > 0 ? briefParts.join(' · ') : tr('home.allTasksDone');
   const hasBriefItems = briefParts.length > 0;
@@ -569,6 +584,51 @@ export function Dashboard() {
             }
           />
         </View>
+
+        {missStatus.missedCount > 0 && (
+          <>
+            <HairlineDivider />
+            <View style={{ paddingHorizontal: 14, paddingVertical: 10 }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${tr('home.reviewMistakes')} (${missStatus.missedCount})`}
+                onPress={() => router.push('/learning?page=misses')}
+                style={({ pressed }) => [
+                  {
+                    minHeight: MIN_TOUCH_TARGET,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 10,
+                    paddingHorizontal: 12,
+                    paddingVertical: 8,
+                    borderRadius: RADII.button,
+                    backgroundColor: pressed ? colors.surfaceMuted : colors.warningBg,
+                    borderWidth: 1,
+                    borderColor: colors.warningBorder,
+                  },
+                  nativePressStyle(pressed),
+                ]}
+              >
+                <Ionicons name="refresh-outline" size={16} color={colors.warningText} />
+                <Text
+                  numberOfLines={1}
+                  style={[TYPE.h4, { color: colors.warningText, flex: 1 }]}
+                >
+                  {tr('home.reviewMistakes')}
+                </Text>
+                <Text
+                  style={[
+                    TYPE.h5,
+                    { color: colors.warningText, fontVariant: ['tabular-nums'] },
+                  ]}
+                >
+                  {tr('progress.retry')} {missStatus.missedCount}
+                </Text>
+                <Ionicons name="chevron-forward" size={15} color={colors.warningText} />
+              </Pressable>
+            </View>
+          </>
+        )}
       </Card>
 
       {(last || d) && (
@@ -627,12 +687,15 @@ export function Dashboard() {
     </View>
   );
 }
-export function MiniTimer() {
-  const s = useAstewristStore((s) => s.session);
+function MiniTimerBar({ id, status }: { id: string; status: 'active' | 'paused' | 'alerting' }) {
+  const breakSec = useAstewristStore((s) => s.session.breakSec);
+  const blockSec = useAstewristStore((s) => s.session.blockSec);
+  const remainingSec = useAstewristStore((s) => s.session.remainingSec);
+  const title = useAstewristStore((s) => s.session.config?.title ?? '');
   const pause = useAstewristStore((s) => s.pauseOrResumeSession);
   const { colors } = useAppTheme();
   const router = useRouter();
-  if (!s.id || !['active', 'paused', 'alerting'].includes(s.status)) return null;
+  const displaySec = breakSec || blockSec || remainingSec;
   return (
     <View
       style={{
@@ -645,20 +708,29 @@ export function MiniTimer() {
       }}
     >
       <Pressable
-        style={{ flex: 1 }}
-        onPress={() => router.navigate(`/active-session/${s.id}` as never)}
+        accessibilityRole="button"
+        accessibilityLabel={`${breakSec ? 'Break ' : ''}${formatDuration(displaySec)} ${title}`}
+        style={{ flex: 1, minHeight: MIN_TOUCH_TARGET, justifyContent: 'center' }}
+        onPress={() => router.navigate(`/active-session/${id}` as never)}
       >
-        <Text numberOfLines={1} style={[TYPE.h3, { color: colors.text }]}>
-          {s.breakSec ? 'Break · ' : ''}
-          {formatDuration(s.breakSec || s.blockSec || s.remainingSec)} · {s.config?.title}
+        <Text numberOfLines={1} style={[TYPE.h3, { color: colors.text, fontVariant: ['tabular-nums'] }]}>
+          {breakSec ? 'Break · ' : ''}
+          {formatDuration(displaySec)} · {title}
         </Text>
       </Pressable>
       <ActionButton
         compact
         variant="secondary"
-        label={s.status === 'paused' ? 'Resume' : s.status === 'alerting' ? 'Alert' : 'Pause'}
-        onPress={s.status === 'alerting' ? () => router.push('/alerts/session-alert') : pause}
+        label={status === 'paused' ? 'Resume' : status === 'alerting' ? 'Alert' : 'Pause'}
+        onPress={status === 'alerting' ? () => router.push('/alerts/session-alert') : pause}
       />
     </View>
   );
+}
+
+export function MiniTimer() {
+  const id = useAstewristStore((s) => s.session.id);
+  const status = useAstewristStore((s) => s.session.status);
+  if (!id || (status !== 'active' && status !== 'paused' && status !== 'alerting')) return null;
+  return <MiniTimerBar id={id} status={status} />;
 }

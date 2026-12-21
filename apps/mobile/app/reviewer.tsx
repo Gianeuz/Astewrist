@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
+  ActionButton,
   AppHeader,
   Card,
   HairlineDivider,
@@ -13,14 +14,15 @@ import {
   useT,
 } from '../src/components/ui';
 import { MiniTimer } from '../src/learning/Dashboard';
-import { useJournal } from '../src/learning/Journal';
-import { coverage, key } from '../src/learning/model';
+import { useJournal, useJournalSelector } from '../src/learning/Journal';
+import { key, lessonProgress, type Saved } from '../src/learning/model';
 import { Arcade } from '../src/reviewer/Arcade';
 import {
   activities,
   cards,
+  cardsBySubject,
   lectures,
-  lessons,
+  lessonsBySubject,
   subjects,
   type Activity,
   type Lesson,
@@ -29,26 +31,49 @@ import {
 import { games } from '../src/reviewer/games';
 import { LectureLink, LibraryAccess } from '../src/reviewer/LectureLink';
 import { ReviewerLibrary } from '../src/reviewer/ReviewerLibrary';
+import { searchStudyLibrary } from '../src/reviewer/search';
 import { Study } from '../src/reviewer/Study';
 import { nativePressStyle, webDataSet } from '../src/theme/responsive';
 import { MIN_TOUCH_TARGET, RADII, TYPE } from '../src/theme/tokens';
 
-export default function ReviewerScreen() {
+function RetryMissedStudy({
+  scope,
+  mode,
+  saved,
+  onBack,
+}: {
+  scope: Lesson[];
+  mode: Activity;
+  saved?: Saved;
+  onBack: () => void;
+}) {
   const { data } = useJournal();
-  const { course, mode, lesson, resume, game } = useLocalSearchParams<{
+  const [missedOnlyCards] = useState(() => {
+    if (saved) return saved.ids.map((id) => cards.find((c) => key(c) === id)!);
+    const pool = scope.flatMap((l) => l.cards);
+    const missed = pool.filter((c) => data.marks[key(c)]?.last === false);
+    return missed.length > 0 ? missed : undefined;
+  });
+  return <Study scope={scope} saved={saved} items={missedOnlyCards} mode={mode} onBack={onBack} />;
+}
+
+export default function ReviewerScreen() {
+  const { course, mode, lesson, resume, game, retryMissed } = useLocalSearchParams<{
     game?: string;
     resume?: string;
     course?: string;
     mode?: string;
     lesson?: string;
+    retryMissed?: string;
   }>();
+  const journalSaved = useJournalSelector((d) => (resume ? d.saved : undefined));
   const [saved] = useState(() =>
     resume &&
-    data.saved?.params.course === course &&
-    data.saved?.params.lesson === lesson &&
-    data.saved?.params.mode === mode &&
-    data.saved?.ids.every((id) => cards.some((c) => key(c) === id))
-      ? data.saved
+    journalSaved?.params.course === course &&
+    journalSaved?.params.lesson === lesson &&
+    journalSaved?.params.mode === mode &&
+    journalSaved?.ids.every((id) => cards.some((c) => key(c) === id))
+      ? journalSaved
       : undefined,
   );
   const subject = subjects.find(([code]) => code === course);
@@ -65,9 +90,11 @@ export default function ReviewerScreen() {
     if (mode === 'games') return router.replace('/reviewer');
     router.replace('/(tabs)/home');
   };
-  const courseLessons = lessons.filter((l) => l.source.code === course);
+  const courseLessons = subject ? lessonsBySubject[subject[0]] : [];
   const selected = courseLessons.find((l) => String(l.id) === lesson);
   const study = activities.find(([name]) => name === mode)?.[0];
+  const studyScope = selected ? [selected] : courseLessons;
+  const studyKey = `${course}/${lesson}/${study}${retryMissed === '1' ? '/retry' : ''}`;
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas }}>
       <AppHeader
@@ -84,19 +111,23 @@ export default function ReviewerScreen() {
       {mode === 'games' ? (
         <Arcade
           key={[course, lesson, game].join('/')}
-          scope={selected ? [selected] : courseLessons}
+          scope={studyScope}
           gameId={game}
           back={back}
         />
       ) : study && subject ? (
-        <Study
-          key={course + '/' + lesson + '/' + study}
-          scope={selected ? [selected] : courseLessons}
-          saved={saved}
-          items={saved?.ids.map((id) => cards.find((c) => key(c) === id)!)}
-          mode={study}
-          onBack={back}
-        />
+        retryMissed === '1' && !saved ? (
+          <RetryMissedStudy key={studyKey} scope={studyScope} mode={study} onBack={back} />
+        ) : (
+          <Study
+            key={studyKey}
+            scope={studyScope}
+            saved={saved}
+            items={saved?.ids.map((id) => cards.find((c) => key(c) === id)!)}
+            mode={study}
+            onBack={back}
+          />
+        )
       ) : (
         <ScreenScrollView bottomSafeArea contentContainerStyle={{ padding: 16, gap: 14 }}>
           {subject ? (
@@ -120,13 +151,13 @@ function Course({ code, title }: { code: Subject; title: string }) {
   const { colors, mode: themeMode } = useAppTheme();
   const { data } = useJournal();
   const [query, setQuery] = useState('');
-  const search = query.trim().toLowerCase();
-  const courseLessons = lessons.filter((l) => l.source.code === code);
-  const courseCards = courseLessons.flatMap((l) => l.cards);
-  const list = courseLessons.filter((l) =>
-    [l.title, l.number, ...l.files.map((f) => f.title)].some((t) =>
-      t.toLowerCase().includes(search),
-    ),
+  const search = query.trim();
+  const courseLessons = lessonsBySubject[code];
+  const courseCards = cardsBySubject[code];
+  const courseProg = lessonProgress(data, courseCards);
+  const searchHits = useMemo(
+    () => (search ? searchStudyLibrary(search, undefined, code).lessons : null),
+    [search, code],
   );
   const open = (lesson: string) =>
     router.push({ pathname: '/reviewer', params: { course: code, lesson } });
@@ -163,13 +194,19 @@ function Course({ code, title }: { code: Subject; title: string }) {
     },
   ];
 
+  const courseProgressLabel = courseProg.unattempted
+    ? tr('progress.notStarted')
+    : `${courseProg.masteryPct}% ${tr('progress.mastered')} · ${courseProg.attempted}/${courseProg.total} ${tr('progress.attempted')}`;
+
+  const visibleCount = searchHits ? searchHits.length : courseLessons.length;
+
   return (
     <>
       <View style={styles.courseHeader}>
         <Text style={[TYPE.h2, { color: colors.text }]}>{title}</Text>
         <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
           {courseLessons.length} {tr('review.lessons')} · {courseCards.length} {tr('review.cards')}{' '}
-          · {coverage(data, courseCards)}%
+          · {courseProgressLabel}
         </Text>
       </View>
 
@@ -220,7 +257,7 @@ function Course({ code, title }: { code: Subject; title: string }) {
         ))}
       </View>
 
-      <SectionHeader title={tr('review.lessons') + ' · ' + list.length} />
+      <SectionHeader title={tr('review.lessons') + ' · ' + visibleCount} />
 
       <View
         style={[
@@ -255,27 +292,108 @@ function Course({ code, title }: { code: Subject; title: string }) {
         )}
       </View>
 
-      {!list.length && (
+      {visibleCount === 0 && (
         <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>{tr('review.empty')}</Text>
       )}
-      {list.map((l) => (
-        <Row
-          key={l.id}
-          title={l.title}
-          detail={
-            coverage(data, l.cards) +
-            '% · ' +
-            l.cards.length +
-            ' ' +
-            tr('review.cards') +
-            ' · ' +
-            l.files.length +
-            ' PDF'
-          }
-          badge={l.number}
-          onPress={() => open(String(l.id))}
-        />
-      ))}
+
+      {searchHits
+        ? searchHits.map((hit) => {
+            const promptLabel = hit.matchCount === 1 ? tr('search.prompt') : tr('search.prompts');
+            const detailParts = [
+              `${tr('review.lesson')} ${hit.lesson.number}`,
+              hit.matchCount > 0 ? `${hit.matchCount} ${promptLabel}` : null,
+              hit.matchedTerms.length > 0
+                ? `${tr('search.matchedIn')}: ${hit.matchedTerms.slice(0, 2).join(', ')}`
+                : null,
+            ].filter(Boolean);
+            return (
+              <Card key={hit.lesson.id} style={styles.lessonCard}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${hit.lesson.title} · ${detailParts.join(' · ')}`}
+                  onPress={() => open(String(hit.lesson.id))}
+                  style={({ pressed }) => [styles.lessonRowPressable, nativePressStyle(pressed)]}
+                >
+                  <View
+                    style={[
+                      styles.lessonNumBadge,
+                      { backgroundColor: colors.primarySoft },
+                    ]}
+                  >
+                    <Text style={[TYPE.h3, { color: colors.focusRing }]}>{hit.lesson.number}</Text>
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                    <Text style={[TYPE.h3, { color: colors.text }]}>{hit.lesson.title}</Text>
+                    <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                      {detailParts.join(' · ')}
+                    </Text>
+                    {hit.previewQuestion ? (
+                      <Text
+                        numberOfLines={2}
+                        style={[TYPE.bodyS, { color: colors.textSecondary }]}
+                      >
+                        {hit.previewQuestion}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <Ionicons name="chevron-forward" size={17} color={colors.textMuted} />
+                </Pressable>
+                <View style={styles.lessonActionRow}>
+                  <ActionButton
+                    compact
+                    variant="primary"
+                    icon="play-outline"
+                    label={tr('search.practice')}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/reviewer',
+                        params: hit.practiceParams,
+                      })
+                    }
+                  />
+                </View>
+              </Card>
+            );
+          })
+        : courseLessons.map((l) => {
+            const prog = lessonProgress(data, l.cards, undefined, l.id);
+            const detail = prog.unattempted
+              ? `${tr('progress.notStarted')} · ${l.cards.length} ${tr('review.cards')} · ${l.files.length} PDF`
+              : `${prog.attempted}/${prog.total} ${tr('progress.attempted')} · ${prog.correct} ${tr('progress.correct')}` +
+                (prog.lastScore
+                  ? ` · ${tr('progress.lastQuiz')} ${prog.lastScore.right}/${prog.lastScore.total}`
+                  : '');
+            return (
+              <Row
+                key={l.id}
+                title={l.title}
+                detail={detail}
+                badge={l.number}
+                onPress={() => open(String(l.id))}
+                action={
+                  prog.missedCount > 0 ? (
+                    <ActionButton
+                      compact
+                      variant="secondary"
+                      icon="refresh-outline"
+                      label={`${tr('progress.retry')} ${prog.missedCount}`}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/reviewer',
+                          params: {
+                            course: code,
+                            lesson: String(l.id),
+                            mode: 'quiz',
+                            retryMissed: '1',
+                          },
+                        })
+                      }
+                    />
+                  ) : undefined
+                }
+              />
+            );
+          })}
     </>
   );
 }
@@ -285,31 +403,30 @@ function Row({
   detail,
   badge,
   icon,
+  action,
   onPress,
 }: {
   title: string;
   detail: string;
   badge?: string;
   icon?: keyof typeof Ionicons.glyphMap;
+  action?: React.ReactNode;
   onPress: () => void;
 }) {
   const { colors } = useAppTheme();
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => nativePressStyle(pressed)}
-    >
-      <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14 }}>
+    <Card style={styles.lessonCard}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${title} · ${detail}`}
+        onPress={onPress}
+        style={({ pressed }) => [styles.lessonRowPressable, nativePressStyle(pressed)]}
+      >
         <View
-          style={{
-            backgroundColor: colors.primarySoft,
-            minWidth: 44,
-            height: 44,
-            borderRadius: 12,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+          style={[
+            styles.lessonNumBadge,
+            { backgroundColor: colors.primarySoft },
+          ]}
         >
           {icon ? (
             <Ionicons name={icon} size={22} color={colors.primary} />
@@ -317,13 +434,14 @@ function Row({
             <Text style={[TYPE.h3, { color: colors.focusRing }]}>{badge}</Text>
           )}
         </View>
-        <View style={{ flex: 1, gap: 4 }}>
+        <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
           <Text style={[TYPE.h3, { color: colors.text }]}>{title}</Text>
           <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>{detail}</Text>
         </View>
         <Ionicons name="chevron-forward" size={17} color={colors.textMuted} />
-      </Card>
-    </Pressable>
+      </Pressable>
+      {action ? <View style={styles.lessonActionRow}>{action}</View> : null}
+    </Card>
   );
 }
 
@@ -635,5 +753,28 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  lessonCard: {
+    padding: 14,
+    gap: 10,
+  },
+  lessonRowPressable: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'center',
+    minHeight: MIN_TOUCH_TARGET,
+  },
+  lessonNumBadge: {
+    minWidth: 44,
+    height: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  lessonActionRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    paddingLeft: 56,
   },
 });

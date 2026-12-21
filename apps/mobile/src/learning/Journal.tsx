@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createStore, useStore } from 'zustand';
-import { empty, type Journal } from './model';
+import { empty, type Journal } from './journalCore';
 import { useAstewristStore } from '../store/useAstewristStore';
 import { LoadingSkeleton } from '../components/LoadingSkeleton';
 import { useAppTheme } from '../components/ui';
@@ -24,6 +24,12 @@ export function useJournal() {
     [store],
   );
   return { data, update };
+}
+
+export function useJournalSelector<T>(selector: (data: Journal) => T): T {
+  const store = useContext(Context);
+  if (!store) throw new Error('useJournalSelector must be used within JournalProvider');
+  return useStore(store, (s) => selector(s.data));
 }
 export function JournalProvider({
   children,

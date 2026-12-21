@@ -35,7 +35,23 @@ function Loop({ sound, playing }: { sound: keyof typeof sounds; playing: boolean
       } catch {
         // Playback is unlocked from the session-start button on web.
       }
-    } else player.pause();
+    } else {
+      try {
+        player.pause();
+      } catch {
+        // Ignore teardown race
+      }
+    }
   }, [player, playing]);
+  useEffect(
+    () => () => {
+      try {
+        player.pause();
+      } catch {
+        // Ignore player already released on unmount
+      }
+    },
+    [player],
+  );
   return null;
 }
