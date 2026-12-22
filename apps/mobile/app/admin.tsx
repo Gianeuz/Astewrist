@@ -30,8 +30,8 @@ import {
   useAppTheme,
   useT,
 } from '../src/components/ui';
-import { AdminPdfFile } from '../src/components/AdminPdfFile';
-import { AdminAccountDetails } from '../src/components/AdminAccountDetails';
+import { AdminPdfFile } from '../src/components/admin/AdminPdfFile';
+import { AdminAccountDetails } from '../src/components/admin/AdminAccountDetails';
 import { FONTS, RADII, SPACING, TYPE } from '../src/theme/tokens';
 
 const metrics = [

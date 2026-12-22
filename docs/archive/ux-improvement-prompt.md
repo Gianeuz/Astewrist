@@ -4,7 +4,7 @@ Act as a senior Expo and React Native engineer with experience designing study t
 
 ## Before editing
 
-1. Follow the root and mobile AGENTS.md instructions. Read `docs/memory/CURRENT_STATE.md` first. Check the branch and preserve existing work. Read `output/pdf/Astewrist-UX-Review.pdf` and compare its screenshots with the current app. Treat the quotes as illustrative.
+1. Follow the root and mobile AGENTS.md instructions. Read `docs/memory/CURRENT_STATE.md` first. Check the branch and preserve existing work. Read `docs/archive/Astewrist-UX-Review.pdf` and compare its screenshots with the current app. Treat the quotes as illustrative.
 2. Reproduce the issues that still exist. Identify the shared logic behind each one. Record a baseline for the performance checks below before making changes.
 3. Give a short plan, then implement in small, testable steps. Continue through verification. Keep working behavior and use existing components, design tokens, state machines and localization.
 

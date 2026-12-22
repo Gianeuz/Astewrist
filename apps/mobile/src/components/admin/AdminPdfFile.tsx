@@ -1,8 +1,8 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import catalog from '../reviewer/catalog.json';
-import { TYPE } from '../theme/tokens';
-import { useAppTheme, useT } from './ui';
+import catalog from '../../reviewer/catalog.json';
+import { TYPE } from '../../theme/tokens';
+import { useAppTheme, useT } from '../ui';
 
 export function AdminPdfFile({ file }: { file: string }) {
   const { colors } = useAppTheme();

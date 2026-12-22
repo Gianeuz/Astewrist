@@ -5,7 +5,7 @@ import Animated, {
   withDelay, withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { BrandMark, useAppTheme } from './ui';
+import { BrandMark, useAppTheme } from '../ui';
 import {
   HEADER_TIMEOUT_MS, INTRO_MS, REVEAL_MS, SLIDE_MS, logoTransform, waitForHeader, type LaunchProps, type LogoView,
 } from './launchMotion';

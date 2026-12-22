@@ -1,5 +1,13 @@
 const { copyFileSync, mkdirSync, writeFileSync } = require("node:fs");
-const cues = require("./narration.json");
+const path = require("node:path");
+
+const commercialDir = path.resolve(__dirname, "..");
+const repoRoot = path.resolve(commercialDir, "..");
+const publicDir = path.join(commercialDir, "public");
+const outDir = path.join(commercialDir, "out");
+const cues = require(path.join(commercialDir, "src", "narration.json"));
+
+mkdirSync(publicDir, { recursive: true });
 for (const [family, weight] of [
   ["inter", "800ExtraBold"],
   ["inter", "500Medium"],
@@ -8,13 +16,16 @@ for (const [family, weight] of [
   const font = family === "inter" ? "Inter" : "JetBrainsMono";
   const file = font + "_" + weight + ".ttf";
   copyFileSync(
-    "../node_modules/@expo-google-fonts/" + family + "/" + weight + "/" + file,
-    "public/" + file,
+    path.join(repoRoot, "node_modules/@expo-google-fonts", family, weight, file),
+    path.join(publicDir, file),
   );
 }
 for (const piece of ["braces", "asterisk"]) {
   const name = "launch-" + piece + ".png";
-  copyFileSync("../apps/mobile/public/" + name, "public/" + name);
+  copyFileSync(
+    path.join(repoRoot, "apps/mobile/public", name),
+    path.join(publicDir, name),
+  );
 }
 
 const stamp = (seconds) =>
@@ -35,5 +46,5 @@ const subtitles = cues.map(({ start, end, text }, i) => {
   }
   return [i + 1, stamp(start) + " --> " + stamp(end), caption].join("\n");
 });
-mkdirSync("out", { recursive: true });
-writeFileSync("out/Astewrist.srt", subtitles.join("\n\n") + "\n");
+mkdirSync(outDir, { recursive: true });
+writeFileSync(path.join(outDir, "Astewrist.srt"), subtitles.join("\n\n") + "\n");

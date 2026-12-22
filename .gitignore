@@ -20,6 +20,10 @@ build/
 coverage/
 *.tsbuildinfo
 
+# Local scratch & ad-hoc exports
+tmp/
+output/
+
 # Environment & Secrets
 .env
 .env.*

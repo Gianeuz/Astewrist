@@ -2,3 +2,5 @@ out/
 public/*.ttf
 public/launch-*.png
 public/score.wav
+__pycache__/
+*.pyc

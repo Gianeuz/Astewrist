@@ -275,13 +275,3 @@ export async function playAlertOutput(options: PlayAlertOutputOptions): Promise<
 
   await Promise.all(tasks);
 }
-
-/**
- * Backwards-compatible helper for quick single-shot local haptic previews.
- */
-export async function playLocalHapticPreview(
-  patternId: HapticPatternId,
-  stage: EscalationStage = 1,
-): Promise<void> {
-  await playPhoneVibrationPattern(patternId, stage, { repeat: false });
-}

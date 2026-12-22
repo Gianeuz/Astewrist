@@ -35,6 +35,22 @@ A 1 minute 44 second (104 s) cover-to-cover product film following a CS student 
 
 > **Hardware & Demo Transparency:** The wearable demo runs the live web app against a mock Web Bluetooth device that verifies 4-byte GATT motor wake/stop commands (`[3, 30, 1, 1]` → `[3, 0, 1, 0]`). A physical wristband or smartwatch must implement the Astewrist BLE GATT service (`6e400001`). The opening terminal and build completion events are simulated illustrations using guest data; private lecture PDFs and admin screens remain off-screen.
 
+## Directory Layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/index.jsx` | 17-scene Remotion root (`Astewrist` 1080p24 and `Astewrist120` 1080p120 scaled 2× to 4K) |
+| `src/NapWatch.jsx` | Animated smartwatch/wristband component for the Power Nap wake-up vibration showcase |
+| `src/mix.cjs` | Narration-ducking envelope shared by Remotion Studio and `scripts/render-4k.cjs` |
+| `src/narration.json` | Timed 19-cue script driving audio ducking and SRT captions |
+| `scripts/capture-all.cjs` | Deterministic 4× (`1560×3376`) Playwright capture suite for all 36 app screens (`--only=1..4`, `--only=band`, optional `--coords`) |
+| `scripts/generate_narration.py` | Neural English TTS (`edge-tts`) builder writing `public/narration.wav` and `src/narration.json` |
+| `scripts/prepare.cjs` | Stages Google Fonts and A2 Braces launch PNGs into `public/` and writes `out/Astewrist.srt` |
+| `scripts/score.py` | Synthesizes the original 104 s 120 BPM score and haptic foley (`public/score.wav`) |
+| `scripts/render-4k.cjs` | 8-segment 4K120 renderer and FFmpeg packager (`--resume`, `--audio-only`) |
+| `public/` | Remotion `staticFile()` root (`screens/` 36 tracked 4× PNGs, tracked `narration.wav`, plus gitignored staged fonts, logos, and `score.wav`) |
+| `out/` | Gitignored local exports (`Astewrist*.mp4`, `Astewrist-cover.png`, `Astewrist.srt`) and `tts-cache/` |
+
 ## Re-Capture, Edit & Render
 
 Use Node 22, Python 3 with NumPy, FFmpeg/ffprobe, and Playwright/Chrome.
@@ -43,16 +59,21 @@ Use Node 22, Python 3 with NumPy, FFmpeg/ffprobe, and Playwright/Chrome.
 # 1. Build the latest web bundle from repo root
 npm run build:web
 
-# 2. Re-capture all 35 retina 4x (1560x3376) app screens cleanly
-node commercial/capture-all.cjs
+# 2. Re-capture all 36 retina 4x (1560x3376) app screens cleanly
+npm run capture --prefix commercial
+#    Or refresh only the 5 BLE wearable & Power Nap screens:
+npm run capture:band --prefix commercial
 
-# 3. Regenerate narration (optional), original score, fonts, logos, and SRT captions
+# 3. Regenerate narration (optional, requires edge-tts)
+npm run narration --prefix commercial
+
+# 4. Stage fonts, A2 Braces logos, original score, and SRT captions
 npm run prepareAssets --prefix commercial
 
-# 4. Preview interactively in Remotion Studio
+# 5. Preview interactively in Remotion Studio
 npm run studio --prefix commercial
 
-# 5. Export 4K 120fps master, wearable excerpt, instrumental 4K120, 1080p24 copy, and cover PNG
+# 6. Export 4K 120fps master, wearable excerpt, instrumental 4K120, 1080p24 copy, and cover PNG
 npm run render:4k --prefix commercial
 ```
 

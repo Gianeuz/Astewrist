@@ -1,4 +1,4 @@
-import { LegalLinks } from '../src/components/Legal';
+import { LegalLinks } from '../src/components/legal/Legal';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
@@ -9,7 +9,7 @@ import {
 } from '../src/components/ui';
 import { useAstewristStore } from '../src/store/useAstewristStore';
 import { webDataSet } from '../src/theme/responsive';
-import { DURATION_OPTIONS } from '../src/sessionModes';
+import { DURATION_OPTIONS } from '../src/store/sessionModes';
 import { RADII, SPACING, TYPE } from '../src/theme/tokens';
 
 // The preview never starts a tracked session or triggers device alerts.

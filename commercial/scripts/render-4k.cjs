@@ -2,9 +2,11 @@
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
-const { musicLevel } = require("./mix.cjs");
 
-process.chdir(__dirname);
+const commercialDir = path.resolve(__dirname, "..");
+const { musicLevel } = require(path.join(commercialDir, "src", "mix.cjs"));
+
+process.chdir(commercialDir);
 // Every boundary * 120 is an exact integer frame index!
 const cuts = [0, 12, 27.5, 42.5, 53.5, 67, 81.5, 92, 104];
 const duration = cuts.at(-1); // 104s
@@ -119,7 +121,7 @@ function renderClip(start, end) {
       path.resolve("node_modules/.bin/remotion"),
       [
         "render",
-        "index.jsx",
+        "src/index.jsx",
         "Astewrist120",
         file,
         "--scale=2",

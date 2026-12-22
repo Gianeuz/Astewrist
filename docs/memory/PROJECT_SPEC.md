@@ -5,7 +5,7 @@
 ## Terms and privacy
 - The Privacy Policy explains PDF watermarking and link history. Lecture lists omit that notice.
 - Settings and both legal pages credit Gianeuz as the developer and display the bilingual © 2026 Asterwrist notice.
-- Public English and Filipino pages are available before signup and in Settings under Help & Guides. Signup explains agreement to the terms and acknowledgment of the privacy policy. Maintain both translations in `apps/mobile/src/components/legalCopy.ts`.
+- Public English and Filipino pages are available before signup and in Settings under Help & Guides. Signup explains agreement to the terms and acknowledgment of the privacy policy. Maintain both translations in `apps/mobile/src/components/legal/legalCopy.ts`.
 
 ## Brand Identity
 - Web switches use a 120 ms press response, 260 ms slide and 180 ms color transition. Reduced motion switches instantly.

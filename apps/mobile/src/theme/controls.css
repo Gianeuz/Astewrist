@@ -191,34 +191,6 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
 #root [data-tab-screen='true'] > div:first-child {
   padding-bottom: calc(var(--dock-space) + var(--dock-gap));
 }
-/* Keep the Home shortcut and the final scrollable control clear of the floating dock. */
-#root [data-daily-brief] {
-  bottom: calc(var(--dock-height) + var(--dock-gap) + var(--safe-bottom) + 12px);
-}
-/* The two layers share a clock while the press target stays still. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-brief-layer] {
-    animation: brief-rise 2200ms ease-in-out infinite alternate;
-  }
-  [data-brief-layer='shadow'] {
-    animation-name: brief-shadow;
-  }
-  [data-tab-visible='false'] [data-brief-layer] {
-    animation-play-state: paused;
-  }
-  @keyframes brief-rise {
-    from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(0, -6px, 0); }
-  }
-  @keyframes brief-shadow {
-    from { transform: scale(1); opacity: 0.38; }
-    to { transform: scale(0.88); opacity: 0.22; }
-  }
-}
-
-#root [data-tab-screen='true']:has(+ [data-daily-brief]) > div:first-child {
-  padding-bottom: calc(var(--dock-space) + 80px);
-}
 @media (max-height: 500px) {
   #root {
     --dock-height: 56px;

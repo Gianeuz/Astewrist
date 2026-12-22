@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const OUT_DIR = path.resolve(__dirname, '../apps/mobile/assets/audio');
+const OUT_DIR = path.resolve(__dirname, '../apps/mobile/assets/audio/tones');
 
 const SAMPLE_RATE = 16_000;
 

@@ -20,7 +20,7 @@ import {
 } from '@astewrist/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, webDataSet } from '../../src/theme/responsive';
-import { DURATION_OPTIONS, SESSION_MODES, type SelectableMode } from '../../src/sessionModes';
+import { DURATION_OPTIONS, SESSION_MODES, type SelectableMode } from '../../src/store/sessionModes';
 import {
   ActionButton,
   AppHeader,

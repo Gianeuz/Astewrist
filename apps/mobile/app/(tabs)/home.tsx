@@ -25,7 +25,7 @@ import {
   useAppTheme,
   useT,
 } from '../../src/components/ui';
-import { SESSION_MODES } from '../../src/sessionModes';
+import { SESSION_MODES } from '../../src/store/sessionModes';
 import { getModeIconName } from '../../src/components/ModeIcons';
 import { unlockEarbudAudio } from '../../src/services/audio-tones';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
