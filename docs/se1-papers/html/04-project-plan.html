@@ -514,7 +514,7 @@
         <li><strong>Hardware-Free Multi-Channel Alert Output:</strong> Deliver six distinguishable haptic and audio alert rhythms (<code>WELLNESS_NUDGE</code>, <code>TIMER_JOB_WAKEUP</code>, <code>JOB_CRASH_ERROR</code>, <code>FIND_WRISTBAND</code>, <code>LOW_BATTERY</code>, <code>CONNECTION_LOST</code>) across <code>Phone Vibration</code>, <code>Earbuds Chime</code> (3 tone styles, 24 native WAV cues, background audio ducking), <code>Phone + Earbuds</code>, <code>Web Bluetooth</code>, and a <code>Simulated BLE Wristband</code> via a unified <code>resolveEffectiveAlertOutput()</code> router.</li>
         <li><strong>Privacy-Preserving Laptop CLI &amp; Safety Net Watchdog:</strong> Provide a zero-dependency Node.js 22 CLI wrapper (<code>astewrist pair</code>, <code>run</code>, <code>status</code>) emitting 15-second heartbeats and exit codes—transmitting zero CLI arguments, environment variables, or terminal stdout—paired with Safety Net checks flagging stale <code>&gt;45s</code> heartbeats, <code>&lt;20%</code> battery, and dropped connections.</li>
         <li><strong>7-Subject Academic Reviewer, Lesson Games &amp; Custom Exam Builder:</strong> Consolidate 56 lesson groups, 459 guided checkpoints, 515 flashcard/quiz prompts, instant full-text concept search without answer leakage, 6 interactive lesson games (plus <code>Lesson Quest</code> and <code>Boss Battle</code>), a 10-format Custom Exam Builder with visual chart/graph items, and honest mastery/missed-review timing diagnostics.</li>
-        <li><strong>Zero-Trust CvSU Authentication &amp; Admin PDF Governance:</strong> Enforce verified <code>@cvsu.edu.ph</code> student access, volatile guest isolation, PostgreSQL Row Level Security across 10 isolated <code>pabantay_*</code> tables, and a pinned administrator portal (<code>/admin</code>) managing per-student approval and 60-second server-signed links for all 61 private lecture PDFs.</li>
+        <li><strong>Zero-Trust CvSU Authentication &amp; Admin PDF Governance:</strong> Enforce verified <code>@cvsu.edu.ph</code> student access, volatile guest isolation, PostgreSQL Row Level Security across 10 isolated <code>pabantay_*</code> tables, and a pinned administrator portal (<code>/admin</code>) managing per-student approval and watermarked PDF delivery for all 61 private lecture PDFs.</li>
         <li><strong>Accessible Bilingual UX &amp; Multi-Layer Quality Assessment:</strong> Ship a Light and Midnight Navy Dark installable PWA with English/Filipino runtime switching, validated via <code>126</code> automated Vitest tests, strict TypeScript typechecking, headless Chromium UX auditing (<code>0</code> non-timer DOM mutations), and a 54-question peer usability evaluation.</li>
       </ol>
 
@@ -522,7 +522,7 @@
       <p><strong>Significance of the Project:</strong></p>
       <ul>
         <li><strong>CvSU BSCS Students:</strong> Unifies calm focus management, discreet exam-safe alerts, overnight build supervision, and active-recall exam preparation in a single zero-cost PWA accessible on students' existing phones and laptops.</li>
-        <li><strong>DCS Faculty and System Administrators:</strong> Protects university instructional PDFs through explicit per-student approvals, 60-second expiring signed links, and auditable link-issuance records while reinforcing structured student review.</li>
+        <li><strong>DCS Faculty and System Administrators:</strong> Protects university instructional PDFs through explicit per-student approvals, watermarked PDF delivery, and auditable access records while reinforcing structured student review.</li>
         <li><strong>CEIT and Cavite State University:</strong> Demonstrates practical, student-built educational software upholding institutional data-privacy standards (Republic Act No. 10173) and accessible mobile-first design.</li>
         <li><strong>Computer Science &amp; Software Engineering Discipline:</strong> Establishes a clean undergraduate engineering model for pure FSM testing, hardware-transport abstraction (<code>HardwareTransport</code>), and multi-tenant RLS schema isolation.</li>
       </ul>
@@ -849,7 +849,7 @@
             <td>N/A</td>
             <td>N/A</td>
             <td>Basic link share</td>
-            <td><strong>Admin approval + 60s signed URL + log</strong></td>
+            <td><strong>Admin approval + watermark + log</strong></td>
           </tr>
           <tr>
             <td><strong>Bilingual UI (EN / FIL)</strong></td>
@@ -893,7 +893,7 @@
         <li><strong>Deterministic Finite State Machine (FSM) Modeling:</strong> All critical temporal and alerting workflows—<code>session-machine.ts</code>, <code>escalation-engine.ts</code>, <code>safety-net.ts</code>, and <code>effective-alert-output.ts</code>—are implemented as pure, side-effect-free TypeScript functions operating on explicit millisecond timestamps, guaranteeing deterministic behavior across midnight rollovers and pause/resume cycles.</li>
         <li><strong>Active Recall, Spaced Repetition &amp; Honest Mastery Diagnostics:</strong> Drawing on Roediger and Karpicke's test-enhanced learning literature and Ebbinghaus forgetting-curve intervals, the Reviewer emphasizes active retrieval (guided checkpoints, flashcards, typed recall, 6 lesson games, Boss Battle, and 10-format custom exams) paired with transparent progress models (<code>lessonProgress</code>, <code>missedReviewStatus</code>, and <code>&gt;=2</code>-question strength guards in <code>summarizeQuizOutcome</code>).</li>
         <li><strong>Calm Technology &amp; Progressive Multi-Channel Haptic Escalation:</strong> Applying Weiser and Brown's Calm Technology model, Astewrist remains unobtrusive while armed and communicates urgency through six distinct tactile/audio rhythms escalating progressively across Stages 1&rarr;2&rarr;3 until confirmed, while enforcing a strict silent invariant in <code>Quiz/Exam</code> mode.</li>
-        <li><strong>Zero-Trust Row Level Security (RLS) &amp; Privacy by Design:</strong> Every backend data boundary enforces database-level authorization via PostgreSQL 17 RLS policies (<code>(select auth.uid())</code>), verified <code>@cvsu.edu.ph</code> eligibility checks, SHA-256 hashed CLI tokens, and server-signed 60-second private PDF links in alignment with Republic Act No. 10173.</li>
+        <li><strong>Zero-Trust Row Level Security (RLS) &amp; Privacy by Design:</strong> Every backend data boundary enforces database-level authorization via PostgreSQL 17 RLS policies (<code>(select auth.uid())</code>), verified <code>@cvsu.edu.ph</code> eligibility checks, SHA-256 hashed CLI tokens, and watermarked PDF delivery in alignment with Republic Act No. 10173.</li>
       </ol>
 
       <h2 id="sec-4-2">4.2 Rationale for the Selected Framework and Methods</h2>
@@ -933,7 +933,7 @@
             <td><strong>Cloud Backend &amp; Storage</strong></td>
             <td>Firebase, Self-hosted MySQL/Express, PocketBase</td>
             <td><strong>Supabase</strong> (PostgreSQL <code>17</code>, Auth, Realtime, Private Storage, 4 Deno Edge Functions, <code>supabase-js 2.120.0</code>)</td>
-            <td>Native SQL Row Level Security, relational integrity across 10 <code>pabantay_*</code> tables, WebSocket Realtime broadcast, server-only 60s PDF signing, and ₱0.00 academic/free tier.</td>
+            <td>Native SQL Row Level Security, relational integrity across 10 <code>pabantay_*</code> tables, WebSocket Realtime broadcast, server-only PDF watermarking, and ₱0.00 academic/free tier.</td>
           </tr>
           <tr>
             <td><strong>Edge Hosting</strong></td>
@@ -1023,13 +1023,13 @@
           <tr><td class="req-id">REQ-S01</td><td>Security</td><td>The system shall validate <code>@cvsu.edu.ph</code> email eligibility and confirmed authentication state in both client routes and Edge Functions before permitting synced student writes.</td></tr>
           <tr><td class="req-id">REQ-S02</td><td>Security</td><td>The system shall enforce PostgreSQL RLS via <code>(select auth.uid())</code> across all 10 <code>pabantay_*</code> tables and shall maintain zero read/write access to co-hosted Pagising tables.</td></tr>
           <tr><td class="req-id">REQ-S03</td><td>Security</td><td>The system shall SHA-256 hash <code>pbt_...</code> CLI tokens server-side, store local credentials with POSIX <code>0600</code> permissions, execute wrapped commands with <code>shell: false</code>, and upload zero CLI arguments, env vars, or stdout.</td></tr>
-          <tr><td class="req-id">REQ-S04</td><td>Security</td><td>The system shall block direct client reads on private bucket <code>pabantay_reviewer</code> and serve PDFs strictly via 60-second server-signed URLs audited in <code>pabantay_pdf_links</code> without persisting raw URLs.</td></tr>
+          <tr><td class="req-id">REQ-S04</td><td>Security</td><td>The system shall block direct client reads on private bucket <code>pabantay_reviewer</code> and serve PDFs strictly via watermarked PDF delivery audited in <code>pabantay_pdf_links</code> without persisting raw URLs.</td></tr>
           <tr><td class="req-id">REQ-S05</td><td>Security</td><td>The system shall gate <code>/admin</code> via pinned user ID, server-managed <code>pabantay_admin</code> metadata, password login, and active RPC checks, clearing memory-only admin state on blur, sign-out, or 10-minute idle timeout.</td></tr>
           <tr><td class="req-id">REQ-S06</td><td>Security</td><td>The system shall confine guest study data to volatile memory, reset state completely on sign-out, and publish bilingual Terms and Privacy notices aligned with Republic Act No. 10173.</td></tr>
           <tr><td class="req-id">REQ-R01</td><td>Safety / Rel.</td><td>The system shall strictly enforce <code>willPlayAudio = false</code> in <code>Quiz/Exam</code> mode regardless of selected alert channel, preventing accidental audio playback during silent exams.</td></tr>
           <tr><td class="req-id">REQ-R02</td><td>Safety / Rel.</td><td>The system shall guard session starts with a <code>&lt;600ms</code> rapid-tap debounce and display <code>SessionReplaceModal</code> before replacing any active session.</td></tr>
           <tr><td class="req-id">REQ-R03</td><td>Safety / Rel.</td><td>The system shall surface honest web vibration capability and visible-tab notices alongside a direct <code>Test vibration</code> button whenever browser vibration is selected.</td></tr>
-          <tr><td class="req-id">REQ-R04</td><td>Safety / Rel.</td><td>The system shall calculate alerts across midnight boundaries accurately and serve a public-asset offline Service Worker (<code>sw.js</code>) excluding signed PDF links and private account responses.</td></tr>
+          <tr><td class="req-id">REQ-R04</td><td>Safety / Rel.</td><td>The system shall calculate alerts across midnight boundaries accurately and serve a public-asset offline Service Worker (<code>sw.js</code>) excluding protected PDFs and private account responses.</td></tr>
           <tr><td class="req-id">REQ-P01</td><td>Performance</td><td>The system shall isolate 1-second timer updates to leaf components, maintaining <code>0</code> non-timer DOM mutations per 15–30 second active window on emulated mobile viewports (<code>390&times;844</code>).</td></tr>
           <tr><td class="req-id">REQ-P02</td><td>Performance</td><td>The system shall execute segmented tabs, progress rings, swipe cards, and CSS Grid disclosures on the UI/compositor thread with <code>75ms</code>–<code>150ms</code> tactile press response.</td></tr>
           <tr><td class="req-id">REQ-P03</td><td>Performance</td><td>The system shall complete cached full-text concept search queries across all 56 lessons and 515 prompts within <code>&lt;150ms</code> on mobile browsers.</td></tr>
@@ -1069,7 +1069,7 @@
             <td><strong>Cloud &amp; Server Resources</strong></td>
             <td>Vercel Hobby (<code>astewrist</code> / <code>pabantay.vercel.app</code>); Supabase Free Tier (<code>ginpooevqszyhvwvnqct</code> — PostgreSQL 17, Auth, Realtime, 4 Edge Functions, <code>pabantay_reviewer</code> private bucket); GitHub (<code>Gianeuz/Astewrist</code>)</td>
             <td>Free hobby / academic tiers</td>
-            <td>Global HTTPS edge delivery, RLS database persistence, CLI Realtime pub/sub, and private PDF signing</td>
+            <td>Global HTTPS edge delivery, RLS database persistence, CLI Realtime pub/sub, and private PDF watermarking</td>
           </tr>
           <tr>
             <td><strong>Virtual &amp; QA Testing</strong></td>
@@ -1287,7 +1287,7 @@
             <td>Recurring</td>
             <td class="num">₱0.00</td>
             <td class="num">₱0.00</td>
-            <td>Powers RLS persistence, CLI events &amp; 60s signed PDFs</td>
+            <td>Powers RLS persistence, CLI events &amp; watermarked PDF delivery</td>
           </tr>
           <tr>
             <td>GitHub Free Repository (<code>Gianeuz/Astewrist</code>)</td>

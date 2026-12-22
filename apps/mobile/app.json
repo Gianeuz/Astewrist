@@ -12,6 +12,7 @@
       "bundleIdentifier": "com.pabantay.app"
     },
     "android": {
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
       "package": "com.pabantay.app",
       "adaptiveIcon": {
         "backgroundColor": "#102653",
@@ -28,6 +29,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-notifications",
       "expo-font",
       [
         "expo-splash-screen",

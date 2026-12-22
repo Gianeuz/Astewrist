@@ -45,13 +45,19 @@ export async function chooseBand() {
     const service = await device.gatt.getPrimaryService(gatt.SERVICE_UUID);
     const motor = await service.getCharacteristic(gatt.HAPTIC_CMD_CHAR_UUID);
     const tap = await service.getCharacteristic(gatt.TAP_EVENT_CHAR_UUID);
-    const battery = await (
-      await device.gatt.getPrimaryService(gatt.BATTERY_SERVICE_UUID)
-    ).getCharacteristic(gatt.BATTERY_LEVEL_CHAR_UUID);
-    const level = (await battery.readValue()).getUint8(0);
-    if (level > 100) throw Error('Invalid battery');
     await tap.startNotifications();
-    if (battery.properties.notify) await battery.startNotifications();
+    let battery: Characteristic | undefined;
+    let level: number | null = null;
+    try {
+      battery = await (
+        await device.gatt.getPrimaryService(gatt.BATTERY_SERVICE_UUID)
+      ).getCharacteristic(gatt.BATTERY_LEVEL_CHAR_UUID);
+      const value = (await battery.readValue()).getUint8(0);
+      if (value <= 100) level = value;
+      if (battery.properties.notify) await battery.startNotifications();
+    } catch {
+      // Battery monitoring is optional. Preserve a successful read if notifications fail.
+    }
     return new BrowserBand(device, motor, tap, battery, level);
   } catch (error) {
     device.gatt?.disconnect();
@@ -66,8 +72,8 @@ export class BrowserBand {
     readonly device: Device,
     private motor: Characteristic,
     private tap: Characteristic,
-    private battery: Characteristic,
-    readonly level: number,
+    private battery: Characteristic | undefined,
+    readonly level: number | null,
   ) {}
   listen(
     onTap: () => void,
@@ -77,7 +83,7 @@ export class BrowserBand {
   ) {
     this.publish = publicEvent;
     const change = () => {
-      const n = this.battery.value?.getUint8(0);
+      const n = this.battery?.value?.getUint8(0);
       if (n != null && n <= 100) onBattery(n);
     };
     const tapped = () => {
@@ -89,21 +95,21 @@ export class BrowserBand {
     };
     this.cleanup = () => {
       this.tap.removeEventListener('characteristicvaluechanged', tapped);
-      this.battery.removeEventListener('characteristicvaluechanged', change);
+      this.battery?.removeEventListener('characteristicvaluechanged', change);
       this.device.removeEventListener('gattserverdisconnected', drop);
       this.publish = () => {};
     };
     this.tap.addEventListener('characteristicvaluechanged', tapped);
-    this.battery.addEventListener('characteristicvaluechanged', change);
+    this.battery?.addEventListener('characteristicvaluechanged', change);
     this.device.addEventListener('gattserverdisconnected', drop);
   }
   private publish: (event: HapticPlaybackEvent | null) => void = () => {};
   private send(frame: Uint8Array) {
-    const task = this.queue.then(() =>
+    const write = () =>
       this.motor.properties.write
         ? this.motor.writeValueWithResponse(frame)
-        : this.motor.writeValueWithoutResponse(frame),
-    );
+        : this.motor.writeValueWithoutResponse(frame);
+    const task = this.queue.then(write).catch(() => write());
     this.queue = task.catch(() => this.device.gatt.disconnect());
     return task;
   }

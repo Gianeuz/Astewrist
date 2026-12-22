@@ -232,7 +232,7 @@ export function DemoControlDeck({ phase = 'open' }: DemoControlDeckProps = {}) {
                   label={
                     alertOutputMode === 'wristband'
                       ? band.connectionState === 'connected'
-                        ? `${band.batteryPct}%`
+                        ? band.batteryPct == null ? '—' : `${band.batteryPct}%`
                         : 'Disconnected'
                       : alertOutputMode === 'phone_vibrate'
                         ? 'Phone Motor'
@@ -288,7 +288,7 @@ export function DemoControlDeck({ phase = 'open' }: DemoControlDeckProps = {}) {
               </View>
               {band.connectionState === 'connected' && <ActionButton
                 label={
-                  band.batteryPct < 20
+                  (band.batteryPct ?? 100) < 20
                     ? 'Restore Band Battery (84%)'
                     : 'Drain Band Battery to 15% (Low Batt Buzz)'
                 }

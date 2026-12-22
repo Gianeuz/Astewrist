@@ -24,3 +24,5 @@ A status of zero active jobs means the connection works. For your own job, repla
 The wrapper runs one executable directly and forwards its exit code. Start requires a successful event delivery. The app receives the hostname, executable name, job ID, 15-second heartbeats and exit status. Arguments and program output stay on the laptop. Keep Astewrist open for live alerts. Revoke the laptop in Settings when finished.
 
 The old `pabantay` command remains an alias. Both commands use the same pairing in `~/.pabantay/config.json`.
+
+Set ASTEWRIST_API_URL to the functions base URL (including /functions/v1) to override pairing and reporting. Otherwise reporting uses the paired eventsEndpoint or the default for older configs. Terminal events retry after 1, 2 and 4 seconds.

@@ -469,7 +469,7 @@
             <li><strong>S1. Software-First Multi-Channel Alert Architecture:</strong> Delivers six distinct alert rhythms across <em>Phone Vibration</em>, rhythmic <em>Earbuds Chime</em> (Soft Chime, Clear Ping, Deep Pulse), <em>Phone + Earbuds</em>, <em>Web Bluetooth</em>, and a <em>Simulated BLE Band</em> via a single-source <code>resolveEffectiveAlertOutput()</code> router, eliminating mandatory smartwatch purchase while keeping <code>Quiz/Exam</code> strictly silent.</li>
             <li><strong>S2. Unified BSCS Focus &amp; Active-Recall Ecosystem:</strong> Combines four session modes (<em>Deep Work</em>, <em>Quiz/Exam</em>, <em>Overnight</em> Power Nap / Stay Awake, and <em>Build</em>) with a curated 7-subject BSCS reviewer (56 lessons, 459 checkpoints, 515 flashcard/quiz prompts, 6 lesson games, Boss Battle, full-text search, and a 10-format custom exam builder) inside one Expo/PWA interface.</li>
             <li><strong>S3. Zero-Dependency CLI Build Monitoring &amp; Safety Net:</strong> Connects student laptops to mobile/web alerts through a Node.js 22 CLI wrapper (<code>astewrist run</code>) sending 15-second heartbeats, completion/crash events, and 45-second <code>heartbeat_lost</code> alerts over Supabase Realtime using SHA-256 hashed pairing tokens (<code>pbt_*</code>).</li>
-            <li><strong>S4. Institutional Governance, Bilingual UX &amp; Verified Quality:</strong> Enforces verified <code>@cvsu.edu.ph</code> authentication, admin-governed 60-second signed links for 61 private lecture PDFs, isolated <code>pabantay_*</code> PostgreSQL 17 Row Level Security (RLS), runtime EN/FIL localization, and 126 automated Vitest verification tests.</li>
+            <li><strong>S4. Institutional Governance, Bilingual UX &amp; Verified Quality:</strong> Enforces verified <code>@cvsu.edu.ph</code> authentication, admin-governed watermarked PDF delivery for 61 private lecture PDFs, isolated <code>pabantay_*</code> PostgreSQL 17 Row Level Security (RLS), runtime EN/FIL localization, and 126 automated Vitest verification tests.</li>
           </ul>
         </div>
 
@@ -497,7 +497,7 @@
           <div class="swot-quad-header">Threats (External &mdash; Harmful)</div>
           <ul>
             <li><strong>T1. Browser Vendor Policy &amp; Mobile OS Restrictions:</strong> Evolving iOS Safari and Android Chrome autoplay, vibration, and background-throttling rules can degrade web-based haptic and chime reliability relative to native mobile apps.</li>
-            <li><strong>T2. Intermittent Campus Wi-Fi &amp; Power Interruptions:</strong> Unstable laboratory internet connectivity or local power outages can disrupt cloud sign-in, Supabase Realtime CLI heartbeats, and online-only 60-second signed lecture PDF streaming.</li>
+            <li><strong>T2. Intermittent Campus Wi-Fi &amp; Power Interruptions:</strong> Unstable laboratory internet connectivity or local power outages can disrupt cloud sign-in, Supabase Realtime CLI heartbeats, and online-only watermarked PDF delivery.</li>
             <li><strong>T3. Competition from Entrenched Productivity &amp; Study Apps:</strong> Students habituated to Forest, Quizlet, Anki, Notion, or Messenger chats may hesitate to adopt a new companion unless first-launch value and BSCS relevance are immediately evident.</li>
             <li><strong>T4. Copyright Compliance &amp; Academic Integrity Risks:</strong> Unauthorized redistribution of faculty lecture PDFs or disruptive phone usage during proctored lab exams could invite departmental limits unless strict silent modes and audited PDF controls are maintained.</li>
           </ul>
@@ -553,7 +553,7 @@
                 <li><strong>Honest Fallback &amp; Silent-Exam Enforcement (S1 + T1, T4):</strong> Route every cue through <code>resolveEffectiveAlertOutput()</code> to surface unsupported web vibration or hidden tabs honestly while strictly blocking audio in <code>Quiz/Exam</code> mode.</li>
                 <li><strong>Offline App Shell &amp; Heartbeat Resilience (S2, S3 + T2):</strong> Cache bundled study decks via the generated PWA service worker so review persists through campus Wi-Fi drops while the 45-second <code>heartbeat_lost</code> watchdog alerts on severed laptop links.</li>
                 <li><strong>High-Trust BSCS Differentiation (S2, S4 + T3):</strong> Differentiate from generic productivity apps through verified BSCS course mapping, honest attempt-vs-mastery tracking, bilingual EN/FIL controls, and instant guest exploration.</li>
-                <li><strong>Audited PDF Protection &amp; Identity Control (S4 + T4):</strong> Enforce <code>@cvsu.edu.ph</code> verification, admin approval gates, 60-second signed links, watermark disclosures, and issuance logs (<code>pabantay_pdf_links</code>) to protect faculty materials.</li>
+                <li><strong>Audited PDF Protection &amp; Identity Control (S4 + T4):</strong> Enforce <code>@cvsu.edu.ph</code> verification, admin approval gates, watermarked PDF delivery, watermark disclosures, and issuance logs (<code>pabantay_pdf_links</code>) to protect faculty materials.</li>
               </ol>
             </td>
           </tr>
@@ -825,7 +825,7 @@
       </table>
 
       <p>
-        <strong>Analytical Conclusion:</strong> Because Problem A arises from interacting behavioral, procedural, content, technical, and departmental gaps, a single-purpose timer or file folder cannot break the causal chains identified in Section IV. <strong>Astewrist</strong> resolves all five cause categories in concert through structured session modes and escalating non-disruptive cues (<em>People &amp; Process</em>), indexed 7-subject lessons with active-recall checkpoints, games, and custom exams (<em>Materials</em>), a cross-platform Expo/PWA + Node 22 CLI + multi-channel alert router (<em>Machine / Technology</em>), and verified <code>@cvsu.edu.ph</code> access with admin-governed, audited 60-second signed lecture PDF links (<em>Management</em>).
+        <strong>Analytical Conclusion:</strong> Because Problem A arises from interacting behavioral, procedural, content, technical, and departmental gaps, a single-purpose timer or file folder cannot break the causal chains identified in Section IV. <strong>Astewrist</strong> resolves all five cause categories in concert through structured session modes and escalating non-disruptive cues (<em>People &amp; Process</em>), indexed 7-subject lessons with active-recall checkpoints, games, and custom exams (<em>Materials</em>), a cross-platform Expo/PWA + Node 22 CLI + multi-channel alert router (<em>Machine / Technology</em>), and verified <code>@cvsu.edu.ph</code> access with admin-governed, audited watermarked PDF delivery (<em>Management</em>).
       </p>
     </section>
 

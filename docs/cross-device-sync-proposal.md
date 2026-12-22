@@ -1,6 +1,6 @@
 # Cross-Device Study Sync — Follow-Up Technical Proposal
 
-> **Status:** Proposal only. **No live Supabase schema changes, migrations, Edge Function edits, or deployments are part of this pass.** Existing local study history (`AsyncStorage` key `pabantay:study:v1:<uid>`) remains intact and untouched.
+> **Status (2026-12-23)** Implemented locally behind `EXPO_PUBLIC_STUDY_SYNC`. The authoritative schema is in `0008_pabantay_hardening.sql`. No live changes. The journal keeps per-device counters alongside local progress. Server acknowledgements and snapshot comparison make retries idempotent. The separate cursor records the last successful sync.
 
 ---
 
@@ -86,7 +86,7 @@ CREATE TABLE public.pabantay_study_resume (
 - **Per-user ownership policy** (permissive):
   - `SELECT / INSERT / UPDATE / DELETE` allowed ONLY when `(select auth.uid()) = user_id`.
 - **Verified CvSU student guardrail** (restrictive, matching `0002_pabantay_cvsu_access.sql`):
-  - Reuse the existing verified `@cvsu.edu.ph` + confirmed-email restrictive policy helper (`AS RESTRICTIVE FOR ALL TO authenticated`) so unverified or non-CvSU accounts on the shared Auth project cannot read or write Astewrist study data.
+  - Extend the existing domain check with a verified `@cvsu.edu.ph` + confirmed-email restrictive policy helper (`AS RESTRICTIVE FOR ALL TO authenticated`) so unverified or non-CvSU accounts on the shared Auth project cannot read or write Astewrist study data.
 - **Zero `anon` privileges:** Revoke all grants from `anon` on `pabantay_study_*`.
 
 ### 3.2 Strict Guest Isolation
@@ -146,7 +146,7 @@ When an existing signed-in student upgrades to a sync-enabled build:
 
 ## 6. Follow-Up Rollout Checklist (Separate Pass)
 
-- [ ] Author SQL migration `supabase/migrations/0008_pabantay_study_sync.sql` (strictly `pabantay_study_*` tables + RLS + CvSU restrictive policies; verify zero diff against Pagising tables).
-- [ ] Add pure merge/conflict unit tests in `apps/mobile/src/learning/syncMerge.test.ts` covering offline marks, bookmark tombstones, resume conflict prompt, guest no-op, and sign-out reset.
-- [ ] Wire incremental pull/push adapter behind a feature flag in `JournalProvider`, gated strictly on `uid !== null && !guestMode`.
+- [x] Author SQL migration `supabase/migrations/0008_pabantay_hardening.sql` (strictly `pabantay_study_*` tables + RLS + CvSU restrictive policies; verify zero diff against Pagising tables).
+- [x] Add pure merge/conflict unit tests in `apps/mobile/src/learning/syncMerge.test.ts` covering offline marks, bookmark tombstones, resume conflict prompt, guest no-op, and sign-out reset.
+- [x] Wire incremental pull/push adapter behind a feature flag in `JournalProvider`, gated strictly on `uid !== null && !guestMode`.
 - [ ] Verify end-to-end across two browsers + physical phone (online, airplane-mode reconnect, and account switch) before enabling by default.

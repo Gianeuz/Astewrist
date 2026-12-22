@@ -49,7 +49,7 @@
   <path d="M 774 138 L 632 138 L 632 202" fill="none" stroke="#2857DB" stroke-width="2.2" marker-start="url(#arrowBlue)" marker-end="url(#arrowBlue)"/>
   <rect x="576" y="126" width="176" height="24" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
   <text x="664" y="142" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#1E40AF">
-    PDF Requests &amp; 60s Links
+    PDF Requests &amp; PDF Access
   </text>
 
   <!-- 3. Student Workstations CLI (Mid-Left) <-> Center -->
@@ -129,7 +129,7 @@
       7 BSCS 3-2 subjects, 61 lecture PDFs,
     </text>
     <text x="796" y="172" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#334155">
-      admin approval &amp; 60s signed links
+      admin approval &amp; watermarked PDF delivery
     </text>
   </g>
 

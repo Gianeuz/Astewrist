@@ -1,3 +1,4 @@
+import { useSessionNotifications } from '../src/services/sessionNotifications';
 import { screenLayout, useStackAnimation } from '../src/components/PageMotion';
 import { Ambience } from '../src/learning/Ambience';
 import { JournalProvider } from '../src/learning/Journal';
@@ -44,6 +45,7 @@ export default function RootLayout() {
   const themeMode = useAstewristStore((s) => s.themeMode);
   const initializeTransportListeners = useAstewristStore((s) => s.initializeTransportListeners);
   const initCloudAuth = useAstewristStore((s) => s.initCloudAuth);
+  useSessionNotifications();
   const tick = useAstewristStore((s) => s.tick);
   const { width, height } = useWindowDimensions();
   const animation = useStackAnimation();

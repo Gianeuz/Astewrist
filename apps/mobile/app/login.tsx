@@ -38,6 +38,7 @@ export default function LoginScreen() {
   const [mode, setMode] = useState<'login' | 'signup'>(
     params.mode === 'signup' ? 'signup' : 'login',
   );
+  const [faculty, setFaculty] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -96,7 +97,7 @@ export default function LoginScreen() {
     const store = useAstewristStore.getState();
     try {
       if (signup) await store.signUpCloud(email, password);
-      else if (!university) {
+      else if (!university || faculty) {
         setSending(true);
         const session = await authenticateAdmin(address, password);
         setPassword('');
@@ -174,6 +175,7 @@ export default function LoginScreen() {
                 onChange={(next) => {
                   if (busy || mode === next) return;
                   setMode(next);
+                  setFaculty(false);
                   setPassword('');
                   setError('');
                   setConfirm(false);
@@ -266,6 +268,11 @@ export default function LoginScreen() {
                 </View>
               )}
               <LegalLinks signup={signup} />
+              {!signup && university && (
+                <ActionButton compact variant="ghost" disabled={busy}
+                  label={faculty ? 'Faculty login selected · Switch to student' : 'Use faculty admin login'}
+                  onPress={() => setFaculty(!faculty)} />
+              )}
               <ActionButton
                 loading={busy && !sending}
                 label={tr(busy && !sending ? 'auth.pending' : signup ? 'auth.signup' : 'auth.login')}

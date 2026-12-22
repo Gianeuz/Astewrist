@@ -8,19 +8,39 @@ import { randomUUID } from 'node:crypto';
 const directory = join(homedir(), '.pabantay');
 const path = join(directory, 'config.json');
 const hostName = hostname();
-const endpoint = 'https://ginpooevqszyhvwvnqct.supabase.co/functions/v1/pabantay-';
+const override = process.env.ASTEWRIST_API_URL?.trim();
+const base = (override || 'https://ginpooevqszyhvwvnqct.supabase.co/functions/v1').replace(
+  /\/+$/,
+  '',
+);
+const endpoint = base + '/pabantay-';
+let eventsEndpoint;
+function validEndpoint(value) {
+  try {
+    const url = new URL(value);
+    if (
+      url.protocol === 'https:' ||
+      (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))
+    )
+      return url.href;
+  } catch {}
+  return undefined;
+}
 
 async function request(action, body, token) {
-  const response = await fetch(endpoint + action, {
-    method: body ? 'POST' : 'GET',
-    redirect: 'error',
-    signal: AbortSignal.timeout(7000),
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+  const response = await fetch(
+    action === 'job-events' && !override && eventsEndpoint ? eventsEndpoint : endpoint + action,
+    {
+      method: body ? 'POST' : 'GET',
+      redirect: 'error',
+      signal: AbortSignal.timeout(7000),
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
     },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  );
   if (!response.ok)
     throw Error('Astewrist returned ' + response.status + '. Check your connection or pair again.');
   return response.json();
@@ -29,12 +49,19 @@ async function main([action, ...args]) {
   if (action === 'pair') {
     const code = args.join('');
     if (!/^\d{6}$/.test(code)) throw Error('Enter the six-digit live code from Settings.');
-    const { token } = await request('cli-pair', { action: 'exchange', code, label: hostName });
+    const { token, eventsEndpoint: target } = await request('cli-pair', {
+      action: 'exchange',
+      code,
+      label: hostName,
+    });
     if (typeof token !== 'string' || !token.startsWith('pbt_'))
       throw Error('Unexpected pairing response.');
     await mkdir(directory, { mode: 0o700, recursive: true });
     const temp = path + '.' + randomUUID();
-    await writeFile(temp, JSON.stringify({ token }), { mode: 0o600, flag: 'wx' });
+    await writeFile(temp, JSON.stringify({ token, eventsEndpoint: validEndpoint(target) }), {
+      mode: 0o600,
+      flag: 'wx',
+    });
     await rename(temp, path);
     console.log('Paired with Astewrist.');
     return;
@@ -47,6 +74,7 @@ async function main([action, ...args]) {
     throw Error('First run astewrist pair <code>');
   });
   const { token } = JSON.parse(config);
+  eventsEndpoint = validEndpoint(JSON.parse(config).eventsEndpoint);
   if (action === 'status') {
     const { activeJobs } = await request('job-events', undefined, token);
     console.log('Paired · active jobs:', activeJobs.length);
@@ -75,7 +103,10 @@ async function main([action, ...args]) {
       });
   }, 15000);
   const code = await new Promise((resolve) => {
-    child.once('error', () => resolve(127));
+    child.once('error', (err) => {
+      console.error(err.code, err.message);
+      resolve(err.code === 'EACCES' ? 126 : 127);
+    });
     child.once('close', (exit, sig) => {
       signal ??= sig;
       resolve(exit ?? 1);
@@ -84,9 +115,17 @@ async function main([action, ...args]) {
   clearInterval(heartbeat);
   await inFlight;
   process.exitCode = code;
-  await report(signal ? 'job.cancelled' : code ? 'job.crashed' : 'job.completed', {
-    exitCode: code,
-  });
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await report(signal ? 'job.cancelled' : code ? 'job.crashed' : 'job.completed', {
+        exitCode: code,
+      });
+      break;
+    } catch (error) {
+      if (attempt >= 3) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
+    }
+  }
 }
 main(process.argv.slice(2)).catch((err) => {
   console.error(err.message);

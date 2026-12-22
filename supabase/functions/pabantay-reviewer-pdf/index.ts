@@ -1,22 +1,18 @@
+import { bearer, edge } from "../_shared/http.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { degrees, PDFDocument, rgb, StandardFonts } from "npm:pdf-lib@1.17.1";
 
-const headers = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Cache-Control": "no-store",
-};
-
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers });
-  const fail = (status: number) => Response.json({ error: "PDF unavailable" }, { status, headers });
+export const handler = edge(async (req: Request) => {
+  const headers = { "Cache-Control": "no-store" };
+  const fail = (status: number) =>
+    Response.json({ error: "PDF unavailable" }, { status, headers });
   if (req.method !== "POST") return fail(405);
   const authorization = req.headers.get("Authorization");
-  if (!authorization?.startsWith("Bearer ")) return fail(401);
+  if (!authorization || !bearer(req)) return fail(401);
   const body = await req.json().catch(() => null);
-  if (typeof body?.file !== "string" || !/^[a-z0-9-]+\.pdf$/.test(body.file)) return fail(400);
+  if (typeof body?.file !== "string" || !/^[a-z0-9-]+\.pdf$/.test(body.file))
+    return fail(400);
 
   const url = Deno.env.get("SUPABASE_URL")!;
   // PostgREST verifies the caller's JWT. The RPC also verifies their live session and profile.
@@ -28,12 +24,21 @@ Deno.serve(async (req) => {
   if (access.error || !access.data) return fail(403);
   const { data: authData, error: authError } = await caller.auth.getUser();
   const email = authData.user?.email?.trim().toLowerCase();
-  if (authError || !email) return fail(403);
+  if (authError || !email || authData.user?.id !== access.data)
+    return fail(403);
 
   const signer = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
-  const { data: source, error } = await signer.storage.from("pabantay_reviewer")
+  const quota = await signer.rpc("pabantay_take_request", {
+    bucket: "pdf:" + access.data,
+    ceiling: 3,
+    window_seconds: 60,
+  });
+  if (quota.error) return fail(503);
+  if (!quota.data) return fail(429);
+  const { data: source, error } = await signer.storage
+    .from("pabantay_reviewer")
     .download("third-year-second-sem/" + body.file);
   if (error || !source) return fail(404);
   // Every page carries the authenticated reader's identity so a captured or saved copy
@@ -42,7 +47,8 @@ Deno.serve(async (req) => {
   try {
     const pdf = await PDFDocument.load(await source.arrayBuffer());
     const font = await pdf.embedFont(StandardFonts.Helvetica);
-    const accessedAt = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
+    const accessedAt =
+      new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
     const watermark = `${email} · ${accessedAt}`;
     for (const page of pdf.getPages()) {
       const { width, height } = page.getSize();
@@ -79,3 +85,4 @@ Deno.serve(async (req) => {
     },
   });
 });
+Deno.serve(handler);

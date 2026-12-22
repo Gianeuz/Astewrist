@@ -169,7 +169,7 @@
   </g>
   <text x="308" y="532" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.2" font-weight="700" fill="#102653">pabantay-reviewer-pdf</text>
   <text x="308" y="546" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8.9" fill="#2857DB">pabantay_pdf_reader() +</text>
-  <text x="308" y="559" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8.9" fill="#334155">Watermark / 60s signed PDF</text>
+  <text x="308" y="559" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8.9" fill="#334155">Watermarked PDF</text>
 
   <!-- Record link -->
   <line x1="308" y1="572" x2="308" y2="600" stroke="#2857DB" stroke-width="1.6" marker-end="url(#arrowBlue)"/>

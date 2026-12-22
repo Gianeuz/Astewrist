@@ -76,3 +76,5 @@ Two ways to replace them before submission:
 ## Legacy Naming Note
 
 The official system brand across all five papers is **Astewrist** (*"Focus on what matters."*). Live PostgreSQL tables (`pabantay_*`), Edge Functions (`pabantay-*`), and the production Vercel URL (`https://pabantay.vercel.app`) preserve the `pabantay` namespace prefix for strict database isolation inside the shared Supabase project.
+
+The current reviewer endpoint returns dynamically watermarked PDF bytes directly with `Cache-Control: no-store`. The legacy link table records delivery metadata. No signed Storage URL is issued.

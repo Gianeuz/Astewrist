@@ -97,7 +97,7 @@ export const BandDeviceSchema = z.object({
   id: z.string(),
   name: z.string(),
   connectionState: BandConnectionStateSchema,
-  batteryPct: z.number().min(0).max(100),
+  batteryPct: z.number().min(0).max(100).nullable(),
   rssiDbm: z.number(),
   lastSyncedAtMs: z.number(),
   disconnectedSinceMs: z.number().nullable(),
