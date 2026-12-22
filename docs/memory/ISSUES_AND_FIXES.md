@@ -1,4 +1,4 @@
-# Pabantay — Known Issues, Quirks & Past Fixes
+# Astewrist — Known Issues, Quirks & Past Fixes
 
 > Check this file before debugging Expo, TypeScript, Vitest, Supabase, Git, or browser issues so we never repeat solved problems.
 

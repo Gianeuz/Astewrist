@@ -5,8 +5,9 @@ const path = require("node:path");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 
-const root = path.resolve(__dirname, "../apps/mobile/dist");
-const outDir = path.join(__dirname, "public/screens");
+const commercialDir = path.resolve(__dirname, "..");
+const root = path.resolve(commercialDir, "../apps/mobile/dist");
+const outDir = path.join(commercialDir, "public/screens");
 const base = "http://127.0.0.1:17962";
 
 fs.mkdirSync(outDir, { recursive: true });
@@ -171,62 +172,82 @@ async function run() {
   };
 
   const onlyArg = process.argv.find((a) => a.startsWith("--only="));
-  const onlyFlows = onlyArg
-    ? new Set(onlyArg.slice(7).split(",").map(Number))
+  const onlyTokens = onlyArg
+    ? new Set(
+        onlyArg
+          .slice(7)
+          .split(",")
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean),
+      )
     : null;
-  const shouldRun = (n) => !onlyFlows || onlyFlows.has(n);
+  const shouldRun = (n) => !onlyTokens || onlyTokens.has(String(n));
+  const runBandOnly = Boolean(
+    onlyTokens && onlyTokens.has("band") && !onlyTokens.has("1"),
+  );
+  const writeCoords = process.argv.includes("--coords");
 
   try {
     // =========================================================================
     // FLOW 1: Welcome -> Home -> Settings -> Laptop CLI -> Alerts -> Earbuds -> Web Bluetooth Band & Power Nap
+    // Pass --only=band to capture only the 5 BLE wearable & Power Nap screens quickly.
     // =========================================================================
-    if (shouldRun(1)) {
+    if (shouldRun(1) || runBandOnly) {
       const { context, page } = await createPage(browser);
       await page.goto(base + "/welcome");
       const skipBtn = await findActive(page, "Skip for now");
       await page.waitForTimeout(800);
-      await recordBox("welcome_skip", skipBtn);
-      await snap(page, "welcome");
+      if (!runBandOnly) {
+        await recordBox("welcome_skip", skipBtn);
+        await snap(page, "welcome");
+      }
 
       // Home Dashboard (Navy Dark)
       await skipBtn.click();
       await findActive(page, "Daily Insight & Tasks");
       await page.waitForTimeout(600);
-      await snap(page, "home");
+      if (!runBandOnly) {
+        await snap(page, "home");
+      }
 
       // Settings tab -> Dark
       await clickTab(page, "Settings");
       await findActive(page, "Alert Output & Wristband");
-      await snap(page, "settings-dark");
+      if (!runBandOnly) {
+        await snap(page, "settings-dark");
 
-      // Connect Laptop CLI (/laptop-cli) -> expand pairing steps!
-      await clickActive(page, "Connect Laptop CLI");
-      await page.waitForTimeout(550);
-      await clickActive(page, "How to pair your laptop", { exact: false });
-      await page.waitForTimeout(600);
-      await snap(page, "cli");
-      await page.goBack();
-      await page.waitForTimeout(600);
+        // Connect Laptop CLI (/laptop-cli) -> expand pairing steps!
+        await clickActive(page, "Connect Laptop CLI");
+        await page.waitForTimeout(550);
+        await clickActive(page, "How to pair your laptop", { exact: false });
+        await page.waitForTimeout(600);
+        await snap(page, "cli");
+        await page.goBack();
+        await page.waitForTimeout(600);
+      }
 
       // Alert Output & Wristband hub
       await clickActive(page, "Alert Output & Wristband");
       await findActive(page, "Earbuds Chime");
-      await snap(page, "alerts");
+      if (!runBandOnly) {
+        await snap(page, "alerts");
 
-      // Select Phone + Earbuds to show Soft Chime / Clear Ping / Deep Pulse tone picker
-      const phoneEarbuds = await findActive(page, "Phone + Earbuds");
-      await recordBox("alerts_phone_earbuds", phoneEarbuds);
-      await phoneEarbuds.click();
-      await page.waitForTimeout(500);
-      await page.mouse.move(195, 500);
-      await page.mouse.wheel(0, 360);
-      await page.waitForTimeout(500);
-      await snap(page, "output");
+        // Select Phone + Earbuds to show Soft Chime / Clear Ping / Deep Pulse tone picker
+        const phoneEarbuds = await findActive(page, "Phone + Earbuds");
+        await recordBox("alerts_phone_earbuds", phoneEarbuds);
+        await phoneEarbuds.click();
+        await page.waitForTimeout(500);
+        await page.mouse.move(195, 500);
+        await page.mouse.wheel(0, 360);
+        await page.waitForTimeout(500);
+        await snap(page, "output");
 
-      // Scroll back up -> select BLE Wristband -> Pair Bluetooth band
-      await page.mouse.wheel(0, -450);
-      await page.waitForTimeout(450);
+        // Scroll back up -> select BLE Wristband -> Pair Bluetooth band
+        await page.mouse.wheel(0, -450);
+        await page.waitForTimeout(450);
+      }
       await clickActive(page, "BLE Wristband");
+      await page.mouse.move(195, 500);
       await page.mouse.wheel(0, 340);
       await page.waitForTimeout(450);
       const pairBtn = await findActive(page, "Pair Bluetooth band");
@@ -247,7 +268,9 @@ async function run() {
       await clickTab(page, "Session");
       await clickActive(page, "Overnight");
       await page.waitForTimeout(500);
-      await snap(page, "modes-overnight");
+      if (!runBandOnly) {
+        await snap(page, "modes-overnight");
+      }
 
       // Fill session name & start Power nap
       const nameInput = await findActiveInput(page);
@@ -598,11 +621,13 @@ async function run() {
       await context.close();
     }
 
-    fs.mkdirSync(path.join(__dirname, "out"), { recursive: true });
-    fs.writeFileSync(
-      path.join(__dirname, "out/coords.json"),
-      JSON.stringify(coords, null, 2) + "\n",
-    );
+    if (writeCoords) {
+      fs.mkdirSync(path.join(commercialDir, "out"), { recursive: true });
+      fs.writeFileSync(
+        path.join(commercialDir, "out/coords.json"),
+        JSON.stringify(coords, null, 2) + "\n",
+      );
+    }
     console.log("ALL CAPTURES COMPLETE.");
   } finally {
     await browser.close();

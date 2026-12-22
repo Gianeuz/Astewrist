@@ -1,4 +1,4 @@
-import { LegalLinks } from '../src/components/Legal';
+import { LegalLinks } from '../src/components/legal/Legal';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';

@@ -1,7 +1,7 @@
 """Synthesize studio-paced English voiceover narration for the 104s Astewrist commercial.
 Uses edge-tts neural voice (en-US-AndrewMultilingualNeural), trims silence, fits each cue
 cleanly inside its scene window, writes public/narration.wav (48 kHz stereo, exact 104.0 s),
-and updates narration.json with exact cue start/end seconds for audio ducking and SRT captions.
+and updates src/narration.json with exact cue start/end seconds for audio ducking and SRT captions.
 """
 import asyncio
 import json
@@ -119,7 +119,8 @@ def speed_fit(samples: np.ndarray, max_sec: float) -> np.ndarray:
 
 
 async def main():
-    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    commercial_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    os.chdir(commercial_dir)
     total_samples = int(round(TOTAL_SECONDS * SAMPLE_RATE))
     track = np.zeros((total_samples, 2), dtype=np.float32)
     cues = []
@@ -161,11 +162,12 @@ async def main():
         wf.setparams((2, 2, SAMPLE_RATE, 0, "NONE", ""))
         wf.writeframes((np.clip(track, -1.0, 1.0) * 32767.0).astype("<i2").tobytes())
 
-    with open("narration.json", "w", encoding="utf-8") as f:
+    os.makedirs("src", exist_ok=True)
+    with open(os.path.join("src", "narration.json"), "w", encoding="utf-8") as f:
         json.dump(cues, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
-    print(f"Wrote public/narration.wav ({TOTAL_SECONDS}s, 48kHz stereo) and narration.json ({len(cues)} cues).")
+    print(f"Wrote public/narration.wav ({TOTAL_SECONDS}s, 48kHz stereo) and src/narration.json ({len(cues)} cues).")
 
 
 if __name__ == "__main__":

@@ -22,8 +22,8 @@ import { unlockLocalAlertAudio } from '../src/services/haptics';
 import { getTheme } from '../src/theme/tokens';
 import { syncBrowserThemeColor } from '../src/theme/changeTheme';
 import { isDesktopChassisViewport, MobileFrame } from '../src/components/MobileFrame';
-import { LaunchIntro } from '../src/components/LaunchIntro';
-import { LaunchTarget, type LogoView } from '../src/components/launchMotion';
+import { LaunchIntro } from '../src/components/launch/LaunchIntro';
+import { LaunchTarget, type LogoView } from '../src/components/launch/launchMotion';
 import { DemoControlDeck } from '../src/components/DemoControlDeck';
 
 function DemoControlDeckGate() {

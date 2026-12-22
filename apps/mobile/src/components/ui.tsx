@@ -15,7 +15,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SlideTrack } from './SlideTrack';
-import { LaunchTarget } from './launchMotion';
+import { LaunchTarget } from './launch/launchMotion';
 import Reanimated, { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';

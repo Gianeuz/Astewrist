@@ -4,7 +4,7 @@
 
 Astewrist is a mobile and web app for computer science students. Set a focus timer, review a lesson, or get an alert when a build finishes. You can use phone vibration, earbud tones, or a simulated wristband without buying hardware.
 
-[Open the live app](https://pabantay.vercel.app) · [CLI guide](packages/cli/README.md) · [Architecture](docs/memory/ARCHITECTURE.md)
+[Open the live app](https://pabantay.vercel.app) · [Docs](docs/README.md) · [CLI guide](packages/cli/README.md) · [Architecture](docs/memory/ARCHITECTURE.md)
 
 > The live deployment still uses the Pabantay name and domain. This README describes the Astewrist version in this workspace.
 
@@ -82,11 +82,15 @@ The app starts with the band disconnected. Web Bluetooth pairing is available fo
 
 | Directory | Responsibility |
 | --- | --- |
-| [apps/mobile](apps/mobile) | Expo Router screens, web app, study tools, and device services |
+| [apps/mobile](apps/mobile) | Expo Router screens, web app, study tools, exam builder, and device services |
 | [packages/core](packages/core) | Shared types, session logic, haptic patterns, and English and Filipino translations |
 | [packages/ble](packages/ble) | Bluetooth protocol, simulator, and native transport stub |
-| [packages/cli](packages/cli) | Laptop pairing, command execution, and job status |
-| [supabase](supabase) | Database migrations and Edge Functions |
+| [packages/cli](packages/cli) | Laptop pairing, command execution, and job status ([CLI guide](packages/cli/README.md)) |
+| [supabase](supabase) | Database migrations (`pabantay_*`) and Edge Functions |
+| [commercial](commercial) | 4K 120fps Remotion product commercial pipeline ([commercial guide](commercial/README.md)) |
+| [docs](docs/README.md) | Project memory bank (`docs/memory/`), [friend-test guide](docs/feedback-form.md), [cross-device sync proposal](docs/cross-device-sync-proposal.md), and archived UX review |
+| [logos](logos) | Final A2 Braces SVG brand masters (`logos/*.svg`) and raster/preview exports (`logos/exports/`) |
+| [scripts](scripts) | Workspace utilities for native earbud WAV generation and tester Google Form creation |
 
 Run checks from the workspace root.
 

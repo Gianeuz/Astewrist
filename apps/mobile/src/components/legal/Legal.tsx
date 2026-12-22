@@ -1,9 +1,9 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useAstewristStore } from '../store/useAstewristStore';
-import { SPACING, TYPE } from '../theme/tokens';
-import { AppHeader, ScreenScrollView, useAppTheme } from './ui';
+import { useAstewristStore } from '../../store/useAstewristStore';
+import { SPACING, TYPE } from '../../theme/tokens';
+import { AppHeader, ScreenScrollView, useAppTheme } from '../ui';
 import { legalCopy } from './legalCopy';
 
 export function LegalLinks({ signup = false }: { signup?: boolean }) {

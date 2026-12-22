@@ -2,8 +2,11 @@
 Synths, Rhodes-style electric keys, warm sub bass, crisp percussion, transition swooshes,
 and realistic 151Hz/302Hz haptic motor buzzes synced to the Power Nap wake-up scene (33.5-42.5s).
 """
+from pathlib import Path
 import wave
 import numpy as np
+
+COMMERCIAL_DIR = Path(__file__).resolve().parent.parent
 
 sr = 48000
 DURATION = 104
@@ -173,7 +176,9 @@ ping(100.75, 84, 0.125)
 
 mix[-2 * sr :] *= np.linspace(1.0, 0.0, 2 * sr, dtype=np.float32)[:, None]
 
-with wave.open("public/score.wav", "wb") as audio:
+out_wav = COMMERCIAL_DIR / "public" / "score.wav"
+out_wav.parent.mkdir(parents=True, exist_ok=True)
+with wave.open(str(out_wav), "wb") as audio:
     audio.setparams((2, 2, sr, 0, "NONE", ""))
     audio.writeframes((np.tanh(mix * 1.45) * 28500).astype("<i2").tobytes())
 print("Wrote public/score.wav (104.0s, 48kHz stereo).")
