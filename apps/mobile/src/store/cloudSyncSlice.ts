@@ -1,0 +1,352 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { accountRole, emailRedirectTo, isCvsuEmail, needsConfirmation } from '../services/account';
+import { t, sessionReducer } from '@astewrist/core';
+import {
+  createLiveCliPairingCode,
+  ensureCloudProfile,
+  fetchCloudSnapshot,
+  getSupabaseClient,
+  recoveryPage,
+  isSupabaseConfigured,
+  revokeCliHostToken,
+  sendCloudTestJobEvent,
+  subscribeToAstewristRealtime,
+} from '../services/supabase';
+import { type Runtime, onboardingKey, AstewristStoreState, generate6DigitCode } from './runtime';
+export function cloudSyncSlice({
+  get,
+  set,
+  lifecycle,
+  applySessionEffects,
+  resetAccount,
+}: Runtime): Pick<
+  AstewristStoreState,
+  | 'cliPairingCode'
+  | 'guestMode'
+  | 'continueAsGuest'
+  | 'authReady'
+  | 'cloudConfigured'
+  | 'loadingSnapshot'
+  | 'loadingPairingCode'
+  | 'cloudStatus'
+  | 'cloudUserId'
+  | 'cloudEmail'
+  | 'cloudError'
+  | 'realtimeStatus'
+  | 'cliCodeExpiresAt'
+  | 'cliCodeIsLive'
+  | 'pairedCliHosts'
+  | 'initCloudAuth'
+  | 'signInCloud'
+  | 'signUpCloud'
+  | 'signOutCloud'
+  | 'refreshCloudSnapshot'
+  | 'revokeCliHost'
+  | 'testCloudJobRoundtrip'
+  | 'regenerateCliPairingCode'
+> {
+  return {
+    cliPairingCode: '482915',
+    guestMode: false,
+    continueAsGuest: () => {
+      if (get().cloudUserId || recoveryPage || get().cloudStatus === 'connecting') return;
+      set({ guestMode: true, hasCompletedOnboarding: true, cloudError: null });
+    },
+    authReady: false,
+    cloudConfigured: isSupabaseConfigured(),
+    loadingSnapshot: false,
+    loadingPairingCode: false,
+    cloudStatus: 'offline_demo',
+    cloudUserId: null,
+    cloudEmail: null,
+    cloudError: null,
+    realtimeStatus: 'IDLE',
+    cliCodeExpiresAt: null,
+    cliCodeIsLive: false,
+    pairedCliHosts: [],
+
+    initCloudAuth: () => {
+      const client = getSupabaseClient();
+      if (!client) {
+        set({ authReady: true, cloudConfigured: false, cloudStatus: 'offline_demo' });
+        return () => undefined;
+      }
+
+      // Only the password form may consume an emailed recovery session.
+      if (recoveryPage) {
+        set({ authReady: true });
+        return () => undefined;
+      }
+
+      const attachUser = async (
+        userId: string,
+        email: string | null,
+        displayName: unknown,
+        onboarded: boolean,
+      ) => {
+        const name = typeof displayName === 'string' ? displayName.trim() : '';
+        set((state) => ({
+          authReady: true,
+          hasCompletedOnboarding: onboarded,
+          cloudStatus: 'connecting',
+          loadingSnapshot: true,
+          loadingPairingCode: true,
+          cloudUserId: userId,
+          cloudEmail: email,
+          cloudError: null,
+          profileName: state.cloudUserId === userId ? state.profileName : name,
+          studentCourse: state.cloudUserId === userId ? state.studentCourse : '',
+        }));
+        const s = get();
+        try {
+          await ensureCloudProfile(userId, {
+            displayName: s.profileName,
+            studentCourse: s.studentCourse,
+            locale: s.locale,
+            theme: s.themeMode,
+            vibrationStrength: s.vibrationStrengthPct,
+            phoneFallbackEnabled: s.phoneFallbackEnabled,
+            protectionEnabled: s.protectionEnabled,
+          });
+
+          if (get().cloudUserId !== userId) return;
+          await get().refreshCloudSnapshot();
+        } catch {
+          if (get().cloudUserId === userId) set({ cloudError: 'Could not load account data.' });
+        } finally {
+          if (get().cloudUserId === userId) set({ loadingSnapshot: false });
+        }
+        if (get().cloudUserId !== userId) return;
+
+        lifecycle.unsubscribeRealtime?.();
+        lifecycle.unsubscribeRealtime = subscribeToAstewristRealtime(userId, {
+          onCliJobEvent: (payload) => {
+            if (get().cloudUserId !== userId) return;
+            const nowMs = Date.now();
+            const res = sessionReducer(get().session, { type: 'CLI_JOB_EVENT', payload }, nowMs);
+            set({ session: res.state });
+            applySessionEffects(res.effects, nowMs);
+          },
+          onRemoteLogInserted: (entry) => {
+            if (get().cloudUserId !== userId) return;
+            set((curr) => {
+              if (curr.activityLogs.some((item) => item.id === entry.id)) return curr;
+              return { activityLogs: [entry, ...curr.activityLogs].slice(0, 80) };
+            });
+          },
+          onStatusChange: (status) => {
+            if (get().cloudUserId !== userId) return;
+            set({ realtimeStatus: status });
+          },
+        });
+
+        // Automatically mint a real 6-digit pairing code when signed in
+        try {
+          const live = await createLiveCliPairingCode();
+          if (get().cloudUserId !== userId) return;
+          set({
+            cliPairingCode: live.code,
+            cliCodeExpiresAt: live.expiresAt,
+            cliCodeIsLive: true,
+          });
+        } catch {
+          // Keep existing fallback code if edge function unreachable
+        }
+
+        if (get().cloudUserId === userId)
+          set({ cloudStatus: 'connected', loadingPairingCode: false });
+      };
+
+      const detachUser = (leavingGuest = false) => {
+        const { cloudUserId } = get();
+        if (!cloudUserId && !leavingGuest) {
+          set({ authReady: true, cloudStatus: 'offline_demo' });
+          return;
+        }
+        resetAccount();
+      };
+
+      // Ignore pending storage reads after a sign-out or account switch.
+      let revision = 0;
+      const { data: authSub } = client.auth.onAuthStateChange((_event, session) => {
+        const current = ++revision;
+        const user = session?.user;
+        if (!user || accountRole(user) !== 'student') {
+          detachUser();
+          if (user) {
+            set({
+              cloudError: t(get().locale, isCvsuEmail(user.email) ? 'auth.confirm' : 'auth.domain'),
+            });
+          }
+          return;
+        }
+        if (get().cloudUserId === user.id) return;
+        if (get().cloudUserId) detachUser();
+        void AsyncStorage.getItem(onboardingKey(user.id))
+          .catch(() => null)
+          .then((saved) => {
+            if (revision !== current) return;
+            if (get().guestMode) detachUser(true);
+            void attachUser(
+              user.id,
+              user.email ?? null,
+              user.user_metadata?.display_name,
+              saved === '1',
+            );
+          });
+      });
+
+      return () => {
+        revision++;
+        authSub.subscription.unsubscribe();
+        lifecycle.unsubscribeRealtime?.();
+        lifecycle.unsubscribeRealtime = null;
+      };
+    },
+
+    signInCloud: async (email, password) => {
+      if (!isCvsuEmail(email.trim())) {
+        set({ cloudError: t(get().locale, 'auth.domain') });
+        return;
+      }
+      const client = getSupabaseClient();
+      if (!client) return;
+      set({ cloudStatus: 'connecting', cloudError: null });
+      const { error } = await client.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+      if (error && needsConfirmation(error)) {
+        set({ cloudStatus: 'offline_demo', cloudError: null });
+        return 'confirm';
+      }
+      if (error) {
+        set({ cloudStatus: 'offline_demo', cloudError: error.message });
+      } else {
+        set({ lastToastMessage: 'Signed in — Supabase Cloud Sync & Realtime active.' });
+      }
+    },
+
+    signUpCloud: async (email, password, displayName) => {
+      if (!isCvsuEmail(email.trim())) {
+        set({ cloudError: t(get().locale, 'auth.domain') });
+        return;
+      }
+      const client = getSupabaseClient();
+      if (!client) return;
+      set({ cloudStatus: 'connecting', cloudError: null });
+      const { data, error } = await client.auth.signUp({
+        email: email.trim().toLowerCase(),
+        password,
+        options: {
+          emailRedirectTo,
+          data: {
+            pabantay_signup: true,
+            ...(displayName?.trim() ? { display_name: displayName.trim() } : {}),
+          },
+        },
+      });
+      if (error) {
+        set({ cloudStatus: 'offline_demo', cloudError: error.message });
+      } else if (!data.session) {
+        set({
+          cloudStatus: 'offline_demo',
+          lastToastMessage: 'Account created — check your email to confirm, then sign in.',
+        });
+      } else {
+        set({ lastToastMessage: 'Account created & connected to Supabase Cloud Sync.' });
+      }
+    },
+
+    signOutCloud: async () => {
+      const client = getSupabaseClient();
+      if (get().guestMode || !client) {
+        resetAccount();
+        return;
+      }
+      const previous = get().cloudUserId;
+      const { error } = await client.auth.signOut({ scope: 'local' });
+      if (error) set({ cloudError: error.message });
+      else if (get().cloudUserId === previous) resetAccount();
+    },
+
+    refreshCloudSnapshot: async () => {
+      const uid = get().cloudUserId;
+      if (!uid) return;
+      const snap = await fetchCloudSnapshot(uid);
+      if (get().cloudUserId !== uid) return;
+      set((s) => ({
+        profileName: snap.profile?.displayName ?? s.profileName,
+        studentCourse: snap.profile?.studentCourse ?? s.studentCourse,
+        locale: snap.profile?.locale ?? s.locale,
+        themeMode: lifecycle.themeChosenLocally
+          ? s.themeMode
+          : (snap.profile?.theme ?? s.themeMode),
+        vibrationStrengthPct: snap.profile?.vibrationStrength ?? s.vibrationStrengthPct,
+        phoneFallbackEnabled: snap.profile?.phoneFallbackEnabled ?? s.phoneFallbackEnabled,
+        protectionEnabled: snap.profile?.protectionEnabled ?? s.protectionEnabled,
+        activityLogs: snap.logs.length > 0 ? snap.logs : s.activityLogs,
+        pairedCliHosts: snap.cliHosts,
+      }));
+    },
+
+    revokeCliHost: async (tokenId) => {
+      await revokeCliHostToken(tokenId);
+      set((s) => ({
+        pairedCliHosts: s.pairedCliHosts.filter((h) => h.id !== tokenId),
+        lastToastMessage: 'CLI host token revoked.',
+      }));
+    },
+
+    testCloudJobRoundtrip: async () => {
+      try {
+        await sendCloudTestJobEvent({
+          jobId: `cloud-test-${Date.now()}`,
+          event: 'job.crashed',
+          command: 'python train.py --epochs 50',
+          label: 'Cloud Realtime Test (CUDA OOM)',
+          hostName: 'supabase-edge-test',
+          progressPct: 86,
+          exitCode: 137,
+          errorSummary: 'Live cloud roundtrip verified via job events + Realtime',
+          laptopBatteryPct: 54,
+        });
+        set({
+          lastToastMessage: 'Cloud webhook sent -> awaiting Supabase Realtime push!',
+        });
+      } catch (err) {
+        set({
+          cloudError: err instanceof Error ? err.message : 'Cloud webhook test failed',
+        });
+      }
+    },
+
+    regenerateCliPairingCode: async () => {
+      const { cloudUserId, loadingPairingCode } = get();
+      if (loadingPairingCode) return;
+      if (cloudUserId) {
+        set({ loadingPairingCode: true });
+        try {
+          const live = await createLiveCliPairingCode();
+          if (get().cloudUserId !== cloudUserId) return;
+          set({
+            cliPairingCode: live.code,
+            cliCodeExpiresAt: live.expiresAt,
+            cliCodeIsLive: true,
+            lastToastMessage:
+              get().locale === 'fil' ? 'Handa na ang bagong code.' : 'New pairing code ready.',
+          });
+          return;
+        } catch (err) {
+          if (get().cloudUserId !== cloudUserId) return;
+          set({
+            cloudError: err instanceof Error ? err.message : 'Failed to mint pairing code',
+          });
+        } finally {
+          if (get().cloudUserId === cloudUserId) set({ loadingPairingCode: false });
+        }
+      }
+      set({ cliPairingCode: generate6DigitCode(), cliCodeIsLive: false });
+    },
+  };
+}

@@ -348,10 +348,10 @@
     <g filter="url(#cardShadow)">
       <rect x="1002" y="338" width="166" height="118" rx="8" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1"/>
       <rect x="1002" y="344" width="4" height="106" rx="2" fill="#15803D"/>
-      <text x="1014" y="360" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#102653">60s Signed PDF Link</text>
+      <text x="1014" y="360" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#102653">Watermarked PDF</text>
       <text x="1014" y="375" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#102653">Issuer &amp; Audit Log</text>
       <text x="1014" y="394" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="400" fill="#475569">Server-side Storage URL</text>
-      <text x="1014" y="408" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="400" fill="#475569">signing &amp; link history</text>
+      <text x="1014" y="408" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="400" fill="#475569">watermark &amp; audit</text>
       <rect x="1014" y="426" width="48" height="17" rx="8.5" fill="#E0F2FE" stroke="#0284C7" stroke-width="0.9"/>
       <text x="1038" y="438" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0369A1">[Auto]</text>
     </g>

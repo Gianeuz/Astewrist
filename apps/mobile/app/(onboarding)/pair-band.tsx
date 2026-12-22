@@ -168,7 +168,7 @@ export default function PairBandScreen() {
                 </Text>
                 <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
                   {isConnected && band.lastSyncedAtMs > 0
-                    ? `Connected · ${band.batteryPct}% battery · Synced just now`
+                    ? `Connected · ${band.batteryPct == null ? 'Battery unavailable' : `${band.batteryPct}% battery`} · Synced just now`
                     : bandFoundNearby
                       ? tr('pairBand.found')
                       : tr('pairBand.ready')}

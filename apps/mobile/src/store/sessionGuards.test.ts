@@ -41,7 +41,8 @@ vi.mock('../services/supabase', () => ({
   subscribeToAstewristRealtime: vi.fn(() => () => undefined),
 }));
 
-import { useAstewristStore } from './useAstewristStore';
+import { getSupabaseClient, subscribeToAstewristRealtime } from '../services/supabase';
+import { useAstewristStore, selectTopAlert } from './useAstewristStore';
 import { getAlertOutputCopy } from '../services/alertOutput';
 
 const BASE_DEEP_WORK: SessionConfig = {
@@ -256,4 +257,65 @@ describe('useAstewristStore session guards, performance & effective alert routin
     expect(noVibrateWeb.shortLabel).toBe('Exam timer · on-screen visual alerts only');
     expect(noVibrateWeb.warningText).toContain('unavailable');
   });
+});
+
+it('escalates and acknowledges a session through a transport tap', async () => {
+  vi.useFakeTimers();
+  const get = useAstewristStore.getState;
+  const off = get().initializeTransportListeners();
+  try {
+    const connecting = get().transport.connectBand(get().band.id);
+    await vi.advanceTimersByTimeAsync(450);
+    await connecting;
+    get().startSession(BASE_EXAM);
+    get().demoAdvanceEscalation();
+    get().demoAdvanceEscalation();
+    expect(selectTopAlert(get())?.stage).toBe(2);
+    get().simulateWristbandTap();
+    expect(selectTopAlert(get())).toBeNull();
+    expect(get().lastToastMessage).toContain('Wristband tap');
+  } finally {
+    off();
+    vi.useRealTimers();
+    await get().signOutCloud();
+  }
+});
+it('clears guest data before account attachment and resets listeners, sessions and pairing on logout', async () => {
+  const get = useAstewristStore.getState;
+  let signedIn!: () => void;
+  const unsubscribe = vi.fn();
+  vi.mocked(subscribeToAstewristRealtime).mockReturnValueOnce(unsubscribe);
+  vi.mocked(getSupabaseClient).mockReturnValue({
+    auth: {
+      onAuthStateChange: (fn: Function) => {
+        signedIn = () =>
+          fn('SIGNED_IN', {
+            user: { id: 'new', email: 'test@cvsu.edu.ph', email_confirmed_at: 'ok' },
+          });
+        return { data: { subscription: { unsubscribe: vi.fn() } } };
+      },
+      signOut: async () => ({ error: null }),
+    },
+  } as unknown as ReturnType<typeof getSupabaseClient>);
+  const off = get().initCloudAuth();
+  try {
+    get().continueAsGuest();
+    get().startSession(BASE_EXAM);
+    expect(get().guestMode).toBe(true);
+    signedIn();
+    await vi.waitFor(() => expect(get().cloudStatus).toBe('connected'));
+    expect(get().guestMode).toBe(false);
+    expect(get().session.id).toBeNull();
+    expect(get().activityLogs).toEqual([]);
+    get().startSession(BASE_EXAM);
+    await get().signOutCloud();
+    expect(unsubscribe).toHaveBeenCalledOnce();
+    expect(get().cloudUserId).toBeNull();
+    expect(get().session.id).toBeNull();
+    expect(get().cliCodeIsLive).toBe(false);
+    expect(get().activityLogs).toEqual([]);
+  } finally {
+    off();
+    vi.mocked(getSupabaseClient).mockReturnValue(null);
+  }
 });

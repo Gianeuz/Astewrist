@@ -15,12 +15,15 @@ export function isRecoveryCallback(path: string, hash: string): boolean {
 }
 
 // UI routing only. Admin data still requires the server-side dashboard check.
-export function accountRole(user: {
-  email?: string;
-  email_confirmed_at?: string;
-  app_metadata?: Record<string, unknown>;
-} | null) {
+export function accountRole(
+  user: {
+    email?: string;
+    email_confirmed_at?: string;
+    app_metadata?: Record<string, unknown>;
+  } | null,
+) {
   if (!user?.email_confirmed_at || !user.email) return null;
+  if (user.app_metadata?.pabantay_admin === true) return 'admin';
   if (isCvsuEmail(user.email)) return 'student';
-  return user.app_metadata?.pabantay_admin === true ? 'admin' : null;
+  return null;
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { getNextScheduledAlert, type ScheduledAlertInfo } from '@astewrist/core';
@@ -623,6 +623,9 @@ export default function ActiveSessionScreen() {
           ) : null}
         </View>
 
+        {Platform.OS === 'web' && (config?.mode === 'build_ml_watch' || (config?.mode === 'hackathon_overnight' && config.overnightPreset === 'power_nap')) && (
+          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>Keep this tab visible and the screen awake. Your browser may suspend alerts in the background or when locked. Set a backup alarm.</Text>
+        )}
         {/* Isolated Live Telemetry & Countdown Hero Card */}
         <ActiveSessionHero alertOut={alertOut} />
 

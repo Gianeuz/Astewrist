@@ -1,17 +1,12 @@
+import { bearer, edge } from "../_shared/http.ts";
 import { isVerifiedCvsuUser } from "../_shared/cvsu.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
   });
 }
 
@@ -37,10 +32,7 @@ function generate6DigitCode(): string {
   return String(100000 + (arr[0] % 900000));
 }
 
-Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: corsHeaders });
-  }
+export const handler = edge(async (req: Request) => {
   if (req.method !== "POST") {
     return json({ error: "Method not allowed" }, 405);
   }
@@ -53,15 +45,14 @@ Deno.serve(async (req: Request) => {
 
   let body: { action?: string; code?: string; label?: string };
   try {
-    body = await req.json();
+    body = (await req.json()) ?? {};
   } catch {
     return json({ error: "Invalid JSON body" }, 400);
   }
 
   // Action 1: Mobile app creates a short-lived 6-digit pairing code
   if (body.action === "create") {
-    const authHeader = req.headers.get("Authorization") ?? "";
-    const jwt = authHeader.replace(/^Bearer\s+/i, "").trim();
+    const jwt = bearer(req);
     if (!jwt) {
       return json({ error: "Missing user bearer token" }, 401);
     }
@@ -72,10 +63,13 @@ Deno.serve(async (req: Request) => {
     }
 
     if (!isVerifiedCvsuUser(userRes.user)) {
-      return json({ error: "A verified @cvsu.edu.ph account is required." }, 403);
+      return json(
+        { error: "A verified @cvsu.edu.ph account is required." },
+        403,
+      );
     }
     const userId = userRes.user.id;
-    const code = generate6DigitCode();
+
     const expiresAt = new Date(Date.now() + 10 * 60_000).toISOString();
 
     // Clean up old unconsumed codes for this user
@@ -85,24 +79,51 @@ Deno.serve(async (req: Request) => {
       .eq("user_id", userId)
       .is("consumed_at", null);
 
-    const { error: insertErr } = await admin.from("pabantay_cli_pairing_codes").insert({
-      code,
-      user_id: userId,
-      expires_at: expiresAt,
-    });
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const code = generate6DigitCode();
+      const { error: insertErr } = await admin
+        .from("pabantay_cli_pairing_codes")
+        .insert({
+          code,
+          user_id: userId,
+          expires_at: expiresAt,
+        });
 
-    if (insertErr) {
-      return json({ error: insertErr.message }, 500);
+      if (insertErr?.code === "23505") continue;
+      if (insertErr) {
+        return json({ error: insertErr.message }, 500);
+      }
+
+      return json({ code, expiresAt });
     }
-
-    return json({ code, expiresAt });
+    return json({ error: "Pairing unavailable" }, 503);
   }
 
   // Action 2: Laptop CLI exchanges 6-digit code for a scoped `pbt_` bearer token
   if (body.action === "exchange") {
     const rawCode = String(body.code ?? "").replace(/\s+/g, "");
+    const invalid = () =>
+      json({ error: "Invalid or expired pairing code" }, 400);
+    const source =
+      req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
+      "unknown";
+    const rate = await admin.rpc("pabantay_take_request", {
+      bucket: "ip:" + (await sha256Hex(source)),
+      ceiling: 12,
+      window_seconds: 60,
+    });
+    if (rate.error || !rate.data) return invalid();
+    if (/^\d{6}$/.test(rawCode)) {
+      // Reserve before lookup so concurrent guesses cannot bypass the five-attempt cap.
+      const limit = await admin.rpc("pabantay_take_request", {
+        bucket: "code:" + (await sha256Hex(rawCode)),
+        ceiling: 5,
+        window_seconds: 600,
+      });
+      if (limit.error || !limit.data) return invalid();
+    }
     if (!/^\d{6}$/.test(rawCode)) {
-      return json({ error: "Pairing code must be 6 digits" }, 400);
+      return invalid();
     }
 
     const label = String(body.label ?? "dev-laptop").slice(0, 64);
@@ -114,17 +135,18 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
 
     if (fetchErr || !row) {
-      return json({ error: "Invalid pairing code" }, 404);
+      return invalid();
     }
-    const { data: owner } = await admin.auth.admin.getUserById(row.user_id);
-    if (!isVerifiedCvsuUser(owner?.user)) {
-      return json({ error: "A verified @cvsu.edu.ph account is required." }, 403);
+    const { data: owner, error: ownerError } =
+      await admin.auth.admin.getUserById(row.user_id);
+    if (ownerError || !isVerifiedCvsuUser(owner?.user)) {
+      return invalid();
     }
     if (row.consumed_at) {
-      return json({ error: "Pairing code already used" }, 409);
+      return invalid();
     }
-    if (new Date(row.expires_at).getTime() < Date.now()) {
-      return json({ error: "Pairing code expired — generate a new code in Settings" }, 410);
+    if (new Date(row.expires_at).getTime() <= Date.now()) {
+      return invalid();
     }
 
     // Atomically mark code consumed
@@ -132,12 +154,14 @@ Deno.serve(async (req: Request) => {
       .from("pabantay_cli_pairing_codes")
       .update({ consumed_at: new Date().toISOString() })
       .eq("code", rawCode)
+      .eq("user_id", row.user_id)
+      .gt("expires_at", new Date().toISOString())
       .is("consumed_at", null)
       .select("code")
       .maybeSingle();
 
     if (!consumed) {
-      return json({ error: "Pairing code already used" }, 409);
+      return invalid();
     }
 
     const rawToken = `pbt_${randomHex(24)}`;
@@ -173,5 +197,9 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  return json({ error: "Unsupported action. Expected 'create' or 'exchange'." }, 400);
+  return json(
+    { error: "Unsupported action. Expected 'create' or 'exchange'." },
+    400,
+  );
 });
+Deno.serve(handler);

@@ -169,7 +169,7 @@ export default function WristbandSettingsScreen() {
                 {isConnected && band.lastSyncedAtMs > 0 ? (
                   <>
                     <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                      {band.batteryPct}% battery · Last synced{' '}
+                      {band.batteryPct == null ? 'Battery unavailable' : `${band.batteryPct}% battery`} · Last synced{' '}
                       {formatRelativeTime(band.lastSyncedAtMs)}
                     </Text>
                     <Text selectable style={[styles.mono, { color: theme.colors.textMuted }]}>
@@ -189,6 +189,9 @@ export default function WristbandSettingsScreen() {
               />
             </View>
 
+            {!isConnected && Platform.OS === 'web' && !supportsBrowserBand() && (
+              <Text style={{color: theme.colors.text}}>Web Bluetooth is unavailable here, including iOS Safari and Firefox. Use Chrome on Android or desktop over HTTPS.</Text>
+            )}
             {!isConnected && supportsBrowserBand() && (
               <ActionButton
                 label="Pair Bluetooth band"
@@ -198,7 +201,7 @@ export default function WristbandSettingsScreen() {
                     .then(() => setToast('Bluetooth band connected.'))
                     .catch(() =>
                       setToast(
-                        'Pairing cancelled or incompatible band. Use a Astewrist band with battery and tap support.',
+                        'Pairing cancelled or incompatible band. Use an Astewrist band with haptic and tap support.',
                       ),
                     )
                 }

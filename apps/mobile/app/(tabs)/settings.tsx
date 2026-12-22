@@ -66,7 +66,7 @@ export default function SettingsTab() {
   const alertSubtitle =
     alertOutputMode === 'wristband'
       ? bandConnected
-        ? `${physical ? band.name : tr('home.simulatedBand')}${band.batteryPct > 0 ? ` · ${band.batteryPct}%` : ''}`
+        ? `${physical ? band.name : tr('home.simulatedBand')}${band.batteryPct != null ? ` · ${band.batteryPct}%` : ''}`
         : tr('output.wristband')
       : alertOutputMode === 'earbuds_tone' || alertOutputMode === 'phone_and_earbuds'
         ? `${tr(`output.${alertOutputMode}`)} · ${tr(`output.tone.${toneStyle}`)}`

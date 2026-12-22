@@ -45,9 +45,9 @@ Select **Reviewer → Build an exam** to mix subjects and lessons, hand-pick que
 
 You can flag items and jump between questions. Timers continue while away. Written work uses a self-check against a marking guide. Results show accuracy by format, explanations and a retry for missed items. One unfinished custom exam can resume separately from normal Reviewer practice. Saved exams and attempts are temporary for guests.
 
-Signed-in study progress is saved on the current device. Private lecture PDFs require a verified CvSU account, an internet connection and admin approval. In any lesson, select **Request PDF access**. Choose the PDF you want to open. One request covers the entire library. The admin can see the requested filename and the file and time for each link issued after approval. Use **Check status** after approval.
+Signed-in study progress is saved on the current device. The optional sync feature for marks, bookmarks and unfinished practice is off by default pending migration 0008 and two-device verification. Guests stay in memory. Private lecture PDFs require a verified CvSU account, an internet connection and admin approval. In any lesson, select **Request PDF access**. Choose the PDF you want to open. One request covers the entire library. The admin can see the requested filename and the file and time for each PDF delivered after approval. Use **Check status** after approval.
 
-The administrator opens **☰ → PDF access** to approve, deny or revoke access. Denied and revoked requests stay in the list for reconsideration. Revocation prevents new links. Existing links expire after 60 seconds and saved files remain available.
+The administrator opens **☰ → PDF access** to approve, deny or revoke access. Denied and revoked requests stay in the list for reconsideration. The function returns dynamically watermarked PDF bytes directly with `Cache-Control: no-store`. Revocation blocks future requests. Previously saved copies remain available.
 
 ## Accounts and build alerts
 
@@ -101,3 +101,10 @@ npm run build:web
 ```
 
 The web export goes to `apps/mobile/dist/`. The Vercel project is named `astewrist`. Existing Supabase objects, login callbacks, and saved data keys retain their Pabantay identifiers for compatibility.
+
+
+### Background reminders and rollout
+
+Native builds can schedule local session checkpoints and Power Nap wake-ups with notification permission. Quiz/Exam reminders request no sound. On Android, enable Alarms & reminders for precise timing. OS settings can delay or suppress delivery. Keep the web tab visible and set a backup alarm. Remote Build crash push has a registration hook only.
+
+See [the pending rollout steps](docs/memory/INFRA_AND_DEPLOY.md#pending-0008-rollout-local-only-explicit-approval-required) for admin provisioning, function configuration, the minute sweep and study sync.

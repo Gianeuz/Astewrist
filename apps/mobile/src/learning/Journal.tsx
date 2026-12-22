@@ -1,11 +1,14 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Button, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createStore, useStore } from 'zustand';
 import { empty, type Journal } from './journalCore';
 import { useAstewristStore } from '../store/useAstewristStore';
 import { LoadingSkeleton } from '../components/LoadingSkeleton';
 import { useAppTheme } from '../components/ui';
+
+import { studySync } from './studySync';
+import { newMeta, track, type Conflict } from './syncMerge';
 
 function createJournal() {
   return createStore<{ data: Journal; ready: boolean; error: string }>(() => ({
@@ -38,7 +41,10 @@ export function JournalProvider({
   children: React.ReactNode;
   uid: string | null;
 }) {
-  const [store] = useState(createJournal);
+  const store = useMemo(createJournal, [uid]);
+  const [conflict, setConflict] = useState<Conflict>();
+  const resolve = React.useRef((load: boolean) => {});
+
   const ready = useStore(store, (s) => s.ready);
   const error = useStore(store, (s) => s.error);
   const { colors } = useAppTheme();
@@ -50,13 +56,49 @@ export function JournalProvider({
       if (alive) store.setState({ error: 'Study history could not be saved on this device.' });
     };
     let writable = false;
-    if (uid)
+    let meta = newMeta();
+    let engine: ReturnType<typeof studySync> | undefined;
+    let applying = false;
+    const current = () =>
+      alive &&
+      !!uid &&
+      useAstewristStore.getState().cloudUserId === uid &&
+      !useAstewristStore.getState().guestMode;
+    setConflict(undefined);
+    if (uid && current())
       void AsyncStorage.getItem(storageKey)
         .then((raw) => {
-          if (!alive) return;
-          const data = raw ? JSON.parse(raw) : empty();
+          if (!current()) return;
+          const { _studySync, ...data } = raw ? JSON.parse(raw) : empty();
+          meta = _studySync ?? newMeta();
           store.setState({ data, ready: true });
           writable = true;
+          if (process.env.EXPO_PUBLIC_STUDY_SYNC === 'true') {
+            engine = studySync(
+              uid,
+              current,
+              () => ({ data: store.getState().data, meta }),
+              (merged, updated, prompt) => {
+                applying = true;
+                meta = updated;
+                store.setState({ data: merged });
+                applying = false;
+                setConflict(prompt);
+                resolve.current = (load) => {
+                  if (!prompt || !current()) return;
+                  const { field, remote } = prompt;
+                  meta.slots[field] = Math.max(Date.now(), Date.parse(remote.updated_at) + 1);
+                  applying = true;
+                  store.setState(({ data }) => ({
+                    data: { ...data, [field]: load ? remote.payload_json : data[field] },
+                  }));
+                  applying = false;
+                  setConflict(undefined);
+                  engine?.queue();
+                };
+              },
+            );
+          }
         })
         .catch(() => {
           if (alive)
@@ -68,11 +110,21 @@ export function JournalProvider({
     else store.setState({ ready: true });
     const off = store.subscribe((s, prev) => {
       if (!uid || !writable || s.data === prev.data) return;
-      writes = writes
-        .then(() => AsyncStorage.setItem(storageKey, JSON.stringify(s.data)))
-        .catch(fail);
+      if (!applying && engine) {
+        track(meta, prev.data, s.data, Date.now());
+        engine.queue();
+      }
+      const snapshot = JSON.stringify({ ...s.data, _studySync: meta });
+      writes = writes.then(() => AsyncStorage.setItem(storageKey, snapshot)).catch(fail);
     });
     const unsub = useAstewristStore.subscribe((s, prev) => {
+      if (uid && (s.cloudUserId !== uid || s.guestMode)) {
+        writable = false;
+        engine?.stop();
+        setConflict(undefined);
+        store.setState({ data: empty(), ready: false });
+        return;
+      }
       if (!uid && prev.guestMode && !s.guestMode) {
         store.setState({ data: empty() });
         return;
@@ -106,6 +158,7 @@ export function JournalProvider({
     });
     return () => {
       alive = false;
+      engine?.stop();
       off();
       unsub();
     };
@@ -118,6 +171,13 @@ export function JournalProvider({
     );
   return (
     <Context.Provider value={store}>
+      {conflict && uid && (
+        <View style={{ padding: 12, backgroundColor: colors.canvas }}>
+          <Text style={{ color: colors.text }}>Unfinished practice found on another device</Text>
+          <Button title="Keep this device" onPress={() => resolve.current(false)} />
+          <Button title="Load newer progress" onPress={() => resolve.current(true)} />
+        </View>
+      )}
       {error ? <Text style={{ color: colors.dangerText }}>{error}</Text> : null}
       {children}
     </Context.Provider>

@@ -9,7 +9,7 @@ import { LoadingSkeleton } from '../components/LoadingSkeleton';
 import { TYPE, type AstewristTheme } from '../theme/tokens';
 import type { Lecture } from './decks';
 
-// The reserved tab is foregrounded on mobile before the signed link arrives.
+// The reserved tab is foregrounded on mobile before the watermarked PDF arrives.
 function showPageSkeleton(tab: Window, colors: AstewristTheme['colors'], label: string) {
   const doc = tab.document;
   doc.title = label;

@@ -104,7 +104,7 @@ export function evaluateSafetyNet(input: SafetyNetInput): SafetyNetEvaluation {
   }
 
   // 2. Band low battery (only relevant in BLE Wristband mode)
-  if (requiresWristband && band.connectionState === 'connected' && band.batteryPct < LOW_BATTERY_THRESHOLD_PCT) {
+  if (requiresWristband && band.connectionState === 'connected' && band.batteryPct !== null && band.batteryPct < LOW_BATTERY_THRESHOLD_PCT) {
     recordIssue(
       {
         id: `low-batt:band:${band.id}`,

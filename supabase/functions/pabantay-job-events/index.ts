@@ -1,12 +1,7 @@
+import { bearer, edge } from "../_shared/http.ts";
 import { isVerifiedCvsuUser } from "../_shared/cvsu.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-};
 
 const VALID_EVENTS = new Set([
   "job.started",
@@ -21,7 +16,7 @@ const VALID_EVENTS = new Set([
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
   });
 }
 
@@ -36,8 +31,12 @@ async function sha256Hex(input: string): Promise<string> {
 async function resolveUserFromAuth(
   admin: ReturnType<typeof createClient>,
   authHeader: string,
-): Promise<{ userId: string; authKind: "cli_token" | "jwt"; tokenId?: string } | null> {
-  const raw = authHeader.replace(/^Bearer\s+/i, "").trim();
+): Promise<{
+  userId: string;
+  authKind: "cli_token" | "jwt";
+  tokenId?: string;
+} | null> {
+  const raw = authHeader;
   if (!raw) return null;
 
   if (raw.startsWith("pbt_")) {
@@ -49,8 +48,9 @@ async function resolveUserFromAuth(
       .maybeSingle();
 
     if (!tok || tok.revoked_at) return null;
-    const { data: owner } = await admin.auth.admin.getUserById(tok.user_id);
-    if (!isVerifiedCvsuUser(owner?.user)) return null;
+    const { data: owner, error: ownerError } =
+      await admin.auth.admin.getUserById(tok.user_id);
+    if (ownerError || !isVerifiedCvsuUser(owner?.user)) return null;
     await admin
       .from("pabantay_cli_tokens")
       .update({ last_used_at: new Date().toISOString() })
@@ -59,38 +59,43 @@ async function resolveUserFromAuth(
     return { userId: tok.user_id, authKind: "cli_token", tokenId: tok.id };
   }
 
-  const { data: userRes } = await admin.auth.getUser(raw);
-  if (!userRes?.user || !isVerifiedCvsuUser(userRes.user)) return null;
+  const { data: userRes, error } = await admin.auth.getUser(raw);
+  if (error || !userRes?.user || !isVerifiedCvsuUser(userRes.user)) return null;
   return { userId: userRes.user.id, authKind: "jwt" };
 }
 
-Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: corsHeaders });
-  }
-
+export const handler = edge(async (req: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
   });
 
-  const auth = await resolveUserFromAuth(admin, req.headers.get("Authorization") ?? "");
+  const auth = await resolveUserFromAuth(admin, bearer(req));
   if (!auth) {
-    return json({ error: "Unauthorized. Provide a valid pbt_ CLI token or user JWT." }, 401);
+    return json(
+      { error: "Unauthorized. Provide a valid pbt_ CLI token or user JWT." },
+      401,
+    );
   }
 
   // GET -> CLI `astewrist status` check
   if (req.method === "GET") {
     const { data: activeJobs } = await admin
       .from("pabantay_jobs")
-      .select("external_job_id, label, command, host_name, status, progress_pct, last_heartbeat_at")
+      .select(
+        "external_job_id, label, command, host_name, status, progress_pct, last_heartbeat_at",
+      )
       .eq("user_id", auth.userId)
       .in("status", ["running", "finishing"])
       .order("last_heartbeat_at", { ascending: false })
       .limit(10);
 
-    return json({ ok: true, userId: auth.userId, activeJobs: activeJobs ?? [] });
+    return json({
+      ok: true,
+      userId: auth.userId,
+      activeJobs: activeJobs ?? [],
+    });
   }
 
   if (req.method !== "POST") {
@@ -99,7 +104,7 @@ Deno.serve(async (req: Request) => {
 
   let payload: Record<string, unknown>;
   try {
-    payload = await req.json();
+    payload = (await req.json()) ?? {};
   } catch {
     return json({ error: "Invalid JSON body" }, 400);
   }
@@ -127,13 +132,16 @@ Deno.serve(async (req: Request) => {
     typeof payload.etaSeconds === "number" && payload.etaSeconds >= 0
       ? Math.round(payload.etaSeconds)
       : null;
-  const exitCode = typeof payload.exitCode === "number" ? Math.round(payload.exitCode) : null;
+  const exitCode =
+    typeof payload.exitCode === "number" ? Math.round(payload.exitCode) : null;
   const laptopBatteryPct =
     typeof payload.laptopBatteryPct === "number"
       ? Math.max(0, Math.min(100, Math.round(payload.laptopBatteryPct)))
       : null;
   const errorSummary =
-    typeof payload.errorSummary === "string" ? payload.errorSummary.slice(0, 500) : null;
+    typeof payload.errorSummary === "string"
+      ? payload.errorSummary.slice(0, 500)
+      : null;
 
   const statusMap: Record<string, string> = {
     "job.started": "running",
@@ -147,18 +155,22 @@ Deno.serve(async (req: Request) => {
   const nextStatus = statusMap[event];
   const nowIso = new Date().toISOString();
   const isTerminal =
-    event === "job.completed" || event === "job.crashed" || event === "job.cancelled";
+    event === "job.completed" ||
+    event === "job.crashed" ||
+    event === "job.cancelled";
 
   // Link to active Build / ML Watch session if one exists
-  const { data: activeSession } = await admin
+  const { data: activeSession, error: sessionError } = await admin
     .from("pabantay_sessions")
     .select("id")
     .eq("user_id", auth.userId)
+    .eq("mode", "build_ml_watch")
     .in("status", ["active", "alerting"])
     .order("started_at", { ascending: false })
     .limit(1)
     .maybeSingle();
 
+  if (sessionError) return json({ error: "Session lookup unavailable" }, 503);
   const upsertData: Record<string, unknown> = {
     user_id: auth.userId,
     session_id: activeSession?.id ?? null,
@@ -188,9 +200,13 @@ Deno.serve(async (req: Request) => {
     return json({ error: jobErr.message }, 500);
   }
 
+  async function record(table: string, row: Record<string, unknown>) {
+    const { error } = await admin.from(table).insert(row);
+    if (error) console.error("Milestone insert failed", table, error.code);
+  }
   // Record Alerts + Activity Logs for significant milestones
   if (event === "job.started") {
-    await admin.from("pabantay_activity_logs").insert({
+    await record("pabantay_activity_logs", {
       user_id: auth.userId,
       category: "jobs",
       title: `Job started: ${label}`,
@@ -199,7 +215,7 @@ Deno.serve(async (req: Request) => {
       metadata: { jobId, hostName },
     });
   } else if (event === "job.finishing") {
-    await admin.from("pabantay_alerts").insert({
+    await record("pabantay_alerts", {
       user_id: auth.userId,
       session_id: activeSession?.id ?? null,
       job_id: jobRow.id,
@@ -211,7 +227,7 @@ Deno.serve(async (req: Request) => {
       status: "active",
     });
   } else if (event === "job.completed") {
-    await admin.from("pabantay_alerts").insert({
+    await record("pabantay_alerts", {
       user_id: auth.userId,
       session_id: activeSession?.id ?? null,
       job_id: jobRow.id,
@@ -222,7 +238,7 @@ Deno.serve(async (req: Request) => {
       escalation_stage: 2,
       status: "active",
     });
-    await admin.from("pabantay_activity_logs").insert({
+    await record("pabantay_activity_logs", {
       user_id: auth.userId,
       category: "jobs",
       title: `Job completed: ${label}`,
@@ -231,7 +247,7 @@ Deno.serve(async (req: Request) => {
       metadata: { jobId, hostName, exitCode: 0 },
     });
   } else if (event === "job.crashed") {
-    await admin.from("pabantay_alerts").insert({
+    await record("pabantay_alerts", {
       user_id: auth.userId,
       session_id: activeSession?.id ?? null,
       job_id: jobRow.id,
@@ -242,7 +258,7 @@ Deno.serve(async (req: Request) => {
       escalation_stage: 3,
       status: "active",
     });
-    await admin.from("pabantay_activity_logs").insert({
+    await record("pabantay_activity_logs", {
       user_id: auth.userId,
       category: "jobs",
       title: `Job crashed: ${label}`,
@@ -290,4 +306,5 @@ Deno.serve(async (req: Request) => {
   }
 
   return json({ ok: true, job: jobRow, event: normalizedEvent });
-});
+}, true);
+Deno.serve(handler);

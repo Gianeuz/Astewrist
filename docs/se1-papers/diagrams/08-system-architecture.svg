@@ -184,7 +184,7 @@
   <rect x="702" y="576" width="460" height="76" rx="8" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.5"/>
   <text x="714" y="595" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#102653">Private Storage Bucket  —  pabantay_reviewer</text>
   <text x="714" y="612" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" fill="#334155">• 61 BSCS 3-2 lecture PDFs (941 pages) under third-year-second-sem/</text>
-  <text x="714" y="629" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" fill="#15803D" font-weight="600">• Direct reads revoked; gated 60s signed / watermarked delivery + link log</text>
+  <text x="714" y="629" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" fill="#15803D" font-weight="600">• Direct reads revoked; gated watermarked delivery + link log</text>
 
   <!-- Internal Supabase vertical arrows -->
   <line x1="932" y1="446" x2="932" y2="432" stroke="#102653" stroke-width="1.6" marker-start="url(#arrowNavy)" marker-end="url(#arrowNavy)"/>

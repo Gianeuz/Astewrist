@@ -4,6 +4,13 @@
 
 ---
 
+## 2026-12-23 — Local reliability and refactoring pass
+- Hardened sweep auth, pairing, PDF throttles, CORS and Build binding. Added forward-only 0008 with admin membership, request quotas, alert constraint and verified study RLS. No live SQL, scheduling or deploy.
+- Added CLI endpoint persistence, retry and spawn diagnostics. Web Bluetooth accepts absent battery data, retries once and explains unsupported browsers. Tap integration testing caught a false 0% battery alert before telemetry.
+- Added expo-notifications scheduling and silent exam channel, crash push registration helper and browser suspension warning. Push delivery and physical-device checks remain pending.
+- Added feature-gated journal sync with offline counts, bookmark tombstones, resume choice and sign-out cancellation. Split Zustand into six slices and shared runtime. Preserved UI imports via a barrel.
+- Corrected PDF delivery docs and regenerated all five papers and affected diagrams. All 156 tests, four typechecks, web and native exports, Chrome guest Home and diff checks passed. Temporary PostgreSQL smoke covered 0008 syntax, quota cutoff, Find Wristband and confirmed-user bookmark RLS with fixture Auth.
+
 ## 2026-12-22 — COSC 70 Software Engineering I documentation suite (5 papers + 14 diagrams)
 - Built the complete academic documentation pipeline under `docs/se1-papers/`: canonical `metadata.json`, formal CvSU green-diamond emblem (`assets/cvsu-header-emblem.{svg,png}`), shared US Letter stylesheet (`scripts/paper-styles.css`), 2× Chrome SVG-to-PNG rasterizer (`scripts/render-diagrams.mjs`), 2-pass exact TOC PDF renderer (`scripts/render-pdfs.mjs`), editable OOXML `.docx` generator (`scripts/build_docx.py` via isolated `~/.local/share/astewrist-docs` `python-docx` venv), and developer contract (`scripts/CONTRACT.md`).
 - Authored and rendered 14 publication-grade vector SVG + 2× PNG diagrams (`docs/se1-papers/diagrams/01-*`..`14-*`) covering SWOT problem stratification (`A`–`H`) and Fishbone, system interrelationship, shaded CEIT/DCS org chart, 6-module architecture, Project Plan external/internal org charts, layered system architecture, 18-week Gantt, WBS, and SRS UML Use Case, 10-table Crow's Foot ERD, and dual Activity diagrams.

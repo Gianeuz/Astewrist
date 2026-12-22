@@ -59,5 +59,6 @@ describe('main login roles', () => {
     const email = 'student@cvsu.edu.ph';
     expect(accountRole({ email })).toBeNull();
     expect(accountRole({ ...verified, email })).toBe('student');
+    expect(accountRole({ ...verified, email, app_metadata })).toBe('admin');
   });
 });

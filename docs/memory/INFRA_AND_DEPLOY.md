@@ -18,13 +18,14 @@
 - **Deployed Edge Functions:**
   - `pabantay-cli-pair` (`verify_jwt: false` — validates user JWT on `create`, one-time code on `exchange`).
   - `pabantay-job-events` (`verify_jwt: false` — validates `pbt_...` CLI token or user JWT).
+  - `pabantay-reviewer-pdf` (verified caller RPC, private download and in-memory watermarking).
   - `pabantay-heartbeat-sweep` (`verify_jwt: true`).
 - **Local Supabase CLI:** `/home/gianeuz/.supabase/bin/supabase` (also managed via `supabase_mcp`).
 
 ## Signup verification
 - 2026-12-17 added and verified the exact redirect https://pabantay.vercel.app/login for signup and resend. Shared site default unchanged. Email confirmation required. Real inbox delivery and SMTP configuration unverified.
 - Applied 0006_pabantay_admin_account.sql directly after 0005. Its read-only lookup depends on the internal admin summary.
-- Applied 0004_pabantay_admin_dashboard.sql directly and reapplied with directory support on Dec 18. The provisioned Auth account has server-managed pabantay_admin metadata. Account recreation requires updating the pinned UUID in the RPC.
+- Applied 0004_pabantay_admin_dashboard.sql directly and reapplied with directory support on Dec 18. The provisioned Auth account has server-managed pabantay_admin metadata. The pre-0008 RPC pins the original account.
 - Applied 0002_pabantay_cvsu_access.sql directly via linked SQL, outside the shared migration history. All eight restrictive policies verified. Avoid replaying it or pushing unrelated migrations. Both pabantay-cli-pair and pabantay-job-events v2 active. Shared Auth remains available to other apps.
 
 ## Vercel Deployment
@@ -58,6 +59,13 @@ npm run build:web         # Static web export to apps/mobile/dist
 - **Local Tooling:** Node `v22.22.1`, npm `9.2.0`, git `2.56.1`. No global `pnpm` or `vercel` CLI installed (use `vercel-plugin_vercel` MCP for Vercel operations).
 
 ## Private reviewer library
-- Applied 0007 directly and redeployed pabantay-reviewer-pdf. The verified caller RPC returns the approved reader ID. Only the service role can record an issuance through pabantay_record_pdf_link. No signed URL is stored. Older requests have no source file.
-- Created private PDF-only bucket `pabantay_reviewer` with prefix `third-year-second-sem/`. Applied 0005 after 0004 directly. It renames the original dashboard RPC to an internal summary and replaces the 0003 Storage read policy with server-only signing. Do not replay 0003 or 0004. Deployed pabantay-reviewer-pdf with caller JWT validation through PostgREST. No direct client reads or writes.
+- Applied 0007 directly and redeployed pabantay-reviewer-pdf. The verified caller RPC returns the approved reader ID. The function returns dynamically watermarked inline PDF bytes with `Cache-Control: no-store`. Only the service role can record a delivery through pabantay_record_pdf_link. No signed URL is stored. Older requests have no source file.
+- Created private PDF-only bucket `pabantay_reviewer` with prefix `third-year-second-sem/`. Applied 0005 after 0004 directly. It renames the original dashboard RPC to an internal summary and replaces the 0003 Storage read policy with server-only PDF retrieval. Do not replay 0003 or 0004. Deployed pabantay-reviewer-pdf with caller JWT validation through PostgREST. No direct client reads or writes.
 - 61 titles, 941 pages, 62 objects. The 82-page COSC 95 compilation was split into two 41-page files under the upload limit. Originals are excluded from Git and the Expo export.
+
+## Pending 0008 rollout (local only, explicit approval required)
+1. Review the forward-only `0008_pabantay_hardening.sql` against the target schema. Apply 0008 alone after approval. Never replay 0002–0007 or run a blanket migration push. Gear-specific fields are deprecated but already have non-null defaults. Keep them unchanged so historical tags and older writers still work.
+2. The new `pabantay_admins` table starts empty. Prepare the reviewed Auth IDs first, then immediately provision the existing administrator and approved faculty via the service role. Until provisioned the dashboard denies everyone. Require server-managed admin metadata, confirmed email, password authentication and a current session as before. Removing membership revokes dashboard access. Historical migrations still contain the original identity.
+3. Deploy the four functions only after the quota RPC exists and deployment is approved. Production origin is built in. Configure `PABANTAY_ALLOWED_ORIGINS` with exact comma-separated preview and local origins including scheme and port, without trailing slashes. No Origin is expected for CLI and native requests. Verify the ingress appends the trusted client address last in X-Forwarded-For. Missing addresses share one quota. Exchange allows 12 requests per source per minute and five reservations per submitted six-digit value per ten minutes. With a code-only protocol a wrong value cannot identify a different intended code. PDF rendering allows three requests per verified reader per minute.
+4. In Supabase Cron configure a job named `pabantay_heartbeat_sweep` with schedule `* * * * *` to POST an empty JSON object to the project's `/functions/v1/pabantay-heartbeat-sweep`. Use a server-only Vault reference for the service-role bearer credential. Keep gateway JWT verification enabled. Verify the scheduler returns HTTP 200, check run history for errors, and verify a stopped test job becomes heartbeat_lost after the 45-second cutoff on the next sweep (up to about 105 seconds). User JWTs only sweep their own jobs. No scheduler was created locally or remotely.
+5. Enable `EXPO_PUBLIC_STUDY_SYNC=true` on a test build first. Verify two signed-in devices, offline edits, logout and account switching before general rollout. A fresh native build is required for expo-notifications. Remote crash push still needs server-side registration, delivery and revocation.

@@ -216,7 +216,7 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
       <Card style={{ gap: 8 }}>
         {row('watch-outline', 'Wristband',
           band.connectionState === 'connected'
-            ? (physical ? band.name : fil ? 'Simulasyon' : 'Simulated band') + ' · ' + band.batteryPct + '%'
+            ? (physical ? band.name : fil ? 'Simulasyon' : 'Simulated band') + (band.batteryPct == null ? '' : ' · ' + band.batteryPct + '%')
             : fil ? 'Walang koneksyon' : 'Disconnected · Set up alerts',
           () => router.push('/wristband-settings'))}
       </Card>
