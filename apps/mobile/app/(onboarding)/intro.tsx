@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  FadeInLeft,
+  FadeInRight,
+  cubicBezier,
+  useReducedMotion,
+} from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { MOTION_DURATION, MOTION_EASING, resolveDuration } from '../../src/theme/motion';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, useResponsiveLayout, webDataSet } from '../../src/theme/responsive';
 import { ActionButton, BrandMark, ScreenScrollView, ThemeToggleIcon, useAppTheme, useT } from '../../src/components/ui';
@@ -10,6 +17,19 @@ import { SlideTrack } from '../../src/components/SlideTrack';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 const LANGUAGES = ['en', 'fil'] as const;
+const DOT_EASE_OUT = cubicBezier(0.22, 1, 0.36, 1);
+const SLIDE_NEXT_ENTER = FadeInRight.duration(200)
+  .easing(MOTION_EASING.out)
+  .withInitialValues({
+    opacity: 0.45,
+    transform: [{ translateX: 14 }],
+  });
+const SLIDE_PREV_ENTER = FadeInLeft.duration(200)
+  .easing(MOTION_EASING.out)
+  .withInitialValues({
+    opacity: 0.45,
+    transform: [{ translateX: -14 }],
+  });
 
 const SLIDES = [
   {
@@ -37,6 +57,9 @@ const SLIDES = [
 
 export default function OnboardingIntroScreen() {
   const [slideIdx, setSlideIdx] = useState(0);
+  const [direction, setDirection] = useState<'next' | 'prev'>('next');
+  const [hasNavigated, setHasNavigated] = useState(false);
+  const reduced = Boolean(useReducedMotion());
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
@@ -52,12 +75,31 @@ export default function OnboardingIntroScreen() {
   const isLast = slideIdx === SLIDES.length - 1;
   const topInset = Platform.OS === 'web' ? 14 : Math.max(14, insets.top + 8);
   const bottomInset = Platform.OS === 'web' ? 20 : Math.max(20, insets.bottom + 12);
+  const dotDuration = resolveDuration(MOTION_DURATION.normal, reduced);
+  const slideMotion = !hasNavigated
+    ? 'step'
+    : direction === 'next'
+      ? 'step-next'
+      : 'step-prev';
+  const nativeSlideEnter =
+    Platform.OS !== 'web' && hasNavigated && !reduced
+      ? direction === 'next'
+        ? SLIDE_NEXT_ENTER
+        : SLIDE_PREV_ENTER
+      : undefined;
+
+  const goToSlide = (nextIdx: number) => {
+    if (nextIdx === slideIdx || nextIdx < 0 || nextIdx >= SLIDES.length) return;
+    setDirection(nextIdx > slideIdx ? 'next' : 'prev');
+    setHasNavigated(true);
+    setSlideIdx(nextIdx);
+  };
 
   const handleNext = () => {
     if (isLast) {
       router.push('/(onboarding)/permissions');
     } else {
-      setSlideIdx((prev) => prev + 1);
+      goToSlide(slideIdx + 1);
     }
   };
 
@@ -169,9 +211,10 @@ export default function OnboardingIntroScreen() {
               </View>
             </View>
 
-            <View
+            <Animated.View
               key={slideIdx}
-              {...webDataSet({ motion: 'step' })}
+              entering={nativeSlideEnter}
+              {...webDataSet({ motion: slideMotion })}
               style={[
                 styles.featurePill,
                 {
@@ -186,7 +229,7 @@ export default function OnboardingIntroScreen() {
               <Text style={[styles.featurePillText, { color: theme.colors.text }]}>
                 {slide.badge}
               </Text>
-            </View>
+            </Animated.View>
           </View>
         </View>
 
@@ -209,10 +252,10 @@ export default function OnboardingIntroScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`Slide ${idx + 1}`}
                     hitSlop={10}
-                    onPress={() => setSlideIdx(idx)}
+                    onPress={() => goToSlide(idx)}
                     style={styles.barHitbox}
                   >
-                    <View
+                    <Animated.View
                       {...webDataSet({ motion: 'dot' })}
                       style={[
                         styles.progressBar,
@@ -225,6 +268,11 @@ export default function OnboardingIntroScreen() {
                               ? 'rgba(168, 185, 220, 0.25)'
                               : 'rgba(31, 32, 36, 0.14)',
                         },
+                        Platform.OS !== 'web' && {
+                          transitionProperty: 'transform',
+                          transitionDuration: dotDuration,
+                          transitionTimingFunction: DOT_EASE_OUT,
+                        },
                       ]}
                     />
                   </Pressable>
@@ -232,12 +280,17 @@ export default function OnboardingIntroScreen() {
               })}
             </View>
 
-            <View key={slideIdx} {...webDataSet({ motion: 'step' })} style={{ gap: 12 }}>
+            <Animated.View
+              key={slideIdx}
+              entering={nativeSlideEnter}
+              {...webDataSet({ motion: slideMotion })}
+              style={{ gap: 12 }}
+            >
               <Text style={[TYPE.h1, { color: theme.colors.text }]}>{tr(slide.titleKey)}</Text>
               <Text style={[TYPE.bodyM, { color: theme.colors.textSecondary }]}>
                 {tr(slide.bodyKey)}
               </Text>
-            </View>
+            </Animated.View>
           </View>
 
           <View {...webDataSet({ safeArea: 'footer' })} style={styles.footerActions}>

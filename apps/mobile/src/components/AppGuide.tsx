@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
+import { MOTION_DURATION, MOTION_EASING, resolveDuration } from '../theme/motion';
+import { DisclosureArrow, DisclosurePanel } from './Disclosure';
 import { ActionButton, Card, useAppTheme } from './ui';
-import Animated, {
-  Easing, FadeIn, FadeOut, LinearTransition, useReducedMotion,
-} from 'react-native-reanimated';
 import { TYPE } from '../theme/tokens';
 
 const topics = [
@@ -79,44 +79,24 @@ const topics = [
   },
 ] as const;
 
-const easeOut = Easing.bezier(0.23, 1, 0.32, 1);
-const topicLayout = LinearTransition.duration(200).easing(easeOut);
-const reveal = FadeIn.duration(200).easing(easeOut);
-const hide = FadeOut.duration(150).easing(easeOut);
-
-function Instructions({ expanded, children }: React.PropsWithChildren<{ expanded: boolean }>) {
-  const reduced = useReducedMotion();
-  if (Platform.OS === 'web') {
-    // Let the grid track follow wrapped text. Inert keeps hidden actions out of tab order.
-    return (
-      <div className="guide-steps" inert={!expanded}>
-        <div style={{ overflow: 'hidden', minHeight: 0 }}>{children}</div>
-      </div>
-    );
-  }
-  return (
-    <Animated.View layout={reduced ? undefined : topicLayout} style={{ overflow: 'hidden' }}>
-      {expanded && (
-        <Animated.View entering={reduced ? undefined : reveal} exiting={reduced ? undefined : hide}>
-          {children}
-        </Animated.View>
-      )}
-    </Animated.View>
-  );
-}
+const topicLayout = LinearTransition.duration(MOTION_DURATION.panelOpen).easing(MOTION_EASING.out);
 
 function GuideTopic({ topic, setup }: { topic: (typeof topics)[number]; setup: boolean }) {
   const [expanded, setExpanded] = useState(topic === topics[0]);
   const { colors } = useAppTheme();
   const router = useRouter();
-  const reduced = useReducedMotion();
+  const reduced = Boolean(useReducedMotion());
   const [pressed, setPressed] = useState(false);
+  const pressDuration = resolveDuration(
+    pressed ? MOTION_DURATION.pressIn : MOTION_DURATION.pressOut,
+    reduced,
+  );
   return (
     <Card style={{ padding: 0 }}>
       <Animated.View
         style={{
           transitionProperty: 'transform',
-          transitionDuration: reduced ? 0 : 120,
+          transitionDuration: pressDuration,
           transform: [{ scale: pressed && !reduced ? 0.98 : 1 }],
         }}
       >
@@ -134,18 +114,10 @@ function GuideTopic({ topic, setup }: { topic: (typeof topics)[number]; setup: b
             <Ionicons name={topic.icon} size={20} color={colors.focusRing} />
           </View>
           <Text style={[TYPE.h4, { color: colors.text, flex: 1 }]}>{topic.title}</Text>
-          <Animated.View
-            style={{
-              transitionProperty: 'transform',
-              transitionDuration: reduced ? 0 : 200,
-              transform: [{ rotate: expanded ? '180deg' : '0deg' }],
-            }}
-          >
-            <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
-          </Animated.View>
+          <DisclosureArrow expanded={expanded} size={18} color={colors.textSecondary} />
         </Pressable>
       </Animated.View>
-      <Instructions expanded={expanded}>
+      <DisclosurePanel expanded={expanded}>
         <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 14 }}>
           {topic.steps.map((step, i) => (
             <View key={step} style={{ flexDirection: 'row', gap: 10 }}>
@@ -163,7 +135,7 @@ function GuideTopic({ topic, setup }: { topic: (typeof topics)[number]; setup: b
             />
           )}
         </View>
-      </Instructions>
+      </DisclosurePanel>
     </Card>
   );
 }

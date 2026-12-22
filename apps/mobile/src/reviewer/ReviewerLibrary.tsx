@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import {
@@ -18,7 +19,8 @@ import { ExamBanner } from '../exam/Widgets';
 import { Resume } from '../learning/Dashboard';
 import { useJournal } from '../learning/Journal';
 import { day, key, lessonProgress } from '../learning/model';
-import { nativePressStyle } from '../theme/responsive';
+import { MOTION_DURATION, MOTION_EASING } from '../theme/motion';
+import { nativePressStyle, webDataSet } from '../theme/responsive';
 import { MIN_TOUCH_TARGET, RADII, TYPE } from '../theme/tokens';
 import { GameLink } from './Arcade';
 import { cards, cardsBySubject, lectures, lessons, subjects } from './decks';
@@ -26,14 +28,24 @@ import { searchStudyLibrary, type LessonSearchHit } from './search';
 
 type ReviewerTab = 'subjects' | 'tools';
 
+const NATIVE_TAB_ENTER = FadeIn.duration(MOTION_DURATION.fast).easing(MOTION_EASING.out);
+
 export function ReviewerLibrary() {
   const router = useRouter();
   const { data } = useJournal();
   const { colors } = useAppTheme();
   const tr = useT();
+  const reduced = Boolean(useReducedMotion());
   const [tab, setTab] = useState<ReviewerTab>('subjects');
+  const [hasSwitchedTab, setHasSwitchedTab] = useState(false);
   const [query, setQuery] = useState('');
   const [toolsNow, setToolsNow] = useState(Date.now);
+
+  const handleTabChange = (nextTab: ReviewerTab) => {
+    if (nextTab === tab) return;
+    setHasSwitchedTab(true);
+    setTab(nextTab);
+  };
 
   useEffect(() => {
     if (tab !== 'tools') return;
@@ -92,14 +104,24 @@ export function ReviewerLibrary() {
     <>
       <SegmentedControl<ReviewerTab>
         value={tab}
-        onChange={setTab}
+        onChange={handleTabChange}
         options={[
           { value: 'subjects', label: tr('review.tabSubjects') },
           { value: 'tools', label: tr('review.tabTools') },
         ]}
       />
 
-      {tab === 'subjects' ? (
+      <Animated.View
+        key={tab}
+        entering={
+          hasSwitchedTab && Platform.OS !== 'web' && !reduced ? NATIVE_TAB_ENTER : undefined
+        }
+        {...(hasSwitchedTab
+          ? webDataSet({ motion: tab === 'tools' ? 'step-next' : 'step-prev' })
+          : {})}
+        style={styles.tabBody}
+      >
+        {tab === 'subjects' ? (
         <>
           <View style={styles.headerBlock}>
             <Text style={[TYPE.h2, { color: colors.text }]}>{tr('review.semester')}</Text>
@@ -395,11 +417,15 @@ export function ReviewerLibrary() {
           </Card>
         </>
       )}
+      </Animated.View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  tabBody: {
+    gap: 14,
+  },
   headerBlock: {
     gap: 2,
   },

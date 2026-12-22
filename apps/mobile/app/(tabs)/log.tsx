@@ -1,9 +1,11 @@
 import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import type { ActivityLogCategory, Locale } from '@astewrist/core';
+import { MOTION_DURATION, MOTION_EASING } from '../../src/theme/motion';
 import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
 import { webDataSet } from '../../src/theme/responsive';
 import {
@@ -32,6 +34,7 @@ const FILTERS: Array<{ id: FilterType; labelKey: string }> = [
 ];
 
 const BUCKETS: readonly DayBucket[] = ['today', 'yesterday', 'earlier'];
+const NATIVE_STEP_ENTER = FadeIn.duration(MOTION_DURATION.fast).easing(MOTION_EASING.out);
 
 function getDayBucket(timestampMs: number, startOfTodayMs: number, startOfYesterdayMs: number): DayBucket {
   if (timestampMs >= startOfTodayMs) return 'today';
@@ -56,7 +59,15 @@ export default function ActivityLogTab() {
   const theme = useAppTheme();
   const tr = useT();
   const logs = useAstewristStore((s) => s.activityLogs);
+  const reduced = Boolean(useReducedMotion());
   const [filter, setFilter] = useState<FilterType>('all');
+  const [hasChangedFilter, setHasChangedFilter] = useState(false);
+
+  const handleFilterChange = (nextFilter: FilterType) => {
+    if (nextFilter === filter) return;
+    setHasChangedFilter(true);
+    setFilter(nextFilter);
+  };
 
   const filtered = useMemo(
     () => (filter === 'all' ? logs : logs.filter((item) => item.category === filter)),
@@ -144,78 +155,89 @@ export default function ActivityLogTab() {
               }}
               label={tr(f.labelKey)}
               active={filter === f.id}
-              onPress={() => setFilter(f.id)}
+              onPress={() => handleFilterChange(f.id)}
             />
           ))}
         </ScrollView>
 
         {loading && !filtered.length ? (
           <LoadingSkeleton shape="rows" count={4} />
-        ) : filtered.length === 0 ? (
-          <View style={styles.emptyWrap}>
-            <View style={[styles.emptyIconTile, { backgroundColor: theme.colors.primarySoft }]}>
-              <Ionicons name="albums-outline" size={30} color={theme.colors.primary} />
-            </View>
-            <Text style={[TYPE.h3, { color: theme.colors.text, textAlign: 'center' }]}>
-              {locale === 'fil' ? 'Wala pang aktibidad' : 'No activity yet'}
-            </Text>
-            <Text
-              style={[
-                TYPE.bodyS,
-                { color: theme.colors.textSecondary, textAlign: 'center', maxWidth: 240 },
-              ]}
-            >
-              {filter === 'all'
-                ? locale === 'fil'
-                  ? 'Magsimula ng session o subukan ang Demo Mode sa Settings para makita ang mga event dito.'
-                  : 'Start a session or try Demo Mode in Settings to see events here.'
-                : locale === 'fil'
-                  ? 'Walang event sa kategoryang ito. Piliin ang Lahat para makita ang buong kasaysayan.'
-                  : 'No events in this category. Choose All to see your full history.'}
-            </Text>
-          </View>
         ) : (
-          <View style={{ gap: 16 }}>
-            {grouped.map((group) => (
-              <View key={group.bucket} style={{ gap: 8 }}>
-                <SectionHeader title={tr(`log.${group.bucket}`)} />
-                <Card style={styles.listCard}>
-                  {group.items.map((item, idx) => {
-                    const meta = severityMeta(item.severity);
-                    return (
-                      <React.Fragment key={item.id}>
-                        {idx > 0 ? <HairlineDivider inset={46} /> : null}
-                        <View style={styles.entryRow}>
-                          <View style={[styles.entryIconTile, { backgroundColor: meta.bg }]}>
-                            <Ionicons name={meta.icon} size={17} color={meta.fg} />
-                          </View>
-                          <View style={styles.entryBody}>
-                            <View style={styles.entryTopRow}>
+          <Animated.View
+            key={filter}
+            entering={
+              hasChangedFilter && Platform.OS !== 'web' && !reduced
+                ? NATIVE_STEP_ENTER
+                : undefined
+            }
+            {...webDataSet({ motion: 'step' })}
+            style={{ gap: 16 }}
+          >
+            {filtered.length === 0 ? (
+              <View style={styles.emptyWrap}>
+                <View style={[styles.emptyIconTile, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons name="albums-outline" size={30} color={theme.colors.primary} />
+                </View>
+                <Text style={[TYPE.h3, { color: theme.colors.text, textAlign: 'center' }]}>
+                  {locale === 'fil' ? 'Wala pang aktibidad' : 'No activity yet'}
+                </Text>
+                <Text
+                  style={[
+                    TYPE.bodyS,
+                    { color: theme.colors.textSecondary, textAlign: 'center', maxWidth: 240 },
+                  ]}
+                >
+                  {filter === 'all'
+                    ? locale === 'fil'
+                      ? 'Magsimula ng session o subukan ang Demo Mode sa Settings para makita ang mga event dito.'
+                      : 'Start a session or try Demo Mode in Settings to see events here.'
+                    : locale === 'fil'
+                      ? 'Walang event sa kategoryang ito. Piliin ang Lahat para makita ang buong kasaysayan.'
+                      : 'No events in this category. Choose All to see your full history.'}
+                </Text>
+              </View>
+            ) : (
+              grouped.map((group) => (
+                <View key={group.bucket} style={{ gap: 8 }}>
+                  <SectionHeader title={tr(`log.${group.bucket}`)} />
+                  <Card style={styles.listCard}>
+                    {group.items.map((item, idx) => {
+                      const meta = severityMeta(item.severity);
+                      return (
+                        <React.Fragment key={item.id}>
+                          {idx > 0 ? <HairlineDivider inset={46} /> : null}
+                          <View style={styles.entryRow}>
+                            <View style={[styles.entryIconTile, { backgroundColor: meta.bg }]}>
+                              <Ionicons name={meta.icon} size={17} color={meta.fg} />
+                            </View>
+                            <View style={styles.entryBody}>
+                              <View style={styles.entryTopRow}>
+                                <Text
+                                  selectable
+                                  style={[styles.entryTitle, { color: theme.colors.text }]}
+                                >
+                                  {item.title}
+                                </Text>
+                                <Text style={[styles.entryTime, { color: theme.colors.textMuted }]}>
+                                  {formatEntryTime(item.createdAtMs, group.bucket, locale)}
+                                </Text>
+                              </View>
                               <Text
                                 selectable
-                                style={[styles.entryTitle, { color: theme.colors.text }]}
+                                style={[styles.entrySub, { color: theme.colors.textSecondary }]}
                               >
-                                {item.title}
-                              </Text>
-                              <Text style={[styles.entryTime, { color: theme.colors.textMuted }]}>
-                                {formatEntryTime(item.createdAtMs, group.bucket, locale)}
+                                {item.subtitle}
                               </Text>
                             </View>
-                            <Text
-                              selectable
-                              style={[styles.entrySub, { color: theme.colors.textSecondary }]}
-                            >
-                              {item.subtitle}
-                            </Text>
                           </View>
-                        </View>
-                      </React.Fragment>
-                    );
-                  })}
-                </Card>
-              </View>
-            ))}
-          </View>
+                        </React.Fragment>
+                      );
+                    })}
+                  </Card>
+                </View>
+              ))
+            )}
+          </Animated.View>
         )}
       </ScreenScrollView>
     </View>

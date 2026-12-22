@@ -1,5 +1,10 @@
-import React from 'react';
-import { useReducedMotion } from 'react-native-reanimated';
+import React, { useEffect } from 'react';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import {
   Modal,
   Platform,
@@ -8,22 +13,135 @@ import {
   StyleSheet,
   Text,
   View,
+  type ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AlertOutputMode } from '@astewrist/core';
+import {
+  MOTION_DURATION,
+  MOTION_EASING,
+  resolveDuration,
+  type OverlayPhase,
+} from '../theme/motion';
 import { RADII, SPACING, TYPE } from '../theme/tokens';
 import { nativePressStyle, webDataSet } from '../theme/responsive';
 import { selectTopAlert, useAstewristStore } from '../store/useAstewristStore';
 import { ActionButton, SegmentedControl, StatusPill, useAppTheme } from './ui';
 
-export function DemoControlDeck() {
+export interface DemoControlDeckProps {
+  phase?: OverlayPhase;
+}
+
+interface DemoDeckFrameProps {
+  phase: OverlayPhase;
+  onClose: () => void;
+  sheetStyle: ViewStyle;
+  children: React.ReactNode;
+}
+
+function WebDemoDeckFrame({
+  phase,
+  onClose,
+  sheetStyle,
+  children,
+}: DemoDeckFrameProps) {
+  const closing = phase === 'closing';
+  const overlayState = closing ? 'closing' : 'open';
+
+  return (
+    <View style={styles.backdrop} pointerEvents={closing ? 'none' : 'auto'}>
+      <View
+        {...webDataSet({ overlayBackdrop: overlayState })}
+        pointerEvents={closing ? 'none' : 'auto'}
+        style={[StyleSheet.absoluteFill, styles.scrim]}
+      >
+        <Pressable
+          {...webDataSet({ noScale: 'true' })}
+          style={StyleSheet.absoluteFill}
+          onPress={closing ? undefined : onClose}
+        />
+      </View>
+      <View
+        {...webDataSet({ safeArea: 'sheet', deck: overlayState })}
+        pointerEvents={closing ? 'none' : 'auto'}
+        style={[styles.sheet, sheetStyle]}
+      >
+        {children}
+      </View>
+    </View>
+  );
+}
+
+function NativeDemoDeckFrame({
+  phase,
+  onClose,
+  sheetStyle,
+  children,
+}: DemoDeckFrameProps) {
+  const reduced = Boolean(useReducedMotion());
+  const closing = phase === 'closing';
+  const backdropOpacity = useSharedValue(reduced ? (closing ? 0 : 1) : 0);
+  const sheetOpacity = useSharedValue(reduced ? (closing ? 0 : 1) : 0);
+  const sheetTranslateY = useSharedValue(reduced ? 0 : 28);
+
+  useEffect(() => {
+    const isClosing = phase === 'closing';
+    const duration = resolveDuration(
+      isClosing ? MOTION_DURATION.sheetClose : MOTION_DURATION.sheetOpen,
+      reduced,
+    );
+    const targetOpacity = isClosing ? 0 : 1;
+    const targetY = isClosing ? (reduced ? 0 : 24) : 0;
+
+    if (duration === 0) {
+      backdropOpacity.value = targetOpacity;
+      sheetOpacity.value = targetOpacity;
+      sheetTranslateY.value = targetY;
+      return;
+    }
+
+    const config = { duration, easing: MOTION_EASING.out };
+    backdropOpacity.value = withTiming(targetOpacity, config);
+    sheetOpacity.value = withTiming(targetOpacity, config);
+    sheetTranslateY.value = withTiming(targetY, config);
+  }, [phase, reduced, backdropOpacity, sheetOpacity, sheetTranslateY]);
+
+  const backdropAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: backdropOpacity.value,
+  }));
+
+  const sheetAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: sheetOpacity.value,
+    transform: [{ translateY: sheetTranslateY.value }],
+  }));
+
+  return (
+    <View style={styles.backdrop} pointerEvents={closing ? 'none' : 'auto'}>
+      <Animated.View
+        pointerEvents={closing ? 'none' : 'auto'}
+        style={[StyleSheet.absoluteFill, styles.scrim, backdropAnimatedStyle]}
+      >
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={closing ? undefined : onClose}
+        />
+      </Animated.View>
+      <Animated.View
+        pointerEvents={closing ? 'none' : 'auto'}
+        style={[styles.sheet, sheetStyle, sheetAnimatedStyle]}
+      >
+        {children}
+      </Animated.View>
+    </View>
+  );
+}
+
+export function DemoControlDeck({ phase = 'open' }: DemoControlDeckProps = {}) {
   const theme = useAppTheme();
-  const reduced = useReducedMotion();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const open = useAstewristStore((s) => s.demoDrawerOpen);
   const setOpen = useAstewristStore((s) => s.setDemoDrawerOpen);
   const band = useAstewristStore((s) => s.band);
   const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
@@ -38,8 +156,15 @@ export function DemoControlDeck() {
   const demoToggleBandDrop = useAstewristStore((s) => s.demoToggleBandDrop);
   const demoDrainBandBattery = useAstewristStore((s) => s.demoDrainBandBattery);
 
+  const closing = phase === 'closing';
+  const handleClose = () => {
+    if (!closing) {
+      setOpen(false);
+    }
+  };
 
   const runAndOpen = (fn: () => void, route?: string) => {
+    if (closing) return;
     fn();
     setOpen(false);
     if (route) {
@@ -47,63 +172,47 @@ export function DemoControlDeck() {
     }
   };
 
-  return (
-    <Modal
-      visible={open}
-      transparent
-      animationType={Platform.OS === 'web' || reduced ? 'fade' : 'slide'}
-      onRequestClose={() => setOpen(false)}
-    >
-      <View style={styles.backdrop}>
+  const sheetThemeStyle: ViewStyle = {
+    backgroundColor: theme.colors.canvas,
+    borderColor: theme.colors.border,
+    paddingBottom:
+      Platform.OS === 'web' ? SPACING.lg : Math.max(SPACING.lg, insets.bottom + 12),
+  };
+
+  const sheetContent = (
+    <>
+      <View style={[styles.grabHandle, { backgroundColor: theme.colors.borderStrong }]} />
+      <View style={styles.sheetHeader}>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Text style={[TYPE.caption, { color: theme.colors.amber }]}>
+            PITCH & CAPSTONE SIMULATOR
+          </Text>
+          <Text style={[TYPE.h2, { color: theme.colors.text }]}>
+            Hardware & CLI Demo Deck
+          </Text>
+        </View>
         <Pressable
-          {...webDataSet({ noScale: 'true' })}
-          style={StyleSheet.absoluteFill}
-          onPress={() => setOpen(false)}
-        />
-        <View
-          {...webDataSet({ safeArea: 'sheet', deck: open ? 'open' : 'closed' })}
-          style={[
-            styles.sheet,
+          accessibilityRole="button"
+          accessibilityLabel="Close Demo Deck"
+          hitSlop={4}
+          onPress={handleClose}
+          style={({ pressed }) => [
+            styles.closeBtn,
             {
-              backgroundColor: theme.colors.canvas,
-              borderColor: theme.colors.border,
-              paddingBottom:
-                Platform.OS === 'web' ? SPACING.lg : Math.max(SPACING.lg, insets.bottom + 12),
+              backgroundColor: pressed ? theme.colors.surfaceMuted : theme.colors.surface,
             },
+            nativePressStyle(pressed),
           ]}
         >
-          <View style={[styles.grabHandle, { backgroundColor: theme.colors.borderStrong }]} />
-          <View style={styles.sheetHeader}>
-            <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-              <Text style={[TYPE.caption, { color: theme.colors.amber }]}>
-                PITCH & CAPSTONE SIMULATOR
-              </Text>
-              <Text style={[TYPE.h2, { color: theme.colors.text }]}>
-                Hardware & CLI Demo Deck
-              </Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close Demo Deck"
-              hitSlop={4}
-              onPress={() => setOpen(false)}
-              style={({ pressed }) => [
-                styles.closeBtn,
-                {
-                  backgroundColor: pressed ? theme.colors.surfaceMuted : theme.colors.surface,
-                },
-                nativePressStyle(pressed),
-              ]}
-            >
-              <Ionicons name="close" size={19} color={theme.colors.text} />
-            </Pressable>
-          </View>
+          <Ionicons name="close" size={19} color={theme.colors.text} />
+        </Pressable>
+      </View>
 
-          <ScrollView
-            {...webDataSet({ scroll: 'vertical' })}
-            contentContainerStyle={styles.body}
-            showsVerticalScrollIndicator={false}
-          >
+      <ScrollView
+        {...webDataSet({ scroll: 'vertical' })}
+        contentContainerStyle={styles.body}
+        showsVerticalScrollIndicator={false}
+      >
             {/* Section 1: Wristband */}
             <View
               style={[
@@ -287,9 +396,26 @@ export function DemoControlDeck() {
                 />
               </View>
             </View>
-          </ScrollView>
-        </View>
-      </View>
+      </ScrollView>
+    </>
+  );
+
+  return (
+    <Modal
+      visible={phase !== 'closed'}
+      transparent
+      animationType="none"
+      onRequestClose={() => setOpen(false)}
+    >
+      {Platform.OS === 'web' ? (
+        <WebDemoDeckFrame phase={phase} onClose={handleClose} sheetStyle={sheetThemeStyle}>
+          {sheetContent}
+        </WebDemoDeckFrame>
+      ) : (
+        <NativeDemoDeckFrame phase={phase} onClose={handleClose} sheetStyle={sheetThemeStyle}>
+          {sheetContent}
+        </NativeDemoDeckFrame>
+      )}
     </Modal>
   );
 }
@@ -297,9 +423,11 @@ export function DemoControlDeck() {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(5, 10, 24, 0.68)',
     justifyContent: 'flex-end',
     alignItems: 'center',
+  },
+  scrim: {
+    backgroundColor: 'rgba(5, 10, 24, 0.68)',
   },
   sheet: {
     width: '100%',

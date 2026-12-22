@@ -168,7 +168,7 @@ export default function SessionAlertScreen() {
             )}
           </View>
 
-          {confirmBanner ? <ToastBanner message={confirmBanner} /> : null}
+          <ToastBanner message={confirmBanner || null} />
         </Card>}
 
         <Card style={{ gap: 12 }}>

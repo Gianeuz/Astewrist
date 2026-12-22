@@ -142,7 +142,7 @@ export default function SafetyNetScreen() {
             />
           )}
 
-          {restoredMsg && allHealthy ? <ToastBanner message={restoredMsg} /> : null}
+          <ToastBanner message={restoredMsg && allHealthy ? restoredMsg : null} />
         </Card>
 
         <ActionButton

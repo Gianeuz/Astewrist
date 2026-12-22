@@ -402,7 +402,7 @@ export default function WristbandSettingsScreen() {
           />
         ) : null}
 
-        {toast ? <ToastBanner message={toast} /> : null}
+        <ToastBanner message={toast || null} />
       </ScreenScrollView>
     </View>
   );

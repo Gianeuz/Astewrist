@@ -1,7 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View, AccessibilityInfo, Platform } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Pressable, Text, View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useIsFocused } from 'expo-router';
+import Reanimated, {
+  useAnimatedProps,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { MOTION_EASING, resolveDuration } from '../theme/motion';
 import { nativePressStyle, webDataSet } from '../theme/responsive';
 import Svg, { Circle } from 'react-native-svg';
 import { DisclosureArrow, DisclosurePanel } from '../components/Disclosure';
@@ -38,37 +45,44 @@ export function FocusGoalOptions() {
   );
 }
 
+const RING_CIRCUMFERENCE = 201.06;
+const AnimatedCircle = Reanimated.createAnimatedComponent(Circle);
+
+function NativeRingArc({ value, stroke }: { value: number; stroke: string }) {
+  const reduced = Boolean(useReducedMotion());
+  const targetOffset = RING_CIRCUMFERENCE * (1 - value / 100);
+  const strokeDashoffset = useSharedValue(targetOffset);
+
+  useEffect(() => {
+    const duration = resolveDuration(250, reduced);
+    strokeDashoffset.value =
+      duration === 0
+        ? targetOffset
+        : withTiming(targetOffset, { duration, easing: MOTION_EASING.out });
+  }, [targetOffset, reduced, strokeDashoffset]);
+
+  const animatedProps = useAnimatedProps(() => ({
+    strokeDashoffset: strokeDashoffset.value,
+  }));
+
+  return (
+    <AnimatedCircle
+      cx={38}
+      cy={38}
+      r={32}
+      fill="none"
+      stroke={stroke}
+      strokeWidth={6}
+      strokeLinecap="round"
+      strokeDasharray={[RING_CIRCUMFERENCE, RING_CIRCUMFERENCE]}
+      animatedProps={animatedProps}
+      transform="rotate(-90 38 38)"
+    />
+  );
+}
+
 export function Ring({ value }: { value: number }) {
   const { colors } = useAppTheme();
-  const [progress, setProgress] = useState(value);
-  const displayed = useRef(value);
-  useEffect(() => {
-    // The browser interpolates the SVG directly without React renders per frame.
-    if (Platform.OS === 'web' || displayed.current === value) return;
-    const from = displayed.current;
-    let frame = 0,
-      alive = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
-      if (!alive) return;
-      if (reduce) {
-        displayed.current = value;
-        setProgress(value);
-        return;
-      }
-      const start = Date.now();
-      const tick = () => {
-        const t = Math.min(1, (Date.now() - start) / 250);
-        displayed.current = from + (value - from) * (1 - (1 - t) ** 3);
-        setProgress(displayed.current);
-        if (t < 1) frame = requestAnimationFrame(tick);
-      };
-      tick();
-    });
-    return () => {
-      alive = false;
-      cancelAnimationFrame(frame);
-    };
-  }, [value]);
   return (
     <View
       {...webDataSet({ goalRing: 'true' })}
@@ -76,18 +90,22 @@ export function Ring({ value }: { value: number }) {
     >
       <Svg width={76} height={76} style={{ position: 'absolute' }}>
         <Circle cx={38} cy={38} r={32} fill="none" stroke={colors.borderStrong} strokeWidth={6} />
-        <Circle
-          cx={38}
-          cy={38}
-          r={32}
-          fill="none"
-          stroke={colors.accent}
-          strokeWidth={6}
-          strokeLinecap="round"
-          strokeDasharray={[201.06, 201.06]}
-          strokeDashoffset={201.06 * (1 - (Platform.OS === 'web' ? value : progress) / 100)}
-          transform="rotate(-90 38 38)"
-        />
+        {Platform.OS === 'web' ? (
+          <Circle
+            cx={38}
+            cy={38}
+            r={32}
+            fill="none"
+            stroke={colors.accent}
+            strokeWidth={6}
+            strokeLinecap="round"
+            strokeDasharray={[RING_CIRCUMFERENCE, RING_CIRCUMFERENCE]}
+            strokeDashoffset={RING_CIRCUMFERENCE * (1 - value / 100)}
+            transform="rotate(-90 38 38)"
+          />
+        ) : (
+          <NativeRingArc value={value} stroke={colors.accent} />
+        )}
       </Svg>
       <Text style={[TYPE.h3, { color: colors.text }]}>{value}%</Text>
     </View>

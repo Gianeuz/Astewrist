@@ -3,12 +3,14 @@ import { useJournal } from '../learning/Journal';
 import { day, key, record, summarizeQuizOutcome, type Level, type Saved } from '../learning/model';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import {
   ActionButton,
   Card,
   HairlineDivider,
+  ProgressBar,
   ScreenScrollView,
   SectionHeader,
   StatusPill,
@@ -16,6 +18,7 @@ import {
   useT,
 } from '../components/ui';
 import { SwipeCard } from './SwipeCard';
+import { MOTION_DURATION, MOTION_EASING } from '../theme/motion';
 import { MIN_TOUCH_TARGET, TYPE } from '../theme/tokens';
 import { matches, shuffled, type ReviewCard, type Lesson, type Activity } from './decks';
 import { Matching } from './Matching';
@@ -31,6 +34,8 @@ type Props = {
   daily?: boolean;
   saved?: Saved;
 };
+const SUMMARY_ENTER = FadeIn.duration(MOTION_DURATION.fast).easing(MOTION_EASING.out);
+
 export function Study(props: Props) {
   const { scope, mode, onBack, saved } = props;
   if (mode === 'match')
@@ -43,6 +48,11 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
   const router = useRouter();
   const { colors } = useAppTheme();
   const tr = useT();
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const reduced = Boolean(useReducedMotion());
+  const reducedRef = useRef(reduced);
+  reducedRef.current = reduced;
+  const hasMountedRef = useRef(false);
   const title =
     label ??
     scope[0].source.code + ' · ' + (scope.length === 1 ? scope[0].title : tr('review.all'));
@@ -185,14 +195,30 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
     if (answer) update((j) => record(j, original(card), correct, level));
     finish([...missed, ...(answer && !correct ? [card] : []), ...pending]);
   }, [seconds, end]);
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    scrollRef.current?.scrollTo({ y: 0, animated: !reducedRef.current });
+  }, [index, deck]);
   const toggleStar = () =>
     update((j) => ({
       stars: j.stars.includes(id) ? j.stars.filter((x) => x !== id) : [...j.stars, id],
     }));
   return (
-    <ScreenScrollView key={index} bottomSafeArea contentContainerStyle={{ padding: 16, gap: 16 }}>
+    <ScreenScrollView
+      ref={scrollRef}
+      bottomSafeArea
+      contentContainerStyle={{ padding: 16, gap: 16 }}
+    >
       {!card && outcome ? (
-        <>
+        <Animated.View
+          key={`${index}-${deck.length}`}
+          entering={Platform.OS !== 'web' && !reduced ? SUMMARY_ENTER : undefined}
+          {...webDataSet({ studyCard: 'true' })}
+          style={{ gap: 16 }}
+        >
           <Card tone="tinted" style={{ gap: 10, alignItems: 'center' }}>
             <Text style={[TYPE.h3, { color: colors.textSecondary }]}>
               {tr(graded ? 'review.scoreTotal' : 'review.reviewed')}
@@ -323,7 +349,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
           )}
           <ActionButton label={tr('review.again')} variant="secondary" onPress={() => retry(all)} />
           <ActionButton label={tr('review.return')} variant="ghost" onPress={onBack} />
-        </>
+        </Animated.View>
       ) : !card ? null : (
         <>
           {end && (
@@ -332,16 +358,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
             </Text>
           )}
           <SectionHeader title={tr(`review.${mode}`) + ' · ' + (index + 1) + ' / ' + deck.length} />
-          <View style={{ height: 5, borderRadius: 5, backgroundColor: colors.surfaceMuted }}>
-            <View
-              style={{
-                height: 5,
-                borderRadius: 5,
-                backgroundColor: colors.primary,
-                width: `${(100 * (index + 1)) / deck.length}%`,
-              }}
-            />
-          </View>
+          <ProgressBar value={(100 * (index + 1)) / deck.length} />
           <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
             {minutes ? card.lecture.code + ' · ' : ''}
             {current ? current.number + ' · ' + current.title : card.lecture.title}
@@ -373,6 +390,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
             )}
           </View>
           <SwipeCard
+            key={`${index}-${deck.length}`}
             revealed={!!answer}
             onSwipe={
               mode === 'cards'
