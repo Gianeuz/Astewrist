@@ -1,5 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Animated, { FadeInLeft, useReducedMotion } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BackHandler,
@@ -11,6 +16,7 @@ import {
   Text,
   TextInput,
   View,
+  type ViewStyle,
 } from 'react-native';
 import { Redirect, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -32,6 +38,14 @@ import {
 } from '../src/components/ui';
 import { AdminPdfFile } from '../src/components/admin/AdminPdfFile';
 import { AdminAccountDetails } from '../src/components/admin/AdminAccountDetails';
+import {
+  MOTION_DURATION,
+  MOTION_EASING,
+  resolveDuration,
+  useDelayedUnmount,
+  type OverlayPhase,
+} from '../src/theme/motion';
+import { webDataSet } from '../src/theme/responsive';
 import { FONTS, RADII, SPACING, TYPE } from '../src/theme/tokens';
 
 const metrics = [
@@ -135,11 +149,119 @@ function AccountDirectory({
 
 type Section = 'overview' | 'accounts' | 'pdf';
 
+interface AdminDrawerFrameProps {
+  phase: OverlayPhase;
+  dismiss: () => void;
+  drawerStyle: ViewStyle;
+  children: React.ReactNode;
+}
+
+function WebAdminDrawerFrame({
+  phase,
+  dismiss,
+  drawerStyle,
+  children,
+}: AdminDrawerFrameProps) {
+  const closing = phase === 'closing';
+  const overlayState = closing ? 'closing' : 'open';
+
+  return (
+    <>
+      <View
+        {...webDataSet({ overlayBackdrop: overlayState })}
+        pointerEvents={closing ? 'none' : 'auto'}
+        style={[StyleSheet.absoluteFill, styles.drawerBackdrop]}
+      >
+        <Pressable
+          {...webDataSet({ noScale: 'true' })}
+          accessible={false}
+          focusable={false}
+          onPress={closing ? undefined : dismiss}
+          style={StyleSheet.absoluteFill}
+        />
+      </View>
+      <View
+        {...webDataSet({ drawer: overlayState })}
+        pointerEvents={closing ? 'none' : 'auto'}
+        style={[styles.drawer, drawerStyle]}
+      >
+        {children}
+      </View>
+    </>
+  );
+}
+
+function NativeAdminDrawerFrame({
+  phase,
+  dismiss,
+  drawerStyle,
+  children,
+}: AdminDrawerFrameProps) {
+  const reduced = Boolean(useReducedMotion());
+  const closing = phase === 'closing';
+  const backdropOpacity = useSharedValue(reduced ? (closing ? 0 : 1) : 0);
+  const drawerTranslateX = useSharedValue(reduced ? 0 : -310);
+
+  useEffect(() => {
+    const isClosing = phase === 'closing';
+    const duration = resolveDuration(
+      isClosing ? MOTION_DURATION.drawerClose : MOTION_DURATION.drawerOpen,
+      reduced,
+    );
+    const targetOpacity = isClosing ? 0 : 1;
+    const targetX = isClosing ? (reduced ? 0 : -310) : 0;
+
+    if (duration === 0) {
+      backdropOpacity.value = targetOpacity;
+      drawerTranslateX.value = targetX;
+      return;
+    }
+
+    const config = { duration, easing: MOTION_EASING.out };
+    backdropOpacity.value = withTiming(targetOpacity, config);
+    drawerTranslateX.value = withTiming(targetX, config);
+  }, [phase, reduced, backdropOpacity, drawerTranslateX]);
+
+  const backdropAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: backdropOpacity.value,
+  }));
+
+  const drawerAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: drawerTranslateX.value }],
+  }));
+
+  return (
+    <>
+      <Animated.View
+        pointerEvents={closing ? 'none' : 'auto'}
+        style={[StyleSheet.absoluteFill, styles.drawerBackdrop, backdropAnimatedStyle]}
+      >
+        <Pressable
+          accessible={false}
+          focusable={false}
+          onPress={closing ? undefined : dismiss}
+          style={StyleSheet.absoluteFill}
+        />
+      </Animated.View>
+      <Animated.View
+        pointerEvents={closing ? 'none' : 'auto'}
+        style={[styles.drawer, drawerStyle, drawerAnimatedStyle]}
+      >
+        {children}
+      </Animated.View>
+    </>
+  );
+}
+
 function AdminDrawer({
+  open,
+  phase,
   active,
   select,
   dismiss,
 }: {
+  open: boolean;
+  phase: OverlayPhase;
   active: Section;
   select: (section: Section) => void;
   dismiss: () => void;
@@ -147,10 +269,11 @@ function AdminDrawer({
   const { colors } = useAppTheme();
   const tr = useT();
   const insets = useSafeAreaInsets();
-  const reduced = useReducedMotion();
   const closeButton = useRef<React.ElementRef<typeof Pressable>>(null);
+  const closing = phase === 'closing';
 
   useEffect(() => {
+    if (!open) return;
     if (Platform.OS === 'web') {
       const previous = document.activeElement;
       closeButton.current?.focus();
@@ -160,7 +283,15 @@ function AdminDrawer({
       document.addEventListener('keydown', onKey);
       return () => {
         document.removeEventListener('keydown', onKey);
-        if (previous instanceof HTMLElement) previous.focus();
+        queueMicrotask(() => {
+          if (
+            previous instanceof HTMLElement &&
+            previous.isConnected &&
+            !previous.closest('[inert]')
+          ) {
+            previous.focus();
+          }
+        });
       };
     }
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -168,89 +299,102 @@ function AdminDrawer({
       return true;
     });
     return () => subscription.remove();
-  }, [dismiss]);
+  }, [open, dismiss]);
+
+  const drawerThemeStyle: ViewStyle = {
+    backgroundColor: colors.canvas,
+    borderRightColor: colors.border,
+    paddingTop: insets.top + 10,
+  };
+
+  const drawerContent = (
+    <>
+      <View style={[styles.drawerHeading, { borderBottomColor: colors.border }]}>
+        <BrandMark size={28} />
+        <Text style={[TYPE.h3, { flex: 1, color: colors.text }]}>Astewrist</Text>
+        <Pressable
+          ref={closeButton}
+          accessibilityRole="button"
+          accessibilityLabel={tr('admin.close')}
+          onPress={() => {
+            if (!closing) dismiss();
+          }}
+          style={styles.iconButton}
+        >
+          <Ionicons name="close" size={24} color={colors.text} />
+        </Pressable>
+      </View>
+      <ScreenScrollView bottomSafeArea contentContainerStyle={styles.drawerBody}>
+        <Text style={[TYPE.h5, { color: colors.textSecondary, margin: 10 }]}>
+          {tr('admin.title')}
+        </Text>
+        {(['overview', 'accounts', 'pdf'] as const).map((section) => {
+          const selected = active === section;
+          const color = selected ? colors.primary : colors.text;
+          return (
+            <Pressable
+              key={section}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => {
+                if (!closing) select(section);
+              }}
+              style={({ pressed }) => [
+                styles.destination,
+                {
+                  backgroundColor: selected
+                    ? colors.primarySoft
+                    : pressed
+                      ? colors.surfaceMuted
+                      : 'transparent',
+                },
+              ]}
+            >
+              <Ionicons
+                name={
+                  section === 'overview'
+                    ? 'grid-outline'
+                    : section === 'pdf'
+                      ? 'document-text-outline'
+                      : 'people-outline'
+                }
+                size={21}
+                color={color}
+              />
+              <Text style={[TYPE.h4, { color, flex: 1 }]}>{tr('admin.' + section)}</Text>
+              {selected && <Ionicons name="checkmark" color={color} size={18} />}
+            </Pressable>
+          );
+        })}
+        <View style={{ flex: 1, minHeight: 24 }} />
+        <ActionButton
+          variant="outline"
+          icon="log-out-outline"
+          label={tr('admin.logout')}
+          onPress={() => {
+            if (!closing) closeAdminSession();
+          }}
+        />
+      </ScreenScrollView>
+    </>
+  );
 
   return (
-    <View style={StyleSheet.absoluteFill} accessibilityViewIsModal onAccessibilityEscape={dismiss}>
-      <Pressable
-        accessible={false}
-        focusable={false}
-        onPress={dismiss}
-        style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(2, 8, 23, 0.58)' }]}
-      />
-      <Animated.View
-        entering={reduced ? undefined : FadeInLeft.duration(180)}
-        style={[
-          styles.drawer,
-          {
-            backgroundColor: colors.canvas,
-            borderRightColor: colors.border,
-            paddingTop: insets.top + 10,
-          },
-        ]}
-      >
-        <View style={[styles.drawerHeading, { borderBottomColor: colors.border }]}>
-          <BrandMark size={28} />
-          <Text style={[TYPE.h3, { flex: 1, color: colors.text }]}>Astewrist</Text>
-          <Pressable
-            ref={closeButton}
-            accessibilityRole="button"
-            accessibilityLabel={tr('admin.close')}
-            onPress={dismiss}
-            style={styles.iconButton}
-          >
-            <Ionicons name="close" size={24} color={colors.text} />
-          </Pressable>
-        </View>
-        <ScreenScrollView bottomSafeArea contentContainerStyle={styles.drawerBody}>
-          <Text style={[TYPE.h5, { color: colors.textSecondary, margin: 10 }]}>
-            {tr('admin.title')}
-          </Text>
-          {(['overview', 'accounts', 'pdf'] as const).map((section) => {
-            const selected = active === section;
-            const color = selected ? colors.primary : colors.text;
-            return (
-              <Pressable
-                key={section}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => select(section)}
-                style={({ pressed }) => [
-                  styles.destination,
-                  {
-                    backgroundColor: selected
-                      ? colors.primarySoft
-                      : pressed
-                        ? colors.surfaceMuted
-                        : 'transparent',
-                  },
-                ]}
-              >
-                <Ionicons
-                  name={
-                    section === 'overview'
-                      ? 'grid-outline'
-                      : section === 'pdf'
-                        ? 'document-text-outline'
-                        : 'people-outline'
-                  }
-                  size={21}
-                  color={color}
-                />
-                <Text style={[TYPE.h4, { color, flex: 1 }]}>{tr('admin.' + section)}</Text>
-                {selected && <Ionicons name="checkmark" color={color} size={18} />}
-              </Pressable>
-            );
-          })}
-          <View style={{ flex: 1, minHeight: 24 }} />
-          <ActionButton
-            variant="outline"
-            icon="log-out-outline"
-            label={tr('admin.logout')}
-            onPress={closeAdminSession}
-          />
-        </ScreenScrollView>
-      </Animated.View>
+    <View
+      style={StyleSheet.absoluteFill}
+      pointerEvents={closing ? 'none' : 'auto'}
+      accessibilityViewIsModal={open}
+      onAccessibilityEscape={open ? dismiss : undefined}
+    >
+      {Platform.OS === 'web' ? (
+        <WebAdminDrawerFrame phase={phase} dismiss={dismiss} drawerStyle={drawerThemeStyle}>
+          {drawerContent}
+        </WebAdminDrawerFrame>
+      ) : (
+        <NativeAdminDrawerFrame phase={phase} dismiss={dismiss} drawerStyle={drawerThemeStyle}>
+          {drawerContent}
+        </NativeAdminDrawerFrame>
+      )}
     </View>
   );
 }
@@ -263,6 +407,10 @@ export default function AdminScreen() {
   const [query, setQuery] = useState('');
   const [selected, select] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const { mounted: drawerMounted, phase: drawerPhase } = useDelayedUnmount(
+    open,
+    MOTION_DURATION.drawerClose,
+  );
   const dismiss = useCallback(() => setOpen(false), []);
   const content = useRef<React.ElementRef<typeof View>>(null);
   useEffect(() => {
@@ -515,8 +663,10 @@ export default function AdminScreen() {
           </ScreenScrollView>
         </View>
       </KeyboardAvoidingView>
-      {open && (
+      {drawerMounted && (
         <AdminDrawer
+          open={open}
+          phase={drawerPhase}
           active={section}
           dismiss={dismiss}
           select={(next) => {
@@ -532,6 +682,7 @@ export default function AdminScreen() {
 }
 
 const styles = StyleSheet.create({
+  drawerBackdrop: { backgroundColor: 'rgba(2, 8, 23, 0.58)' },
   drawer: { width: '80%', maxWidth: 310, height: '100%', borderRightWidth: 1 },
   drawerHeading: {
     flexDirection: 'row',

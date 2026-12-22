@@ -1,8 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  AccessibilityInfo,
   ActivityIndicator,
-  Animated,
   Platform,
   Pressable,
   ScrollView,
@@ -16,12 +14,29 @@ import {
 } from 'react-native';
 import { SlideTrack } from './SlideTrack';
 import { LaunchTarget } from './launch/launchMotion';
-import Reanimated, { useReducedMotion } from 'react-native-reanimated';
+import Reanimated, {
+  FadeIn,
+  cancelAnimation,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HAPTIC_PATTERNS, buildToneSchedule, t } from '@astewrist/core';
+import {
+  MOTION_DURATION,
+  MOTION_EASING,
+  MOTION_SPRING,
+  resolveDuration,
+  useDelayedUnmount,
+  type OverlayPhase,
+} from '../theme/motion';
 import {
   DARK_THEME,
   FONTS,
@@ -48,6 +63,7 @@ export function useT() {
 }
 
 export function ScreenScrollView({
+  ref,
   children,
   bottomSafeArea = false,
   tabScreen = false,
@@ -55,6 +71,7 @@ export function ScreenScrollView({
   contentContainerStyle,
   ...rest
 }: ScrollViewProps & {
+  ref?: React.Ref<React.ComponentRef<typeof ScrollView>>;
   bottomSafeArea?: boolean;
   tabScreen?: boolean;
   animateStep?: boolean;
@@ -64,6 +81,7 @@ export function ScreenScrollView({
 
   return (
     <ScrollView
+      ref={ref}
       {...webDataSet({
         scroll: 'vertical',
         ...(tabScreen ? { tabScreen: 'true' } : {}),
@@ -85,6 +103,59 @@ export function ScreenScrollView({
   );
 }
 
+function NativeProgressBar({
+  clamped,
+  fillColor,
+  trackColor,
+}: {
+  clamped: number;
+  fillColor: string;
+  trackColor: string;
+}) {
+  const reduced = Boolean(useReducedMotion());
+  const trackWidth = useSharedValue(0);
+  const progress = useSharedValue(clamped);
+
+  useEffect(() => {
+    const duration = resolveDuration(MOTION_DURATION.normal, reduced);
+    progress.value =
+      duration === 0
+        ? clamped
+        : withTiming(clamped, { duration, easing: MOTION_EASING.out });
+  }, [clamped, reduced, progress]);
+
+  const fillStyle = useAnimatedStyle(() => ({
+    opacity: trackWidth.value > 0 ? 1 : 0,
+    transform: [{ translateX: ((progress.value - 100) / 100) * trackWidth.value }],
+  }));
+
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: clamped }}
+      onLayout={({ nativeEvent }) => {
+        const nextWidth = nativeEvent.layout.width;
+        if (nextWidth > 0 && nextWidth !== trackWidth.value) {
+          trackWidth.value = nextWidth;
+        }
+      }}
+      style={{ height: 7, borderRadius: 4, overflow: 'hidden', backgroundColor: trackColor }}
+    >
+      <Reanimated.View
+        style={[
+          {
+            width: '100%',
+            height: '100%',
+            borderRadius: 4,
+            backgroundColor: fillColor,
+          },
+          fillStyle,
+        ]}
+      />
+    </View>
+  );
+}
+
 export function ProgressBar({
   value,
   color,
@@ -97,6 +168,15 @@ export function ProgressBar({
   const { colors } = useAppTheme();
   const clamped = Math.min(100, Math.max(0, Number.isFinite(value) ? value : 0));
   const fillColor = crashed ? colors.danger : (color ?? colors.primary);
+  if (Platform.OS !== 'web') {
+    return (
+      <NativeProgressBar
+        clamped={clamped}
+        fillColor={fillColor}
+        trackColor={colors.surfaceMuted}
+      />
+    );
+  }
   return (
     <View
       accessibilityRole="progressbar"
@@ -281,6 +361,7 @@ export function ListRow({
       style={({ pressed }) => [
         styles.listRowWrap,
         pressed && { backgroundColor: theme.colors.surfaceMuted },
+        nativePressStyle(pressed),
       ]}
     >
       {content}
@@ -353,6 +434,52 @@ export function OptionCard({
   );
 }
 
+function NativeSegmentIndicator({
+  count,
+  index,
+  selectionStyle,
+}: {
+  count: number;
+  index: number;
+  selectionStyle: ViewStyle;
+}) {
+  const reduced = Boolean(useReducedMotion());
+  const trackWidth = useSharedValue(0);
+  const translateX = useSharedValue(0);
+
+  useEffect(() => {
+    if (count <= 0 || trackWidth.value <= 0) return;
+    const target = index * (trackWidth.value / count);
+    translateX.value = reduced ? target : withSpring(target, MOTION_SPRING.segment);
+  }, [index, count, reduced, trackWidth, translateX]);
+
+  const indicatorStyle = useAnimatedStyle(() => {
+    const slotWidth = count > 0 ? trackWidth.value / count : 0;
+    return {
+      width: slotWidth,
+      opacity: slotWidth > 0 ? 1 : 0,
+      transform: [{ translateX: translateX.value }],
+    };
+  }, [count]);
+
+  return (
+    <View
+      pointerEvents="none"
+      onLayout={({ nativeEvent }) => {
+        const nextWidth = nativeEvent.layout.width;
+        if (nextWidth > 0 && nextWidth !== trackWidth.value) {
+          trackWidth.value = nextWidth;
+          const slotWidth = count > 0 ? nextWidth / count : 0;
+          translateX.value = index * slotWidth;
+        }
+      }}
+      style={{ position: 'absolute', top: 4, right: 4, bottom: 4, left: 4 }}
+    >
+      <Reanimated.View style={[selectionStyle, { height: '100%' }, indicatorStyle]} />
+    </View>
+  );
+}
+
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -364,7 +491,7 @@ export function SegmentedControl<T extends string>({
 }) {
   const theme = useAppTheme();
   const index = options.findIndex((option) => option.value === value);
-  const slide = Platform.OS === 'web' && index >= 0;
+  const slide = index >= 0 && options.length > 0;
   const selection = {
     backgroundColor: theme.colors.surfaceElevated,
     borderColor: theme.mode === 'dark' ? theme.colors.borderStrong : theme.colors.border,
@@ -389,7 +516,7 @@ export function SegmentedControl<T extends string>({
           },
         ]}
       >
-        {slide && (
+        {slide && Platform.OS === 'web' && (
           <View pointerEvents="none" style={{ position: 'absolute', inset: 4 }}>
             <View
               {...webDataSet({ segmentIndicator: 'true' })}
@@ -403,6 +530,13 @@ export function SegmentedControl<T extends string>({
               ]}
             />
           </View>
+        )}
+        {slide && Platform.OS !== 'web' && (
+          <NativeSegmentIndicator
+            count={options.length}
+            index={index}
+            selectionStyle={selection}
+          />
         )}
         {options.map((opt) => {
           const active = opt.value === value;
@@ -918,6 +1052,38 @@ export function AppHeader({
   );
 }
 
+function NativePulseIcon({
+  iconName,
+  color,
+  reduced,
+}: {
+  iconName: keyof typeof Ionicons.glyphMap;
+  color: string;
+  reduced: boolean;
+}) {
+  const pulse = useSharedValue(1);
+
+  useEffect(() => {
+    cancelAnimation(pulse);
+    pulse.value = 1;
+    if (reduced) return;
+    pulse.value = withRepeat(withTiming(0.45, { duration: 280 }), -1, true);
+    return () => {
+      cancelAnimation(pulse);
+    };
+  }, [reduced, pulse]);
+
+  const pulseStyle = useAnimatedStyle(() => ({
+    opacity: pulse.value,
+  }));
+
+  return (
+    <Reanimated.View style={pulseStyle}>
+      <Ionicons name={iconName} size={18} color={color} />
+    </Reanimated.View>
+  );
+}
+
 export function HapticPulseBanner() {
   const theme = useAppTheme();
   const activeHaptic = useAstewristStore((s) => s.activeHaptic);
@@ -928,33 +1094,7 @@ export function HapticPulseBanner() {
   const simulateWristbandTap = useAstewristStore((s) => s.simulateWristbandTap);
   const confirmTopAlert = useAstewristStore((s) => s.confirmTopAlert);
   const stopActiveFeedback = useAstewristStore((s) => s.stopActiveFeedback);
-  const pulse = useRef(new Animated.Value(1)).current;
-
-  const isActive = Boolean(activeHaptic || localPlayback);
-
-  useEffect(() => {
-    if (!isActive || Platform.OS === 'web') return;
-    const timing = (toValue: number) =>
-      Animated.timing(pulse, {
-        toValue, duration: 280, useNativeDriver: true, isInteraction: false,
-      });
-    const loop = Animated.loop(Animated.sequence([timing(1), timing(0.45)]));
-    let mounted = true;
-    const update = (reduced: boolean) => {
-      if (!mounted) return;
-      loop.stop();
-      loop.reset();
-      pulse.setValue(1);
-      if (!reduced) loop.start();
-    };
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', update);
-    void AccessibilityInfo.isReduceMotionEnabled().then(update).catch(() => {});
-    return () => {
-      mounted = false;
-      subscription?.remove();
-      loop.stop();
-    };
-  }, [isActive, pulse]);
+  const reduced = Boolean(useReducedMotion());
 
   if (!activeHaptic && !localPlayback) return null;
 
@@ -1036,19 +1176,23 @@ export function HapticPulseBanner() {
 
   const actionLabel = isBand ? 'Tap Band' : topAlert ? 'Confirm' : 'Stop';
 
-  return (
-    <View
-      style={[
-        styles.hapticBanner,
-        {
-          backgroundColor: theme.colors.warmSurface,
-          borderBottomColor: theme.colors.warmBorder,
-        },
-      ]}
-    >
-      <Animated.View {...webDataSet({ motion: 'alert-icon' })} style={{ opacity: pulse }}>
-        <Ionicons name={iconName} size={18} color={theme.colors.amber} />
-      </Animated.View>
+  const bannerStyle = [
+    styles.hapticBanner,
+    {
+      backgroundColor: theme.colors.warmSurface,
+      borderBottomColor: theme.colors.warmBorder,
+    },
+  ];
+
+  const bannerBody = (
+    <>
+      {Platform.OS === 'web' ? (
+        <View {...webDataSet({ motion: 'alert-icon' })}>
+          <Ionicons name={iconName} size={18} color={theme.colors.amber} />
+        </View>
+      ) : (
+        <NativePulseIcon iconName={iconName} color={theme.colors.amber} reduced={reduced} />
+      )}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[styles.hapticTitle, { color: theme.colors.text }]} numberOfLines={1}>
           {titlePrefix} · {spec.glyph} · {intensityPct}% (Stage {stage})
@@ -1073,7 +1217,66 @@ export function HapticPulseBanner() {
           {actionLabel}
         </Text>
       </Pressable>
-    </View>
+    </>
+  );
+
+  if (Platform.OS === 'web') {
+    return (
+      <View {...webDataSet({ motion: 'panel' })} style={bannerStyle}>
+        {bannerBody}
+      </View>
+    );
+  }
+
+  return (
+    <Reanimated.View
+      entering={
+        !reduced ? FadeIn.duration(MOTION_DURATION.fast).easing(MOTION_EASING.out) : undefined
+      }
+      style={bannerStyle}
+    >
+      {bannerBody}
+    </Reanimated.View>
+  );
+}
+
+function NativeToastView({
+  phase,
+  bg,
+  border,
+  children,
+}: React.PropsWithChildren<{ phase: OverlayPhase; bg: string; border: string }>) {
+  const reduced = Boolean(useReducedMotion());
+  const progress = useSharedValue(reduced ? 1 : 0);
+
+  useEffect(() => {
+    const target = phase === 'open' ? 1 : 0;
+    const duration = resolveDuration(MOTION_DURATION.fast, reduced);
+    progress.value =
+      duration === 0
+        ? target
+        : withTiming(target, { duration, easing: MOTION_EASING.out });
+  }, [phase, reduced, progress]);
+
+  const animatedStyle = useAnimatedStyle(
+    () => ({
+      opacity: progress.value,
+      transform: [
+        {
+          translateY: reduced ? 0 : (1 - progress.value) * (phase === 'closing' ? -4 : 5),
+        },
+      ],
+    }),
+    [reduced, phase],
+  );
+
+  return (
+    <Reanimated.View
+      pointerEvents={phase === 'closing' ? 'none' : 'auto'}
+      style={[styles.toast, { backgroundColor: bg, borderColor: border }, animatedStyle]}
+    >
+      {children}
+    </Reanimated.View>
   );
 }
 
@@ -1088,6 +1291,16 @@ export function ToastBanner({
   const focused = useIsFocused();
   const isGlobalToast = useAstewristStore((s) => !!message && s.lastToastMessage === message);
   const clearToast = useAstewristStore((s) => s.clearToast);
+  const { mounted, phase } = useDelayedUnmount(Boolean(message), MOTION_DURATION.fast);
+  const [rendered, setRendered] = useState<{
+    message: string;
+    tone: 'success' | 'warning';
+  } | null>(() => (message ? { message, tone } : null));
+
+  if (message && (rendered?.message !== message || rendered?.tone !== tone)) {
+    setRendered({ message, tone });
+  }
+
   useEffect(() => {
     if (!focused || !isGlobalToast) return;
     const timer = setTimeout(clearToast, 4000);
@@ -1096,22 +1309,40 @@ export function ToastBanner({
       if (useAstewristStore.getState().lastToastMessage === message) clearToast();
     };
   }, [focused, isGlobalToast, message, clearToast]);
-  if (!message) return null;
-  const bg = tone === 'warning' ? theme.colors.warningBg : theme.colors.successBg;
-  const fg = tone === 'warning' ? theme.colors.warningText : theme.colors.successText;
-  const border = tone === 'warning' ? theme.colors.warningBorder : theme.colors.successBorder;
 
-  return (
-    <View
-      {...webDataSet({ motion: 'notice' })}
-      style={[styles.toast, { backgroundColor: bg, borderColor: border }]}
-    >
+  const active = message ? { message, tone } : rendered;
+  if (!mounted || !active) return null;
+
+  const bg = active.tone === 'warning' ? theme.colors.warningBg : theme.colors.successBg;
+  const fg = active.tone === 'warning' ? theme.colors.warningText : theme.colors.successText;
+  const border =
+    active.tone === 'warning' ? theme.colors.warningBorder : theme.colors.successBorder;
+
+  const content = (
+    <>
       <Ionicons
-        name={tone === 'warning' ? 'alert-circle-outline' : 'checkmark-circle-outline'}
+        name={active.tone === 'warning' ? 'alert-circle-outline' : 'checkmark-circle-outline'}
         size={16}
         color={fg}
       />
-      <Text style={[styles.toastText, { color: fg }]}>{message}</Text>
+      <Text style={[styles.toastText, { color: fg }]}>{active.message}</Text>
+    </>
+  );
+
+  if (Platform.OS !== 'web') {
+    return (
+      <NativeToastView phase={phase} bg={bg} border={border}>
+        {content}
+      </NativeToastView>
+    );
+  }
+
+  return (
+    <View
+      {...webDataSet({ motion: phase === 'closing' ? 'notice-out' : 'notice' })}
+      style={[styles.toast, { backgroundColor: bg, borderColor: border }]}
+    >
+      {content}
     </View>
   );
 }

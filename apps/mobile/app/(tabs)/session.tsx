@@ -798,12 +798,14 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
                       expanded={moreFocus}
                       toggle={() => setMoreFocus((open) => !open)}
                     />
-                    {minuteButtons(focusChoices, focus, selectFocus)}
-                    {moreFocus ? (
-                      <View style={{ paddingTop: 2 }}>
-                        {minuteButtons([25, 30, 40, 45, 50, 60, 75, 90], focus, selectFocus)}
-                      </View>
-                    ) : null}
+                    <View>
+                      {minuteButtons(focusChoices, focus, selectFocus)}
+                      <DisclosurePanel expanded={moreFocus}>
+                        <View style={{ paddingTop: 8 }}>
+                          {minuteButtons([25, 30, 40, 45, 50, 60, 75, 90], focus, selectFocus)}
+                        </View>
+                      </DisclosurePanel>
+                    </View>
                   </View>
                   {!!focus && (
                     <>
@@ -829,13 +831,15 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
                     expanded={moreSounds}
                     toggle={() => setMoreSounds((open) => !open)}
                   />
-                  {soundRow(firstSounds)}
-                  {moreSounds ? (
-                    <View style={{ gap: 6, paddingTop: 2 }}>
-                      {soundRow(sounds.slice(3, 6))}
-                      {soundRow(sounds.slice(6))}
-                    </View>
-                  ) : null}
+                  <View>
+                    {soundRow(firstSounds)}
+                    <DisclosurePanel expanded={moreSounds}>
+                      <View style={{ gap: 6, paddingTop: 8 }}>
+                        {soundRow(sounds.slice(3, 6))}
+                        {soundRow(sounds.slice(6))}
+                      </View>
+                    </DisclosurePanel>
+                  </View>
                 </View>
               ) : null}
 

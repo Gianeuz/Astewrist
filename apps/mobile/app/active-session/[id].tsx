@@ -459,7 +459,7 @@ function ActiveSessionEscalationCard({ alertOut }: { alertOut: AlertOutputCopy }
         />
       ) : null}
 
-      {lastConfirmationMessage ? <ToastBanner message={lastConfirmationMessage} /> : null}
+      <ToastBanner message={lastConfirmationMessage || null} />
     </Card>
   );
 }

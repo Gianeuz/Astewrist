@@ -83,11 +83,14 @@ export default function SettingsTab() {
       <HapticPulseBanner />
 
       <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
-        {lastToast &&
-        lastToast !== 'Signed in — Supabase Cloud Sync & Realtime active.' ? (
-          <ToastBanner message={lastToast} />
-        ) : null}
-        {cloudError ? <ToastBanner message={cloudError} tone="warning" /> : null}
+        <ToastBanner
+          message={
+            lastToast && lastToast !== 'Signed in — Supabase Cloud Sync & Realtime active.'
+              ? lastToast
+              : null
+          }
+        />
+        <ToastBanner message={cloudError || null} tone="warning" />
 
         <View style={[styles.profileHero, signedIn && styles.signedInProfile]}>
           {(signedIn ? loading : cloudStatus === 'connecting') ? (

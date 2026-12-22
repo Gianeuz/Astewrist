@@ -213,7 +213,7 @@ export default function PairBandScreen() {
               }
               onPress={() => void handleTestOutput()}
             />
-            {testToast ? <ToastBanner message={testToast} /> : null}
+            <ToastBanner message={testToast || null} />
             <ActionButton
               label={tr('pairBand.continue')}
               icon="arrow-forward"

@@ -25,10 +25,12 @@ import { isDesktopChassisViewport, MobileFrame } from '../src/components/MobileF
 import { LaunchIntro } from '../src/components/launch/LaunchIntro';
 import { LaunchTarget, type LogoView } from '../src/components/launch/launchMotion';
 import { DemoControlDeck } from '../src/components/DemoControlDeck';
+import { MOTION_DURATION, useDelayedUnmount } from '../src/theme/motion';
 
 function DemoControlDeckGate() {
   const open = useAstewristStore((s) => s.demoDrawerOpen);
-  return open ? <DemoControlDeck /> : null;
+  const { mounted, phase } = useDelayedUnmount(open, MOTION_DURATION.sheetClose);
+  return mounted ? <DemoControlDeck phase={phase} /> : null;
 }
 
 export default function RootLayout() {

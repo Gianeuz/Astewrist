@@ -409,7 +409,7 @@ export default function HomeScreen() {
 
       <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
         <Dashboard />
-        {lastToast ? <ToastBanner message={lastToast} /> : null}
+        <ToastBanner message={lastToast || null} />
 
         {(isOff || isLapse) && (
           <Card tone={isLapse ? 'danger' : 'warm'} style={{ gap: SPACING.sm }}>

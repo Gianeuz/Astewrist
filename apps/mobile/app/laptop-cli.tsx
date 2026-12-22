@@ -35,11 +35,14 @@ export default function LaptopCliScreen() {
       <HapticPulseBanner />
 
       <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
-        {lastToast &&
-        lastToast !== 'Signed in — Supabase Cloud Sync & Realtime active.' ? (
-          <ToastBanner message={lastToast} />
-        ) : null}
-        {cloudError ? <ToastBanner message={cloudError} tone="warning" /> : null}
+        <ToastBanner
+          message={
+            lastToast && lastToast !== 'Signed in — Supabase Cloud Sync & Realtime active.'
+              ? lastToast
+              : null
+          }
+        />
+        <ToastBanner message={cloudError || null} tone="warning" />
 
         <View style={{ gap: 4 }}>
           <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>

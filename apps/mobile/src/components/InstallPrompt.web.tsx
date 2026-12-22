@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { create } from 'zustand';
+import { DisclosureArrow, DisclosurePanel } from './Disclosure';
 import { ActionButton, BrandMark, Card, HairlineDivider, ListRow, useAppTheme } from './ui';
 import { TYPE } from '../theme/tokens';
 
@@ -113,26 +114,20 @@ export function InstallPrompt({ settings = false }: { settings?: boolean }) {
           title="Add to Home Screen"
           subtitle="Install Astewrist or create a shortcut"
           leading={logo}
-          trailing={
-            <Ionicons
-              name={expanded ? 'chevron-up' : 'chevron-down'}
-              size={18}
-              color={colors.textMuted}
-            />
-          }
+          trailing={<DisclosureArrow expanded={expanded} size={18} color={colors.textMuted} />}
           onPress={() => setExpanded(!expanded)}
         />
-        {expanded && (
+        <DisclosurePanel expanded={expanded}>
           <View style={{ gap: 12, paddingVertical: 14 }}>
             {details}
             {(prompt || busy) && installButton}
           </View>
-        )}
+        </DisclosurePanel>
       </>
     );
 
   return (
-    <Card style={{ gap: 12, padding: 14 }}>
+    <Card style={{ padding: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         {logo}
         <View style={{ flex: 1, gap: 3 }}>
@@ -151,18 +146,22 @@ export function InstallPrompt({ settings = false }: { settings?: boolean }) {
           <Ionicons name="close" size={20} color={colors.textSecondary} />
         </Pressable>
       </View>
-      {expanded && details}
-      {prompt || busy ? (
-        installButton
-      ) : (
-        <ActionButton
-          compact
-          variant="secondary"
-          icon={expanded ? 'chevron-up' : 'phone-portrait-outline'}
-          label={expanded ? 'Hide steps' : 'How to add to Home Screen'}
-          onPress={() => setExpanded(!expanded)}
-        />
-      )}
+      <DisclosurePanel expanded={expanded}>
+        <View style={{ paddingTop: 12 }}>{details}</View>
+      </DisclosurePanel>
+      <View style={{ paddingTop: 12 }}>
+        {prompt || busy ? (
+          installButton
+        ) : (
+          <ActionButton
+            compact
+            variant="secondary"
+            icon={expanded ? 'chevron-up' : 'phone-portrait-outline'}
+            label={expanded ? 'Hide steps' : 'How to add to Home Screen'}
+            onPress={() => setExpanded(!expanded)}
+          />
+        )}
+      </View>
     </Card>
   );
 }

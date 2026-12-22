@@ -108,7 +108,7 @@ export default function BuzzPatternsScreen() {
           ))}
         </Card>
 
-        {previewToast ? <ToastBanner message={previewToast} /> : null}
+        <ToastBanner message={previewToast || null} />
 
         <ActionButton
           label={tr('patterns.finishSetup')}

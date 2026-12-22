@@ -1,9 +1,10 @@
 /* Keep press feedback, but never interpolate a previous theme's colors.
-   Scope to the app root so this also overrides older HTML shell rules. */
-:is(#root, [data-deck]) :is(button, [role='button'], [role='radio'], [role='tab']) {
+   Scope to the app root and portals so this also overrides older HTML shell rules. */
+:is(#root, [data-deck], [data-modal], [data-drawer])
+  :is(button, [role='button'], [role='radio'], [role='tab']) {
   transition:
-    transform 120ms var(--ease-out),
-    opacity 120ms ease-out;
+    transform 150ms var(--ease-out),
+    opacity 150ms ease-out;
 }
 
 /* React Native Web renders the track and thumb beside the checkbox. */
@@ -78,8 +79,8 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
   @media not all and (prefers-reduced-transparency: reduce) {
     body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
       background-color: var(--glass-tint) !important;
-      -webkit-backdrop-filter: blur(20px) saturate(155%);
-      backdrop-filter: blur(20px) saturate(155%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      backdrop-filter: blur(14px) saturate(140%);
     }
   }
 }
@@ -211,12 +212,12 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
   }
 }
 
-/* Press immediately, ease back on release. No color interpolation on theme changes. */
-:is(#root, [data-deck])
+/* Crisp tactile press-in, ease back on release. No color interpolation on theme changes. */
+:is(#root, [data-deck], [data-modal], [data-drawer])
   :is(button, [role='button'], [role='tab'], [role='radio']):not(:disabled):not(
     [aria-disabled='true']
   ):not([data-no-scale='true']):active {
-  transition-duration: 0ms;
+  transition-duration: 75ms;
   transform: scale(0.97);
 }
 
@@ -255,6 +256,11 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
 
 @media (prefers-reduced-motion: no-preference) {
   #root [role='tablist']::before,
+  [data-segment-indicator='true'],
+  [data-motion='progress'] {
+    will-change: transform;
+  }
+  #root [role='tablist']::before,
   [data-segment-indicator='true'] {
     transition: transform 250ms var(--ease-out);
   }
@@ -264,10 +270,11 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(#root, [data-deck]) :is(button, [role='button'], [role='tab'], [role='radio']) {
+  :is(#root, [data-deck], [data-modal], [data-drawer])
+    :is(button, [role='button'], [role='tab'], [role='radio']) {
     transition: none;
   }
-  :is(#root, [data-deck])
+  :is(#root, [data-deck], [data-modal], [data-drawer])
     :is(button, [role='button'], [role='tab'], [role='radio']):not(:disabled):not(
       [aria-disabled='true']
     ):active {
@@ -307,6 +314,13 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
   min-width: 0;
   overflow: hidden;
 }
+[data-skeleton-overlay='exiting'] {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-motion='notice-out'] {
+  pointer-events: none;
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-page-motion='forward'] {
     animation: page-forward 250ms var(--ease-out);
@@ -319,6 +333,12 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
   [data-tab-visible='true'] [data-tab-screen='true'] {
     animation: content-in 150ms var(--ease-out);
   }
+  [data-motion='step-next'] {
+    animation: step-next 200ms var(--ease-out);
+  }
+  [data-motion='step-prev'] {
+    animation: step-prev 200ms var(--ease-out);
+  }
   [data-motion='progress'] {
     transition: transform 250ms var(--ease-out);
   }
@@ -328,12 +348,51 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
   [data-motion='notice'] {
     animation: study-enter 150ms var(--ease-out);
   }
+  [data-motion='notice-out'] {
+    animation: notice-out 150ms ease-out forwards;
+  }
+  [data-skeleton-overlay='exiting'] {
+    transition: opacity 150ms ease-out;
+  }
+  [data-overlay-backdrop='open'] {
+    animation: backdrop-in 200ms ease-out;
+  }
+  [data-overlay-backdrop='closing'] {
+    animation: backdrop-out 160ms ease-out forwards;
+    pointer-events: none;
+  }
   [data-deck='open'] {
-    animation: deck-in 250ms var(--ease-out);
+    animation: deck-in 240ms var(--ease-out);
+  }
+  [data-deck='closing'] {
+    animation: deck-out 180ms var(--ease-out) forwards;
+    pointer-events: none;
   }
   [data-deck='closed'] {
-    transform: translateY(12%);
-    transition: transform 180ms var(--ease-out);
+    transform: translateY(20px);
+    opacity: 0;
+    transition:
+      transform 180ms var(--ease-out),
+      opacity 180ms ease-out;
+  }
+  [data-modal='open'] {
+    animation: modal-in 200ms var(--ease-out);
+  }
+  [data-modal='closing'] {
+    animation: modal-out 150ms ease-out forwards;
+    pointer-events: none;
+  }
+  [data-drawer='open'] {
+    animation: drawer-in 220ms var(--ease-out);
+  }
+  [data-drawer='closing'] {
+    animation: drawer-out 170ms var(--ease-out) forwards;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-motion='notice-out'] {
+    opacity: 0;
   }
 }
 @keyframes page-forward {
@@ -353,9 +412,106 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
     opacity: 0.65;
   }
 }
+@keyframes step-next {
+  from {
+    opacity: 0.45;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes step-prev {
+  from {
+    opacity: 0.45;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes notice-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 @keyframes deck-in {
   from {
-    transform: translateY(12%);
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes deck-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes modal-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes drawer-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
   }
 }
 
@@ -440,19 +596,49 @@ html:not([data-theme='light']) [data-theme-icon='moon'] {
   font-variant-numeric: tabular-nums;
 }
 
-.guide-steps {
+/* Unified zero-reflow CSS Grid accordion shared across web disclosures. */
+.disclosure-panel {
   display: grid;
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.guide-steps[inert] {
   grid-template-rows: 0fr;
-  opacity: 0;
+  width: 100%;
+  min-width: 0;
+  pointer-events: none;
 }
-
+.disclosure-panel[data-expanded='true'] {
+  grid-template-rows: 1fr;
+  pointer-events: auto;
+}
+.disclosure-panel > .disclosure-inner {
+  overflow: hidden;
+  min-height: 0;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.disclosure-panel[data-expanded='true'] > .disclosure-inner {
+  opacity: 1;
+  transform: translateY(0);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .guide-steps {
-    transition: grid-template-rows 200ms cubic-bezier(0.23, 1, 0.32, 1), opacity 150ms ease-out;
+  .disclosure-panel {
+    transition: grid-template-rows 180ms var(--ease-out);
+  }
+  .disclosure-panel[data-expanded='true'] {
+    transition: grid-template-rows 230ms var(--ease-out);
+  }
+  .disclosure-panel > .disclosure-inner {
+    transition:
+      opacity 150ms ease-out,
+      transform 180ms var(--ease-out);
+  }
+  .disclosure-panel[data-expanded='true'] > .disclosure-inner {
+    transition:
+      opacity 180ms ease-out,
+      transform 230ms var(--ease-out);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .disclosure-panel > .disclosure-inner {
+    transform: none;
   }
 }

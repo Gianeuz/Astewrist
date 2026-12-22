@@ -1,60 +1,67 @@
-import React, { useEffect, useRef } from 'react';
-import { AccessibilityInfo, Animated, Platform, View, type DimensionValue } from 'react-native';
+import React, { useEffect } from 'react';
+import { Platform, View, type DimensionValue, type ViewStyle } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { webDataSet } from '../theme/responsive';
 import { useAppTheme, useT } from './ui';
 
 type Shape = 'header' | 'profile' | 'settingsProfile' | 'rows' | 'pairing' | 'form' | 'button';
 
+function NativeSkeletonContainer({
+  label,
+  style,
+  children,
+}: React.PropsWithChildren<{ label: string; style: ViewStyle }>) {
+  const reduced = Boolean(useReducedMotion());
+  const opacity = useSharedValue(1);
+
+  useEffect(() => {
+    cancelAnimation(opacity);
+    opacity.value = 1;
+    if (reduced) return;
+    opacity.value = withRepeat(withTiming(0.5, { duration: 750 }), -1, true);
+    return () => {
+      cancelAnimation(opacity);
+    };
+  }, [opacity, reduced]);
+
+  const pulseStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+  }));
+
+  return (
+    <Animated.View
+      accessible
+      accessibilityLabel={label}
+      aria-busy={true}
+      pointerEvents="none"
+      style={[style, pulseStyle]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
 export function LoadingSkeleton({ shape, count = 3 }: { shape: Shape; count?: number }) {
   const { colors } = useAppTheme();
   const tr = useT();
-  const opacity = useRef(new Animated.Value(1)).current;
-  useEffect(() => {
-    // CSS handles the web pulse without running JS on every frame.
-    if (Platform.OS === 'web') return;
-    const timing = (toValue: number) =>
-      Animated.timing(opacity, {
-        toValue,
-        duration: 750,
-        useNativeDriver: true,
-        isInteraction: false,
-      });
-    const pulse = Animated.loop(Animated.sequence([timing(0.5), timing(1)]));
-    let active = true;
-    const update = (reduced: boolean) => {
-      if (!active) return;
-      pulse.reset();
-      opacity.setValue(1);
-      if (!reduced) pulse.start();
-    };
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', update);
-    void AccessibilityInfo.isReduceMotionEnabled()
-      .then(update)
-      .catch(() => {});
-    return () => {
-      active = false;
-      subscription?.remove();
-      pulse.stop();
-    };
-  }, [opacity]);
 
   const block = (width: DimensionValue, height: number, borderRadius = 8) => (
     <View style={{ width, height, borderRadius, backgroundColor: colors.borderStrong }} />
   );
-  return (
-    <Animated.View
-      {...webDataSet({ motion: 'skeleton' })}
-      accessible
-      accessibilityLabel={tr('auth.pending')}
-      aria-busy={true}
-      pointerEvents="none"
-      style={{
-        opacity,
-        width: '100%',
-        gap: 12,
-        alignItems: shape === 'profile' || shape === 'settingsProfile' ? 'center' : 'stretch',
-      }}
-    >
+  const containerStyle: ViewStyle = {
+    width: '100%',
+    gap: 12,
+    alignItems: shape === 'profile' || shape === 'settingsProfile' ? 'center' : 'stretch',
+  };
+  const content = (
+    <>
       {shape === 'header' && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           {block(36, 36, 11)}
@@ -122,6 +129,28 @@ export function LoadingSkeleton({ shape, count = 3 }: { shape: Shape; count?: nu
         </>
       )}
       {shape === 'button' && block('100%', 40, 12)}
-    </Animated.View>
+    </>
+  );
+
+  if (Platform.OS === 'web') {
+    // CSS handles the web pulse without running JS on every frame.
+    return (
+      <View
+        {...webDataSet({ motion: 'skeleton' })}
+        accessible
+        accessibilityLabel={tr('auth.pending')}
+        aria-busy={true}
+        pointerEvents="none"
+        style={containerStyle}
+      >
+        {content}
+      </View>
+    );
+  }
+
+  return (
+    <NativeSkeletonContainer label={tr('auth.pending')} style={containerStyle}>
+      {content}
+    </NativeSkeletonContainer>
   );
 }
