@@ -1,0 +1,1211 @@
+{
+  "paperType": "project_plan",
+  "meta": {
+    "title": "Astewrist — Project Plan (COSC 70: Software Engineering I)",
+    "author": "Team Astewrist (BSCS 3-1)",
+    "course": "COSC 70: Software Engineering I",
+    "theme": "sans",
+    "docId": "COSC70-SPMP-04",
+    "version": "Rev 1.1",
+    "date": "October 19, 2026",
+    "headerLeft": "Astewrist — Project Plan (COSC70-SPMP-04)",
+    "headerRight": "COSC 70 | BSCS 3 - 1 | Rev 1.1",
+    "footerLeft": "Team Astewrist (BSCS 3-1) | Cavite State University — CEIT",
+    "footerCenter": "COSC70-SPMP-04 | Rev 1.1 | Oct 19, 2026",
+    "footerStyle": "project_plan",
+    "differentFirstPageHeaderFooter": true,
+    "baseDir": ".."
+  },
+  "sections": [
+    {
+      "type": "cover",
+      "variant": "project_plan",
+      "kicker": "COSC 70: Software Engineering I  |  Cavite State University — CEIT",
+      "docType": "Project Plan",
+      "title": "Astewrist — “Focus on what matters.”",
+      "subtitle": "Astewrist: A Web- and Mobile-Based Focus, Multi-Channel Haptic Alert, Build Monitoring, and Academic Review Companion System for BSCS Students of Cavite State University",
+      "metaRows": [
+        [
+          "Issuing Organization",
+          "Team Astewrist (BSCS 3-1) — Department of Computer Studies, College of Engineering and Information Technology, Cavite State University (Indang, Cavite)"
+        ],
+        [
+          "Document Identifier",
+          "COSC70-SPMP-04  |  Software Project Management Plan (SPMP)"
+        ],
+        [
+          "Document Revision No.",
+          "1.1 (Final SE I Baseline)"
+        ],
+        [
+          "Date of Issue",
+          "October 19, 2026"
+        ],
+        [
+          "Academic Term",
+          "1st Semester, A.Y. 2026–2027 (August 24, 2026 – December 22, 2026)"
+        ],
+        [
+          "Course, Section & Instructor",
+          "COSC 70: Software Engineering I  |  Section: BSCS 3 - 1  |  Prof. Coleen Creus"
+        ],
+        [
+          "Client / End-Users",
+          "Cavite State University — CEIT, Department of Computer Studies (BSCS Students & DCS System Administrator)"
+        ],
+        [
+          "Project Manager & Group Members",
+          "1. Project Manager: [Project Manager — Surname, FirstName M.I.]\n2. System Analyst: [System Analyst — Surname, FirstName M.I.]\n3. Developer 1 (Frontend / Mobile & Study Tools): [Developer 1 — Surname, FirstName M.I.]\n4. Developer 2 (Backend / Supabase / CLI / BLE): [Developer 2 — Surname, FirstName M.I.]\n5. Tester / Documenter: [Tester / Documenter — Surname, FirstName M.I.]"
+        ]
+      ],
+      "footerNote": "Project: Astewrist (COSC 70)   |   Doc ID: COSC70-SPMP-04 (Rev 1.1)   |   Issued: October 19, 2026",
+      "pageBreakAfter": true
+    },
+
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "Sign-Off and Approval Page"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "This Software Project Management Plan (`COSC70-SPMP-04`, Revision 1.1) defines the problem domain, organizational governance, comparative analysis, engineering methodology, architectural baseline, 18-week schedule, Work Breakdown Structure, and student-realistic PHP budget for **Astewrist**. By signing below, the authors certify the completeness and technical accuracy of this plan, and the reviewing authorities endorse its execution under **COSC 70: Software Engineering I**."
+    },
+    {
+      "type": "signoff_grid",
+      "title": "Prepared By — Project Development Team",
+      "columns": 2,
+      "entries": [
+        {
+          "label": "Prepared by:",
+          "name": "[Project Manager — Surname, FirstName M.I.]",
+          "role": "Project Manager | Team Astewrist (BSCS 3-1)",
+          "dateLine": true
+        },
+        {
+          "label": "Prepared by:",
+          "name": "[System Analyst — Surname, FirstName M.I.]",
+          "role": "System Analyst | Team Astewrist (BSCS 3-1)",
+          "dateLine": true
+        },
+        {
+          "label": "Prepared by:",
+          "name": "[Developer 1 — Surname, FirstName M.I.]",
+          "role": "Developer 1 (Frontend / Mobile & Study Tools) | Team Astewrist (BSCS 3-1)",
+          "dateLine": true
+        },
+        {
+          "label": "Prepared by:",
+          "name": "[Developer 2 — Surname, FirstName M.I.]",
+          "role": "Developer 2 (Backend / Supabase / CLI / BLE) | Team Astewrist (BSCS 3-1)",
+          "dateLine": true
+        }
+      ]
+    },
+    {
+      "type": "signoff_grid",
+      "title": "Reviewed and Approved By — Quality Assurance & Academic Oversight",
+      "columns": 2,
+      "entries": [
+        {
+          "label": "Reviewed by:",
+          "name": "[Tester / Documenter — Surname, FirstName M.I.]",
+          "role": "Tester / Documenter | Team Astewrist (BSCS 3-1)",
+          "dateLine": true
+        },
+        {
+          "label": "Noted and Approved by:",
+          "name": "Prof. Coleen Creus",
+          "role": "COSC 70 Instructor — Department of Computer Studies, CEIT",
+          "dateLine": true
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Internal QA Verification Statement",
+      "text": "Verified against the COSC 70 Project Plan Template and Guidelines, the single-source project baseline register, rendered organizational/schedule diagrams, and PHP budget arithmetic checks."
+    },
+    {
+      "type": "page_break"
+    },
+
+    {
+      "type": "toc_table",
+      "title": "TABLE OF CONTENTS",
+      "syncFromHtml": "html/04-project-plan.html",
+      "includeWordTocField": false,
+      "pageBreakAfter": true,
+      "entries": [
+        { "level": 1, "number": "", "title": "Sign-Off and Approval Page", "target": "sec-signoff" },
+        { "level": 1, "number": "", "title": "Document Change Control", "target": "sec-dcc" },
+        { "level": 1, "number": "", "title": "Disclaimer", "target": "sec-disclaimer" },
+        { "level": 1, "number": "", "title": "Abstract", "target": "sec-abstract" },
+
+        { "level": 1, "number": "1.", "title": "The Problem Domain", "target": "sec-1" },
+        { "level": 2, "number": "1.1", "title": "Statement of the Problem", "target": "sec-1-1" },
+        { "level": 2, "number": "1.2", "title": "Background and Rationale", "target": "sec-1-2" },
+        { "level": 2, "number": "1.3", "title": "Objectives", "target": "sec-1-3" },
+        { "level": 2, "number": "1.4", "title": "Significance and Scope of the Project", "target": "sec-1-4" },
+
+        { "level": 1, "number": "2.", "title": "Project Organization", "target": "sec-2" },
+        { "level": 2, "number": "2.1", "title": "External Interfaces", "target": "sec-2-1" },
+        { "level": 2, "number": "2.2", "title": "Internal Structure", "target": "sec-2-2" },
+        { "level": 2, "number": "2.3", "title": "Roles and Responsibilities", "target": "sec-2-3" },
+        { "level": 2, "number": "2.4", "title": "Deliverables", "target": "sec-2-4" },
+
+        { "level": 1, "number": "3.", "title": "Review of Existing Alternatives", "target": "sec-3" },
+        { "level": 2, "number": "3.1", "title": "Current Student Coping Practices and Existing Tools", "target": "sec-3-1" },
+        { "level": 2, "number": "3.2", "title": "Comparative Feature and Limitation Matrix", "target": "sec-3-2" },
+        { "level": 2, "number": "3.3", "title": "Synthesis and Best-Practice Adoption", "target": "sec-3-3" },
+
+        { "level": 1, "number": "4.", "title": "Approach to be Taken in This Subject", "target": "sec-4" },
+        { "level": 2, "number": "4.1", "title": "Theoretical Framework and Development Methods", "target": "sec-4-1" },
+        { "level": 2, "number": "4.2", "title": "Rationale for the Selected Framework and Methods", "target": "sec-4-2" },
+        { "level": 2, "number": "4.3", "title": "Technologies Considered and Selected", "target": "sec-4-3" },
+
+        { "level": 1, "number": "5.", "title": "System Design", "target": "sec-5" },
+        { "level": 2, "number": "5.1", "title": "Requirements", "target": "sec-5-1" },
+        { "level": 2, "number": "5.2", "title": "Resources", "target": "sec-5-2" },
+        { "level": 2, "number": "5.3", "title": "System Overview", "target": "sec-5-3" },
+
+        { "level": 1, "number": "6.", "title": "Project Timeline", "target": "sec-6" },
+        { "level": 2, "number": "6.1", "title": "Gantt Chart", "target": "sec-6-1" },
+        { "level": 2, "number": "6.2", "title": "Work Breakdown Structure", "target": "sec-6-2" },
+
+        { "level": 1, "number": "7.", "title": "Budget Allocation", "target": "sec-7" },
+        { "level": 2, "number": "7.1", "title": "Estimated Costs", "target": "sec-7-1" },
+        { "level": 2, "number": "7.2", "title": "Total Projected Budget", "target": "sec-7-2" },
+
+        { "level": 1, "number": "", "title": "References", "target": "sec-ref" }
+      ]
+    },
+
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "Document Change Control"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "This Document Change Control log tracks every formally issued revision of the **Astewrist Project Plan** (`COSC70-SPMP-04`). As a controlled Software Engineering I management baseline, any amendment affecting system scope, milestone schedules, architectural boundaries, security assumptions, or budget allocations must follow the team's configuration management workflow: (1) change request initiation logged in the Git repository (`https://github.com/Gianeuz/Astewrist`), (2) technical impact review by the System Analyst and Tester/Documenter, (3) baseline approval by the Project Manager, and (4) submission for concurrence by the COSC 70 Course Instructor."
+    },
+    {
+      "type": "table",
+      "caption": "Document Revision History",
+      "headerStyle": "navy",
+      "striped": true,
+      "colWidths": [1.0, 1.3, 1.6, 2.6],
+      "aligns": ["center", "left", "left", "left"],
+      "headers": ["Revision Number", "Date of Issue", "Author(s)", "Brief Description of Change"],
+      "rows": [
+        [
+          { "text": "1.0", "bold": true },
+          "September 28, 2026",
+          "Project Manager & System Analyst",
+          "Initial Project Plan draft covering Problem Domain, Organization, Alternatives, System Design, Timeline, and PHP Budget."
+        ],
+        [
+          { "text": "1.1", "bold": true },
+          "October 19, 2026",
+          "Team Astewrist (BSCS 3-1)",
+          "Final SE I Project Plan aligned with software-first alert channels, live prototype wireframes, 18-week Gantt/WBS, and 10% contingency budget."
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Controlled Distribution and Archival"
+    },
+    {
+      "type": "table",
+      "striped": false,
+      "colWidths": [1.8, 4.7],
+      "headers": null,
+      "rows": [
+        [
+          { "text": "Primary Recipients", "bold": true, "fill": "D9E6F2" },
+          "Prof. Coleen Creus (COSC 70 Instructor, DCS — CEIT); Department of Computer Studies Faculty Contact; Team Astewrist (BSCS 3-1)"
+        ],
+        [
+          { "text": "Canonical Repository", "bold": true, "fill": "D9E6F2" },
+          "`https://github.com/Gianeuz/Astewrist` (Branch-managed Markdown, HTML, PDF, and editable DOCX artifacts under `docs/se1-papers/`)"
+        ],
+        [
+          { "text": "Baseline Integrity Rule", "bold": true, "fill": "D9E6F2" },
+          "All numerical metrics, team roles, dates, and database identifiers are synchronized against the single-source project baseline register prior to every revision release."
+        ]
+      ]
+    },
+    {
+      "type": "page_break"
+    },
+
+    {
+      "type": "cvsu_header",
+      "emblem": "assets/cvsu-header-emblem.png",
+      "republic": "Republic of the Philippines",
+      "university": "CAVITE STATE UNIVERSITY",
+      "campus": "Don Severino delas Alas Campus",
+      "address": "Indang, Cavite 4122, Philippines",
+      "college": "COLLEGE OF ENGINEERING AND INFORMATION TECHNOLOGY",
+      "department": "Department of Computer Studies"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "Disclaimer"
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Academic Originality, Non-Commercial Use, and Privacy Compliance",
+      "text": "This Project Plan (`COSC70-SPMP-04`, Revision 1.1) has been prepared strictly for academic purposes in partial fulfillment of the course requirements for **COSC 70: Software Engineering I** under the Bachelor of Science in Computer Science (BSCS) curriculum of the Department of Computer Studies (DCS), College of Engineering and Information Technology (CEIT), Cavite State University — Don Severino delas Alas Campus, Indang, Cavite."
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "**Original Work Declaration:** Team Astewrist (BSCS 3-1) affirms that this document, its architectural diagrams, budget analyses, and the accompanying **Astewrist** software system constitute original student work developed in full compliance with Cavite State University academic integrity policies. All third-party frameworks, technical standards, open-source packages, and scholarly references consulted during system analysis and development are explicitly credited in the References section and remain the intellectual property of their respective authors."
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "**Non-Commercial Redistribution Notice:** No part of this document, its source diagrams, or the restricted instructional materials referenced by the Astewrist Academic Reviewer (including university lecture PDFs hosted in private storage) may be reproduced, redistributed, or repurposed for commercial gain without prior written authorization from Team Astewrist and the Department of Computer Studies, Cavite State University — CEIT."
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "**Data Privacy and Prototype Liability Notice:** All authentication, student verification, private document audit logging, and workstation telemetry mechanisms specified herein are designed in accordance with the Philippine Data Privacy Act of 2012 (Republic Act No. 10173). Astewrist is an academic prototype engineered for educational productivity; hardware-dependent features such as optional Bluetooth Low Energy (BLE) wearables and browser vibration APIs remain subject to individual device and operating-system capabilities."
+    },
+    {
+      "type": "table",
+      "striped": false,
+      "colWidths": [1.8, 4.7],
+      "headers": null,
+      "rows": [
+        [{ "text": "Issuing Institution", "bold": true, "fill": "D9E6F2" }, "Cavite State University — College of Engineering and Information Technology (CEIT), Indang, Cavite"],
+        [{ "text": "Academic Course", "bold": true, "fill": "D9E6F2" }, "**COSC 70: Software Engineering I** (1st Semester, A.Y. 2026–2027)"],
+        [{ "text": "Copyright Notice", "bold": true, "fill": "D9E6F2" }, "© 2026 Team Astewrist (BSCS 3-1). All academic rights reserved under CvSU CEIT guidelines."]
+      ]
+    },
+    {
+      "type": "page_break"
+    },
+
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "Abstract"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Undergraduate Computer Science students routinely navigate a fragmented digital study ecosystem in which focus timers, exam countdowns, terminal build processes, and course review materials operate in disconnected silos. Within quiet computer laboratories and timed examinations, conventional smartphone alarms cause disruptive noise violations; during overnight coding or machine-learning sessions, silent terminal crashes and stalled processes go unnoticed; across multi-subject coursework, unindexed lecture PDFs encourage passive rereading while conventional quiz apps obscure true mastery behind misleading completion percentages. Compounding these challenges, commercial haptic smartwatches capable of discreet wrist alerting impose prohibitive hardware costs on state-university students."
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "To solve these interconnected workflow barriers, Team Astewrist (BSCS 3-1) proposes and develops **Astewrist** (*“Focus on what matters.”*), a unified web- and mobile-based focus, multi-channel haptic alert, build monitoring, and academic review companion system. Designed specifically for Bachelor of Science in Computer Science (BSCS) students and faculty administrators of the Department of Computer Studies (DCS), College of Engineering and Information Technology (CEIT), Cavite State University — Don Severino delas Alas Campus in Indang, Cavite, Astewrist aims to improve sustained study discipline, guarantee silent-environment alert safety, protect overnight development runs, and strengthen active-recall exam preparation without requiring paid hardware."
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Operating under a software-first Software Engineering I scope, the project delivers four configurable focus modes (`Deep Work`, strictly silent `Quiz/Exam`, `Overnight` with independent `Power nap` and `Stay awake` presets, and `Build`), six distinct haptic/alert rhythms routed across `Phone Vibration`, `Earbuds Chime`, `Phone + Earbuds`, `Web Bluetooth`, and a `Simulated BLE Wristband`, a zero-dependency Node.js 22 workstation CLI wrapper (`astewrist run`) with 15-second heartbeat supervision, and an integrated 7-subject third-year academic reviewer spanning 56 lesson groups, 459 guided checkpoints, 515 flashcard/quiz prompts, 6 lesson games, a 10-format custom exam builder, and an admin-gated private vault of 61 lecture PDFs (941 pages)."
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "The system is engineered over an 18-week semester (August 24 – December 22, 2026) using an Agile-Iterative Software Development Life Cycle supported by deterministic Finite State Machine (FSM) modeling in TypeScript 6.0, Expo SDK 58 / React 19.3, isolated Supabase PostgreSQL 17 Row Level Security (`pabantay_*` schema), and Vercel edge delivery. Project quality and stakeholder effectiveness are evaluated through a four-tier assessment scheme: (1) automated Vitest unit and state-machine verification (`126` automated tests across `16` suites) coupled with strict workspace-wide TypeScript typechecking; (2) headless Chromium (`390×844`) mobile-web UX and animation auditing confirming `0` non-timer DOM mutations and reduced-motion compliance; (3) structured peer usability testing with CvSU classmates via a 54-question, 11-section Google Form covering setup, focus flows, alert clarity, reviewer search, custom exams, and defect logging; and (4) COSC 70 faculty milestone rubric inspection across all five required SE I documentation papers."
+    },
+    {
+      "type": "callout",
+      "variant": "legacy",
+      "title": "Keywords",
+      "text": "Software Project Management Plan, Focus Companion, Multi-Channel Haptic Alerts, Silent-Exam Safety, Finite State Machines, Active Recall Academic Reviewer, CLI Build Watchdog, PostgreSQL Row Level Security, Cavite State University."
+    },
+    {
+      "type": "page_break"
+    },
+
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "1. The Problem Domain"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "1.1 Statement of the Problem"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Third-year Bachelor of Science in Computer Science (BSCS) students at Cavite State University — CEIT operate in an intense technical and academic environment combining quiet lecture rooms, timed laboratory examinations, multi-hour programming and machine-learning builds, and high-volume theoretical coursework. Preliminary stakeholder discovery and SWOT root-cause stratification conducted by Team Astewrist identified eight recurring information-technology and workflow bottlenecks (Problem Codes `A` through `H`) that degrade student productivity and assessment readiness:"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "**Fragmented Study, Focus, and Build Workflow (`Problem A`) & Context Switching (`Problem B`):** Students juggle disconnected Pomodoro apps, terminal monitors, messaging threads, and flashcard utilities. Frequent app-switching induces cognitive friction and exposes students to distracting social notifications during deep problem-solving.",
+        "**Unnoticed Builds and Overnight Crashes (`Problem C`):** Long-running compilation tasks, data pipelines, and model-training jobs frequently crash, exit with errors, or silently hang while students step away or rest, wasting precious hours before laboratory deadlines.",
+        "**Disruptive Alarms in Silent Laboratories and Exams (`Problem D`):** Conventional phone alarms emit loud audio incompatible with quiet examination rooms and shared computer laboratories, compelling students to mute devices completely and risk missing critical time checkpoints.",
+        "**Scattered Lecture PDFs and Weak Active Recall (`Problem E`):** Course slide decks are dispersed across unindexed folders and group chats without unified concept search or structured retrieval drills, fostering passive rereading rather than durable memory retention.",
+        "**Misleading Study Mastery Assessment (`Problem F`):** Typical review platforms conflate question exposure or partial completion with true competence, concealing unmastered errors or falsely reporting “All caught up” while missed questions remain in spaced-review wait windows.",
+        "**Cost Barrier of Haptic Wearables (`Problem G`):** Commercial smartwatches capable of discreet wrist alerting cost thousands of pesos, pricing out many state-university undergraduates from tactile notification workflows.",
+        "**Fatigue and Unreliable Overnight Naps (`Problem H`):** During late-night capstone and coding sprints, generic timers either disrupt brief power naps prematurely with redundant check-ins or fail to escalate when exhausted students miss a single mild buzz."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "1.2 Background and Rationale"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Within the Department of Computer Studies (DCS) at Cavite State University — CEIT (Don Severino delas Alas Campus, Indang, Cavite), third-year second-semester BSCS students concurrently enroll in seven major and general-education courses: `COSC 90` (*Design and Analysis of Algorithms* — 8 PDFs, 231 pages), `COSC 95` (*Programming Languages and Compilers* — 11 PDFs, 292 pages), `COSC 106` (*Game Development* — 4 PDFs, 46 pages), `DCIT 60` (*Methods of Research* — 12 PDFs, 158 pages), `GNED 09` (*Buhay at mga Akda ni Rizal* — 7 PDFs, 60 pages), `ITEC 85` (*Information Security* — 13 PDFs, 94 pages), and `MATH 4` (*Statistics* — 6 PDFs, 60 pages). Together, this curriculum encompasses **56 structured lesson groups** and **61 lecture PDFs totaling 941 pages** alongside demanding software construction labs."
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Current manual workarounds—setting staggered phone alarms, manually checking terminal logs overnight, scrolling unindexed PDF files to locate single concepts (such as *“Big O”* asymptotic complexity), or maintaining unstructured paper flashcards—fail to integrate time discipline with academic retrieval and hardware-safe alerting. Simultaneously, faculty-authored instructional slides require controlled per-student access governance rather than open public links."
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "**Astewrist** addresses these gaps through a deliberate **software-first strategy**: every CvSU BSCS student immediately gains discreet multi-channel alerts on smartphones and Bluetooth earbuds they already own, silent-exam protection, automated workstation CLI crash supervision, and an indexed 7-subject academic reviewer—while keeping the architecture cleanly extensible to an optional low-cost ESP32/nRF52 BLE wristband in Phase 4."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "1.3 Objectives"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "**General Objective:** To design, plan, engineer, verify, and deploy **Astewrist**, a web- and mobile-based focus, multi-channel haptic alert, build monitoring, and academic review companion system that enhances study discipline, silent-environment reliability, and honest mastery tracking for BSCS students of Cavite State University."
+    },
+    {
+      "type": "paragraph",
+      "text": "**Specific Objectives:**",
+      "spaceAfter": 3
+    },
+    {
+      "type": "numbered",
+      "items": [
+        "**Multi-Mode Focus & Silent-Safe Escalation:** Implement four selectable session modes (`Deep Work`, strictly silent `Quiz/Exam`, `Overnight` with independent `Power nap` and `Stay awake` presets, and `Build`) powered by deterministic finite state machines with Stage 1→2→3 progressive escalation and explicit confirmation.",
+        "**Hardware-Free Multi-Channel Alert Output:** Deliver six distinguishable haptic and audio alert rhythms (`WELLNESS_NUDGE`, `TIMER_JOB_WAKEUP`, `JOB_CRASH_ERROR`, `FIND_WRISTBAND`, `LOW_BATTERY`, `CONNECTION_LOST`) across `Phone Vibration`, `Earbuds Chime` (3 tone styles, 24 native WAV cues, background audio ducking), `Phone + Earbuds`, `Web Bluetooth`, and a `Simulated BLE Wristband` via a unified `resolveEffectiveAlertOutput()` router.",
+        "**Privacy-Preserving Laptop CLI & Safety Net Watchdog:** Provide a zero-dependency Node.js 22 CLI wrapper (`astewrist pair`, `run`, `status`) emitting 15-second heartbeats and exit codes—transmitting zero CLI arguments, environment variables, or terminal stdout—paired with Safety Net checks flagging stale `>45s` heartbeats, `<20%` battery, and dropped connections.",
+        "**7-Subject Academic Reviewer, Lesson Games & Custom Exam Builder:** Consolidate 56 lesson groups, 459 guided checkpoints, 515 flashcard/quiz prompts, instant full-text concept search without answer leakage, 6 interactive lesson games (plus `Lesson Quest` and `Boss Battle`), a 10-format Custom Exam Builder with visual chart/graph items, and honest mastery/missed-review timing diagnostics.",
+        "**Zero-Trust CvSU Authentication & Admin PDF Governance:** Enforce verified `@cvsu.edu.ph` student access, volatile guest isolation, PostgreSQL Row Level Security across 10 isolated `pabantay_*` tables, and a pinned administrator portal (`/admin`) managing per-student approval and 60-second server-signed links for all 61 private lecture PDFs.",
+        "**Accessible Bilingual UX & Multi-Layer Quality Assessment:** Ship a Light and Midnight Navy Dark installable PWA with English/Filipino runtime switching, validated via `126` automated Vitest tests, strict TypeScript typechecking, headless Chromium UX auditing (`0` non-timer DOM mutations), and a 54-question peer usability evaluation."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "1.4 Significance and Scope of the Project"
+    },
+    {
+      "type": "paragraph",
+      "text": "**Significance of the Project:**",
+      "spaceAfter": 3
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "**CvSU BSCS Students:** Unifies calm focus management, discreet exam-safe alerts, overnight build supervision, and active-recall exam preparation in a single zero-cost PWA accessible on students' existing phones and laptops.",
+        "**DCS Faculty and System Administrators:** Protects university instructional PDFs through explicit per-student approvals, 60-second expiring signed links, and auditable link-issuance records while reinforcing structured student review.",
+        "**CEIT and Cavite State University:** Demonstrates practical, student-built educational software upholding institutional data-privacy standards (Republic Act No. 10173) and accessible mobile-first design.",
+        "**Computer Science & Software Engineering Discipline:** Establishes a clean undergraduate engineering model for pure FSM testing, hardware-transport abstraction (`HardwareTransport`), and multi-tenant RLS schema isolation."
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "Table 1. Software-First SE I Project Scope and Explicit Delimitations",
+      "headerStyle": "blue_grey",
+      "striped": true,
+      "colWidths": [1.3, 2.8, 2.4],
+      "headers": ["Scope Domain", "Explicitly In Scope (COSC 70 — SE I)", "Explicitly Out of Scope (Deferred / Future Work)"],
+      "rows": [
+        [
+          { "text": "Alert Channels & Hardware", "bold": true },
+          "`Phone Vibration`, `Earbuds Chime` (3 styles / 24 WAV cues), `Phone + Earbuds`, browser `Web Bluetooth` pairing, and `Simulated BLE Wristband` (`SimulatedBleTransport` + Demo Control Deck).",
+          "Physical ESP32/nRF52 wearable PCB manufacturing, firmware flashing, and native Expo Dev Build `react-native-ble-plx` BLE integration (scoped as optional Phase 4 / SE II)."
+        ],
+        [
+          { "text": "Academic Reviewer & Study Storage", "bold": true },
+          "7 BSCS 3-2 subjects (56 lessons, 459 checkpoints, 515 prompts, 6 games, 10-format Custom Exam Builder, 61 admin-gated PDFs / 941 pages); per-account device-local study journal (`AsyncStorage`); volatile guest mode.",
+          "Cross-device cloud synchronization of local study bookmarks, spaced-review marks, and unfinished practice (documented separately in `docs/cross-device-sync-proposal.md`)."
+        ],
+        [
+          { "text": "Authentication & Cloud Backend", "bold": true },
+          "Verified `@cvsu.edu.ph` email signup/login/recovery, guest skip-to-Home, pinned `/admin` portal, 10 isolated `pabantay_*` RLS tables, 4 Deno Edge Functions, Realtime broadcast, Vercel PWA hosting.",
+          "Direct CvSU Student Information System (SIS) database integration, institutional LMS gradebook synchronization, and third-party Google OAuth provisioning."
+        ],
+        [
+          { "text": "Workstation CLI", "bold": true },
+          "Zero-dependency Node.js 22 CLI (`pair`, `run`, `status`) with `0600` local config, 15s heartbeats, and crash/completion telemetry across Windows, macOS, and Linux.",
+          "Remote terminal stdout log streaming, interactive SSH multiplexing, or automated remote build restarts."
+        ]
+      ]
+    },
+
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "2. Project Organization"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "2.1 External Interfaces"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Astewrist operates across a clearly defined governance and stakeholder interface connecting the **Parent Organization**, the **Project Team**, the **Proposed System**, and the **Customers / End-Users** (Figure 1). Formal academic authority resides with **Cavite State University — College of Engineering and Information Technology (CEIT)** through **Prof. Coleen Creus** (COSC 70 Instructor), who conducts milestone rubric inspections, approves scope baselines, and evaluates all five SE I documentation artifacts."
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "On the customer boundary, the system serves two distinct operational actors: (1) **CvSU BSCS Students** (verified `@cvsu.edu.ph` users and temporary guests), who run focus sessions, receive multi-channel alerts, pair laptop CLI builds, and use the 7-subject academic reviewer; and (2) the **DCS / System Administrator**, who governs private lecture PDF requests and audits user activity through the isolated `/admin` portal. Stakeholder interviews, usability evaluations, and acceptance testing loop directly between Team Astewrist and end-users throughout the semester."
+    },
+    {
+      "type": "image",
+      "path": "diagrams/06-external-interfaces.png",
+      "widthInches": 6.3,
+      "maxHeightInches": 4.2,
+      "caption": "**Figure 1.** Astewrist External Interfaces and Organizational Communication Chart depicting Parent Organization (CvSU CEIT), Project Team, Proposed System, and Customer/End-User boundaries."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "2.2 Internal Structure"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Team Astewrist (BSCS 3-1) is structured around five distinct functional COSC 70 roles reporting directly to the Project Manager for schedule synchronization and milestone integration, while collaborating laterally through peer code reviews, automated verification gates, and shared documentation audits (Figure 2):"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "**Project Manager (Role 01):** Owns 18-week Gantt tracking, WBS milestone governance, risk management, budget compliance, and faculty liaison.",
+        "**System Analyst (Role 02):** Owns stakeholder discovery, SWOT/Fishbone modeling, requirements specification, UML/ERD modeling, and traceability validation.",
+        "**Developer 1 — Frontend / Mobile & Study Tools (Role 03):** Owns the 5-tab Expo SDK 58 PWA interface, Light/Navy Dark design tokens, 7-subject Reviewer, 6 Lesson Games, indexed search, and Custom Exam Builder.",
+        "**Developer 2 — Backend / Supabase / CLI / BLE (Role 04):** Owns `@astewrist/core` state machines, `@astewrist/ble` GATT transport and audio/vibration engines, 10 `pabantay_*` RLS tables, 4 Deno Edge Functions, and the Node 22 CLI wrapper.",
+        "**Tester / Documenter (Role 05):** Owns the 126-test Vitest verification suite, headless Chromium UX smoothness audits, 54-question peer usability evaluation, and quality assurance across all five SE I papers."
+      ]
+    },
+    {
+      "type": "image",
+      "path": "diagrams/07-internal-org-chart.png",
+      "widthInches": 6.3,
+      "maxHeightInches": 4.2,
+      "caption": "**Figure 2.** Team Astewrist Internal Organization and Role Hierarchy (BSCS 3-1) illustrating functional accountability under the Project Manager and cross-functional peer verification."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "2.3 Roles and Responsibilities"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Table 2 establishes the formal responsibility assignment across all seven lifecycle activities, specifying the nature of work, supporting engineering processes, and responsible personnel."
+    },
+    {
+      "type": "table",
+      "caption": "Table 2. Team Astewrist Roles and Responsibilities Matrix",
+      "headerStyle": "navy",
+      "compact": true,
+      "striped": true,
+      "colWidths": [1.35, 1.05, 2.55, 1.55],
+      "headers": ["Activity", "Nature", "Supporting Processes", "Responsible Person / Team"],
+      "rows": [
+        [
+          "**Project Management & Governance**",
+          "Administrative & Coordination",
+          "Weekly sprint coordination, 18-week Gantt & WBS progress tracking, risk register review, PHP budget monitoring, change-control authorization, and instructor liaison",
+          "**Project Manager** (with all 4 peers reporting weekly)"
+        ],
+        [
+          "**Requirements & Systems Analysis**",
+          "Analytical & Specification",
+          "Stakeholder interviews, Problem Codes `A`–`H` stratification, SWOT/Ishikawa root-cause analysis, Use Case / ERD / UML Activity modeling, and RTM verification",
+          "**System Analyst** (reviewed by PM & Tester/Documenter)"
+        ],
+        [
+          "**Architecture & UI/UX Design**",
+          "Architectural & Design",
+          "Monorepo package boundaries, `HardwareTransport` & 4-byte GATT protocol design, Light/Navy Dark tokens, A2 Braces SVG branding, and zero-reflow motion tokens",
+          "**Developer 1 & Developer 2** (co-reviewed with SA)"
+        ],
+        [
+          "**Frontend & Study Module Development**",
+          "Software Implementation",
+          "Expo Router 5-tab PWA, Home Dashboard & Daily Insight, active-timer isolation, 7-subject Reviewer, 6 Lesson Games, Boss Battle, 10-format Custom Exam Builder, EN/FIL copy",
+          "**Developer 1** (peer code review by Developer 2)"
+        ],
+        [
+          "**Backend, Supabase, CLI & BLE Development**",
+          "Systems & Cloud Engineering",
+          "`@astewrist/core` FSMs, `resolveEffectiveAlertOutput`, Web Audio / Vibration / Web Bluetooth, 10 `pabantay_*` RLS tables, 4 Edge Functions, `/admin` RPCs, Node 22 CLI",
+          "**Developer 2** (peer code review by Developer 1)"
+        ],
+        [
+          "**Quality Assurance & Testing**",
+          "Verification & Validation",
+          "`126` automated Vitest specs across `16` files, strict `typecheck`, headless Chromium `390×844` DOM/motion checks, RLS/CvSU security audit, 54-question peer usability study",
+          "**Tester / Documenter** (defects resolved by Dev 1 & Dev 2)"
+        ],
+        [
+          "**Technical Documentation & Deployment**",
+          "Documentation & Release Ops",
+          "Authoring & formatting 5 COSC 70 papers (PDF & DOCX), Vercel production PWA deploy (`pabantay.vercel.app`), bilingual in-app App Guide, and Win/Mac/Linux CLI setup guides",
+          "**Tester / Documenter & Project Manager** (technical inputs from Team)"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "2.4 Deliverables"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Table 3 catalogs all formal documentation papers, software packages, cloud backend deployments, and quality assurance deliverables scheduled across the COSC 70 semester."
+    },
+    {
+      "type": "table",
+      "caption": "Table 3. Project Deliverables and Milestone Verification Schedule",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": true,
+      "colWidths": [0.45, 1.75, 0.9, 1.95, 0.8, 0.65],
+      "aligns": ["center", "left", "left", "left", "left", "left"],
+      "headers": ["ID", "Deliverable", "Type", "Verification / Acceptance Gate", "Target Date", "Owner"],
+      "rows": [
+        ["**D1**", "Title Proposal (`COSC70-TP-01`)", "SE I Paper 1", "3 candidate titles evaluated; Title #1 (*Astewrist*) endorsed by instructor", "Aug 31, 2026", "PM & SA"],
+        ["**D2**", "SWOT & Root-Cause Analysis (`COSC70-SWOT-02`)", "SE I Paper 2", "Problem stratification (`A`–`H`), problem prioritization, Ishikawa fishbone, and SWOT matrix", "Sep 14, 2026", "SA"],
+        ["**D3**", "Technical Documentation (`COSC70-TD-03`)", "SE I Paper 3", "System overview, system interrelationship chart, shaded org chart, module architecture, API & GATT contracts", "Oct 05, 2026", "Dev 2 & QA"],
+        ["**D4**", "Project Plan (`COSC70-SPMP-04`, Rev 1.0 → 1.1)", "SE I Paper 4", "7-section SPMP, synced TOC, live wireframes, 18-wk Gantt/WBS, 10% contingency PHP budget", "Oct 19, 2026", "PM & Team"],
+        ["**D5**", "Core FSMs & BLE Simulator (`@astewrist/core`, `@astewrist/ble`)", "Software Packages", "Pure session, escalation, safety-net & alert-output machines + `SimulatedBleTransport`", "Oct 23, 2026", "Dev 2"],
+        ["**D6**", "Expo Mobile/Web PWA, Reviewer & Exam Builder (`apps/mobile`)", "Application", "5-tab PWA, 4 modes, 7 subjects / 56 lessons / 6 games, 10-format Custom Exam Builder, `/admin`", "Nov 16, 2026", "Dev 1"],
+        ["**D7**", "Supabase Cloud Backend & Node 22 CLI (`supabase/`, `packages/cli`)", "Cloud & CLI", "10 `pabantay_*` RLS tables, 4 Edge Functions, 61 private PDFs (62 objects), `astewrist.mjs`", "Nov 16, 2026", "Dev 2"],
+        ["**D8**", "Software Requirements Specification (`COSC70-SRS-05`)", "SE I Paper 5", "IEEE 830 / 29148 SRS with Use Case, ERD, UML Activity diagrams & full RTM (v1.0 → Final)", "Nov 16 / Dec 22", "SA & QA"],
+        ["**D9**", "Automated QA Suite & Usability Evaluation Package", "QA Artifact", "`126/126` Vitest tests, `4/4` typecheck, `build:web`, Chromium `0` DOM churn, 54-Q Google Form", "Dec 11, 2026", "QA / Doc"],
+        ["**D10**", "Production PWA Deployment & Capstone Turnover", "Release", "Verified Vercel live deploy (`pabantay.vercel.app`), bilingual guides, complete 5-paper PDF/DOCX", "Dec 22, 2026", "PM & QA"]
+      ]
+    },
+
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "3. Review of Existing Alternatives"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "3.1 Current Student Coping Practices and Existing Tools"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "To ground Astewrist's feature set in empirical student realities, Team Astewrist surveyed the five tool categories currently adopted by CvSU BSCS students to coordinate study sessions, workstation workloads, and exam review:"
+    },
+    {
+      "type": "numbered",
+      "items": [
+        "**Standalone Pomodoro Timers (e.g., *Forest*, *Pomofocus*):** Provide structured 25- or 50-minute focus blocks and motivational streak summaries. However, they do not enforce silent exam-mode audio locks, lack overnight power-nap vs. stay-awake escalation semantics, cannot monitor local terminal builds, and remain disconnected from university study materials.",
+        "**Spaced-Repetition Flashcard Apps (e.g., *Anki*, *Quizlet*):** Excel at flashcard drilling and spaced-review scheduling, yet require manual deck creation per subject, lack focus-session alerting or CLI integration, omit editable visual bar-chart and weighted-graph exam generators, and place several practice modes behind paid subscriptions.",
+        "**Generic Smartphone Alarms and Commercial Smartwatches:** Smartphone alarms provide ubiquitous timers but trigger disruptive audio in quiet laboratories or exams; commercial smartwatches deliver discreet wrist vibrations but impose a ₱3,000–₱15,000+ hardware barrier and cannot interpret terminal heartbeat stalls or study-mode rules.",
+        "**Terminal Notification Utilities (e.g., *ntfy.sh*, *Discord/Slack Webhooks*):** Allow scripting push alerts after shell commands finish, yet require manual per-command boilerplate, risk exposing sensitive flags or terminal stdout to external servers, offer no automatic `>45s` stall/freeze watchdog, and provide no calm progressive escalation.",
+        "**Unindexed Cloud Folders & Messaging Threads (e.g., *Google Drive*, *Messenger*):** Serve as the informal repository for CvSU lecture PDFs, but lack cross-subject concept search, active-recall checkpoints, honest mastery diagnostics, and revocable per-student access audit logs."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "3.2 Comparative Feature and Limitation Matrix"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Table 4 contrasts these five existing student alternatives against **Astewrist** across eight functional, safety, security, and accessibility dimensions."
+    },
+    {
+      "type": "table",
+      "caption": "Table 4. Comparative Feature and Limitation Matrix — Existing Alternatives vs. Astewrist",
+      "headerStyle": "navy",
+      "compact": true,
+      "striped": true,
+      "colWidths": [1.4, 0.78, 0.78, 0.82, 0.78, 0.72, 1.22],
+      "headers": ["Comparison Criterion", "Pomodoro Apps", "Anki / Quizlet", "Alarms / Smartwatches", "ntfy / Webhooks", "Drive PDF Folders", "Astewrist (Proposed)"],
+      "rows": [
+        ["**Multi-Mode Focus** (`Deep Work`, `Exam`, `Overnight`, `Build`)", "Partial (Focus only)", "None", "Basic timer", "None", "None", "**Full (4 modes + Power Nap / Stay Awake)**"],
+        ["**Silent-Exam Safety Guarantee**", "None (OS mute only)", "N/A", "High audio risk", "None", "N/A", "**Strict (`willPlayAudio = false`)**"],
+        ["**Hardware-Free Multi-Channel Alerts**", "Audio / Push", "None", "Cost barrier (₱3k–₱15k+)", "Push only", "None", "**Phone Vib, Earbuds, Web BT & Sim BLE**"],
+        ["**Laptop CLI Heartbeat Watch** (`15s` / `>45s`)", "None", "None", "None", "Manual; no stall sweep", "None", "**Built-in (`astewrist run`, zero stdout leak)**"],
+        ["**CvSU 7-Subject Reviewer & Visual Custom Exams**", "None", "Manual decks; no graph builder", "None", "None", "Passive PDFs only", "**56 lessons, 6 games, 10 exam formats**"],
+        ["**Private PDF Access Control & Audit Logs**", "N/A", "None", "N/A", "N/A", "Basic link share", "**Admin approval + 60s signed URL + log**"],
+        ["**Bilingual UI (EN / FIL)**", "English-centric", "Mostly English", "OS-dependent", "English only", "N/A", "**Full EN / FIL runtime switch**"],
+        ["**Student Cost**", "Freemium / Paid", "Freemium", "High hardware cost", "Free / Self-host", "Free", "**₱0.00 (Installable Web/Mobile PWA)**"]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "3.3 Synthesis and Best-Practice Adoption"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Astewrist deliberately incorporates proven best practices from each domain while eliminating their isolation and cost barriers: it retains **Pomodoro block pacing** and ambient noise masking while adding strict silent-exam enforcement; it preserves **Leitner active recall and spaced review** while separating coverage from accuracy and exposing honest missed-review countdowns; it delivers **calm progressive tactile escalation** directly through existing smartphones and Bluetooth earbuds without requiring a commercial smartwatch; and it upgrades **developer CLI notifications** with zero-dependency execution, `0600` token protection, and server-side stall sweeps."
+    },
+
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "4. Approach to be Taken in This Subject"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "4.1 Theoretical Framework and Development Methods"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "To ensure predictable delivery across the 18-week COSC 70 calendar while maintaining high technical rigor, Team Astewrist adopts five complementary engineering and cognitive-science frameworks:"
+    },
+    {
+      "type": "numbered",
+      "items": [
+        "**Agile-Iterative Software Development Life Cycle (SDLC):** Development proceeds in six milestone-gated increments (`M1`–`M6`), pairing continuous integration with short feedback loops across planning, core state-machine construction, mobile/web UI sprints, security hardening, and peer usability validation.",
+        "**Deterministic Finite State Machine (FSM) Modeling:** All critical temporal and alerting workflows—`session-machine.ts`, `escalation-engine.ts`, `safety-net.ts`, and `effective-alert-output.ts`—are implemented as pure, side-effect-free TypeScript functions operating on explicit millisecond timestamps, guaranteeing deterministic behavior across midnight rollovers and pause/resume cycles.",
+        "**Active Recall, Spaced Repetition & Honest Mastery Diagnostics:** Drawing on Roediger and Karpicke's test-enhanced learning literature and Ebbinghaus forgetting-curve intervals, the Reviewer emphasizes active retrieval (guided checkpoints, flashcards, typed recall, 6 lesson games, Boss Battle, and 10-format custom exams) paired with transparent progress models (`lessonProgress`, `missedReviewStatus`, and `>=2`-question strength guards in `summarizeQuizOutcome`).",
+        "**Calm Technology & Progressive Multi-Channel Haptic Escalation:** Applying Weiser and Brown's Calm Technology model, Astewrist remains unobtrusive while armed and communicates urgency through six distinct tactile/audio rhythms escalating progressively across Stages 1→2→3 until confirmed, while enforcing a strict silent invariant in `Quiz/Exam` mode.",
+        "**Zero-Trust Row Level Security (RLS) & Privacy by Design:** Every backend data boundary enforces database-level authorization via PostgreSQL 17 RLS policies (`(select auth.uid())`), verified `@cvsu.edu.ph` eligibility checks, SHA-256 hashed CLI tokens, and server-signed 60-second private PDF links in alignment with Republic Act No. 10173."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "4.2 Rationale for the Selected Framework and Methods"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "An **Agile-Iterative SDLC** directly outperforms rigid Waterfall execution in a student-facing mobile/web project because real-world ergonomic defects—such as active-timer DOM mutation overhead, web vibration browser restrictions, or overly optimistic “All caught up” messages—surface only when interactive screens are audited on mobile viewports. Isolating core timing rules into **pure FSMs** inside `@astewrist/core` eliminates fragile React-hook timer drift and allows all escalation, Power Nap, and Safety Net invariants to be proven exhaustively via fast virtual-clock Vitest suites. Likewise, decoupling alerts behind the **`HardwareTransport` abstraction** satisfies the software-first SE I mandate without sacrificing clean Phase 4 hardware readiness."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "4.3 Technologies Considered and Selected"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Table 5 documents the technical selection across every architectural layer, highlighting evaluated alternatives and concrete engineering benefits."
+    },
+    {
+      "type": "table",
+      "caption": "Table 5. Technologies Considered and Selected for Astewrist",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": true,
+      "colWidths": [1.1, 1.3, 1.65, 2.45],
+      "headers": ["Layer", "Alternatives Considered", "Selected Stack (Verified)", "Justification & Advantage Over Alternatives"],
+      "rows": [
+        ["**Mobile & Web UI**", "Flutter, Native Kotlin/Swift, Plain React Web", "**Expo SDK `58.1.3`**, Expo Router `58.1.0`, React `19.3.0`, React Native `0.88.2`, TypeScript `6.0.3`", "Single TypeScript codebase builds both an installable zero-cost web PWA and native Android/iOS targets with file-based routing (`apps/mobile/app/`) and strict compile-time contracts."],
+        ["**State, Schemas & Motion**", "Redux Toolkit, MobX, Unmanaged CSS", "**Zustand `5.1.0`**, Zod, Reanimated `4.7`, bundled `controls.css`", "Fine-grained selectors isolate 1s timer updates (`0` non-timer DOM churn); Zod validates domain payloads; UI-thread Reanimated + CSS Grid disclosures achieve 60/120fps motion with reduced-motion safety."],
+        ["**Cloud Backend & Storage**", "Firebase, Self-hosted MySQL/Express, PocketBase", "**Supabase** (PostgreSQL `17`, Auth, Realtime, Private Storage, 4 Deno Edge Functions, `supabase-js 2.120.0`)", "Native SQL Row Level Security, relational integrity across 10 `pabantay_*` tables, WebSocket Realtime broadcast, server-only 60s PDF signing, and ₱0.00 academic/free tier."],
+        ["**Edge Hosting**", "GitHub Pages, Netlify, Self-hosted VPS", "**Vercel Edge CDN** (`pabantay.vercel.app`)", "Zero-maintenance GitHub `main` auto-deploys, HTTPS/TLS 1.3 edge caching, and clean SPA fallback rewrites."],
+        ["**Workstation CLI**", "Python script, Go binary, Shell `curl`", "**Node.js `22.22.1` Zero-Dep ESM CLI** (`packages/cli/astewrist.mjs`)", "Runs cross-platform (Win/Mac/Linux) with zero external packages using native `fetch`, `crypto`, and `spawn(..., { shell: false })` plus `0600` credential storage."],
+        ["**Multi-Channel Alerts & BLE**", "Vendor watch SDKs, Audio-only web alerts", "**Web Audio API**, Vibration API, Web Bluetooth, `expo-audio`, `@astewrist/ble`", "Delivers 6 vibration rhythms, 3 earbud tone styles (24 WAVs + ducking), browser BLE pairing, and simulated-band demos over identical 4-byte GATT frames."],
+        ["**Testing & QA**", "Jest (legacy), Manual QA only", "**Vitest `5.1.0`** (`126` tests / `16` files), `tsc`, Headless Chromium (`390×844`)", "Fast ESM TypeScript test execution with controlled fake timers for FSM verification alongside automated mobile-viewport DOM and layout regression checks."]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "legacy",
+      "title": "Shared Supabase Namespace Isolation Note (pabantay_* Prefix)",
+      "text": "The official project brand is **Astewrist**. Because free-tier Supabase accounts enforce a two-project quota, Astewrist co-exists on Supabase project `ginpooevqszyhvwvnqct` alongside an earlier project (*Pagising*). All Astewrist database tables (`pabantay_*`), Edge Functions (`pabantay-*`), private storage bucket (`pabantay_reviewer`), CLI tokens (`pbt_*`), and live URL (`https://pabantay.vercel.app`) deliberately preserve the `pabantay` technical prefix for zero-collision isolation. Astewrist has **zero read or write access** to any Pagising table."
+    },
+
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "5. System Design"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "5.1 Requirements"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Every requirement below is formulated as an unambiguous, verifiable *“The system shall...”* statement categorized across Functional, Design, Security, Safety & Reliability, and Performance domains for downstream SRS traceability."
+    },
+    {
+      "type": "table",
+      "caption": "Table 6. Functional Requirements (REQ-F01 through REQ-F12)",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": true,
+      "colWidths": [0.85, 1.35, 4.3],
+      "headers": ["Req. ID", "Capability", "Requirement Statement"],
+      "rows": [
+        ["**`REQ-F01`**", "Onboarding & Auth", "The system shall provide an animated launch intro and onboarding flow supporting verified `@cvsu.edu.ph` signup, login, password recovery via `/login`, and guest access (`Skip for now`) with temporary local storage."],
+        ["**`REQ-F02`**", "4 Session Modes", "The system shall allow students to configure and run `Deep Work` (5–90 min presets, optional breaks, 9 ambient sound loops), `Quiz/Exam`, `Overnight`, and `Build` sessions with required names, contextual quick-fill chips, and Home one-tap `Quick focus`."],
+        ["**`REQ-F03`**", "Overnight Presets", "The system shall separate `Overnight` into independent `Power nap` (live midnight-safe wake time, zero pre-wake alerts, post-wake Stage 1→2→3 escalation) and `Stay awake` (configurable check-ins) modes."],
+        ["**`REQ-F04`**", "Multi-Channel Alerts", "The system shall route all 6 alert patterns (`WELLNESS_NUDGE`, `TIMER_JOB_WAKEUP`, `JOB_CRASH_ERROR`, `FIND_WRISTBAND`, `LOW_BATTERY`, `CONNECTION_LOST`) across `BLE Wristband`, `Phone Vibration`, `Earbuds Chime` (3 tone styles, 3 volumes), and `Phone + Earbuds` via `resolveEffectiveAlertOutput()`."],
+        ["**`REQ-F05`**", "Escalation & Confirm", "The system shall escalate unacknowledged alerts across Stage 1 (gentle pulse), Stage 2 (stronger pulse), and Stage 3 (continuous alert) until explicitly confirmed via wristband tap or on-screen confirmation action."],
+        ["**`REQ-F06`**", "Safety Net & Log", "The system shall detect wristband disconnects (suppressed in no-wristband modes), low battery (`<20%`), and stale CLI heartbeats (`>45s`), recording date-grouped filterable logs and actionable Notifications inbox alerts."],
+        ["**`REQ-F07`**", "Workstation CLI", "The system shall allow verified users to generate 6-digit pairing codes, pair laptops via `astewrist pair`, and wrap commands via `astewrist run` to broadcast `started`, 15-second `heartbeat`, `finishing`, `completed`, and `crashed` job events."],
+        ["**`REQ-F08`**", "7-Subject Reviewer", "The system shall provide 7 BSCS 3-2 subjects spanning 56 lesson groups, 459 guided checkpoints, and 515 flashcard/quiz prompts with indexed full-text concept search (e.g., `“Big O”` → `COSC 90 Lesson 2`), direct practice CTAs, and hidden quiz answers."],
+        ["**`REQ-F09`**", "Lesson Games", "The system shall deliver 6 interactive lesson puzzles (`Case Sort` with 224 examples, `Word Forge`, `Letter Rescue`, `Concept Hunt`, `Spot the Swap`, `Reason Builder`), `Lesson Quest`, and `Boss Battle` with 3-star scoring and local best-score persistence."],
+        ["**`REQ-F10`**", "Custom & Mock Exams", "The system shall support Mixed, Subject, and Lesson Mock Exams and a Custom Exam Builder covering 10 question formats (including editable bar-chart statistics and weighted-graph shortest-path/MST problems) with absolute deadline timers and missed-item retry."],
+        ["**`REQ-F11`**", "Honest Mastery & Brief", "The system shall distinguish lesson coverage, correct answers, and last-quiz scores, display real missed-review timing (`missedReviewStatus`), apply a `>=2`-item strength guard in post-quiz summaries, and recommend next tasks across `5m–60m` budgets."],
+        ["**`REQ-F12`**", "Admin PDF Portal", "The system shall route authorized administrators to `/admin` to audit account directories, approve/deny/revoke per-student access to 61 private lecture PDFs (941 pages), and view server-recorded link issuance logs."]
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "Table 7. Design, Security, Safety & Reliability, and Performance Requirements",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": true,
+      "colWidths": [0.85, 1.15, 4.5],
+      "headers": ["Req. ID", "Category", "Requirement Statement"],
+      "rows": [
+        ["**`REQ-D01`**", "Design", "The system shall default to Midnight Navy Dark Mode (`#0A1224` / `#111C36`) with instant Light Mode switching (`#FFFFFF` / `#F8F9FE`), A2 Braces brand identity, and `Inter` / `JetBrains Mono` typography."],
+        ["**`REQ-D02`**", "Design", "The system shall provide runtime English (`EN`) and Filipino (`FIL`) localization across navigation, focus controls, legal pages, and in-app help guides."],
+        ["**`REQ-D03`**", "Design", "The system shall enforce `>=44px` touch targets, `>=16px` input font sizes, badge+label accessibility cues without color-only dots, and full OS `prefers-reduced-motion` compliance."],
+        ["**`REQ-D04`**", "Design", "The system shall encapsulate BLE communication behind `HardwareTransport` using standardized 4-byte GATT frames (`[patternId, intensityPct, stage, repeat]`) and UUID `6e400001-b5a3-f393-e0a9-e50e24dcca9e`."],
+        ["**`REQ-S01`**", "Security", "The system shall validate `@cvsu.edu.ph` email eligibility and confirmed authentication state in both client routes and Edge Functions before permitting synced student writes."],
+        ["**`REQ-S02`**", "Security", "The system shall enforce PostgreSQL RLS via `(select auth.uid())` across all 10 `pabantay_*` tables and shall maintain zero read/write access to co-hosted Pagising tables."],
+        ["**`REQ-S03`**", "Security", "The system shall SHA-256 hash `pbt_...` CLI tokens server-side, store local credentials with POSIX `0600` permissions, execute wrapped commands with `shell: false`, and upload zero CLI arguments, env vars, or stdout."],
+        ["**`REQ-S04`**", "Security", "The system shall block direct client reads on private bucket `pabantay_reviewer` and serve PDFs strictly via 60-second server-signed URLs audited in `pabantay_pdf_links` without persisting raw URLs."],
+        ["**`REQ-S05`**", "Security", "The system shall gate `/admin` via pinned user ID, server-managed `pabantay_admin` metadata, password login, and active RPC checks, clearing memory-only admin state on blur, sign-out, or 10-minute idle timeout."],
+        ["**`REQ-S06`**", "Security", "The system shall confine guest study data to volatile memory, reset state completely on sign-out, and publish bilingual Terms and Privacy notices aligned with Republic Act No. 10173."],
+        ["**`REQ-R01`**", "Safety / Rel.", "The system shall strictly enforce `willPlayAudio = false` in `Quiz/Exam` mode regardless of selected alert channel, preventing accidental audio playback during silent exams."],
+        ["**`REQ-R02`**", "Safety / Rel.", "The system shall guard session starts with a `<600ms` rapid-tap debounce and display `SessionReplaceModal` before replacing any active session."],
+        ["**`REQ-R03`**", "Safety / Rel.", "The system shall surface honest web vibration capability and visible-tab notices alongside a direct `Test vibration` button whenever browser vibration is selected."],
+        ["**`REQ-R04`**", "Safety / Rel.", "The system shall calculate alerts across midnight boundaries accurately and serve a public-asset offline Service Worker (`sw.js`) excluding signed PDF links and private account responses."],
+        ["**`REQ-P01`**", "Performance", "The system shall isolate 1-second timer updates to leaf components, maintaining `0` non-timer DOM mutations per 15–30 second active window on emulated mobile viewports (`390×844`)."],
+        ["**`REQ-P02`**", "Performance", "The system shall execute segmented tabs, progress rings, swipe cards, and CSS Grid disclosures on the UI/compositor thread with `75ms`–`150ms` tactile press response."],
+        ["**`REQ-P03`**", "Performance", "The system shall complete cached full-text concept search queries across all 56 lessons and 515 prompts within `<150ms` on mobile browsers."],
+        ["**`REQ-P04`**", "Performance", "The system shall render the Vercel-hosted PWA interactive within `<=3.0s` on standard student mobile broadband and propagate Realtime CLI job broadcasts within `<2.0s`."]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "5.2 Resources"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Table 8 enumerates the hardware, software, cloud infrastructure, and virtual verification resources provisioned to build, test, and deploy Astewrist."
+    },
+    {
+      "type": "table",
+      "caption": "Table 8. Project Hardware, Software, Cloud, and Testing Resource Inventory",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": true,
+      "colWidths": [1.25, 2.95, 0.9, 1.4],
+      "headers": ["Resource Class", "Inventory & Technical Specifications", "Provisioning", "Lifecycle Role"],
+      "rows": [
+        ["**Hardware Resources**", "5 student development laptops (Linux/Windows/macOS, >=8 GB RAM); 3–5 Android/iOS test smartphones; 2+ pairs Bluetooth earbuds; 1 optional ESP32-C3 + DRV2605L/LRA bench kit", "Team-owned / Optional bench", "Coding, Node 22 CLI runs, PWA install checks, Bluetooth audio ducking, optional GATT bench validation"],
+        ["**Software & Tooling**", "VS Code, Git `2.56.1`, Node.js `22.22.1`, npm `9.2.0`, TypeScript `6.0.3`, Expo SDK `58.1.3`, React `19.3.0`, React Native `0.88.2`, Zustand `5.1.0`, Reanimated `4.7`, Vitest `5.1.0`, Supabase CLI, Figma Education", "Open-source / Free academic", "Monorepo engineering, audio tone synthesis, static PWA bundling, and automated unit verification"],
+        ["**Cloud & Server Resources**", "Vercel Hobby (`astewrist` / `pabantay.vercel.app`); Supabase Free Tier (`ginpooevqszyhvwvnqct` — PostgreSQL 17, Auth, Realtime, 4 Edge Functions, `pabantay_reviewer` private bucket); GitHub (`Gianeuz/Astewrist`)", "Free hobby / academic tiers", "Global HTTPS edge delivery, RLS database persistence, CLI Realtime pub/sub, and private PDF signing"],
+        ["**Virtual & QA Testing**", "`SimulatedBleTransport` + Demo Control Deck; Headless Chromium (`390×844` mobile emulation); Vitest controlled-clock runner; Google Apps Script 54-question Usability Evaluation Form", "Built-in / Zero-cost", "Hardware-free BLE/escalation simulation, DOM/motion regression audits, and classmate usability testing"]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "5.3 System Overview"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Astewrist implements a **four-layer distributed architecture** decoupling deterministic local state machines and study tools from zero-trust cloud telemetry and edge delivery (Figure 3):"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "**Client Layer (Expo SDK 58 / React 19.3 PWA):** Hosts the 5-tab mobile/web UI, Zustand state store, offline public-asset Service Worker, per-account Study Journal, pure `@astewrist/core` FSMs, `@astewrist/ble` transport layer, and software-first multi-channel alert outputs (Phone Vibration, Earbuds Chime, Web Bluetooth, Simulated Band).",
+        "**Developer Workstation Layer (Node.js 22 CLI):** Runs zero-dependency `astewrist.mjs` locally, authenticating via `~/.pabantay/config.json` (`0600`) and sending 15-second heartbeats plus start/completion/crash events over HTTPS without uploading CLI arguments or terminal output.",
+        "**Edge Delivery Layer (Vercel CDN):** Serves the compiled Expo static bundle (`apps/mobile/dist`) at `https://pabantay.vercel.app` over HTTPS/TLS 1.3 with automatic GitHub `main` deployments.",
+        "**Isolated Supabase Cloud Backend (`ginpooevqszyhvwvnqct`):** Combines verified `@cvsu.edu.ph` Auth, 10 isolated RLS-protected `pabantay_*` PostgreSQL 17 tables, Realtime WebSocket channels (`pabantay:user:<uid>`), 4 Deno Edge Functions, and the private `pabantay_reviewer` PDF vault (61 titles / 941 pages)."
+      ]
+    },
+    {
+      "type": "image",
+      "path": "diagrams/08-system-architecture.png",
+      "widthInches": 6.3,
+      "maxHeightInches": 4.5,
+      "caption": "**Figure 3.** Astewrist High-Level System Architecture detailing Client, Workstation CLI, Vercel Edge Delivery, and Isolated Supabase Cloud Backend layers and protocols."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Annotated Prototype and Wireframe Showcase"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Figures 4, 5, and 6 present ten verified mobile-viewport (`390×844`) captures of the live Astewrist Midnight Navy Dark prototype, demonstrating end-to-end usability across onboarding, focus management, multi-channel alerting, CLI pairing, academic review, custom exams, and safety audit logging."
+    },
+    {
+      "type": "image_grid",
+      "columns": 3,
+      "maxHeightInches": 3.2,
+      "images": [
+        { "path": "../../commercial/public/screens/welcome.png", "caption": "**(a) Welcome & Preview:** Interactive 25–120m timer preview, CvSU auth, and guest Skip for now." },
+        { "path": "../../commercial/public/screens/home.png", "caption": "**(b) Home Dashboard:** Focus goal ring, Daily Insight & Tasks, Quick focus, and 5m–60m recommendations." },
+        { "path": "../../commercial/public/screens/modes-deep.png", "caption": "**(c) Session Setup:** 2×2 mode picker (Deep Work, Quiz/Exam, Overnight, Build) and required name." }
+      ],
+      "caption": "**Figure 4.** Live Mobile Prototype Wireframes — Onboarding Landing, Home Action Dashboard, and Four-Mode Session Configuration."
+    },
+    {
+      "type": "image_grid",
+      "columns": 3,
+      "maxHeightInches": 3.2,
+      "images": [
+        { "path": "../../commercial/public/screens/focus.png", "caption": "**(d) Active Session:** Solid #2857DB timer card, Next alert timestamp, honest web notice, and Stage 1→3 schedule." },
+        { "path": "../../commercial/public/screens/band-pair.png", "caption": "**(e) Alert Output & Band Hub:** Phone + Earbuds, Web Bluetooth / simulated band pairing, and 3 chime styles." },
+        { "path": "../../commercial/public/screens/cli.png", "caption": "**(f) Connect Laptop CLI:** Bilingual Windows, macOS, and Linux Node 22 pairing guide with 6-digit code flow." }
+      ],
+      "caption": "**Figure 5.** Live Mobile Prototype Wireframes — Active Escalating Focus Timer, Multi-Channel Alert Hub, and Workstation CLI Pairing."
+    },
+    {
+      "type": "image_grid",
+      "columns": 4,
+      "maxHeightInches": 2.8,
+      "images": [
+        { "path": "../../commercial/public/screens/reviewer-subjects.png", "caption": "**(g) Reviewer Hub:** Mini-timer, concept search, and 7 BSCS 3-2 subjects (515 cards, 61 PDFs)." },
+        { "path": "../../commercial/public/screens/games-hub.png", "caption": "**(h) Lesson Games:** Lesson Quest, Boss Battle, and 6 interactive puzzle boards." },
+        { "path": "../../commercial/public/screens/builder.png", "caption": "**(i) Exam Builder:** Visual chart/graph challenges and 56-lesson filtering across 10 formats." },
+        { "path": "../../commercial/public/screens/activity-log.png", "caption": "**(j) Activity Log:** Date-grouped CLI job completions, Safety Net events, and confirmations." }
+      ],
+      "caption": "**Figure 6.** Live Mobile Prototype Wireframes — 7-Subject Academic Reviewer, Lesson Games Arcade, Custom Exam Builder, and Activity Protection Log."
+    },
+
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "6. Project Timeline"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "6.1 Gantt Chart"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Execution is scheduled across **18 academic weeks** during the **1st Semester, A.Y. 2026–2027 (August 24, 2026 – December 22, 2026)**. Figure 7 illustrates the seven overlapping delivery tracks (`P1`–`P7`) and six milestone review gates (`M1`–`M6`). Controlled track overlap between architecture (`P3`), core state-machine construction (`P4`), and full UI/cloud implementation (`P5`) prevents critical-path bottlenecks while reserving four full weeks (`W13`–`W16`) for automated testing, security auditing, and classmate usability feedback."
+    },
+    {
+      "type": "image",
+      "path": "diagrams/09-gantt-chart.png",
+      "widthInches": 6.3,
+      "maxHeightInches": 4.2,
+      "caption": "**Figure 7.** Astewrist 18-Week Project Schedule (Gantt Chart, Weeks W1–W18, August 24 – December 22, 2026) mapping phases `P1`–`P7` and milestone gates `M1`–`M6`."
+    },
+    {
+      "type": "table",
+      "caption": "Table 9. Schedule Track Windows and Milestone Exit Gates (1st Semester, A.Y. 2026–2027)",
+      "headerStyle": "navy",
+      "compact": true,
+      "striped": true,
+      "colWidths": [0.5, 1.75, 1.35, 2.0, 0.9],
+      "aligns": ["center", "left", "left", "left", "left"],
+      "headers": ["Track", "Phase / Deliverable Track", "Window (Weeks)", "Milestone Gate & Primary Exit Deliverable", "Lead Owner"],
+      "rows": [
+        ["**P1**", "Project Initiation & Title Proposal", "W1–W2 (Aug 24 – Sep 06)", "**M1 (Aug 31):** Title Proposal (`COSC70-TP-01`)", "PM & SA"],
+        ["**P2**", "SWOT Analysis & Problem Study", "W2–W4 (Sep 01 – Sep 18)", "**M2 (Sep 14):** SWOT & Fishbone Paper (`COSC70-SWOT-02`)", "SA"],
+        ["**P3**", "System Architecture, Schema & Tech Docs", "W4–W7 (Sep 14 – Oct 09)", "**M3 (Oct 05):** Technical Documentation (`COSC70-TD-03`)", "Dev 2 & QA"],
+        ["**P4**", "Project Plan, Core FSMs & BLE Simulator", "W6–W9 (Sep 28 – Oct 23)", "**M4 (Oct 19):** Project Plan Rev 1.1 (`COSC70-SPMP-04`) & FSMs", "PM & Dev 2"],
+        ["**P5**", "Expo UI, Reviewer, Exam Builder & Cloud/CLI", "W8–W13 (Oct 12 – Nov 20)", "**M5 (Nov 16):** Core Build, Cloud/CLI & SRS v1.0", "Dev 1, Dev 2, SA"],
+        ["**P6**", "Vitest QA (126 Tests), UX & Security Hardening", "W13–W16 (Nov 16 – Dec 11)", "`126/126` tests, Chromium audit, RLS check & 54-Q form", "QA/Doc, Dev 1/2"],
+        ["**P7**", "Final SRS v1.1, Deploy Verify & Turnover", "W16–W18 (Dec 07 – Dec 22)", "**M6 (Dec 22):** Final SRS v1.1, Vercel verify & Turnover", "All Members"]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "6.2 Work Breakdown Structure"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Figure 8 decomposes `1.0 Astewrist SE I Project` into three hierarchical levels: **Level 0** (Project Root), **Level 1** (6 Deliverable Phases, `1.1`–`1.6`), and **Level 2** (18 Trackable Work Packages, `1.1.1`–`1.6.3`), achieving 100% scope coverage across planning, design, software construction, verification, and academic handover."
+    },
+    {
+      "type": "image",
+      "path": "diagrams/10-wbs-diagram.png",
+      "widthInches": 6.3,
+      "maxHeightInches": 4.2,
+      "caption": "**Figure 8.** Astewrist Three-Level Deliverable-Oriented Work Breakdown Structure (WBS) spanning 6 major phases and 18 work packages."
+    },
+    {
+      "type": "table",
+      "caption": "Table 10. Work Breakdown Structure (WBS) Work-Package Dictionary",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": true,
+      "colWidths": [1.2, 0.55, 1.25, 2.5, 1.0],
+      "headers": ["Level-1 Phase", "Code", "Work Package", "Key Artifacts & Verification Output", "Owner"],
+      "rows": [
+        ["**1.1 Project Initiation**", "`1.1.1`", "Problem Scoping", "CvSU BSCS workflow gap audit & Problem Codes `A`–`H`", "System Analyst"],
+        ["1.1 Project Initiation", "`1.1.2`", "Title Proposal", "3 candidate systems & approved *Astewrist* proposal", "Project Manager"],
+        ["1.1 Project Initiation", "`1.1.3`", "SWOT & Fishbone", "Stratification chart, Ishikawa root causes & SWOT matrix", "System Analyst"],
+        ["**1.2 Requirements & Plan**", "`1.2.1`", "Technical Docs", "System overview, shaded org chart & module breakdown", "Dev 2 & QA/Doc"],
+        ["1.2 Requirements & Plan", "`1.2.2`", "Project Plan & Budget", "18-week Gantt, WBS, risks & 10% contingency PHP budget", "Project Manager"],
+        ["1.2 Requirements & Plan", "`1.2.3`", "SRS & UML / ERD", "FR/NFR catalog, Use Case, ERD & UML Activity diagrams", "System Analyst"],
+        ["**1.3 Architecture & Design**", "`1.3.1`", "Monorepo & Schemas", "npm workspaces, Zod domain schemas & 4-byte GATT spec", "Developer 2"],
+        ["1.3 Architecture & Design", "`1.3.2`", "Light / Navy UI Tokens", "A2 Braces SVGs, EN/FIL copy & unified motion tokens", "Developer 1"],
+        ["1.3 Architecture & Design", "`1.3.3`", "Supabase RLS Schema", "10 `pabantay_*` tables, RLS policies & Realtime pubs", "Developer 2"],
+        ["**1.4 Software Dev.**", "`1.4.1`", "Focus & Haptic Engine", "4 modes, 6 patterns, earbud synth/WAVs & BLE simulator", "Dev 2 & Dev 1"],
+        ["1.4 Software Dev.", "`1.4.2`", "Reviewer & Exam Suite", "56 lessons, 6 games, concept search & 10-format Exam Builder", "Developer 1"],
+        ["1.4 Software Dev.", "`1.4.3`", "CLI & Admin PDF Portal", "`astewrist.mjs` CLI, 4 Edge Functions & `/admin` portal", "Developer 2"],
+        ["**1.5 Testing & QA**", "`1.5.1`", "Vitest Machine Tests", "`126` automated tests across `16` suites + `typecheck`", "Tester / Doc"],
+        ["1.5 Testing & QA", "`1.5.2`", "Browser / Mobile QA", "Headless Chromium `390×844` audit (`0` DOM churn) & 54-Q form", "Tester / Doc"],
+        ["1.5 Testing & QA", "`1.5.3`", "Security & RLS Audit", "`@cvsu.edu.ph` auth, PDF gate, zero Pagising access & CLI `0600`", "Dev 2 & QA/Doc"],
+        ["**1.6 Deploy & Handover**", "`1.6.1`", "Vercel Web & PWA", "`pabantay.vercel.app` static export & offline `sw.js`", "Dev 1 & Dev 2"],
+        ["1.6 Deploy & Handover", "`1.6.2`", "User & CLI Guides", "Bilingual in-app App Guide & Win/Mac/Linux CLI setup docs", "Tester / Doc"],
+        ["1.6 Deploy & Handover", "`1.6.3`", "Final SE I Papers", "Complete 5-paper PDF & editable DOCX capstone submission", "PM & QA/Doc"]
+      ]
+    },
+
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "7. Budget Allocation"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "7.1 Estimated Costs"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "In keeping with state-university undergraduate realities, Astewrist relies entirely on open-source engineering frameworks and zero-cost academic/hobby cloud tiers, keeping student out-of-pocket costs focused on essential utilities, required printed academic documentation, campus pilot testing, and an optional Phase 4 BLE prototype bench kit. Table 11 itemizes every direct project expense in Philippine Pesos (₱) with explicit `One-Time` vs. `Recurring` classification and contribution to project success."
+    },
+    {
+      "type": "table",
+      "caption": "Table 11. Itemized Estimated Project Costs (Philippine Pesos, PHP ₱)",
+      "headerStyle": "navy",
+      "compact": true,
+      "striped": true,
+      "totalRow": true,
+      "colWidths": [0.95, 1.75, 0.78, 0.62, 0.68, 0.68, 1.04],
+      "aligns": ["left", "left", "left", "left", "right", "right", "left"],
+      "headers": ["Category", "Item Description", "Qty & Duration", "Type", "Unit Cost", "Subtotal", "Contribution to Success"],
+      "rows": [
+        ["**Cloud & Hosting**", "Vercel Hobby Plan (`pabantay.vercel.app` Edge CDN + Git auto-deploy)", "1 proj × 4 mos", "Recurring", "₱0.00", "₱0.00", "Zero-cost HTTPS PWA delivery for demos & students"],
+        ["Cloud & Hosting", "Supabase Free Tier (`ginpooevqszyhvwvnqct`: PostgreSQL 17, Auth, Realtime, 4 Edge Functions, Private Bucket)", "1 proj × 4 mos", "Recurring", "₱0.00", "₱0.00", "Powers RLS persistence, CLI events & 60s signed PDFs"],
+        ["Cloud & Hosting", "GitHub Free Repository (`Gianeuz/Astewrist`)", "1 repo × 4 mos", "Recurring", "₱0.00", "₱0.00", "Enables branch governance, PR reviews & CI triggers"],
+        ["**Software & Tools**", "VS Code, Node.js 22, TypeScript 6.0, Expo SDK 58, Vitest 5.1, Supabase CLI, Figma Education", "5 seats × 18 wks", "One-Time (OSS)", "₱0.00", "₱0.00", "Eliminates license costs while preserving modern tooling"],
+        ["**Dev. Utilities**", "Shared internet broadband/mobile data & laptop electricity allowance (5 BSCS members × 4 active months)", "5 members × 4 mos", "Recurring", "₱300.00/mo", "₱6,000.00", "Sustains remote collaboration, cloud testing & web builds"],
+        ["**Optional Phase 4 BLE Kit**", "ESP32-C3/S3 Bluetooth Low Energy dev board", "1 unit (Bench)", "One-Time", "₱450.00", "₱450.00", "Optional bench target for 4-byte GATT frame tests"],
+        ["Optional Phase 4 BLE Kit", "DRV2605L I2C haptic driver + LRA linear actuator motor", "1 set (Bench)", "One-Time", "₱650.00", "₱650.00", "Physical waveform check of all 6 buzz rhythms"],
+        ["Optional Phase 4 BLE Kit", "3.7V 500 mAh LiPo cell + TP4056 USB-C charger + breadboard/jumpers", "1 set (Bench)", "One-Time", "₱450.00", "₱450.00", "Tests battery GATT (`0x2A19`) & `<20%` Safety Net"],
+        ["Optional Phase 4 BLE Kit", "Silicone wrist strap & 3D-printed/acrylic prototype enclosure", "1 unit (Bench)", "One-Time", "₱300.00", "₱300.00", "Protects optional bench hardware during demos"],
+        ["**Docs & Binding**", "Draft prints, color diagram pages & ring/hard-bound final copies for all 5 COSC 70 papers", "5 paper sets", "One-Time", "₱240.00/set", "₱1,200.00", "Satisfies CvSU CEIT printed submission requirements"],
+        ["**Pilot Testing**", "Indang campus local transport, printed test cards & light snacks for 10–15 BSCS peer testers (W14–W16)", "1 batch", "One-Time", "₱950.00", "₱950.00", "Supports structured 54-question usability evaluation"],
+        [
+          { "text": "Subtotal Estimated Direct Project Expenses (Before Contingency)", "colSpan": 5, "bold": true },
+          { "text": "₱10,000.00", "bold": true, "align": "right" },
+          "100% of direct semester expenses"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "7.2 Total Projected Budget"
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "text": "Table 12 consolidates all cost categories and adds a mandatory **10% Contingency Fund (₱1,000.00)** to establish the complete projected semester budget of **₱11,000.00**."
+    },
+    {
+      "type": "table",
+      "caption": "Table 12. Total Projected Budget Rollup and Contingency Allocation",
+      "headerStyle": "blue_grey",
+      "striped": true,
+      "totalRow": true,
+      "colWidths": [3.15, 1.4, 1.05, 0.9],
+      "aligns": ["left", "left", "right", "right"],
+      "headers": ["Budget Category", "Cost Nature", "Amount (₱)", "% of Total"],
+      "rows": [
+        ["1. Cloud & Hosting (Vercel Hobby, Supabase Free Tier, GitHub Free)", "Recurring (Free Tier)", "₱0.00", "0.0%"],
+        ["2. Software Licenses & Development Tools (Open-Source / Academic)", "One-Time (OSS/Edu)", "₱0.00", "0.0%"],
+        ["3. Development Utilities (Internet & Electricity — 5 members × 4 mos)", "Recurring", "₱6,000.00", "54.5%"],
+        ["4. Optional Phase 4 Hardware Reference Kit (ESP32 + Haptic + Power + Case)", "One-Time", "₱1,850.00", "16.8%"],
+        ["5. Documentation, Printing & Binding (5 COSC 70 Papers)", "One-Time", "₱1,200.00", "10.9%"],
+        ["6. Pilot Testing & Campus Usability Logistics (W14–W16)", "One-Time", "₱950.00", "8.6%"],
+        [
+          { "text": "Subtotal Estimated Direct Expenses", "colSpan": 2, "bold": true, "fill": "F1F5F9" },
+          { "text": "₱10,000.00", "bold": true, "align": "right", "fill": "F1F5F9" },
+          { "text": "90.9%", "bold": true, "align": "right", "fill": "F1F5F9" }
+        ],
+        [
+          "**7. Contingency Fund (10% of Estimated Direct Expenses)**",
+          "Risk Reserve",
+          { "text": "₱1,000.00", "bold": true, "align": "right" },
+          { "text": "9.1%", "bold": true, "align": "right" }
+        ],
+        [
+          { "text": "GRAND TOTAL PROJECTED BUDGET (5 Members = ₱2,200.00 / Member)", "colSpan": 2, "bold": true },
+          { "text": "₱11,000.00", "bold": true, "align": "right" },
+          { "text": "100.0%", "bold": true, "align": "right" }
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "italic": true,
+      "sizePt": 8.5,
+      "color": "475569",
+      "spaceAfter": 7,
+      "text": "Note: Individual category percentages are rounded to one decimal place; exact subtotal (90.91%) plus contingency (9.09%) equals 100.0%."
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Budget Governance, Scope Alignment & Student Financial Feasibility Analysis",
+      "bullets": [
+        "**Grand Total Projected Allocation:** The full project budget totals **₱11,000.00** (₱10,000.00 direct costs + ₱1,000.00 10% contingency), corresponding to an equal share of **₱2,200.00 per team member** across the 18-week semester (~₱550.00/month over four active months).",
+        "**Direct Alignment with Scope & Deliverables:** Zero-cost open-source software and free-tier cloud platforms cover 100% of production web hosting, PostgreSQL RLS, Realtime, Edge Functions, and CI/CD (`₱0.00`), ensuring student funds directly support reliable connectivity, mandatory printed SE I submissions, campus usability testing, and optional BLE bench prototyping.",
+        "**Provision for Unexpected Costs:** The **10% Contingency Reserve (₱1,000.00)** absorbs unforeseen revisions—such as reprinting updated SRS/Project Plan chapters after faculty review, emergency mobile data top-ups during local outages, or replacing a damaged bench component. Unspent reserve funds return pro-rata to team members upon final turnover.",
+        "**Student Financial Feasibility & Software-First Deferral:** Because software-first alert channels (`Phone Vibration`, `Earbuds Chime`, `Web Bluetooth`, and `Simulated BLE Wristband`) satisfy 100% of SE I objectives, deferring the optional ₱1,850.00 Phase 4 hardware kit to a post-SE I hardware iteration reduces core SE I direct expenses to **₱8,150.00** and total budget (with 10% contingency of ₱815.00) to **₱8,965.00** (**₱1,793.00 per student**)."
+      ]
+    },
+
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "References"
+    },
+    {
+      "type": "paragraph",
+      "align": "left",
+      "indentInches": 0.35,
+      "firstLineIndentInches": -0.35,
+      "spaceAfter": 4.5,
+      "text": "Cirillo, F. (2018). *The Pomodoro Technique: The acclaimed time-management system that has transformed how we work*. Currency / Crown Publishing Group."
+    },
+    {
+      "type": "paragraph",
+      "align": "left",
+      "indentInches": 0.35,
+      "firstLineIndentInches": -0.35,
+      "spaceAfter": 4.5,
+      "text": "Congress of the Philippines. (2012). *Republic Act No. 10173: Data Privacy Act of 2012*. Official Gazette of the Republic of the Philippines. https://www.officialgazette.gov.ph/2012/08/15/republic-act-no-10173/"
+    },
+    {
+      "type": "paragraph",
+      "align": "left",
+      "indentInches": 0.35,
+      "firstLineIndentInches": -0.35,
+      "spaceAfter": 4.5,
+      "text": "Expo. (2026). *Expo SDK 58 and Expo Router documentation*. Expo / 650 Industries, Inc. https://docs.expo.dev/"
+    },
+    {
+      "type": "paragraph",
+      "align": "left",
+      "indentInches": 0.35,
+      "firstLineIndentInches": -0.35,
+      "spaceAfter": 4.5,
+      "text": "IEEE Computer Society. (1998a). *IEEE Std 830-1998: IEEE recommended practice for software requirements specifications*. Institute of Electrical and Electronics Engineers. https://doi.org/10.1109/IEEESTD.1998.88286"
+    },
+    {
+      "type": "paragraph",
+      "align": "left",
+      "indentInches": 0.35,
+      "firstLineIndentInches": -0.35,
+      "spaceAfter": 4.5,
+      "text": "IEEE Computer Society. (1998b). *IEEE Std 1058-1998: IEEE standard for software project management plans*. Institute of Electrical and Electronics Engineers. https://doi.org/10.1109/IEEESTD.1998.88822"
+    },
+    {
+      "type": "paragraph",
+      "align": "left",
+      "indentInches": 0.35,
+      "firstLineIndentInches": -0.35,
+      "spaceAfter": 4.5,
+      "text": "International Organization for Standardization & IEEE. (2018). *ISO/IEC/IEEE 29148:2018 Systems and software engineering — Life cycle processes — Requirements engineering*. ISO."
+    },
+    {
+      "type": "paragraph",
+      "align": "left",
+      "indentInches": 0.35,
+      "firstLineIndentInches": -0.35,
+      "spaceAfter": 4.5,
+      "text": "Meta Open Source. (2026). *React Native documentation*. Meta Platforms, Inc. https://reactnative.dev/docs/getting-started"
+    },
+    {
+      "type": "paragraph",
+      "align": "left",
+      "indentInches": 0.35,
+      "firstLineIndentInches": -0.35,
+      "spaceAfter": 4.5,
+      "text": "Nielsen, J. (1994). *Usability engineering*. Morgan Kaufmann Publishers."
+    },
+    {
+      "type": "paragraph",
+      "align": "left",
+      "indentInches": 0.35,
+      "firstLineIndentInches": -0.35,
+      "spaceAfter": 4.5,
+      "text": "Roediger, H. L., III, & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. *Psychological Science*, 17(3), 249–255. https://doi.org/10.1111/j.1467-9280.2006.01693.x"
+    },
+    {
+      "type": "paragraph",
+      "align": "left",
+      "indentInches": 0.35,
+      "firstLineIndentInches": -0.35,
+      "spaceAfter": 4.5,
+      "text": "Sommerville, I. (2016). *Software engineering* (10th ed.). Pearson Education."
+    },
+    {
+      "type": "paragraph",
+      "align": "left",
+      "indentInches": 0.35,
+      "firstLineIndentInches": -0.35,
+      "spaceAfter": 4.5,
+      "text": "Supabase, Inc. (2026). *Supabase documentation: PostgreSQL Row Level Security, Realtime, Edge Functions, and Storage*. https://supabase.com/docs"
+    },
+    {
+      "type": "paragraph",
+      "align": "left",
+      "indentInches": 0.35,
+      "firstLineIndentInches": -0.35,
+      "spaceAfter": 4.5,
+      "text": "W3C Web Bluetooth Community Group. (2025). *Web Bluetooth draft community group report*. World Wide Web Consortium. https://webbluetoothcg.github.io/web-bluetooth/"
+    },
+    {
+      "type": "paragraph",
+      "align": "left",
+      "indentInches": 0.35,
+      "firstLineIndentInches": -0.35,
+      "spaceAfter": 4.5,
+      "text": "Weiser, M., & Brown, J. S. (1996). Designing calm technology. *PowerGrid Journal*, 1(1), 75–85."
+    }
+  ]
+}

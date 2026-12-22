@@ -1,0 +1,1769 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Astewrist — Software Requirements Specification (SRS)</title>
+  <link rel="stylesheet" href="../scripts/paper-styles.css" />
+  <style>
+    @page {
+      margin: 0.85in 0.85in 0.85in 0.85in;
+      @top-left { content: "Astewrist — Software Requirements Specification (SRS)"; }
+      @top-right { content: "COSC70-SRS-05 | Version 1.1"; }
+      @bottom-left { content: "Team Astewrist (BSCS 3-1) | Cavite State University — CEIT (DCS)"; }
+    }
+
+    /* Formal CvSU SRS Cover Page refinement matching CEIT template */
+    .cover-srs {
+      min-height: 9.2in;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cover-srs .cover-body {
+      padding: 18pt 10pt 12pt 10pt;
+    }
+
+    .cover-srs .srs-main-title {
+      font-size: 20pt;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.25;
+      margin: 8pt auto 10pt auto;
+      text-align: center;
+      border: none;
+      padding: 0;
+    }
+
+    .cover-srs .srs-rule {
+      width: 58%;
+      height: 2pt;
+      background: linear-gradient(90deg, transparent, var(--cvsu-green), var(--cvsu-gold), var(--cvsu-green), transparent);
+      margin: 0 auto 14pt auto;
+    }
+
+    .cover-srs .srs-subtitle {
+      font-size: 13pt;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.42;
+      margin: 0 auto 8pt auto;
+      max-width: 94%;
+      text-align: center;
+    }
+
+    .cover-srs .srs-tagline {
+      font-size: 10.8pt;
+      font-style: italic;
+      color: var(--ink-muted);
+      margin: 0 auto 18pt auto;
+      text-align: center;
+    }
+
+    .cover-srs .srs-prepared-block {
+      margin: 10pt auto 12pt auto;
+      width: 90%;
+      text-align: center;
+    }
+
+    .cover-srs .srs-prepared-heading {
+      font-size: 9.6pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7pt;
+      color: var(--ink-muted);
+      margin: 0 0 4pt 0;
+      text-align: center;
+    }
+
+    .cover-srs .srs-prepared-group {
+      font-size: 11.2pt;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 2pt 0;
+      text-align: center;
+    }
+
+    .cover-srs .srs-prepared-section {
+      font-size: 10.4pt;
+      color: #334155;
+      margin: 0 0 9pt 0;
+      text-align: center;
+    }
+
+    .cover-srs .srs-team-table {
+      width: 92%;
+      margin: 0 auto 14pt auto;
+      font-size: 9.2pt;
+      border-collapse: collapse;
+    }
+
+    .cover-srs .srs-team-table td {
+      border: 0.5pt solid var(--border-light);
+      padding: 3.5pt 7pt;
+      text-align: left;
+      background: #ffffff;
+    }
+
+    .cover-srs .srs-team-table td.role-col {
+      width: 44%;
+      font-weight: 700;
+      color: var(--navy);
+      background: #f8fafc;
+    }
+
+    .cover-srs .srs-instructor-block {
+      margin: 12pt auto 6pt auto;
+      text-align: center;
+    }
+
+    .cover-srs .srs-instructor-name {
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+      text-align: center;
+    }
+
+    .cover-srs .srs-instructor-role {
+      font-size: 10pt;
+      font-style: italic;
+      color: var(--ink-muted);
+      margin: 1pt 0 0 0;
+      text-align: center;
+    }
+
+    .cover-srs .srs-bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-top: 1.5pt solid var(--navy);
+      padding-top: 8pt;
+      font-size: 10.2pt;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .cover-srs .srs-bottom-bar .doc-id-mid {
+      font-size: 9pt;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    /* Compact Page 2 TOC + Revision History fit */
+    .toc-srs {
+      margin: 0 0 10pt 0;
+    }
+
+    .toc-srs .toc-heading {
+      font-size: 13pt;
+      margin-bottom: 6pt;
+      padding-bottom: 3pt;
+    }
+
+    .toc-srs .toc-row {
+      padding: 1.35pt 0;
+    }
+
+    .toc-srs .toc-row.toc-level-1 {
+      margin-top: 3pt;
+      font-size: 9.8pt;
+    }
+
+    .toc-srs .toc-row.toc-level-2 {
+      padding-left: 16pt;
+      font-size: 9.2pt;
+    }
+
+    .toc-srs .toc-row.toc-level-3 {
+      padding-left: 30pt;
+      font-size: 8.7pt;
+    }
+
+    .rev-heading {
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.5pt;
+      border-bottom: 1pt solid var(--navy);
+      padding-bottom: 2.5pt;
+      margin: 10pt 0 6pt 0;
+      break-after: avoid;
+    }
+
+    /* Requirement tables & inline code tightening */
+    table.req-table {
+      font-size: 8.6pt;
+      line-height: 1.32;
+      margin: 5pt 0 10pt 0;
+    }
+
+    table.req-table th,
+    table.req-table td {
+      padding: 3.8pt 5.5pt;
+    }
+
+    table.req-table,
+    table.table-compact {
+      table-layout: fixed;
+      width: 100%;
+    }
+
+    table.req-table td code,
+    table.table-compact td code {
+      font-size: 7.4pt;
+      padding: 0.4pt 2pt;
+      overflow-wrap: anywhere;
+    }
+
+    table.table-validation td code {
+      font-size: 6.4pt;
+      padding: 0.25pt 1.2pt;
+    }
+
+    table.table-erd td code {
+      font-size: 6.5pt;
+      padding: 0.25pt 1.2pt;
+    }
+
+    .req-id {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 8pt;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    /* APA 7th Hanging Indent References */
+    .apa-refs {
+      list-style: none;
+      padding: 0;
+      margin: 6pt 0 12pt 0;
+    }
+
+    .apa-refs li {
+      padding-left: 28pt;
+      text-indent: -28pt;
+      margin-bottom: 6pt;
+      font-size: 9.6pt;
+      line-height: 1.42;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    .figure-block.srs-diagram {
+      padding: 6pt;
+      margin: 8pt 0 11pt 0;
+    }
+
+    .figure-block.srs-diagram img {
+      max-height: 5.55in;
+    }
+  </style>
+</head>
+<body class="theme-serif">
+  <main class="paper">
+
+    <!-- ==================== PAGE 1: FORMAL CvSU SRS COVER PAGE ==================== -->
+    <section class="cover-page cover-cvsu cover-srs">
+      <header class="cvsu-header">
+        <img class="cvsu-emblem" src="../assets/cvsu-header-emblem.png" alt="Cavite State University Emblem" />
+        <div class="cvsu-header-text">
+          <div class="cvsu-republic">Republic of the Philippines</div>
+          <div class="cvsu-university">CAVITE STATE UNIVERSITY</div>
+          <div class="cvsu-college">College of Engineering and Information Technology</div>
+          <div class="cvsu-campus">Don Severino delas Alas Campus</div>
+          <div class="cvsu-address">Indang, Cavite</div>
+        </div>
+        <div></div>
+      </header>
+
+      <div class="cover-body">
+        <h1 class="srs-main-title">A Software Requirements Specification (SRS)</h1>
+        <div class="srs-rule"></div>
+        <p class="srs-subtitle">Astewrist: A Web- and Mobile-Based Focus, Multi-Channel Haptic Alert, Build Monitoring, and Academic Review Companion System for BSCS Students of Cavite State University</p>
+        <p class="srs-tagline">“Focus on what matters.”</p>
+
+        <p class="cover-fulfillment">
+          Submitted in Partial Fulfillment of the Requirements for<br />
+          <strong>COSC 70: Software Engineering I</strong><br />
+          Department of Computer Studies &middot; 1st Semester, A.Y. 2026–2027
+        </p>
+
+        <div class="srs-prepared-block">
+          <p class="srs-prepared-heading">Prepared by:</p>
+          <p class="srs-prepared-group">System Analysts — Team Astewrist</p>
+          <p class="srs-prepared-section">BSCS 3 - 1</p>
+
+          <table class="srs-team-table">
+            <tbody>
+              <tr>
+                <td class="role-col">Project Manager (PM)</td>
+                <td>[Project Manager — Surname, FirstName M.I.]</td>
+              </tr>
+              <tr>
+                <td class="role-col">System Analyst (SA)</td>
+                <td>[System Analyst — Surname, FirstName M.I.]</td>
+              </tr>
+              <tr>
+                <td class="role-col">Developer 1 (Frontend / Mobile &amp; Study)</td>
+                <td>[Developer 1 — Surname, FirstName M.I.]</td>
+              </tr>
+              <tr>
+                <td class="role-col">Developer 2 (Backend / Supabase / CLI / BLE)</td>
+                <td>[Developer 2 — Surname, FirstName M.I.]</td>
+              </tr>
+              <tr>
+                <td class="role-col">Tester / Documenter (QA / Doc)</td>
+                <td>[Tester / Documenter — Surname, FirstName M.I.]</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="srs-instructor-block">
+          <p class="srs-instructor-name">Prof. Coleen Creus</p>
+          <p class="srs-instructor-role">Instructor</p>
+        </div>
+      </div>
+
+      <footer class="srs-bottom-bar">
+        <span>December 22, 2026</span>
+        <span class="doc-id-mid">Document ID: COSC70-SRS-05</span>
+        <span>Version 1.1</span>
+      </footer>
+    </section>
+
+    <!-- ==================== PAGE 2: TABLE OF CONTENTS & REVISION HISTORY ==================== -->
+    <section class="toc toc-srs">
+      <div class="toc-heading">Table of Contents</div>
+      <div class="toc-list">
+        <a class="toc-row toc-level-1" href="#sec-1">
+          <span class="toc-title">1. Introduction</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-1">3</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-1-1">
+          <span class="toc-title">1.1 Document Conventions</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-1-1">3</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-1-2">
+          <span class="toc-title">1.2 Purpose</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-1-2">3</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-1-3">
+          <span class="toc-title">1.3 Product Scope</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-1-3">4</span>
+        </a>
+        <a class="toc-row toc-level-3" href="#sec-1-3-1">
+          <span class="toc-title">1.3.1 Specific Objectives</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-1-3-1">4</span>
+        </a>
+        <a class="toc-row toc-level-3" href="#sec-1-3-2">
+          <span class="toc-title">1.3.2 Scope of Delimitation</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-1-3-2">5</span>
+        </a>
+
+        <a class="toc-row toc-level-1" href="#sec-2">
+          <span class="toc-title">2. Overall Description</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-2">6</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-2-1">
+          <span class="toc-title">2.1 Product Perspective</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-2-1">6</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-2-2">
+          <span class="toc-title">2.2 Product Functions</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-2-2">6</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-2-3">
+          <span class="toc-title">2.3 Design and Implementation Constraints</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-2-3">7</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-2-4">
+          <span class="toc-title">2.4 Assumptions and Dependencies</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-2-4">8</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-2-5">
+          <span class="toc-title">2.5 User Documentation</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-2-5">8</span>
+        </a>
+
+        <a class="toc-row toc-level-1" href="#sec-3">
+          <span class="toc-title">3. Data Requirements</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-3">9</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-3-1">
+          <span class="toc-title">3.1 Data Validation Rules</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-3-1">9</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-3-2">
+          <span class="toc-title">3.2 Data Security and Privacy Requirements</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-3-2">11</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-3-3">
+          <span class="toc-title">3.3 Data Retention and Backup Requirements</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-3-3">12</span>
+        </a>
+
+        <a class="toc-row toc-level-1" href="#sec-4">
+          <span class="toc-title">4. System Features and Requirements</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-4">13</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-4-1">
+          <span class="toc-title">4.1 Functional Requirements</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-4-1">13</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-4-2">
+          <span class="toc-title">4.2 Non-Functional Requirements</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-4-2">17</span>
+        </a>
+
+        <a class="toc-row toc-level-1" href="#sec-5">
+          <span class="toc-title">5. System Models and Diagrams</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-5">19</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-5-1">
+          <span class="toc-title">5.1 Description of Procedures and Functions</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-5-1">19</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-5-2">
+          <span class="toc-title">5.2 Use Case Diagram</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-5-2">21</span>
+        </a>
+        <a class="toc-row toc-level-3" href="#sec-5-2-1">
+          <span class="toc-title">5.2.1 User Classes and Characteristics</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-5-2-1">22</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-5-3">
+          <span class="toc-title">5.3 Entity Relationship Diagram (ERD)</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-5-3">23</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#sec-5-4">
+          <span class="toc-title">5.4 Activity Diagram</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-5-4">25</span>
+        </a>
+
+        <a class="toc-row toc-level-1" href="#sec-6">
+          <span class="toc-title">6. Appendices</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="sec-6">28</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#app-a">
+          <span class="toc-title">Appendix A: Intended Audience and Reading Suggestions</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="app-a">28</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#app-b">
+          <span class="toc-title">Appendix B: Glossary</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="app-b">28</span>
+        </a>
+        <a class="toc-row toc-level-2" href="#app-c">
+          <span class="toc-title">Appendix C: References</span>
+          <span class="toc-dots"></span>
+          <span class="toc-page" data-target="app-c">30</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="keep-together">
+      <div class="rev-heading">Revision History</div>
+      <table class="table-compact table-striped">
+        <thead>
+          <tr>
+            <th style="width: 10%;">Version</th>
+            <th style="width: 20%;">Date</th>
+            <th style="width: 48%;">Description</th>
+            <th style="width: 22%;">Author(s)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-center"><strong>1.0</strong></td>
+            <td class="nowrap">November 16, 2026</td>
+            <td>Initial Version — Baseline requirements, domain validation rules, and UML/ERD models</td>
+            <td>System Analysts (Team Astewrist)</td>
+          </tr>
+          <tr>
+            <td class="text-center"><strong>1.1</strong></td>
+            <td class="nowrap">December 22, 2026</td>
+            <td>Final Version — Aligned with verified codebase (10 <code>pabantay_*</code> tables, 4 Edge Functions, 126 Vitest tests, UX smoothness pass)</td>
+            <td>System Analysts (Team Astewrist)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page-break"></div>
+
+    <!-- ==================== SECTION 1: INTRODUCTION ==================== -->
+    <h1 id="sec-1">1. Introduction</h1>
+
+    <h2 id="sec-1-1">1.1 Document Conventions</h2>
+    <p>
+      This Software Requirements Specification (SRS) conforms to IEEE Std 830-1998, ISO/IEC/IEEE 29148:2018, and the Cavite State University — College of Engineering and Information Technology (CEIT) academic SRS standard for COSC 70: Software Engineering I. To ensure unambiguous reading by evaluators, engineers, and testers, the following conventions apply throughout this specification:
+    </p>
+    <ul>
+      <li><strong>Typographic Conventions:</strong> Narrative prose is rendered in formal serif typography (Times New Roman / Liberation Serif, 11 pt). Monospace formatting (<code>JetBrains Mono</code> / <code>Courier New</code>) denotes SQL table and column names, regular expressions, Zod validation schemas, BLE GATT UUIDs, CLI invocations, HTTP/RPC endpoints, and repository file paths. <strong>Bold</strong> highlights UI labels, screen controls, and defined domain terms; <em>italics</em> indicate emphasis, captions, and localized strings.</li>
+      <li><strong>Requirement Identifier Scheme:</strong> Functional requirements follow the structured pattern <code>FR-&lt;DOMAIN&gt;-&lt;NN&gt;</code> (<code>01</code>–<code>34</code>), where <code>&lt;DOMAIN&gt;</code> maps to one of seven system areas: <code>AUTH</code> (Authentication &amp; Guest Mode), <code>SESS</code> (Focus Sessions &amp; Guards), <code>ALRT</code> (Multi-Channel Alerts &amp; BLE), <code>REV</code> (Academic Reviewer &amp; Games), <code>EXAM</code> (Custom Exam Builder &amp; Workspace), <code>CLI</code> (Laptop CLI &amp; Safety Net), and <code>ADM</code> (Admin Dashboard &amp; PDF Governance). Non-functional requirements follow <code>NFR-&lt;CAT&gt;-&lt;NN&gt;</code> (<code>01</code>–<code>18</code>) across <code>PERF</code>, <code>USAB</code>, <code>REL</code>, <code>SEC</code>, and <code>PORT</code>.</li>
+      <li><strong>Normative Modal Verbs (IETF RFC 2119):</strong> <em>shall</em> denotes a mandatory requirement verified for release acceptance; <em>should</em> denotes a strongly recommended quality or operational goal; <em>may</em> denotes an optional capability or Phase 4 expansion hook.</li>
+      <li><strong>MoSCoW Priorities &amp; Verification Tags:</strong> Each requirement carries a MoSCoW priority (<span class="badge badge-navy">Must</span>, <span class="badge badge-blue">Should</span>, or <span class="badge badge-slate">Could</span>) paired with an explicit verification method (<code>Unit Test (Vitest)</code>, <code>Integration Test</code>, <code>Inspection (SQL/Code)</code>, <code>Demonstration (Web/Mobile)</code>, or <code>Browser Telemetry</code>).</li>
+    </ul>
+
+    <h2 id="sec-1-2">1.2 Purpose</h2>
+    <p>
+      The purpose of this Software Requirements Specification (<strong>Version 1.1</strong>) is to establish a complete, verifiable, and traceable engineering baseline for <strong>Astewrist</strong> — a web- and mobile-based focus, multi-channel haptic alert, build monitoring, and academic review companion system engineered for Bachelor of Science in Computer Science (BSCS) students and Department of Computer Studies (DCS) administrators at Cavite State University.
+    </p>
+    <p>
+      Specifically, this document serves three operational functions: (1) providing an authoritative evaluation artifact for Prof. Coleen Creus and COSC 70 panelists; (2) serving as the living specification verified directly against the implemented monorepo (<code>10</code> isolated <code>pabantay_*</code> PostgreSQL tables, <code>4</code> Supabase Edge Functions, <code>126</code> automated Vitest tests, and production Expo Web deployment); and (3) preserving a hardware-ready architectural contract for Phase 4 physical ESP32/nRF52 BLE wristband integration.
+    </p>
+
+    <h2 id="sec-1-3">1.3 Product Scope</h2>
+    <p>
+      <strong>Astewrist</strong> (<em>“Focus on what matters.”</em>) acts as a digital seatmate tailored to the daily realities of undergraduate Computer Science coursework. BSCS students routinely contend with fragmented study and coding workflows, disruptive audible alarms in silent laboratory exams, unnoticed build or machine-learning training crashes during overnight sprints, scattered course PDFs with weak recall tooling, misleading study progress metrics, and the financial cost barrier of specialized wearable hardware. Astewrist addresses these pain points through a software-first Progressive Web App (PWA) and mobile application integrated with Supabase Cloud and a zero-dependency laptop CLI agent:
+    </p>
+    <ul>
+      <li><strong>Focus Sessions &amp; Multi-Channel Escalating Alerts:</strong> Four CS-specific session modes (<code>Deep Work</code>, <code>Quiz/Exam</code>, <code>Overnight</code> with independent <code>Power nap</code> vs. <code>Stay awake</code>, and <code>Build</code>), six distinct haptic waveforms, progressive three-stage escalation, and four output channels (<code>BLE Wristband</code>, <code>Phone Vibration</code>, <code>Earbuds Chime</code>, and <code>Phone + Earbuds</code>) guaranteeing silent compliance during exams.</li>
+      <li><strong>7-Subject Academic Reviewer, Lesson Games &amp; Custom Exam Builder:</strong> Centralized study library covering seven BSCS 3-2 subjects (<code>56</code> lesson groups, <code>459</code> ordered checkpoints, <code>515</code> flashcard/quiz prompts), instant full-text concept search, honest coverage-versus-accuracy telemetry, six Lesson Games plus Lesson Quest and Boss Battle (<code>224</code> sorting examples), and a 10-format Custom Exam Builder featuring editable statistical bar charts and weighted graph problems.</li>
+      <li><strong>Privacy-First Laptop CLI Build Watch &amp; Safety Net:</strong> A zero-dependency Node.js 22 wrapper (<code>packages/cli/astewrist.mjs</code>) pairing via short-lived 6-digit codes, streaming executable basename, 15-second heartbeats, and terminal exit status without transmitting arguments or stdout, backed by automated band-disconnect, low-battery (<code>&lt;20%</code>), and <code>&gt;45s</code> heartbeat-loss watchdogs.</li>
+      <li><strong>Institutional CvSU Governance:</strong> Verified <code>@cvsu.edu.ph</code> cloud access alongside zero-friction ephemeral Guest Mode, paired with an isolated DCS Administrator Dashboard (<code>/admin</code>) governing access to <code>61</code> private lecture PDFs (<code>941</code> pages, <code>62</code> Storage objects) via server-side verification, dynamic per-page attribution watermarking, and audit logging.</li>
+    </ul>
+
+    <h3 id="sec-1-3-1">1.3.1 Specific Objectives</h3>
+    <ol>
+      <li><strong>Deliver Hardware-Agnostic Focus &amp; Multi-Channel Alerting:</strong> Implement four domain-tuned session modes, six recognizable haptic/audio patterns, deterministic Stage 1→2→3 escalation, and strict silent-exam enforcement (<code>willPlayAudio = false</code>) so every student benefits immediately via phone vibration or earbuds without purchasing dedicated hardware.</li>
+      <li><strong>Consolidate Academic Review &amp; Trustworthy Mastery Assessment:</strong> Unify seven BSCS 3-2 subjects into an offline-capable searchable reviewer that cleanly separates attempt coverage from accuracy, delivers structured post-quiz weak-area diagnostics, engages retention through six interactive games and Boss Battle, and empowers exam preparation via a 10-format custom exam builder.</li>
+      <li><strong>Provide Private, Real-Time Laptop Build Supervision:</strong> Enable students to wrap builds, test suites, and ML training jobs with a zero-dependency Node 22 CLI agent and a 45-second heartbeat-loss Safety Net watchdog while strictly preventing command arguments, environment variables, or terminal stdout from leaving the workstation.</li>
+      <li><strong>Enforce Institutional Access &amp; Private PDF Governance:</strong> Restrict cloud persistence and private lecture PDFs exclusively to confirmed <code>@cvsu.edu.ph</code> accounts via PostgreSQL Row-Level Security (RLS), single-approval DCS administrator workflows, non-cacheable server-mediated PDF delivery, and RA 10173 privacy transparency.</li>
+      <li><strong>Meet Verified UX Smoothness, Accessibility &amp; Reliability Standards:</strong> Guarantee zero non-timer DOM mutations during active countdowns, sub-100 ms local search, bilingual English/Filipino accessibility across Light and Midnight Navy Dark themes, and automated Vitest verification across core engines, BLE simulation, and UI motion contracts.</li>
+    </ol>
+
+    <h3 id="sec-1-3-2">1.3.2 Scope of Delimitation</h3>
+    <p>To prevent ambiguity regarding COSC 70 (Software Engineering I) release boundaries, Version 1.1 explicitly delimits the following five areas:</p>
+    <ol>
+      <li><strong>Software-First SE I Delivery (Native BLE &amp; Physical Hardware in Phase 4):</strong> Astewrist ships complete software-first alerting (Phone Vibration, Earbuds Chime, Phone + Earbuds, optional Web Bluetooth pairing via <code>browserBand.ts</code>, and <code>SimulatedBleTransport</code>). Native mobile BLE scanning via <code>react-native-ble-plx</code> (stubbed in <code>packages/ble/src/real-ble-transport.ts</code>) and custom ESP32/nRF52 physical wristband fabrication are scoped exclusively to Phase 4. Legacy BLE Gear proximity guard functionality has been retired from active UI, simulator, and sync paths while retaining historical SQL columns for schema stability (<code>FIND_WRISTBAND</code> retains GATT code <code>0x06</code>).</li>
+      <li><strong>Cross-Device Cloud Sync for Study Progress Out of Scope:</strong> Signed-in study marks, lesson/question bookmarks, Daily Insight tasks, game bests, custom exams, and resumable practice snapshots are persisted locally per account in device <code>AsyncStorage</code> (<code>pabantay:study:v1:&lt;uid&gt;</code>). Cross-device cloud synchronization (<code>pabantay_study_marks</code>, <code>pabantay_study_bookmarks</code>, <code>pabantay_study_resume</code>) is formally documented as a separate follow-up technical proposal in <code>docs/cross-device-sync-proposal.md</code> and is excluded from live SE I deployment.</li>
+      <li><strong>Online-Only Authenticated Private Lecture PDFs:</strong> Private lecture PDFs (<code>61</code> titles, <code>941</code> pages, <code>62</code> Storage objects) require an online verified <code>@cvsu.edu.ph</code> session plus administrator approval and are strictly excluded from the offline PWA service-worker cache (<code>scripts/offline.mjs</code>).</li>
+      <li><strong>Institutional Email Restriction:</strong> Student account signup, email confirmation, password recovery, and cloud synchronization are strictly restricted to verified <code>@cvsu.edu.ph</code> addresses. External users may explore the app locally in ephemeral Guest Mode; administrative logins require a server-provisioned <code>pabantay_admin</code> account.</li>
+      <li><strong>No Telephony/SMS Alerting, Life-Safety SLA, or Automated Cloud Data-Purge Cron:</strong> Version 1.1 excludes paid SMS/telephony alerting, makes no emergency or life-safety guarantees (disclosed in Terms &amp; Conditions), and operates without an automated cloud retention/purge cron job (cloud records persist until manually cleared, revoked, or removed by an administrator).</li>
+    </ol>
+
+    <!-- ==================== SECTION 2: OVERALL DESCRIPTION ==================== -->
+    <h1 id="sec-2">2. Overall Description</h1>
+
+    <h2 id="sec-2-1">2.1 Product Perspective</h2>
+    <p>
+      Astewrist is an independent, modular TypeScript monorepo managed through <code>npm workspaces</code> (<code>packages/*</code>, <code>apps/*</code>) integrating four cooperating runtime components with Vercel Edge CDN and Supabase Cloud:
+    </p>
+    <ul>
+      <li><strong>Expo Mobile &amp; Progressive Web Application (<code>apps/mobile</code> — <code>@astewrist/mobile</code>):</strong> Cross-platform React 19.3 / React Native 0.88 / Expo Router 58 client deployed at <code>https://pabantay.vercel.app</code> with SPA fallback routing and offline PWA service-worker generation, plus Android and iOS build export compatibility.</li>
+      <li><strong>Pure Core Engine (<code>packages/core</code> — <code>@astewrist/core</code>):</strong> Runtime-independent Zod domain schemas, six haptic pattern specifications and synchronized earbud audio schedules, full English/Filipino localization dictionaries, and deterministic state machines for sessions, effective output resolution, escalation, and Safety Net watchdogs.</li>
+      <li><strong>BLE Transport Layer (<code>packages/ble</code> — <code>@astewrist/ble</code>):</strong> Defines <code>HardwareTransport</code> and canonical <code>ASTEWRIST_BLE_GATT</code> UUIDs, implemented by <code>SimulatedBleTransport</code>, paired with optional browser Web Bluetooth (<code>browserBand.ts</code>), and stubbed for Phase 4 native BLE hardware.</li>
+      <li><strong>Workstation CLI Agent (<code>packages/cli</code> — <code>@astewrist/cli</code>):</strong> Standalone Node.js 22+ build wrapper (<code>astewrist.mjs</code>, keeping the legacy <code>pabantay</code> alias) reporting job lifecycle telemetry securely over HTTPS to Supabase Edge Functions.</li>
+      <li><strong>Supabase Cloud Backend (Project Ref: <code>ginpooevqszyhvwvnqct</code>):</strong> Managed PostgreSQL 17 database with Row-Level Security, Supabase Auth, Private Storage bucket <code>pabantay_reviewer</code>, Realtime WebSocket publications and Broadcast channel <code>pabantay:user:&lt;uid&gt;</code>, and four Deno Edge Functions.</li>
+    </ul>
+
+    <div class="callout callout-legacy">
+      <div class="callout-title">Technical Namespace Isolation Contract (<code>pabantay_*</code> Prefix)</div>
+      Astewrist shares Supabase project <code>ginpooevqszyhvwvnqct</code> with the developer’s earlier <em>Pagising</em> capstone prototype under Supabase’s two-project free-tier limit. To guarantee strict isolation and zero side effects on legacy Pagising tables (<code>profiles</code>, <code>user_settings</code>, <code>wristbands</code>, <code>protected_tags</code>, <code>saved_places</code>, <code>trips</code>, <code>safety_logs</code>), all Astewrist database tables, SQL RPCs, Edge Functions, Storage bucket (<code>pabantay_reviewer</code>), Realtime topic (<code>pabantay:user:&lt;uid&gt;</code>), local CLI config path (<code>~/.pabantay/config.json</code>), and current production URL (<code>pabantay.vercel.app</code>) intentionally retain the <code>pabantay</code> namespace prefix while presenting the official <strong>Astewrist</strong> brand throughout the UI.
+    </div>
+
+    <h2 id="sec-2-2">2.2 Product Functions</h2>
+    <p>Table 1 summarizes the six functional pillars implemented and verified in Astewrist Version 1.1.</p>
+
+    <div class="table-caption">Table 1. Summary of Astewrist Major Functional Pillars</div>
+    <table class="table-compact table-striped">
+      <thead>
+        <tr>
+          <th style="width: 24%;">Functional Pillar</th>
+          <th style="width: 76%;">Core Capabilities Delivered in Version 1.1</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Authentication, CvSU Access &amp; Guest Mode</strong></td>
+          <td>2.0s animated A2 Braces launch intro; <code>/welcome</code> entry; verified <code>@cvsu.edu.ph</code> signup, login, and confirmation resend; <code>/login</code> password recovery with isolated memory-only session; frictionless “Skip for now” Guest Mode (RAM-only, zero cloud calls); per-user onboarding completion; clean sign-out isolation.</td>
+        </tr>
+        <tr>
+          <td><strong>2. Focus Sessions &amp; Multi-Channel Alerts</strong></td>
+          <td>4 modes (<code>Deep Work</code>, <code>Quiz/Exam</code>, <code>Overnight</code> [<code>Power nap</code> / <code>Stay awake</code>], <code>Build</code>); <code>5–90</code> min focus blocks &amp; <code>1–20</code> min breaks; 9 synthetic ambient loops; <code>&lt;600 ms</code> rapid-tap guard &amp; <code>SessionReplaceModal</code>; 6 haptic patterns; Stage 1→2→3 escalation; 4 output channels (<code>BLE Wristband</code>, <code>Phone Vibration</code>, <code>Earbuds Chime</code> [3 tones], <code>Phone + Earbuds</code>); strict silent <code>Quiz/Exam</code>; Demo Control Deck &amp; Web Bluetooth.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Academic Reviewer, Search &amp; Lesson Games</strong></td>
+          <td>7 BSCS 3-2 subjects (<code>COSC 90</code>, <code>COSC 95</code>, <code>COSC 106</code>, <code>DCIT 60</code>, <code>GNED 09</code>, <code>ITEC 85</code>, <code>MATH 4</code>), 56 lesson groups, 459 guided checkpoints, 515 flashcard/quiz prompts; lazily indexed full-text concept search (hidden quiz answers); separated attempted/correct/mistake metrics (<code>Retry N</code>); structured post-quiz feedback; 6 Lesson Games + Lesson Quest + Boss Battle (<code>224</code> sorting examples, 3-star local best scores).</td>
+        </tr>
+        <tr>
+          <td><strong>4. Custom Exam Builder &amp; Study Workspace</strong></td>
+          <td>10 exam question formats including self-graded written responses, numeric problems, editable bar charts (mean/median/range/sum), and weighted graphs (shortest path/MST); Quick Mock Exams (1 min/question wall-clock timer); spaced-review marks, bookmarks, Daily Insight &amp; Tasks, <code>Recommended next</code> (5m–60m buckets), TXT/TSV/pasted imports, offline PWA shell &amp; local Study Tutor.</td>
+        </tr>
+        <tr>
+          <td><strong>5. Laptop CLI Build Watch &amp; Safety Net</strong></td>
+          <td>6-digit single-use pairing code (10-min TTL); SHA-256 <code>pbt_...</code> bearer tokens stored in POSIX <code>0600</code> <code>~/.pabantay/config.json</code>; Node 22 <code>astewrist pair/run/status</code> (<code>shell: false</code>, basename-only privacy, 15s heartbeats); 45s heartbeat-lost sweep, <code>&lt;20%</code> battery alert (4h cooldown), <code>&gt;=20s</code> band disconnect watchdog; date-grouped Activity Log &amp; Notifications Inbox.</td>
+        </tr>
+        <tr>
+          <td><strong>6. Admin Dashboard &amp; Private PDF Governance</strong></td>
+          <td>Isolated <code>/admin</code> route (memory-only client, pinned UUID + <code>pabantay_admin</code> metadata + live password session, blur/10-min auto-clear); searchable account directory &amp; per-account 50-record sanitized timeline; single library-wide PDF approval/denial/revocation (<code>61</code> PDFs / <code>941</code> pages); server-only non-cacheable delivery with per-page email/UTC watermark &amp; <code>pabantay_pdf_links</code> audit trail.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="sec-2-3">2.3 Design and Implementation Constraints</h2>
+    <ul>
+      <li><strong>Verified Technology Stack:</strong> Runtime and build tooling are pinned to <code>Node v22.22.1</code>, <code>TypeScript ~6.0.3</code>, <code>Vitest ^5.1.0</code>, <code>Expo SDK ~58.1.3</code>, <code>Expo Router ~58.1.0</code>, <code>React 19.3.0</code>, <code>React Native 0.88.2</code>, <code>React Native Reanimated 4.7.1</code>, <code>Zustand ^5.1.0</code>, <code>@supabase/supabase-js ^2.120.0</code>, and <code>PostgreSQL 17</code>. Shared packages export TypeScript source directly via Metro and TS workspace resolution.</li>
+      <li><strong>Expo Router &amp; Deployment Constraints:</strong> Application routes shall reside exclusively under <code>apps/mobile/app/</code> (never <code>apps/mobile/src/app/</code>). Production web exports run <code>expo export --platform web &amp;&amp; node scripts/offline.mjs</code> into gitignored <code>apps/mobile/dist/</code>, served on Vercel with SPA rewrite <code>/(.*) → /index.html</code> while preserving default team <code>ssoProtection</code>.</li>
+      <li><strong>Shared Database Isolation &amp; Secret Hygiene:</strong> Every SQL object must carry the <code>pabantay_*</code> prefix; zero migrations may alter Pagising tables. Environment files (<code>apps/mobile/.env</code>), private lecture PDFs (<code>~/Documents/CvSU-3.2-PDFs/</code>), and build caches shall remain outside Git.</li>
+      <li><strong>Browser Web API Security Policies:</strong> Web Vibration (<code>navigator.vibrate</code>) requires a visible active tab and user gesture on Android Chrome and is unsupported on iOS Safari; Web Audio requires user interaction to resume audio contexts; Web Bluetooth requires HTTPS on Chromium-family browsers. Astewrist degrades gracefully with honest capability/tab notices and strictly enforces <code>willPlayAudio = false</code> during <code>Quiz/Exam</code>.</li>
+      <li><strong>Mobile-Native Accessibility &amp; Ergonomics:</strong> Minimum <code>44 × 44 px</code> touch targets, <code>16 px</code> input font sizes preventing iOS Safari auto-zoom, non-color-only status pills (tinted surface + text label + optional icon), safe-area insets, WCAG 2.1 AA contrast across Light and Midnight Navy Dark themes, and strict <code>prefers-reduced-motion</code> support.</li>
+      <li><strong>Regulatory Compliance:</strong> Data handling, consent notices, access governance, and user rights shall comply with <strong>Republic Act No. 10173 (Philippine Data Privacy Act of 2012)</strong> and Cavite State University academic material policies.</li>
+    </ul>
+
+    <h2 id="sec-2-4">2.4 Assumptions and Dependencies</h2>
+    <ul>
+      <li><strong>Cloud Infrastructure Availability:</strong> Authentication, cloud session/job/alert sync, Realtime WebSocket broadcasts, and private lecture PDF streaming depend on the availability of Supabase Cloud (<code>ginpooevqszyhvwvnqct</code>) and Vercel Edge CDN (<code>pabantay.vercel.app</code>).</li>
+      <li><strong>Institutional Email Delivery:</strong> Student account registration, verification resend, and password reset depend on operational SMTP delivery to <code>@cvsu.edu.ph</code> mailboxes redirecting to <code>https://pabantay.vercel.app/login</code>.</li>
+      <li><strong>Connectivity Assumptions:</strong> Online HTTPS/WSS connectivity is assumed for cloud sync, Laptop CLI alerts, admin actions, and private PDF viewing. Bundled reviewer decks, lesson games, custom exams, and the PWA shell are assumed to function offline after initial load.</li>
+      <li><strong>Client &amp; Workstation Runtimes:</strong> Laptop CLI users require <code>Node.js 22+</code> on Windows, macOS, or Linux with outbound HTTPS access (no global npm install required). Web/mobile users require modern evergreen browsers or Expo-compatible Android/iOS runtimes.</li>
+      <li><strong>Hardware Assumptions:</strong> SE I operates 100% software-first without requiring physical wearables; future Phase 4 physical hardware assumes a BLE 4.2+ microcontroller peripheral implementing <code>ASTEWRIST_BLE_GATT</code>.</li>
+    </ul>
+
+    <h2 id="sec-2-5">2.5 User Documentation</h2>
+    <p>Astewrist Version 1.1 is accompanied by six structured user and operational documentation resources:</p>
+    <ol>
+      <li><strong>Interactive 6-Topic App Guide (<code>/learning?page=tour</code>):</strong> Expandable numbered walkthrough accessible from Settings → Help &amp; Guides → <em>How to use Astewrist</em>, Study Tools, and the final onboarding screen, featuring animated disclosures, reduced-motion support, and direct feature shortcuts.</li>
+      <li><strong>4-Screen Onboarding Walkthrough (<code>/(onboarding)/</code>):</strong> First-run flow covering overview (<code>intro</code>), notification permissions (<code>permissions</code>), channel selection &amp; optional band pairing (<code>pair-band</code>), and interactive rhythm previews (<code>buzz-patterns</code>), replayable anytime from Settings.</li>
+      <li><strong>Bilingual Legal &amp; Privacy Disclosures (<code>legalCopy.ts</code>):</strong> Public English and Filipino <em>Terms and Conditions</em> and <em>Privacy Policy</em> accessible prior to signup and in Settings, covering local/guest/cloud data tiers, CLI privacy, PDF watermarking/logging, retention, and RA 10173 / NPC rights.</li>
+      <li><strong>Cross-Platform Laptop CLI Guide (<code>packages/cli/README.md</code> &amp; <code>/laptop-cli</code>):</strong> Bilingual instructions for Windows (PowerShell/CMD), macOS (zsh), and Linux (bash) detailing Node 22 checks, 6-digit pairing, <code>status</code>/<code>run</code> usage, shell-free execution, and host revocation.</li>
+      <li><strong>Mobile PWA Installation Guide (<code>InstallPrompt.web.tsx</code>):</strong> Android Chrome install prompt and manual iOS Safari <em>Add to Home Screen</em> steps accessible on Home (7-day dismissal) and Settings → Help &amp; Guides.</li>
+      <li><strong>Admin PDF Governance &amp; Technical Documentation:</strong> Operational documentation for DCS administrators (<code>/admin</code> workflow), root repository <code>README.md</code>, and <code>COSC70-TD-03</code> (Technical Documentation).</li>
+    </ol>
+
+    <!-- ==================== SECTION 3: DATA REQUIREMENTS ==================== -->
+    <h1 id="sec-3">3. Data Requirements</h1>
+
+    <h2 id="sec-3-1">3.1 Data Validation Rules</h2>
+    <p>
+      All domain payloads, user inputs, RPC parameters, and persistent database columns are enforced across two defense layers: runtime TypeScript Zod schemas (<code>packages/core/src/schemas/domain.ts</code>) plus shared helpers (<code>supabase/functions/_shared/cvsu.ts</code>), and PostgreSQL 17 <code>CHECK</code>, <code>NOT NULL</code>, <code>UNIQUE</code>, and foreign-key constraints (migrations <code>0001</code>–<code>0007</code>). Table 2 enumerates the verified validation rules.
+    </p>
+
+    <div class="table-caption">Table 2. Authoritative Data Validation Rules (Zod Schemas &amp; PostgreSQL 17 Constraints)</div>
+    <table class="table-compact table-striped table-validation">
+      <thead>
+        <tr>
+          <th style="width: 19%;">Domain / Entity</th>
+          <th style="width: 19%;">Field(s)</th>
+          <th style="width: 9%;">Type</th>
+          <th style="width: 34%;">Exact Validation Rule, Regex, Bounds, or Enum</th>
+          <th style="width: 19%;">Enforced By</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Identity / Auth</strong></td>
+          <td><code>email</code>, <code>email_confirmed_at</code></td>
+          <td><code>text</code>, Req</td>
+          <td>SQL RLS: <code>~* '^[^@[:space:]]+@cvsu[.]edu[.]ph$'</code>; App/Edge: <code>/^[a-z0-9_+'-]+(?:\.[a-z0-9_+'-]+)*@cvsu\.edu\.ph$/i</code>, local-part <code>&lt;= 64</code> chars, confirmed timestamp required.</td>
+          <td><code>cvsu.ts</code>, RLS <code>0002</code>, RPC <code>0005</code></td>
+        </tr>
+        <tr>
+          <td><strong>Profile</strong><br /><code>pabantay_profiles</code></td>
+          <td><code>locale</code>, <code>theme</code>, <code>vibration_strength</code></td>
+          <td><code>text</code> / <code>int</code>, Req</td>
+          <td><code>locale IN ('en', 'fil')</code>; <code>theme IN ('light', 'dark')</code>; <code>vibration_strength BETWEEN 25 AND 100</code> (default <code>75</code>; priority <code>&gt;=5</code> alarms floor at <code>65%</code>); <code>display_name</code>/<code>student_course</code> capped at <code>100</code> chars in admin views.</td>
+          <td>Zod, <code>patterns.ts</code>, SQL <code>0001</code>/<code>0006</code></td>
+        </tr>
+        <tr>
+          <td><strong>Session Config</strong><br /><code>pabantay_sessions</code></td>
+          <td><code>mode</code>, <code>status</code>, <code>title</code>, <code>durationMinutes</code></td>
+          <td><code>enum</code> / <code>text</code> / <code>int</code>, Req</td>
+          <td><code>mode IN ('deep_work', 'lab_exam', 'hackathon_overnight', 'build_ml_watch')</code>; <code>status IN ('active', 'paused', 'alerting', 'completed', 'ended_early')</code>; <code>title.min(1)</code>; <code>durationMinutes: int 1..720</code>.</td>
+          <td><code>SessionConfigSchema</code>, SQL <code>0001</code></td>
+        </tr>
+        <tr>
+          <td><strong>Session Intervals &amp; Presets</strong></td>
+          <td><code>focusBlockMin</code>, <code>breakMin</code>, <code>checkInMin</code>, <code>overnightPreset</code>, <code>sound</code></td>
+          <td><code>int</code> / <code>enum</code>, Opt</td>
+          <td><code>focusBlockMin: 5..90</code>; <code>breakMin: 1..20</code>; <code>checkInMin: 5..60</code>; <code>overnightPreset IN ('power_nap', 'stay_awake')</code>; <code>sound IN ('Rain', 'Ocean', 'Forest', 'Stream', 'Campfire', 'Café', 'Brown noise', 'Pink noise', 'White noise')</code>.</td>
+          <td><code>SessionConfigSchema</code>, UI</td>
+        </tr>
+        <tr>
+          <td><strong>Wellness &amp; Lead Times</strong></td>
+          <td><code>eyeBreakIntervalMin</code>, <code>hydrationIntervalMin</code>, <code>leadStage[1..3]Min</code></td>
+          <td><code>number</code>, Def</td>
+          <td><code>eyeBreakIntervalMin: int 5..60</code> (def <code>20</code>); <code>hydrationIntervalMin: int 15..120</code> (def <code>45</code>); <code>leadStage1Min: 1..30</code> (def <code>10</code>); <code>leadStage2Min: 1..15</code> (def <code>5</code>); <code>leadStage3Min: 0.5..5</code> (def <code>1</code>).</td>
+          <td><code>SessionConfigSchema</code></td>
+        </tr>
+        <tr>
+          <td><strong>Alert Output Channels</strong></td>
+          <td><code>AlertOutputMode</code>, <code>AlertToneStyle</code></td>
+          <td><code>enum</code>, Req</td>
+          <td><code>AlertOutputMode IN ('wristband', 'phone_vibrate', 'earbuds_tone', 'phone_and_earbuds')</code>; <code>AlertToneStyle IN ('soft_toot', 'crisp_beep', 'low_hum')</code>.</td>
+          <td>Zod <code>domain.ts</code>, <code>alertOutput.ts</code></td>
+        </tr>
+        <tr>
+          <td><strong>Alerts</strong><br /><code>pabantay_alerts</code></td>
+          <td><code>pattern_id</code>, <code>escalation_stage</code>, <code>priority</code>, <code>status</code>, <code>ack_source</code></td>
+          <td><code>text</code> / <code>int</code>, Req</td>
+          <td>Runtime <code>HapticPatternId IN ('WELLNESS_NUDGE', 'TIMER_JOB_WAKEUP', 'JOB_CRASH_ERROR', 'FIND_WRISTBAND', 'LOW_BATTERY', 'CONNECTION_LOST')</code> <em>(SQL <code>0001</code> retains legacy <code>'GEAR_GUARD_ALARM'</code> while Find My Wristband maps to GATT <code>0x06</code>)</em>; <code>escalation_stage IN (1, 2, 3)</code>; <code>priority: 1..6</code>; <code>status IN ('active', 'acknowledged', 'resolved', 'escalated_phone')</code>; <code>ack_source IS NULL OR IN ('wristband_tap', 'phone_ui', 'auto')</code>.</td>
+          <td><code>AlertItemSchema</code>, SQL <code>0001</code></td>
+        </tr>
+        <tr>
+          <td><strong>CLI Jobs</strong><br /><code>pabantay_jobs</code></td>
+          <td><code>jobId</code>, <code>command</code>, <code>event</code>, <code>status</code>, numeric bounds</td>
+          <td><code>text</code> / <code>int</code>, Req/Opt</td>
+          <td><code>jobId.min(1)</code>, <code>command.min(1)</code> (basename only); <code>event IN ('job.started', 'job.heartbeat', 'job.progress', 'job.finishing', 'job.completed', 'job.crashed', 'job.cancelled')</code>; <code>status IN ('running', 'finishing', 'completed', 'crashed', 'heartbeat_lost', 'cancelled')</code>; <code>progress_pct: 0..100</code>; <code>eta_seconds &gt;= 0</code>; <code>laptop_battery_pct: 0..100</code>; <code>label &lt;= 120</code>, <code>hostName &lt;= 80</code>, <code>errorSummary &lt;= 500</code> chars; <code>UNIQUE(user_id, external_job_id)</code>.</td>
+          <td><code>CliJobEventSchema</code>, Edge Fn, SQL <code>0001</code></td>
+        </tr>
+        <tr>
+          <td><strong>Devices</strong><br /><code>pabantay_devices</code></td>
+          <td><code>kind</code>, <code>preset</code>, <code>guard_mode</code>, <code>proximity_state</code>, telemetry</td>
+          <td><code>text</code> / <code>int</code>, Req</td>
+          <td><code>kind IN ('band', 'tag')</code>; <code>preset IN ('band', 'laptop', 'charger', 'usb_ssd', 'bag', 'id_keys', 'custom')</code>; <code>guard_mode IN ('leave_behind', 'nap_away')</code>; <code>proximity_state IN ('near', 'drifting', 'too_far', 'disconnected')</code>; <code>battery_pct: 0..100</code>; <code>sensitivity_offset_dbm: -10..10</code>; <code>grace_period_sec: 0..60</code>; <code>UNIQUE(user_id, mac_or_sim_id)</code>.</td>
+          <td><code>BandDeviceSchema</code>, SQL <code>0001</code></td>
+        </tr>
+        <tr>
+          <td><strong>CLI Pairing &amp; Tokens</strong></td>
+          <td><code>code</code>, <code>token_hash</code>, <code>label</code></td>
+          <td><code>text</code>, Req</td>
+          <td><code>char_length(code) = 6</code> matching <code>/^\d{6}$/</code>, <code>10</code>-min expiry, atomic single-use <code>consumed_at</code>; token format <code>pbt_&lt;48 hex&gt;</code> stored strictly as unique SHA-256 <code>token_hash</code> + 12-char <code>token_prefix</code>; <code>label &lt;= 64</code> chars.</td>
+          <td><code>pabantay-cli-pair</code>, <code>astewrist.mjs</code>, SQL <code>0001</code></td>
+        </tr>
+        <tr>
+          <td><strong>Activity Logs</strong></td>
+          <td><code>category</code>, <code>severity</code></td>
+          <td><code>text</code>, Req</td>
+          <td><code>category IN ('sessions', 'jobs', 'alerts', 'devices')</code>; <code>severity IN ('info', 'success', 'warning', 'critical')</code>.</td>
+          <td>Zod, SQL <code>0001</code></td>
+        </tr>
+        <tr>
+          <td><strong>PDF Governance</strong><br /><code>pabantay_pdf_*</code></td>
+          <td><code>status</code>, <code>requested_file</code>, <code>filename</code></td>
+          <td><code>text</code>, Req</td>
+          <td><code>status IN ('pending', 'approved', 'denied', 'revoked')</code>; filename <code>~ '^[a-z0-9-]{1,100}[.]pdf$'</code> verified against existing <code>storage.objects</code> under <code>pabantay_reviewer/third-year-second-sem/</code>; <code>pabantay_pdf_decide</code> enforces valid transitions with optimistic <code>expected</code> status check.</td>
+          <td>SQL <code>0005</code>, <code>0007</code>, <code>pabantay-reviewer-pdf</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="sec-3-2">3.2 Data Security and Privacy Requirements</h2>
+    <ul>
+      <li><strong>Row-Level Security &amp; CvSU Restrictive Policies:</strong> All <code>10</code> <code>pabantay_*</code> PostgreSQL tables enable RLS with zero <code>anon</code> privileges. The <code>8</code> student operational tables combine permissive owner policies utilizing <code>(select auth.uid())</code> (for single initPlan execution) with restrictive <code>pabantay_cvsu_only</code> policies (<code>0002</code>) validating the authenticated JWT email against <code>^[^@[:space:]]+@cvsu[.]edu[.]ph$</code>. Governance tables <code>pabantay_pdf_access</code> and <code>pabantay_pdf_links</code> revoke all direct client table privileges, mediating every read and transition through hardened <code>SECURITY DEFINER</code> RPCs with <code>set search_path = ''</code>.</li>
+      <li><strong>Multi-Predicate Administrative Isolation:</strong> Administrative RPCs (<code>pabantay_admin_summary</code>, <code>pabantay_admin_dashboard</code>, <code>pabantay_admin_account</code>, <code>pabantay_pdf_decide</code>) verify six concurrent server-side checks: pinned authorized Auth UUID, confirmed non-deleted/non-banned email, server-managed <code>raw_app_meta_data @&gt; '{"pabantay_admin":true}'</code>, active non-expired <code>auth.sessions</code> matching the JWT <code>session_id</code>, password authentication factor (<code>amr @&gt; '[{"method":"password"}]'</code>), and exact directory membership scoping. On the client, <code>/admin</code> operates inside an isolated memory-only Supabase client and clears screen state upon window blur, sign-out, or 10 minutes without a successful refresh. Admin timelines strictly exclude CLI command arguments, raw metadata, device IDs, and location subtitles.</li>
+      <li><strong>Transport, Token &amp; CLI Privacy Controls:</strong> All cloud HTTP and Realtime WebSocket connections require TLS 1.3 (HTTPS/WSS). Scoped <code>pbt_...</code> CLI tokens use 192-bit cryptographic randomness, are hashed with SHA-256 server-side before storage, and are saved locally via atomic temp-write + rename to <code>~/.pabantay/config.json</code> (POSIX mode <code>0600</code> inside a <code>0700</code> directory). <code>astewrist.mjs</code> spawns binaries directly (<code>shell: false</code>), forbids HTTP redirects (<code>redirect: 'error'</code>), enforces a 7-second request timeout, and transmits strictly <code>basename(args[0])</code>, hostname, job UUID, 15-second heartbeats, and exit status—zero command arguments, environment variables, source paths, or stdout/stderr are ever transmitted.</li>
+      <li><strong>Private Lecture PDF Content Protection:</strong> Private Storage bucket <code>pabantay_reviewer</code> maintains zero direct client Storage policies (<code>drop policy pabantay_reviewer_read</code> in <code>0005</code>). All PDF opens route exclusively through <code>pabantay-reviewer-pdf</code>, which validates caller identity via PostgREST RPC <code>pabantay_pdf_reader()</code>, enforces server-controlled non-cacheable delivery (60-second signed-link TTL in the <code>0005</code>/<code>0007</code> specification and dynamic per-page diagonal watermark <code>${email} · ${accessedAt}</code> via <code>pdf-lib</code> with <code>Cache-Control: no-store</code> and <code>X-Content-Type-Options: nosniff</code> in the local signer), and atomically records filename issuance via <code>service_role</code>-only <code>pabantay_record_pdf_link</code> without storing signed URLs.</li>
+      <li><strong>Guest Ephemeral RAM Isolation:</strong> Unauthenticated guests execute with <code>cloudUserId === null</code>, zero cloud reads/writes, zero <code>AsyncStorage</code> study writes, and full volatile state reset prior to account attachment or upon sign-out.</li>
+      <li><strong>Republic Act No. 10173 (Philippine Data Privacy Act of 2012) Compliance:</strong> Astewrist adheres to RA 10173’s Transparency, Legitimate Purpose, and Proportionality principles through bilingual (EN/FIL) Terms and Privacy Policy pages (<code>legalCopy.ts</code>) displayed prior to signup, explicit informed consent acknowledgment, strict data minimization, user rights to access, copy, correct, erase, object, or withdraw consent, self-service host revocation, and explicit notice of the right to lodge complaints with the National Privacy Commission (NPC).</li>
+    </ul>
+
+    <h2 id="sec-3-3">3.3 Data Retention and Backup Requirements</h2>
+    <p>Table 3 defines Astewrist’s exact storage tiers and retention boundaries, including an explicit disclosure of current SE I cloud retention behavior.</p>
+
+    <div class="table-caption">Table 3. Data Retention Matrix Across Client and Cloud Tiers</div>
+    <table class="table-compact table-striped">
+      <thead>
+        <tr>
+          <th style="width: 24%;">Data Tier</th>
+          <th style="width: 23%;">Storage Medium</th>
+          <th style="width: 25%;">Retention Duration</th>
+          <th style="width: 28%;">Deletion / Revocation Mechanism</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Guest Session &amp; Study Data</strong></td>
+          <td>Volatile client RAM (Zustand memory)</td>
+          <td>Active browser/app session only</td>
+          <td>Automatically discarded on close, reload reset, or CvSU login</td>
+        </tr>
+        <tr>
+          <td><strong>Signed-In Local Study Journal</strong></td>
+          <td>Per-user <code>AsyncStorage</code> (<code>pabantay:study:v1:&lt;uid&gt;</code>)</td>
+          <td>Persisted locally on student’s device</td>
+          <td>Cleared via browser/app site-data wipe; UID-namespaced against cross-user bleed</td>
+        </tr>
+        <tr>
+          <td><strong>CLI Pairing Codes</strong></td>
+          <td><code>pabantay_cli_pairing_codes</code> (PG 17)</td>
+          <td><code>10</code> minutes (<code>expires_at</code>) or single consumption</td>
+          <td>Prior unconsumed codes deleted on new generation; expired/used codes rejected</td>
+        </tr>
+        <tr>
+          <td><strong>CLI Bearer Tokens</strong></td>
+          <td><code>pabantay_cli_tokens</code> (SHA-256 hash)</td>
+          <td>Active until manually revoked or account deleted</td>
+          <td>Self-service host revocation (<code>revoked_at</code>) in <code>/laptop-cli</code>; <code>ON DELETE CASCADE</code></td>
+        </tr>
+        <tr>
+          <td><strong>Cloud Operational &amp; PDF Audit Rows</strong></td>
+          <td>8 remaining <code>pabantay_*</code> tables (PG 17)</td>
+          <td>Persisted indefinitely while account exists</td>
+          <td><strong>No automated cloud purge cron configured in SE I.</strong> Signing out leaves cloud rows intact; removed via admin account deletion (<code>ON DELETE CASCADE</code>) or manual cleanup</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top: 8pt;">Backup Strategy &amp; Recovery Procedures</h3>
+    <ul>
+      <li><strong>Managed Database Backups:</strong> Supabase Cloud executes automated daily PostgreSQL 17 backups for project <code>ginpooevqszyhvwvnqct</code>. Any point-in-time or snapshot recovery shall scope restoration strictly to <code>pabantay_*</code> tables without impacting legacy Pagising tables.</li>
+      <li><strong>Version-Controlled Source &amp; Schema Archive:</strong> GitHub (<code>Gianeuz/Astewrist</code>) maintains immutable Git history for all SQL migrations (<code>0001</code>–<code>0007</code>), Edge Functions, core packages, bundled study decks, and test suites.</li>
+      <li><strong>Offline Private PDF Master Archive:</strong> The 61 original lecture PDFs (<code>941</code> pages; <code>62</code> Storage objects including the two 41-page parts of the 82-page COSC 95 compilation) are backed up outside Git in an authorized offline directory (<code>~/Documents/CvSU-3.2-PDFs/</code>).</li>
+      <li><strong>Step-by-Step Recovery Procedures:</strong> (1) <em>Database:</em> Restore from Supabase snapshot or replay verified migrations (<code>0001</code>, <code>0002</code>, <code>0004</code>, <code>0005</code>, <code>0006</code>, <code>0007</code>—never replaying superseded <code>0003</code>) and validate RLS/RPC grants; (2) <em>Web Rollback:</em> Promote the last verified <code>READY</code> deployment in Vercel Dashboard; (3) <em>PDF Storage:</em> Re-upload objects from the offline master archive to private bucket <code>pabantay_reviewer/third-year-second-sem/</code> and verify zero direct Storage policies; (4) <em>Credentials:</em> Revoke affected CLI hosts in <code>/laptop-cli</code>, rotate passwords via <code>/login</code>, and re-pair with fresh 6-digit codes.</li>
+    </ul>
+
+    <!-- ==================== SECTION 4: SYSTEM FEATURES AND REQUIREMENTS ==================== -->
+    <h1 id="sec-4">4. System Features and Requirements</h1>
+
+    <h2 id="sec-4-1">4.1 Functional Requirements</h2>
+    <p>
+      The following <strong>34 functional requirements</strong> (<code>FR-AUTH-01</code> through <code>FR-ADM-34</code>) define the verifiable behaviors of Astewrist across its seven operational feature areas. Every statement uses mandatory RFC 2119 phrasing (<em>“The system shall…”</em>), a MoSCoW priority, and an assigned verification method.
+    </p>
+
+    <h3>4.1.1 Authentication, CvSU Access Control &amp; Guest Mode</h3>
+    <table class="req-table table-striped">
+      <thead>
+        <tr>
+          <th style="width: 13%;">Req ID</th>
+          <th style="width: 59%;">Requirement Statement</th>
+          <th style="width: 9%;" class="text-center">Priority</th>
+          <th style="width: 19%;">Verification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="req-id">FR-AUTH-01</td>
+          <td>The system shall restrict student account registration, verification email resend, and cloud sign-in exclusively to <code>@cvsu.edu.ph</code> addresses (local-part <code>&lt;= 64</code> chars) with confirmed email verification (<code>email_confirmed_at IS NOT NULL</code>).</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test / SQL Inspection</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-AUTH-02</td>
+          <td>The system shall provide password recovery for verified <code>@cvsu.edu.ph</code> accounts that dispatches a reset link targeting the <code>/login</code> web callback and executes password updates inside an isolated memory-only recovery session.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Demonstration (Web)</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-AUTH-03</td>
+          <td>The system shall offer a frictionless Guest Mode (“Skip for now”) from <code>/welcome</code> granting local access to focus sessions, reviewer decks, lesson games, and the custom exam builder using volatile RAM only, with zero cloud calls and full reset prior to account login.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test / Demonstration</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-AUTH-04</td>
+          <td>The system shall persist onboarding completion per authenticated user on the local device so returning verified sessions bypass <code>/welcome</code> and enter the primary 5-tab interface directly.</td>
+          <td class="text-center"><span class="badge badge-blue">Should</span></td>
+          <td>Demonstration (Web/Mobile)</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-AUTH-05</td>
+          <td>The system shall reset in-memory session, alert, and study store state upon sign-out, detach Realtime listeners, and maintain per-user <code>AsyncStorage</code> namespacing (<code>pabantay:study:v1:&lt;uid&gt;</code>) to prevent cross-account leakage on shared devices.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Integration Test / Demo</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>4.1.2 Focus Sessions, Modes &amp; Rapid-Tap Replacement Guards</h3>
+    <table class="req-table table-striped">
+      <thead>
+        <tr>
+          <th style="width: 13%;">Req ID</th>
+          <th style="width: 59%;">Requirement Statement</th>
+          <th style="width: 9%;" class="text-center">Priority</th>
+          <th style="width: 19%;">Verification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="req-id">FR-SESS-06</td>
+          <td>The system shall provide four selectable session modes in a 2×2 grid (<code>Deep Work</code> default, <code>Quiz/Exam</code>, <code>Overnight</code>, <code>Build</code>) with target durations of <code>1–720</code> min, optional focus blocks (<code>5–90</code> min) and breaks (<code>1–20</code> min), and nine synthetic ambient audio loops.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test (<code>focus.test.ts</code>) / Demo</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-SESS-07</td>
+          <td>The system shall require a non-empty user-entered session name on Start Session (assisted by three mode-contextual one-tap suggestion chips), while supporting one-tap Home <code>Quick focus</code> launching Deep Work with the Welcome preview duration (or 25-min default) and an editable name.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test / Demonstration</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-SESS-08</td>
+          <td>The system shall divide <code>Overnight</code> mode into independent <code>Power nap</code> (live midnight-safe wake time, zero pre-wake check-ins or pre-end warnings, Stage 1→2→3 escalation on completion) and <code>Stay awake</code> (configurable <code>5–60</code> min check-ins) presets, backed by midnight-safe <code>getNextScheduledAlert()</code> across pause/resume.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test (<code>focus.test.ts</code>, <code>core.test.ts</code>)</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-SESS-09</td>
+          <td>The system shall enforce a <code>&lt;600 ms</code> rapid-tap duplicate-start guard and present <code>SessionReplaceModal</code> (<code>Resume Active</code>, <code>End and start</code>, <code>Cancel</code>) whenever a user initiates a new session while an active session exists, preventing silent overwrites.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test (<code>sessionGuards.test.ts</code>)</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-SESS-10</td>
+          <td>The system shall trigger periodic <code>Deep Work</code> wellness nudges (20-20-20 eye breaks <code>5–60</code> min and hydration checks <code>15–120</code> min when Pomodoro blocks are off) and expose a persistent active mini-timer accessible inside the Reviewer tab.</td>
+          <td class="text-center"><span class="badge badge-blue">Should</span></td>
+          <td>Unit Test / Demonstration</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>4.1.3 Multi-Channel Alert Output, Escalation &amp; BLE GATT Simulator</h3>
+    <table class="req-table table-striped">
+      <thead>
+        <tr>
+          <th style="width: 13%;">Req ID</th>
+          <th style="width: 59%;">Requirement Statement</th>
+          <th style="width: 9%;" class="text-center">Priority</th>
+          <th style="width: 19%;">Verification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="req-id">FR-ALRT-11</td>
+          <td>The system shall support four selectable alert output modes (<code>BLE Wristband</code>, <code>Phone Vibration</code>, <code>Earbuds Chime</code> with <code>Soft Chime</code>, <code>Clear Ping</code>, and <code>Deep Pulse</code> styles at <code>45%</code>/<code>70%</code>/<code>100%</code> volume, and <code>Phone + Earbuds</code>), resolved uniformly by <code>resolveEffectiveAlertOutput()</code>.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test (<code>core.test.ts</code>) / Demo</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-ALRT-12</td>
+          <td>The system shall strictly suppress audio playback (<code>willPlayAudio = false</code>) throughout <code>Quiz/Exam</code> sessions regardless of channel selection, delivering alerts solely via connected wristband, silent vibration (with <code>Test vibration</code> and honest tab-visibility/browser warnings), or visual-only fallback.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test (<code>core.test.ts</code>) / Demo</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-ALRT-13</td>
+          <td>The system shall advance unacknowledged escalating alerts deterministically from Stage 1 (Gentle Pulse) to Stage 2 (Stronger Pulse, <code>+30s</code>) to Stage 3 (Continuous Buzz, <code>+30s</code>) and optional Phone Fallback (<code>+45s</code>), with strict priority preemption across levels <code>1..6</code>.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test (<code>core.test.ts</code>)</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-ALRT-14</td>
+          <td>The system shall execute six distinct haptic patterns (<code>WELLNESS_NUDGE</code>, <code>TIMER_JOB_WAKEUP</code>, <code>JOB_CRASH_ERROR</code>, <code>FIND_WRISTBAND</code>, <code>LOW_BATTERY</code>, <code>CONNECTION_LOST</code>), synchronized earbud schedules (<code>buildToneSchedule</code>), and user intensity scaling (<code>25–100%</code>, critical floor <code>65%</code>).</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test (<code>core.test.ts</code>) / Inspection</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-ALRT-15</td>
+          <td>The system shall support explicit alert acknowledgment via wristband tap (<code>TAP_EVENT_CHAR_UUID</code>) or mobile/web UI buttons (“I’m awake”, “Break taken”, “Checking error”), dispatching a stop frame (<code>intensity = 0, repeat = 0</code>), logging confirmation, and resuming any queued lower-priority alert.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test (<code>core.test.ts</code>, <code>ble.test.ts</code>)</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-ALRT-16</td>
+          <td>The system shall abstract BLE device operations behind <code>HardwareTransport</code>, providing <code>SimulatedBleTransport</code> (driven by the Settings Demo Control Deck), optional browser Web Bluetooth pairing (<code>browserBand.ts</code>) emitting 4-byte GATT frames, and a Phase 4 <code>RealBleTransport</code> stub.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test (<code>ble.test.ts</code>) / Demo</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>4.1.4 Academic Reviewer, Search, Spaced Review &amp; Lesson Games</h3>
+    <table class="req-table table-striped">
+      <thead>
+        <tr>
+          <th style="width: 13%;">Req ID</th>
+          <th style="width: 59%;">Requirement Statement</th>
+          <th style="width: 9%;" class="text-center">Priority</th>
+          <th style="width: 19%;">Verification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="req-id">FR-REV-17</td>
+          <td>The system shall organize the Reviewer tab into a two-segment hub (<code>Subjects</code> and <code>Practice &amp; Tools</code>) housing all seven BSCS 3-2 subjects (<code>COSC 90</code>, <code>COSC 95</code>, <code>COSC 106</code>, <code>DCIT 60</code>, <code>GNED 09</code>, <code>ITEC 85</code>, <code>MATH 4</code>) across <code>56</code> lesson groups, <code>459</code> ordered checkpoints with page ranges, and <code>515</code> flashcard/quiz prompts.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Inspection / Demonstration</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-REV-18</td>
+          <td>The system shall provide lazily indexed full-text concept search (<code>searchStudyLibrary</code>) spanning subject codes/titles, lesson titles/filenames, flashcard terms/aliases, and question prompts, displaying exact-first grouped match counts and a direct <code>Practice</code> CTA while hiding quiz answers.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test / Demonstration</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-REV-19</td>
+          <td>The system shall separate lesson coverage, accuracy, and mistakes (<code>lessonProgress</code>: <code>Not started</code> vs. <code>N/M attempted · K correct · Last quiz</code>), launch missed-only practice via inline <code>Retry N</code> without inflating unique attempts, and surface real spaced missed-review wait windows (<code>missedReviewStatus</code>).</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test (<code>model.test.ts</code>) / Demo</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-REV-20</td>
+          <td>The system shall display structured post-quiz diagnostics (<code>summarizeQuizOutcome</code>) showing score, strength topics guarded by a <code>&gt;=2</code>-question threshold (with single-item caution notice), weak areas needing review, labeled estimated practice time (<code>~X min</code>), and a <code>Practice weak areas</code> trigger.</td>
+          <td class="text-center"><span class="badge badge-blue">Should</span></td>
+          <td>Unit Test (<code>model.test.ts</code>) / Demo</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-REV-21</td>
+          <td>The system shall provide six Lesson Games (<code>Case Sort</code>, <code>Word Forge</code>, <code>Letter Rescue</code>, <code>Concept Hunt</code>, <code>Spot the Swap</code>, <code>Reason Builder</code>), <code>Lesson Quest</code> (interleaving <code>224</code> sorting examples), and <code>Boss Battle</code> (unresolved queue, energy-funded heal/wrong-choice removal, 3-heart rebuild, <code>50%</code>/<code>75%</code>/<code>100%</code> 3-star ratings).</td>
+          <td class="text-center"><span class="badge badge-blue">Should</span></td>
+          <td>Demonstration (Web/Mobile)</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-REV-22</td>
+          <td>The system shall maintain per-card spaced-review marks (<code>tries</code>, <code>right</code>, <code>due</code>, <code>interval</code>, <code>level</code>), confidence ratings, lesson/question bookmarks, typed recall with hints, pair matching, and a local Study Tutor leveraging bundled/imported cards with optional browser-model fallback.</td>
+          <td class="text-center"><span class="badge badge-blue">Should</span></td>
+          <td>Unit Test / Demonstration</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>4.1.5 Custom Exam Builder &amp; Study Workspace</h3>
+    <table class="req-table table-striped">
+      <thead>
+        <tr>
+          <th style="width: 13%;">Req ID</th>
+          <th style="width: 59%;">Requirement Statement</th>
+          <th style="width: 9%;" class="text-center">Priority</th>
+          <th style="width: 19%;">Verification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="req-id">FR-EXAM-23</td>
+          <td>The system shall provide a Custom Exam Builder (<code>/exam</code>) supporting blank, preset, and filtered exam authoring across ten question formats—including self-graded written responses, numeric problems, editable bar charts (mean, median, range, sum), and weighted graphs (shortest path, MST)—with save, copy, edit, retry-missed, and single resumable attempt persistence.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Demonstration (Web/Mobile)</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-EXAM-24</td>
+          <td>The system shall generate Quick Mock Exams drawing without replacement from all seven subjects, one subject, or one lesson, applying a persistent wall-clock timer (<code>1 min/question</code>) that continues away from the screen and updating spaced-review marks for unedited single-card questions.</td>
+          <td class="text-center"><span class="badge badge-blue">Should</span></td>
+          <td>Demonstration (Web/Mobile)</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-EXAM-25</td>
+          <td>The system shall integrate Home Dashboard and Study Workspace tools including <code>Daily Insight &amp; Tasks</code> (carry-forward tasks, deadlines, due cards), <code>Recommended next</code> (<code>5m|10m|15m|30m|60m</code> time buckets with zero-fake-data cold start), unified study/exam <code>Resume</code>, TXT/TSV/pasted deck imports, and an installable offline PWA shell.</td>
+          <td class="text-center"><span class="badge badge-blue">Should</span></td>
+          <td>Unit Test (<code>model.test.ts</code>) / Demo</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>4.1.6 Laptop CLI Build Watch, Safety Net &amp; Activity Log</h3>
+    <table class="req-table table-striped">
+      <thead>
+        <tr>
+          <th style="width: 13%;">Req ID</th>
+          <th style="width: 59%;">Requirement Statement</th>
+          <th style="width: 9%;" class="text-center">Priority</th>
+          <th style="width: 19%;">Verification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="req-id">FR-CLI-26</td>
+          <td>The system shall enable verified students to mint single-use 6-digit pairing codes (<code>10</code>-min expiry) via <code>pabantay-cli-pair</code>, exchange them for SHA-256-hashed <code>pbt_...</code> bearer tokens persisted atomically to <code>~/.pabantay/config.json</code> (POSIX <code>0600</code>), and revoke paired hosts anytime in <code>/laptop-cli</code>.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Integration Test / Inspection</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-CLI-27</td>
+          <td>The system shall provide a zero-dependency Node.js 22 CLI wrapper (<code>packages/cli/astewrist.mjs</code>: <code>pair</code>, <code>run</code>, <code>status</code>) spawning executables directly (<code>shell: false</code>), forwarding exit codes, sending <code>job.started</code>, <code>15s</code> heartbeats, and terminal events using strictly the executable basename with zero arguments or terminal output transmitted.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Integration Test / Inspection</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-CLI-28</td>
+          <td>The system shall ingest authenticated CLI events in <code>pabantay-job-events</code>, upsert <code>pabantay_jobs</code> (linking active sessions), create milestone alerts (<code>TIMER_JOB_WAKEUP</code> on finishing/completed, <code>JOB_CRASH_ERROR</code> Stage 3 on crash) and activity logs, and broadcast <code>cli_job_event</code> over <code>pabantay:user:&lt;uid&gt;</code> Realtime WSS.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Integration Test / Inspection</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-CLI-29</td>
+          <td>The system shall run Safety Net watchdogs (<code>evaluateSafetyNet</code> and <code>pabantay-heartbeat-sweep</code>) raising <code>CONNECTION_LOST</code> on band disconnects <code>&gt;=20s</code> (suppressed in no-wristband modes) or stale CLI heartbeats <code>&gt;45s</code>, and raising <code>LOW_BATTERY</code> below <code>20%</code> with a <code>4</code>-hour cooldown deduplication window.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test (<code>core.test.ts</code>) / Inspection</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-CLI-30</td>
+          <td>The system shall maintain a chronological, date-grouped (<code>Today</code>, <code>Yesterday</code>, <code>Earlier</code>) Activity Log filterable by <code>All</code>, <code>Sessions</code>, <code>Jobs</code>, <code>Alerts</code>, and <code>Devices</code>, paired with a header Notifications Inbox and actionable unread dot indicator.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Demonstration (Web/Mobile)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>4.1.7 Admin Dashboard &amp; Private Lecture PDF Governance</h3>
+    <table class="req-table table-striped">
+      <thead>
+        <tr>
+          <th style="width: 13%;">Req ID</th>
+          <th style="width: 59%;">Requirement Statement</th>
+          <th style="width: 9%;" class="text-center">Priority</th>
+          <th style="width: 19%;">Verification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="req-id">FR-ADM-31</td>
+          <td>The system shall gate the <code>/admin</code> portal behind an isolated memory-only Supabase session verifying pinned Auth UUID, confirmed email, <code>pabantay_admin</code> app metadata, live password session, and dashboard RPC success, automatically clearing screen state on window blur, sign-out, or 10 minutes without a successful refresh.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>SQL Inspection (<code>0004</code>/<code>0005</code>) / Demo</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-ADM-32</td>
+          <td>The system shall provide administrators with aggregate totals, a searchable read-only account directory (<code>pabantay_admin_dashboard</code>), and on-demand per-account inspection (<code>pabantay_admin_account</code>) displaying profile metadata, counts, PDF status, and up to <code>50</code> sanitized recent records without exposing CLI command lines or raw metadata.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>SQL Inspection (<code>0006</code>/<code>0007</code>) / Demo</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-ADM-33</td>
+          <td>The system shall govern private lecture PDF access via <code>pabantay_pdf_status</code>, <code>pabantay_request_pdf</code>, and <code>pabantay_pdf_decide</code> so verified students submit file-attributed access requests and administrators approve (granting access to all <code>61</code> PDFs), deny, revoke, or reconsider access with optimistic-concurrency protection and 5-link recent history display.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>SQL Inspection (<code>0005</code>/<code>0007</code>) / Demo</td>
+        </tr>
+        <tr>
+          <td class="req-id">FR-ADM-34</td>
+          <td>The system shall serve private lecture PDFs exclusively through <code>pabantay-reviewer-pdf</code> after <code>pabantay_pdf_reader()</code> verifies live CvSU approval, enforcing non-cacheable server delivery (<code>60s</code> signed TTL / <code>Cache-Control: no-store</code>, <code>X-Content-Type-Options: nosniff</code>, per-page diagonal <code>${email} · ${accessedAt}</code> watermark) and logging every filename issuance in <code>pabantay_pdf_links</code>.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Code &amp; SQL Inspection (<code>0007</code>)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="sec-4-2">4.2 Non-Functional Requirements</h2>
+    <p>Table 4 specifies the <strong>18 measurable non-functional requirements</strong> (<code>NFR-PERF-01</code> through <code>NFR-PORT-18</code>) governing runtime efficiency, inclusive usability, reliability, security, and cross-platform maintainability.</p>
+
+    <div class="table-caption">Table 4. Non-Functional Requirements &amp; Measurable Verification Targets</div>
+    <table class="req-table table-striped">
+      <thead>
+        <tr>
+          <th style="width: 13%;">Req ID</th>
+          <th style="width: 14%;">Category</th>
+          <th style="width: 45%;">Measurable Requirement &amp; Target</th>
+          <th style="width: 9%;" class="text-center">Priority</th>
+          <th style="width: 19%;">Verification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="req-id">NFR-PERF-01</td>
+          <td>Performance</td>
+          <td>Active focus countdowns shall incur <code>0</code> non-timer DOM mutations per 15-second observation window via isolated leaf timers and minute-granular Dashboard/Brief subscriptions.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Headless Chromium Telemetry</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-PERF-02</td>
+          <td>Performance</td>
+          <td>Local indexed study library search (<code>searchStudyLibrary</code>) shall return ranked grouped results across all <code>56</code> lessons and <code>515</code> prompts in <code>&lt; 100 ms</code>.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test / Browser Benchmark</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-PERF-03</td>
+          <td>Performance</td>
+          <td>UI-thread animations (<code>SegmentedControl</code>, <code>ProgressBar</code>, <code>Ring</code>, <code>SwipeCard</code>, zero-reflow Grid/Reanimated <code>Disclosure</code>, overlays) shall target <code>60 fps</code> with <code>75 ms</code>/<code>150 ms</code> tactile press feedback and zero mid-drag <code>setState</code> re-renders.</td>
+          <td class="text-center"><span class="badge badge-blue">Should</span></td>
+          <td>Unit Test (<code>motion</code>/<code>swipeMath</code>)</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-PERF-04</td>
+          <td>Performance</td>
+          <td>CLI job broadcasts from <code>pabantay-job-events</code> shall reach subscribed clients in <code>&lt; 1,000 ms</code> (p95 on normal HTTPS/WSS), while <code>astewrist.mjs</code> shall cap each HTTP request at <code>7,000 ms</code> so slow networks never block builds.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Integration Test / Inspection</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-USAB-05</td>
+          <td>Usability &amp; A11y</td>
+          <td>The system shall support runtime bilingual localization (<code>English</code> and <code>Filipino</code>) across primary tabs, onboarding, settings, and legal disclosures without reload or sign-out.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Demonstration / Inspection</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-USAB-06</td>
+          <td>Usability &amp; A11y</td>
+          <td>Dual Midnight Navy Dark (default, <code>#0A1224</code>/<code>#111C36</code>) and Light (<code>#FFFFFF</code>/<code>#F8F9FE</code>) themes shall satisfy WCAG 2.1 AA contrast (<code>&gt;= 4.5:1</code> body text, <code>&gt;= 3:1</code> UI graphics) and sync browser <code>theme-color</code> metadata.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Token Inspection / Demo</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-USAB-07</td>
+          <td>Usability &amp; A11y</td>
+          <td>All interactive controls shall provide <code>&gt;= 44 × 44 px</code> touch targets; text inputs shall use <code>&gt;= 16 px</code> font size to prevent iOS Safari auto-zoom; and status indicators shall pair tinted pills with text labels (no color-only dots).</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>UI Audit (<code>ui.tsx</code>, <code>controls.css</code>)</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-USAB-08</td>
+          <td>Usability &amp; A11y</td>
+          <td>The system shall honor <code>prefers-reduced-motion</code> across launch animation, theme logo rotation, disclosures, switches, and overlays by transitioning instantaneously or with minimal opacity fade.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test (<code>motion.test.ts</code>)</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-REL-09</td>
+          <td>Reliability</td>
+          <td>Core state machines, BLE transport simulation, session guards, study analytics, swipe math, and motion utilities shall maintain a <code>100%</code> pass rate across all <code>126</code> Vitest tests (<code>16</code> files) and <code>4/4</code> workspace TypeScript checks.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td><code>npm test &amp;&amp; npm run typecheck</code></td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-REL-10</td>
+          <td>Reliability</td>
+          <td>The generated PWA service worker (<code>scripts/offline.mjs</code>) shall serve the app shell and bundled study library offline while strictly excluding signed/watermarked PDFs and authenticated API payloads.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td><code>build:web</code> &amp; Offline Reload</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-REL-11</td>
+          <td>Reliability</td>
+          <td>Safety Net watchdogs shall detect stale CLI jobs within <code>45 s</code> of the last 15s heartbeat, detect dropped linked wristbands after <code>20 s</code>, and deduplicate low-battery (<code>&lt;20%</code>) alerts with a <code>4</code>-hour cooldown.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test (<code>core.test.ts</code>)</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-REL-12</td>
+          <td>Reliability</td>
+          <td>Unavailable or blocked Web Vibration, Web Audio, or Web Bluetooth capabilities shall degrade cleanly without uncaught errors and present honest channel status warnings.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Unit Test / Browser Audit</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-SEC-13</td>
+          <td>Security &amp; Privacy</td>
+          <td>All <code>10</code> <code>pabantay_*</code> tables shall enforce PostgreSQL RLS with zero <code>anon</code> grants, restrictive <code>@cvsu.edu.ph</code> policies on user tables, zero direct client access to <code>pabantay_pdf_*</code> or Storage, and zero changes to Pagising tables.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>SQL Inspection (<code>0001</code>–<code>0007</code>)</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-SEC-14</td>
+          <td>Security &amp; Privacy</td>
+          <td>All network traffic shall traverse TLS 1.3; CLI tokens shall be stored as SHA-256 hashes server-side and POSIX <code>0600</code> locally; and <code>astewrist.mjs</code> shall transmit zero command arguments or stdout/stderr.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Code Inspection</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-SEC-15</td>
+          <td>Security &amp; Privacy</td>
+          <td>Private PDF delivery shall enforce server-side attribution (per-page email/UTC watermark, <code>60s</code> signed TTL / <code>Cache-Control: no-store</code>, <code>pabantay_pdf_links</code> audit), guest RAM isolation, and RA 10173 bilingual disclosures.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Code &amp; Legal Copy Inspection</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-PORT-16</td>
+          <td>Portability</td>
+          <td>A single Expo SDK 58 / React 19.3 / React Native 0.88 client codebase shall target modern desktop/mobile web browsers (PWA), Android, and iOS.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Web, Android &amp; iOS Exports</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-PORT-17</td>
+          <td>Portability</td>
+          <td><code>packages/cli/astewrist.mjs</code> shall execute directly on Windows (PowerShell/CMD), macOS (zsh), and Linux (bash) using built-in Node.js 22+ APIs with zero npm dependencies.</td>
+          <td class="text-center"><span class="badge badge-navy">Must</span></td>
+          <td>Cross-Platform Inspection</td>
+        </tr>
+        <tr>
+          <td class="req-id">NFR-PORT-18</td>
+          <td>Maintainability</td>
+          <td>Domain engines (<code>@astewrist/core</code>), BLE transports (<code>@astewrist/ble</code>), CLI wrapper (<code>@astewrist/cli</code>), and presentation routes (<code>apps/mobile/app/</code>) shall remain cleanly decoupled and pass strict TypeScript compilation (<code>4/4</code>).</td>
+          <td class="text-center"><span class="badge badge-blue">Should</span></td>
+          <td><code>npm run typecheck</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ==================== SECTION 5: SYSTEM MODELS AND DIAGRAMS ==================== -->
+    <h1 id="sec-5">5. System Models and Diagrams</h1>
+
+    <h2 id="sec-5-1">5.1 Description of Procedures and Functions</h2>
+    <p>
+      Astewrist’s runtime behavior is coordinated across four decoupled software layers communicating through typed contracts:
+    </p>
+    <ol>
+      <li><strong>Frontend UI &amp; Stores (<code>apps/mobile</code>):</strong> Expo Router manages route guards (<code>Stack.Protected</code>), the 5-tab layout, and detail/admin modals. <code>useAstewristStore.ts</code> (Zustand) coordinates focus sessions, alert escalation ticks, hardware transport callbacks, and cloud sync, while <code>Journal.tsx</code> persists local per-user study progress via narrow <code>useJournalSelector&lt;T&gt;</code> hooks.</li>
+      <li><strong>Pure Domain Engines &amp; Hardware Layer (<code>@astewrist/core</code>, <code>@astewrist/ble</code>):</strong> Pure reducers (<code>sessionReducer</code>, <code>alertEngineReducer</code>, <code>evaluateSafetyNet</code>) and routing functions (<code>resolveEffectiveAlertOutput</code>, <code>getNextScheduledAlert</code>, <code>buildToneSchedule</code>) compute deterministic state transitions and effects. Hardware output is dispatched through <code>HardwareTransport</code> (<code>SimulatedBleTransport</code> or optional Web Bluetooth <code>browserBand.ts</code>), <code>webVibration.ts</code> / <code>expo-haptics</code>, and Web Audio / native <code>expo-audio</code> ducking buffers.</li>
+      <li><strong>Supabase PostgREST, RPCs, Realtime &amp; Edge Functions:</strong> Signed-in CvSU students sync profiles, devices, sessions, jobs, alerts, and logs via RLS-protected PostgREST and subscribe to Postgres Changes plus Broadcast topic <code>pabantay:user:&lt;uid&gt;</code>. Privileged workflows (PDF governance, admin views, CLI pairing, job ingestion, and heartbeat sweeps) execute exclusively inside <code>SECURITY DEFINER</code> RPCs and four Deno Edge Functions.</li>
+      <li><strong>Laptop CLI Wrapper (<code>packages/cli/astewrist.mjs</code>):</strong> Authenticates via exchanged <code>pbt_...</code> tokens in <code>~/.pabantay/config.json</code>, runs target executables directly (<code>shell: false</code>), streams 15-second heartbeats and exit codes to <code>pabantay-job-events</code>, and preserves user terminal I/O locally.</li>
+    </ol>
+
+    <div class="table-caption">Table 5. Six Haptic Patterns &amp; Synchronized Earbud Tone Specifications (<code>packages/core/src/haptics/patterns.ts</code>)</div>
+    <table class="table-compact table-striped">
+      <thead>
+        <tr>
+          <th style="width: 19%;">Pattern ID</th>
+          <th style="width: 9%;" class="text-center">Code</th>
+          <th style="width: 6%;" class="text-center">Prio</th>
+          <th style="width: 11%;" class="text-center">Glyph</th>
+          <th style="width: 10%;" class="text-center">Esc / Rep</th>
+          <th style="width: 14%;">Intensity S1/S2/S3</th>
+          <th style="width: 31%;">Waveform S1 → S3 (ms) &amp; Purpose / Feel</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>WELLNESS_NUDGE</code></td>
+          <td class="text-center"><code>0x01</code></td>
+          <td class="text-center">1</td>
+          <td class="text-center"><code>• •</code></td>
+          <td class="text-center">No / No</td>
+          <td><code>45% / 55% / 65%</code></td>
+          <td><code>[80,110,80]</code> → <code>[120,90,120]</code> · 494–698 Hz · Gentle double tap (eye, hydration, Pomodoro)</td>
+        </tr>
+        <tr>
+          <td><code>LOW_BATTERY</code></td>
+          <td class="text-center"><code>0x02</code></td>
+          <td class="text-center">2</td>
+          <td class="text-center"><code>• •</code></td>
+          <td class="text-center">No / No</td>
+          <td><code>65% / 65% / 75%</code></td>
+          <td><code>[120,150,120]</code> → <code>[140,130,140]</code> · 470→370 Hz · Two short buzzes (band/laptop <code>&lt;20%</code>)</td>
+        </tr>
+        <tr>
+          <td><code>TIMER_JOB_WAKEUP</code></td>
+          <td class="text-center"><code>0x03</code></td>
+          <td class="text-center">3</td>
+          <td class="text-center"><code>• ◦ • ◦ ◦</code></td>
+          <td class="text-center">Yes / Yes</td>
+          <td><code>40% / 72% / 100%</code></td>
+          <td><code>[120,600,120]</code> → <code>[340,120,340,120,420]</code> · 440→720 Hz · Slow pulses building stronger</td>
+        </tr>
+        <tr>
+          <td><code>CONNECTION_LOST</code></td>
+          <td class="text-center"><code>0x04</code></td>
+          <td class="text-center">4</td>
+          <td class="text-center"><code>————</code></td>
+          <td class="text-center">No / No</td>
+          <td><code>85% / 85% / 90%</code></td>
+          <td><code>[850]</code> → <code>[950]</code> · 365→350 Hz (glide 0.84) · One long buzz (band/CLI heartbeat lost)</td>
+        </tr>
+        <tr>
+          <td><code>JOB_CRASH_ERROR</code></td>
+          <td class="text-center"><code>0x05</code></td>
+          <td class="text-center">5</td>
+          <td class="text-center"><code>! ! !</code></td>
+          <td class="text-center">No / Yes</td>
+          <td><code>95% / 95% / 100%</code></td>
+          <td><code>[100,80,100,80,160]</code> → <code>[120,70,120,70,200]</code> · 680→540 Hz · Sharp triple pulse (crash/OOM)</td>
+        </tr>
+        <tr>
+          <td><code>FIND_WRISTBAND</code></td>
+          <td class="text-center"><code>0x06</code></td>
+          <td class="text-center">6</td>
+          <td class="text-center"><code>≈≈≈≈≈</code></td>
+          <td class="text-center">No / Yes</td>
+          <td><code>100% / 100% / 100%</code></td>
+          <td><code>[250,80,250,80,250]</code> → <code>4×260</code> · 740–790 Hz · Rapid locator pulses (highest priority)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="table-caption">Table 6. BLE GATT Service / Characteristic UUIDs &amp; 4-Byte Command Frame (<code>ASTEWRIST_BLE_GATT</code>)</div>
+    <table class="table-compact table-striped">
+      <thead>
+        <tr>
+          <th style="width: 28%;">Constant / Frame Element</th>
+          <th style="width: 40%;">Canonical UUID or Byte Layout</th>
+          <th style="width: 32%;">Direction &amp; Protocol Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>SERVICE_UUID</code></td>
+          <td><code>6e400001-b5a3-f393-e0a9-e50e24dcca9e</code></td>
+          <td>Primary Astewrist Nordic UART-derived BLE service</td>
+        </tr>
+        <tr>
+          <td><code>HAPTIC_CMD_CHAR_UUID</code></td>
+          <td><code>6e400002-b5a3-f393-e0a9-e50e24dcca9e</code></td>
+          <td>Client → Band (<code>Write</code>): 4-byte haptic trigger or stop frame</td>
+        </tr>
+        <tr>
+          <td><code>TAP_EVENT_CHAR_UUID</code></td>
+          <td><code>6e400003-b5a3-f393-e0a9-e50e24dcca9e</code></td>
+          <td>Band → Client (<code>Notify</code>): wristband tap confirmation payload</td>
+        </tr>
+        <tr>
+          <td><code>BATTERY_SERVICE_UUID</code></td>
+          <td><code>0000180f-0000-1000-8000-00805f9b34fb</code></td>
+          <td>Standard Bluetooth SIG Battery Service</td>
+        </tr>
+        <tr>
+          <td><code>BATTERY_LEVEL_CHAR_UUID</code></td>
+          <td><code>00002a19-0000-1000-8000-00805f9b34fb</code></td>
+          <td>Band → Client (<code>Read/Notify</code>): uint8 battery percentage (<code>0..100</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>4-Byte Command Frame</strong></td>
+          <td><code>[patternId (0x01–0x06), intensityPct (0–100), stage (1–3), repeat (0|1)]</code></td>
+          <td>Encoded by <code>encodeGattHapticFrame()</code>; stop frame <code>[patternId, 0, stage, 0]</code> halts vibration on ack</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="table-caption">Table 7. Deployed Supabase Edge Functions (<code>supabase/functions/</code>)</div>
+    <table class="table-compact table-striped">
+      <thead>
+        <tr>
+          <th style="width: 22%;">Edge Function</th>
+          <th style="width: 15%;">Methods &amp; JWT</th>
+          <th style="width: 23%;">Auth Enforcement</th>
+          <th style="width: 40%;">Server Processing &amp; Side Effects</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>pabantay-cli-pair</code></td>
+          <td><code>POST</code><br /><code>verify_jwt: false</code></td>
+          <td><code>create</code>: verified CvSU JWT<br /><code>exchange</code>: 6-digit single-use code</td>
+          <td>Mints 10-min 6-digit pairing codes in <code>pabantay_cli_pairing_codes</code>; atomically consumes code, issues <code>pbt_...</code> token (SHA-256 hash stored in <code>pabantay_cli_tokens</code>), logs host pairing.</td>
+        </tr>
+        <tr>
+          <td><code>pabantay-job-events</code></td>
+          <td><code>GET</code>, <code>POST</code><br /><code>verify_jwt: false</code></td>
+          <td>SHA-256 <code>pbt_...</code> token (non-revoked, verified CvSU owner) or user JWT</td>
+          <td><code>GET</code> returns active jobs (<code>astewrist status</code>); <code>POST</code> upserts <code>pabantay_jobs</code>, creates milestone alerts/logs, and pushes <code>cli_job_event</code> via Realtime Broadcast to <code>pabantay:user:&lt;uid&gt;</code>.</td>
+        </tr>
+        <tr>
+          <td><code>pabantay-heartbeat-sweep</code></td>
+          <td><code>POST</code><br /><code>verify_jwt: true</code></td>
+          <td>User JWT (caller-scoped) or <code>service_role</code></td>
+          <td>Detects running/finishing jobs stale for <code>&gt;45s</code>, marks <code>heartbeat_lost</code>, inserts Stage 3 <code>CONNECTION_LOST</code> alert and critical device log entry.</td>
+        </tr>
+        <tr>
+          <td><code>pabantay-reviewer-pdf</code></td>
+          <td><code>POST</code><br /><code>verify_jwt: false</code></td>
+          <td>Caller JWT verified via PostgREST RPC <code>pabantay_pdf_reader()</code></td>
+          <td>Downloads private PDF from <code>pabantay_reviewer/third-year-second-sem/</code>, applies server-only delivery (<code>60s</code> signed TTL / dynamic per-page <code>${email} · ${accessedAt}</code> watermark, <code>Cache-Control: no-store</code>), and logs filename via <code>pabantay_record_pdf_link</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="sec-5-2">5.2 Use Case Diagram</h2>
+    <p>
+      Figure 1 depicts the formal UML Use Case Diagram defining Astewrist’s system boundary across the Expo mobile/web client, Node 22 CLI agent, and Supabase Cloud backend. Five actors collaborate across 14 core use cases: <strong>Guest Student</strong> performs local focus, study, search, and exam workflows; <strong>Verified CvSU Student</strong> generalizes Guest Student (inheriting all local workflows) while unlocking authenticated cloud Activity Log/Daily Insight sync, private lecture PDF access, and Laptop CLI pairing; <strong>Laptop CLI Agent (<code>astewrist.mjs</code>)</strong> participates in pairing and continuous build/heartbeat reporting; <strong>BLE / Audio / Haptic Device</strong> executes multi-channel alert output and tap acknowledgments; and <strong>DCS / System Administrator (<code>pabantay_admin</code>)</strong> inspects the student directory and governs private PDF access. Mandatory <code>&lt;&lt;include&gt;&gt;</code> links enforce verified authentication and alert channel configuration, whereas conditional <code>&lt;&lt;extend&gt;&gt;</code> links invoke escalating alerts from sessions/jobs and extend directory inspection into PDF approval or revocation decisions.
+    </p>
+
+    <figure class="figure-block srs-diagram img-full">
+      <img src="../diagrams/11-use-case-diagram.png" alt="Astewrist Formal UML Use Case Diagram" />
+      <figcaption class="figure-caption"><strong>Figure 1.</strong> Astewrist Formal UML Use Case Diagram (5 Actors, 14 Core Use Cases, and <code>&lt;&lt;include&gt;&gt;</code> / <code>&lt;&lt;extend&gt;&gt;</code> Dependencies).</figcaption>
+    </figure>
+
+    <h3 id="sec-5-2-1">5.2.1 User Classes and Characteristics</h3>
+    <div class="table-caption">Table 8. Astewrist User Classes and Characteristics</div>
+    <table class="table-compact table-striped">
+      <thead>
+        <tr>
+          <th style="width: 18%;">User Class</th>
+          <th style="width: 14%;">Frequency of Use</th>
+          <th style="width: 15%;">Technical Expertise</th>
+          <th style="width: 18%;">Privilege Level</th>
+          <th style="width: 35%;">Primary Responsibilities / Features</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Guest Student</strong><br /><em>(Local / Temporary)</em></td>
+          <td>Occasional to daily (quick review or trial)</td>
+          <td>Low to moderate (standard mobile/web literacy)</td>
+          <td>Unauthenticated local (ephemeral RAM; zero cloud access)</td>
+          <td>Start focus sessions with software alerts; study 7-subject lessons, flashcards, concept search, 6 Lesson Games &amp; Boss Battle; build/take temporary custom or mock exams; prompted to sign in for private PDFs or cloud sync.</td>
+        </tr>
+        <tr>
+          <td><strong>Verified CvSU BSCS Student</strong><br /><em>(<code>@cvsu.edu.ph</code>)</em></td>
+          <td>Daily (lectures, lab exams, study sprints)</td>
+          <td>Moderate to high (CS undergraduate web/mobile fluency)</td>
+          <td>Authenticated Student (owner + restrictive CvSU RLS)</td>
+          <td>All Guest capabilities plus persistent per-user device study journal, cloud-synced profile/sessions/alerts/Activity Log, Daily Insight tasks, and single library-wide private lecture PDF request &amp; watermarked viewing.</td>
+        </tr>
+        <tr>
+          <td><strong>CLI / Developer Power User</strong><br /><em>(Verified Student + Laptop)</em></td>
+          <td>Multiple times weekly (builds, test suites, ML runs)</td>
+          <td>High (terminal, Node.js 22, Git, Python/SSH workflows)</td>
+          <td>Authenticated Student + scoped revocable <code>pbt_...</code> CLI token</td>
+          <td>Mint 6-digit pairing codes in <code>/laptop-cli</code>; pair Windows/macOS/Linux workstations via <code>astewrist pair</code>; wrap builds via <code>astewrist run</code>; receive sub-second crash/completion/45s-heartbeat alerts; revoke paired hosts.</td>
+        </tr>
+        <tr>
+          <td><strong>DCS / System Administrator</strong><br /><em>(<code>pabantay_admin</code>)</em></td>
+          <td>Periodic (enrollment waves, exam periods, audits)</td>
+          <td>Moderate to high (academic governance &amp; operations)</td>
+          <td>Elevated Isolated Admin (pinned UUID + <code>pabantay_admin</code> + password session)</td>
+          <td>Log into isolated memory-only <code>/admin</code> portal; review aggregate totals and searchable student directory; inspect per-account 50-record sanitized timelines; approve, deny, revoke, or reconsider student private lecture PDF access.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="sec-5-3">5.3 Entity Relationship Diagram (ERD)</h2>
+    <p>
+      Figure 2 presents the Crow’s Foot Entity Relationship Diagram of the Astewrist relational schema in PostgreSQL 17, anchored on Supabase <code>auth.users(id)</code> and containing <strong>10 isolated <code>pabantay_*</code> tables</strong> (migrations <code>0001</code>, <code>0002</code>, <code>0005</code>, and <code>0007</code>). All user-owned tables cascade cleanly upon account deletion (<code>ON DELETE CASCADE</code>), while optional operational references (<code>pabantay_jobs.session_id</code>, <code>pabantay_alerts.{session_id, device_id, job_id}</code>, and <code>pabantay_pdf_access.decided_by</code>) employ nullable foreign keys with <code>ON DELETE SET NULL</code> so audit and alert histories survive auxiliary record cleanup.
+    </p>
+
+    <figure class="figure-block srs-diagram img-full">
+      <img src="../diagrams/12-erd-diagram.png" alt="Astewrist Relational Database Schema Crow's Foot ERD" />
+      <figcaption class="figure-caption"><strong>Figure 2.</strong> Astewrist Relational Database Schema (Crow’s Foot ERD — <code>auth.users</code> and 10 Isolated <code>pabantay_*</code> Tables in Shared Supabase Project <code>ginpooevqszyhvwvnqct</code>).</figcaption>
+    </figure>
+
+    <div class="table-caption">Table 9. Live PostgreSQL 17 Schema Inventory (<code>auth.users</code> + 10 <code>pabantay_*</code> Tables)</div>
+    <table class="table-compact table-striped table-erd">
+      <thead>
+        <tr>
+          <th style="width: 24.5%;">Table Name</th>
+          <th style="width: 15%;">Primary / Unique Keys</th>
+          <th style="width: 17%;">Foreign Keys &amp; Rule</th>
+          <th style="width: 20.5%;">RLS Policy Scope</th>
+          <th style="width: 6.5%;" class="text-center">RT</th>
+          <th style="width: 16.5%;">Role / Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>auth.users</code></td>
+          <td>PK <code>id</code> · UQ <code>email</code></td>
+          <td>—</td>
+          <td>Managed by Supabase Auth (<code>auth.uid()</code>)</td>
+          <td class="text-center">No</td>
+          <td>Verified CvSU &amp; admin identities, confirmation &amp; sign-in metadata</td>
+        </tr>
+        <tr>
+          <td><code>pabantay_profiles</code></td>
+          <td>PK <code>id</code></td>
+          <td><code>id → auth.users</code> (<code>CASCADE</code>)</td>
+          <td>Owner S/I/U + restrictive <code>pabantay_cvsu_only</code></td>
+          <td class="text-center">No</td>
+          <td>Display name, course, locale, theme, vibration strength, safety toggles</td>
+        </tr>
+        <tr>
+          <td><code>pabantay_devices</code></td>
+          <td>PK <code>id</code> · UQ <code>(user_id, mac_or_sim_id)</code></td>
+          <td><code>user_id → auth.users</code> (<code>CASCADE</code>)</td>
+          <td>Owner <code>ALL</code> + restrictive <code>pabantay_cvsu_only</code></td>
+          <td class="text-center">No</td>
+          <td>Paired BLE band and historical device telemetry (battery, RSSI, state)</td>
+        </tr>
+        <tr>
+          <td><code>pabantay_sessions</code></td>
+          <td>PK <code>id</code></td>
+          <td><code>user_id → auth.users</code> (<code>CASCADE</code>)</td>
+          <td>Owner <code>ALL</code> + restrictive <code>pabantay_cvsu_only</code></td>
+          <td class="text-center">No</td>
+          <td>Synced focus sessions (mode, title, status, <code>config_json</code>, timestamps)</td>
+        </tr>
+        <tr>
+          <td><code>pabantay_jobs</code></td>
+          <td>PK <code>id</code> · UQ <code>(user_id, external_job_id)</code></td>
+          <td><code>user_id → auth.users</code> (<code>CASCADE</code>); <code>session_id → sessions</code> (<code>SET NULL</code>)</td>
+          <td>Owner <code>ALL</code> + restrictive <code>pabantay_cvsu_only</code></td>
+          <td class="text-center"><strong>Yes</strong></td>
+          <td>Laptop CLI build/ML runs (basename command, host, status, heartbeat)</td>
+        </tr>
+        <tr>
+          <td><code>pabantay_alerts</code></td>
+          <td>PK <code>id</code></td>
+          <td><code>user_id → auth.users</code> (<code>CASCADE</code>); nullable <code>session_id</code>, <code>device_id</code>, <code>job_id</code> (<code>SET NULL</code>)</td>
+          <td>Owner <code>ALL</code> + restrictive <code>pabantay_cvsu_only</code></td>
+          <td class="text-center"><strong>Yes</strong></td>
+          <td>Escalating alerts (pattern, stage <code>1..3</code>, status, <code>ack_source</code>, timestamps)</td>
+        </tr>
+        <tr>
+          <td><code>pabantay_activity_logs</code></td>
+          <td>PK <code>id</code></td>
+          <td><code>user_id → auth.users</code> (<code>CASCADE</code>)</td>
+          <td>Owner <code>ALL</code> + restrictive <code>pabantay_cvsu_only</code></td>
+          <td class="text-center"><strong>Yes</strong></td>
+          <td>Chronological filterable feed (<code>sessions</code>, <code>jobs</code>, <code>alerts</code>, <code>devices</code>)</td>
+        </tr>
+        <tr>
+          <td><code>pabantay_cli_pairing_codes</code></td>
+          <td>PK <code>code</code> (<code>text[6]</code>)</td>
+          <td><code>user_id → auth.users</code> (<code>CASCADE</code>)</td>
+          <td>Owner S/I/D + restrictive <code>pabantay_cvsu_only</code></td>
+          <td class="text-center">No</td>
+          <td>Short-lived (<code>10m</code>) single-use 6-digit pairing codes for laptop onboarding</td>
+        </tr>
+        <tr>
+          <td><code>pabantay_cli_tokens</code></td>
+          <td>PK <code>id</code> · UQ <code>token_hash</code></td>
+          <td><code>user_id → auth.users</code> (<code>CASCADE</code>)</td>
+          <td>Owner S/U + restrictive <code>pabantay_cvsu_only</code></td>
+          <td class="text-center">No</td>
+          <td>Scoped SHA-256-hashed <code>pbt_...</code> CLI bearer tokens with revocation support</td>
+        </tr>
+        <tr>
+          <td><code>pabantay_pdf_access</code></td>
+          <td>PK <code>user_id</code></td>
+          <td><code>user_id → profiles</code> (<code>CASCADE</code>); <code>decided_by → auth.users</code> (<code>SET NULL</code>)</td>
+          <td>RLS on; <strong>zero direct client grants</strong> (RPCs only)</td>
+          <td class="text-center">No</td>
+          <td>Library-wide PDF status (<code>pending</code>, <code>approved</code>, <code>denied</code>, <code>revoked</code>) &amp; requested file</td>
+        </tr>
+        <tr>
+          <td><code>pabantay_pdf_links</code></td>
+          <td>PK <code>id</code> (<code>bigint identity</code>)</td>
+          <td><code>user_id → pdf_access</code> (<code>CASCADE</code>)</td>
+          <td>RLS on; <strong>zero direct client grants</strong> (<code>service_role</code>/admin)</td>
+          <td class="text-center">No</td>
+          <td>Append-only filename issuance audit log for private lecture PDF opens</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="sec-5-4">5.4 Activity Diagram</h2>
+    <p>
+      Figures 3 and 4 present two formal swimlane UML Activity Diagrams detailing Astewrist’s real-time focus/escalation loop and its cloud-governed PDF and Laptop CLI workflows.
+    </p>
+
+    <h3>Activity Diagram 1: Focus Session Lifecycle &amp; Escalating Multi-Channel Alert Flow</h3>
+    <p>
+      Across four swimlanes (<strong>Student</strong>, <strong>Astewrist App &amp; Core Engine</strong>, <strong>Output [BLE / Phone / Earbuds]</strong>, and <strong>Supabase Realtime &amp; Log</strong>), Figure 3 traces session initiation through alert confirmation. Tapping Start engages the <code>&lt;600 ms</code> rapid-tap guard and checks for an already-running session—requiring an explicit choice inside <code>SessionReplaceModal</code> (<code>Resume Active</code> vs. <code>End &amp; Start</code>) before arming a new countdown. Once armed, the engine evaluates midnight-safe <code>getNextScheduledAlert()</code> while signed-in clients sync <code>pabantay_sessions</code> and listen on <code>pabantay:user:&lt;uid&gt;</code>. When a checkpoint, Power Nap wake time, or CLI job event fires, <code>resolveEffectiveAlertOutput()</code> enforces silent vibration or visual-only output (<code>willPlayAudio = false</code>) in <code>Quiz/Exam</code> mode or dispatches the configured channel in normal modes. Unacknowledged alerts escalate automatically through <strong>Stage 1 (Gentle Pulse, <code>t=0s</code>)</strong> → <strong>Stage 2 (Stronger Pulse, <code>+30s</code>)</strong> → <strong>Stage 3 (Continuous + Fallback)</strong> until acknowledged by wristband tap or UI confirmation, which transmits the stop frame <code>[patternId, 0, stage, 0]</code>, stops local audio/vibration, and records the resolved alert and activity log.
+    </p>
+
+    <figure class="figure-block srs-diagram img-full">
+      <img src="../diagrams/13-activity-session-alert.png" alt="Activity Diagram 1 — Focus Session Lifecycle and Escalating Alert Flow" />
+      <figcaption class="figure-caption"><strong>Figure 3.</strong> Activity Diagram 1 — Focus Session Lifecycle, Silent Exam Guard, and Stage 1→2→3 Multi-Channel Escalation Flow.</figcaption>
+    </figure>
+
+    <h3>Activity Diagram 2: Private Lecture PDF Governance &amp; Laptop CLI Build Watch Workflows</h3>
+    <p>
+      Figure 4 models two security-sensitive cloud workflows in parallel:
+    </p>
+    <ul>
+      <li><strong>Panel [A] — Verified CvSU Private Lecture PDF Approval (Migrations <code>0005</code> / <code>0007</code>):</strong> Selecting a lecture PDF denies direct access to unauthenticated guests and prompts CvSU sign-in. Verified students query <code>pabantay_pdf_status()</code>; unapproved students invoke <code>pabantay_request_pdf(filename)</code> to enqueue their request in <code>pabantay_pdf_access</code> for DCS administrator review in <code>/admin</code> (showing student email, requested file, and 5 recent links). Executing <code>pabantay_pdf_decide()</code> either grants library-wide access across all <code>61</code> PDFs or denies/revokes access. Approved requests invoke <code>pabantay-reviewer-pdf</code> (verifying <code>pabantay_pdf_reader()</code>, generating the protected watermarked/60s-TTL non-cacheable PDF, and logging the filename via <code>pabantay_record_pdf_link</code>) before inline display.</li>
+      <li><strong>Panel [B] — Laptop CLI Pairing &amp; 45s Heartbeat Safety Net (<code>packages/cli/astewrist.mjs</code>):</strong> Students generate a 10-minute 6-digit code via <code>pabantay-cli-pair</code> (<code>create</code>) and run <code>astewrist pair &lt;code&gt;</code> (<code>exchange</code>). Invalid, reused, or expired codes return HTTP <code>404</code>/<code>409</code>/<code>410</code>; valid exchanges mint a <code>pbt_...</code> bearer token stored as a SHA-256 hash in <code>pabantay_cli_tokens</code> and saved atomically to <code>~/.pabantay/config.json</code> (POSIX <code>0600</code>). Executing <code>astewrist run &lt;prog&gt;</code> spawns the child directly (<code>shell: false</code>, basename only, zero args/stdout) and streams <code>job.started</code> plus 15-second heartbeats to <code>pabantay-job-events</code>. Stale heartbeats (<code>&gt;45s</code>) trigger <code>pabantay-heartbeat-sweep</code> (marking <code>heartbeat_lost</code> and raising a Stage 3 <code>CONNECTION_LOST</code> Safety Net alarm), whereas normal exit or signal emits <code>completed</code>, <code>crashed</code>, or <code>cancelled</code> with <code>exitCode</code>, raising wake or crash alerts until confirmed.</li>
+    </ul>
+
+    <figure class="figure-block srs-diagram img-full">
+      <img src="../diagrams/14-activity-auth-pdf-cli.png" alt="Activity Diagram 2 — Private Lecture PDF Governance and Laptop CLI Build Watch Workflows" />
+      <figcaption class="figure-caption"><strong>Figure 4.</strong> Activity Diagram 2 — [A] Verified CvSU Private Lecture PDF Approval Workflow and [B] Laptop CLI Pairing &amp; 45s Heartbeat Safety Net.</figcaption>
+    </figure>
+
+    <!-- ==================== SECTION 6: APPENDICES ==================== -->
+    <div class="page-break"></div>
+    <h1 id="sec-6">6. Appendices</h1>
+
+    <h2 id="app-a">Appendix A: Intended Audience and Reading Suggestions</h2>
+    <p>Table 10 provides a role-based navigation guide enabling each COSC 70 and engineering stakeholder to locate the sections most pertinent to their review or implementation tasks.</p>
+
+    <div class="table-caption">Table 10. Stakeholder Reading Guide for Astewrist SRS Version 1.1</div>
+    <table class="table-compact table-striped">
+      <thead>
+        <tr>
+          <th style="width: 22%;">Stakeholder Role</th>
+          <th style="width: 25%;">Primary Focus</th>
+          <th style="width: 24%;">Recommended Reading Path</th>
+          <th style="width: 29%;">Decision / Action Supported</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Prof. Coleen Creus / Academic Evaluators</strong></td>
+          <td>CvSU SRS compliance, problem-to-requirement traceability, scope honesty, and verified artifacts</td>
+          <td>Cover, TOC/Rev History → §1.2–1.3 → §2.2 → §4.1–4.2 → §5.2–5.4</td>
+          <td>COSC 70 academic evaluation, rubric scoring, and verification against live codebase</td>
+        </tr>
+        <tr>
+          <td><strong>Software Developers (Frontend, Backend, CLI, BLE)</strong></td>
+          <td>Exact Zod/SQL validation rules, GATT 4-byte frames, Edge Function APIs, and RLS predicates</td>
+          <td>§2.1, §2.3 → §3.1–3.2 → §4.1 → §5.1, §5.3–5.4</td>
+          <td>Maintenance, Phase 3 CLI enhancements, and Phase 4 ESP32/nRF52 BLE integration</td>
+        </tr>
+        <tr>
+          <td><strong>System Analysts &amp; Architects</strong></td>
+          <td>Delimitations, user classes, relational cardinality, swimlane workflows, and sync roadmap</td>
+          <td>§1.3 → §2.1–2.4 → §3.1–3.3 → §5.1–5.4 → Appendix B</td>
+          <td>Impact analysis, traceability audits, and follow-up cross-device sync planning</td>
+        </tr>
+        <tr>
+          <td><strong>QA Testers &amp; Verification Engineers</strong></td>
+          <td>Testable FR/NFR metrics, browser capability fallbacks, boundary values, and security checks</td>
+          <td>§1.1 → §3.1–3.2 → §4.1–4.2 → §5.1, §5.4</td>
+          <td>Vitest test expansion, physical Android/iOS validation, and release regression sign-off</td>
+        </tr>
+        <tr>
+          <td><strong>BSCS Students &amp; DCS Administrators</strong></td>
+          <td>Hardware-free focus/study capabilities, CLI privacy guarantees, and PDF approval rules</td>
+          <td>§1.3 → §2.2, §2.5 → §3.2–3.3 → §5.2.1 → Appendix B</td>
+          <td>Informed adoption, RA 10173 privacy assurance, and DCS PDF library governance</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="app-b">Appendix B: Glossary</h2>
+    <div class="table-caption">Table 11. Alphabetical Glossary of Technical &amp; Project Terms</div>
+    <table class="table-compact table-striped">
+      <thead>
+        <tr>
+          <th style="width: 24%;">Term / Acronym</th>
+          <th style="width: 76%;">Definition in the Astewrist Context</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Activity Log</strong></td><td>Chronological, date-grouped (<code>Today</code>, <code>Yesterday</code>, <code>Earlier</code>) event feed filterable by <code>sessions</code>, <code>jobs</code>, <code>alerts</code>, and <code>devices</code> stored in <code>pabantay_activity_logs</code>.</td></tr>
+        <tr><td><strong>Astewrist</strong></td><td>Official brand name of the web- and mobile-based focus, multi-channel haptic alert, build monitoring, and academic review companion system (<em>“Focus on what matters.”</em>).</td></tr>
+        <tr><td><strong>BLE (Bluetooth Low Energy)</strong></td><td>Low-power wireless protocol used for wristband haptic commands, tap notifications, and battery telemetry via <code>ASTEWRIST_BLE_GATT</code>.</td></tr>
+        <tr><td><strong>BSCS</strong></td><td>Bachelor of Science in Computer Science undergraduate program at Cavite State University.</td></tr>
+        <tr><td><strong>CEIT</strong></td><td>College of Engineering and Information Technology, Cavite State University — Don Severino delas Alas Campus, Indang, Cavite.</td></tr>
+        <tr><td><strong>CLI (Command-Line Interface)</strong></td><td>Zero-dependency Node.js 22 workstation wrapper (<code>packages/cli/astewrist.mjs</code>) supporting <code>pair</code>, <code>run</code>, and <code>status</code> for private build/training supervision.</td></tr>
+        <tr><td><strong>COSC 70</strong></td><td>Software Engineering I course under which this SRS and associated five-paper documentation suite are authored.</td></tr>
+        <tr><td><strong>CvSU</strong></td><td>Cavite State University; its verified <code>@cvsu.edu.ph</code> email domain gates student cloud accounts and private PDF requests.</td></tr>
+        <tr><td><strong>DCS</strong></td><td>Department of Computer Studies under CEIT, representing the primary academic stakeholder and administrative unit.</td></tr>
+        <tr><td><strong>Edge Function</strong></td><td>Server-side Deno TypeScript HTTP handler deployed on Supabase Cloud (<code>pabantay-cli-pair</code>, <code>pabantay-job-events</code>, <code>pabantay-heartbeat-sweep</code>, <code>pabantay-reviewer-pdf</code>).</td></tr>
+        <tr><td><strong>ERD (Entity Relationship Diagram)</strong></td><td>Crow’s Foot relational data model documenting <code>auth.users</code>, all 10 <code>pabantay_*</code> tables, primary/foreign keys, and cardinalities.</td></tr>
+        <tr><td><strong>GATT (Generic Attribute Profile)</strong></td><td>BLE hierarchical service/characteristic model defining Astewrist’s 4-byte haptic command, tap notify, and battery level characteristics.</td></tr>
+        <tr><td><strong>Guest Mode</strong></td><td>Unauthenticated local operating mode (“Skip for now”) running strictly in volatile client RAM with zero cloud reads or writes.</td></tr>
+        <tr><td><strong>Haptic Escalation</strong></td><td>Progressive alert intensification stepping from Stage 1 (Gentle Pulse) → Stage 2 (Stronger Pulse, <code>+30s</code>) → Stage 3 (Continuous Buzz, <code>+30s</code>) → Phone Fallback (<code>+45s</code>) until confirmed.</td></tr>
+        <tr><td><strong>JWT (JSON Web Token)</strong></td><td>Cryptographically signed bearer token issued by Supabase Auth encoding user UID, email, <code>session_id</code>, and authentication method (<code>amr</code>).</td></tr>
+        <tr><td><strong>MoSCoW</strong></td><td>Prioritization method classifying requirements as <strong>Must</strong>, <strong>Should</strong>, <strong>Could</strong>, or Won’t have.</td></tr>
+        <tr><td><strong>Pabantay Prefix (<code>pabantay_*</code>)</strong></td><td>Retained technical namespace across live PostgreSQL tables, RPCs, Edge Functions, Storage bucket, CLI config, and Vercel hostname isolating Astewrist from legacy <em>Pagising</em> tables in shared Supabase project <code>ginpooevqszyhvwvnqct</code>.</td></tr>
+        <tr><td><strong>Power Nap</strong></td><td>Independent <code>Overnight</code> preset showing a live midnight-safe wake time, suppressing pre-wake interruptions, and escalating Stage 1→2→3 at wake time.</td></tr>
+        <tr><td><strong>PWA (Progressive Web App)</strong></td><td>Installable web application built with Expo Web and a generated offline service worker (<code>scripts/offline.mjs</code>).</td></tr>
+        <tr><td><strong>RA 10173</strong></td><td>Republic Act No. 10173, the Philippine <em>Data Privacy Act of 2012</em>, enforced by the National Privacy Commission (NPC).</td></tr>
+        <tr><td><strong>RFC 2119</strong></td><td>IETF specification defining normative requirement verbs (<em>shall</em>, <em>should</em>, <em>may</em>) used throughout Section 4.</td></tr>
+        <tr><td><strong>RLS (Row-Level Security)</strong></td><td>PostgreSQL 17 row-level authorization enforcing per-user ownership and restrictive <code>@cvsu.edu.ph</code> domain policies.</td></tr>
+        <tr><td><strong>Safety Net</strong></td><td>Automated reliability watchdog (<code>evaluateSafetyNet</code> + <code>pabantay-heartbeat-sweep</code>) detecting BLE disconnects (<code>&gt;=20s</code>), low battery (<code>&lt;20%</code>), and stale CLI heartbeats (<code>&gt;45s</code>).</td></tr>
+        <tr><td><strong>Signed / Watermarked PDF Delivery</strong></td><td>Server-mediated private PDF streaming (<code>pabantay-reviewer-pdf</code>) enforcing <code>60s</code> signed TTL / <code>Cache-Control: no-store</code>, diagonal per-page email + UTC timestamp watermarking, and <code>pabantay_pdf_links</code> audit logging.</td></tr>
+        <tr><td><strong>Spaced Review</strong></td><td>Adaptive flashcard scheduling updating per-card <code>tries</code>, <code>right</code>, <code>due</code>, <code>interval</code>, and <code>level</code> to prioritize missed and due items.</td></tr>
+        <tr><td><strong>SRS</strong></td><td>Software Requirements Specification — this formal contractual requirements baseline (<code>COSC70-SRS-05</code>).</td></tr>
+        <tr><td><strong>UML (Unified Modeling Language)</strong></td><td>Standardized visual modeling language used in Section 5 for Use Case and Swimlane Activity Diagrams.</td></tr>
+        <tr><td><strong>WSS (WebSocket Secure)</strong></td><td>TLS-encrypted persistent transport delivering Supabase Realtime Postgres Changes and <code>pabantay:user:&lt;uid&gt;</code> CLI broadcasts.</td></tr>
+        <tr><td><strong>Zod</strong></td><td>TypeScript-first runtime validation library enforcing domain schemas, enums, and numeric bounds in <code>packages/core/src/schemas/domain.ts</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="app-c">Appendix C: References</h2>
+    <ul class="apa-refs">
+      <li>Bradner, S. (1997). <em>Key words for use in RFCs to indicate requirement levels</em> (RFC 2119). Internet Engineering Task Force (IETF). https://datatracker.ietf.org/doc/html/rfc2119</li>
+      <li>Congress of the Philippines. (2012). <em>Republic Act No. 10173: An Act protecting individual personal information in information and communications systems in the government and the private sector, creating for this purpose a National Privacy Commission, and for other purposes (Data Privacy Act of 2012)</em>. Official Gazette of the Republic of the Philippines. https://privacy.gov.ph/data-privacy-act/</li>
+      <li>Expo. (2026). <em>Expo SDK 58 and Expo Router documentation</em>. Expo Inc. https://docs.expo.dev/</li>
+      <li>IEEE Computer Society. (1998). <em>IEEE recommended practice for software requirements specifications</em> (IEEE Std 830-1998). Institute of Electrical and Electronics Engineers. https://doi.org/10.1109/IEEESTD.1998.88286</li>
+      <li>International Organization for Standardization, International Electrotechnical Commission, &amp; Institute of Electrical and Electronics Engineers. (2018). <em>Systems and software engineering — Life cycle processes — Requirements engineering</em> (ISO/IEC/IEEE 29148:2018). https://www.iso.org/standard/72089.html</li>
+      <li>Meta Platforms, Inc. (2026). <em>React 19 and React Native 0.88 documentation</em>. https://reactnative.dev/docs/getting-started</li>
+      <li>PostgreSQL Global Development Group. (2025). <em>PostgreSQL 17 documentation: Row security policies and constraints</em>. https://www.postgresql.org/docs/17/ddl-rowsecurity.html</li>
+      <li>Supabase Inc. (2026). <em>Supabase documentation: Authentication, Row Level Security, Realtime Broadcast, Storage, and Edge Functions</em>. https://supabase.com/docs</li>
+      <li>Team Astewrist. (2026). <em>Astewrist internal engineering documentation: PROJECT_SPEC.md, ARCHITECTURE.md, INFRA_AND_DEPLOY.md, cross-device-sync-proposal.md, and packages/cli/README.md</em> [Git repository]. https://github.com/Gianeuz/Astewrist</li>
+      <li>Vitest Contributors. (2026). <em>Vitest 5.1 testing framework documentation</em>. https://vitest.dev/</li>
+      <li>World Wide Web Consortium (W3C). (2016). <em>Vibration API (Second Edition)</em>. https://www.w3.org/TR/vibration/</li>
+      <li>World Wide Web Consortium (W3C). (2021). <em>Web Audio API (W3C Recommendation)</em>. https://www.w3.org/TR/webaudio/</li>
+      <li>World Wide Web Consortium (W3C). (2023). <em>Web Content Accessibility Guidelines (WCAG) 2.1</em>. https://www.w3.org/TR/WCAG21/</li>
+      <li>World Wide Web Consortium (W3C) Web Bluetooth Community Group. (2025). <em>Web Bluetooth draft community group report</em>. https://webbluetoothcg.github.io/web-bluetooth/</li>
+      <li>Zod Contributors. (2026). <em>Zod: TypeScript-first schema validation with static type inference</em>. https://zod.dev/</li>
+    </ul>
+
+  </main>
+</body>
+</html>

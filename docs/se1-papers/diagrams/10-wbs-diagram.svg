@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="600" viewBox="0 0 1240 600">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Pure White Background -->
+  <rect x="0" y="0" width="1240" height="600" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="620" y="28" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#102653">Astewrist Work Breakdown Structure (WBS)</text>
+  <text x="620" y="46" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" fill="#475569">Project Plan §6.2 — Three-Level Deliverable Decomposition (6 Major Phases, 18 Work Packages)</text>
+  <line x1="24" y1="56" x2="1216" y2="56" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- ========================================================= -->
+  <!-- LEVEL 0 ROOT NODE                                         -->
+  <!-- ========================================================= -->
+  <g filter="url(#shadow)">
+    <rect x="410" y="68" width="420" height="58" rx="10" fill="#102653" stroke="#0B1B3D" stroke-width="1.5"/>
+  </g>
+  <rect x="424" y="77" width="60" height="17" rx="8.5" fill="#2857DB"/>
+  <text x="454" y="88.5" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#FFFFFF">LEVEL 0</text>
+  <text x="494" y="91" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">1.0  Astewrist SE I Project</text>
+  <text x="620" y="114" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.8" fill="#CBD5E1">COSC 70 Full Lifecycle — Initiation, Design, Build, QA &amp; Capstone Turnover</text>
+
+  <!-- ========================================================= -->
+  <!-- LEVEL 0 -> LEVEL 1 BUS CONNECTORS                         -->
+  <!-- Columns: x=24, 225, 426, 627, 828, 1029 (w=186, gap=15)   -->
+  <!-- Centers: 117, 318, 519, 720, 921, 1122                    -->
+  <!-- ========================================================= -->
+  <line x1="620" y1="126" x2="620" y2="152" stroke="#102653" stroke-width="2"/>
+  <line x1="117" y1="152" x2="1122" y2="152" stroke="#102653" stroke-width="2"/>
+  <line x1="117" y1="152" x2="117" y2="174" stroke="#0F766E" stroke-width="2"/>
+  <line x1="318" y1="152" x2="318" y2="174" stroke="#102653" stroke-width="2"/>
+  <line x1="519" y1="152" x2="519" y2="174" stroke="#1D4ED8" stroke-width="2"/>
+  <line x1="720" y1="152" x2="720" y2="174" stroke="#2857DB" stroke-width="2"/>
+  <line x1="921" y1="152" x2="921" y2="174" stroke="#4338CA" stroke-width="2"/>
+  <line x1="1122" y1="152" x2="1122" y2="174" stroke="#15803D" stroke-width="2"/>
+
+  <!-- ========================================================= -->
+  <!-- BRANCH 1.1: PROJECT INITIATION (TEAL #0F766E)             -->
+  <!-- ========================================================= -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="174" width="186" height="66" rx="9" fill="#0F766E"/>
+  </g>
+  <rect x="35" y="183" width="38" height="16" rx="8" fill="#CCFBF1"/>
+  <text x="54" y="194" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#0F766E">1.1</text>
+  <text x="35" y="216" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">Project Initiation</text>
+  <text x="35" y="231" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#CCFBF1">Scoping &amp; Problem Study</text>
+
+  <!-- L2 Spine 1.1 -->
+  <path d="M 36 240 L 36 492 M 36 300 L 48 300 M 36 396 L 48 396 M 36 492 L 48 492" fill="none" stroke="#0F766E" stroke-width="1.8"/>
+
+  <rect x="48" y="260" width="162" height="78" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.4"/>
+  <text x="58" y="279" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#0F766E">1.1.1</text>
+  <text x="58" y="298" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Problem Scoping</text>
+  <text x="58" y="315" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">CvSU BSCS workflow gaps</text>
+  <text x="58" y="329" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">&amp; stakeholder needs</text>
+
+  <rect x="48" y="356" width="162" height="78" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.4"/>
+  <text x="58" y="375" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#0F766E">1.1.2</text>
+  <text x="58" y="394" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Title Proposal</text>
+  <text x="58" y="411" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">3 candidate systems &amp;</text>
+  <text x="58" y="425" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">faculty selection</text>
+
+  <rect x="48" y="452" width="162" height="78" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.4"/>
+  <text x="58" y="471" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#0F766E">1.1.3</text>
+  <text x="58" y="490" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">SWOT &amp; Fishbone</text>
+  <text x="58" y="507" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">Problem stratification &amp;</text>
+  <text x="58" y="521" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">Ishikawa root causes</text>
+
+  <!-- ========================================================= -->
+  <!-- BRANCH 1.2: REQUIREMENTS & PLANNING (NAVY #102653)        -->
+  <!-- ========================================================= -->
+  <g filter="url(#shadow)">
+    <rect x="225" y="174" width="186" height="66" rx="9" fill="#102653"/>
+  </g>
+  <rect x="236" y="183" width="38" height="16" rx="8" fill="#DBEAFE"/>
+  <text x="255" y="194" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#102653">1.2</text>
+  <text x="236" y="216" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">Requirements &amp; Plan</text>
+  <text x="236" y="231" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#CBD5E1">SE I Specs &amp; Models</text>
+
+  <path d="M 237 240 L 237 492 M 237 300 L 249 300 M 237 396 L 249 396 M 237 492 L 249 492" fill="none" stroke="#102653" stroke-width="1.8"/>
+
+  <rect x="249" y="260" width="162" height="78" rx="8" fill="#F8FAFC" stroke="#102653" stroke-width="1.4"/>
+  <text x="259" y="279" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#102653">1.2.1</text>
+  <text x="259" y="298" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Technical Docs</text>
+  <text x="259" y="315" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">System overview, org chart</text>
+  <text x="259" y="329" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">&amp; module breakdown</text>
+
+  <rect x="249" y="356" width="162" height="78" rx="8" fill="#F8FAFC" stroke="#102653" stroke-width="1.4"/>
+  <text x="259" y="375" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#102653">1.2.2</text>
+  <text x="259" y="394" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Project Plan &amp; Budget</text>
+  <text x="259" y="411" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">18-wk Gantt, risks &amp;</text>
+  <text x="259" y="425" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">student PHP budget</text>
+
+  <rect x="249" y="452" width="162" height="78" rx="8" fill="#F8FAFC" stroke="#102653" stroke-width="1.4"/>
+  <text x="259" y="471" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#102653">1.2.3</text>
+  <text x="259" y="490" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">SRS &amp; UML / ERD</text>
+  <text x="259" y="507" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">FR/NFR, Use Case, ERD</text>
+  <text x="259" y="521" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">&amp; Activity diagrams</text>
+
+  <!-- ========================================================= -->
+  <!-- BRANCH 1.3: ARCHITECTURE & DESIGN (BLUE #1D4ED8)          -->
+  <!-- ========================================================= -->
+  <g filter="url(#shadow)">
+    <rect x="426" y="174" width="186" height="66" rx="9" fill="#1D4ED8"/>
+  </g>
+  <rect x="437" y="183" width="38" height="16" rx="8" fill="#DBEAFE"/>
+  <text x="456" y="194" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#1D4ED8">1.3</text>
+  <text x="437" y="216" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">Architecture &amp; Design</text>
+  <text x="437" y="231" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#DBEAFE">Schemas, UI &amp; Database</text>
+
+  <path d="M 438 240 L 438 492 M 438 300 L 450 300 M 438 396 L 450 396 M 438 492 L 450 492" fill="none" stroke="#1D4ED8" stroke-width="1.8"/>
+
+  <rect x="450" y="260" width="162" height="78" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.4"/>
+  <text x="460" y="279" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#1D4ED8">1.3.1</text>
+  <text x="460" y="298" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Monorepo &amp; Schemas</text>
+  <text x="460" y="315" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">npm workspaces, Zod</text>
+  <text x="460" y="329" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">types &amp; BLE GATT spec</text>
+
+  <rect x="450" y="356" width="162" height="78" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.4"/>
+  <text x="460" y="375" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#1D4ED8">1.3.2</text>
+  <text x="460" y="394" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Light / Navy UI Tokens</text>
+  <text x="460" y="411" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">A2 Braces logo, EN/FIL</text>
+  <text x="460" y="425" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">&amp; motion token system</text>
+
+  <rect x="450" y="452" width="162" height="78" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.4"/>
+  <text x="460" y="471" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#1D4ED8">1.3.3</text>
+  <text x="460" y="490" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Supabase RLS Schema</text>
+  <text x="460" y="507" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">10 pabantay_* tables,</text>
+  <text x="460" y="521" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">policies &amp; Realtime pubs</text>
+
+  <!-- ========================================================= -->
+  <!-- BRANCH 1.4: SOFTWARE DEVELOPMENT (ROYAL BLUE #2857DB)     -->
+  <!-- ========================================================= -->
+  <g filter="url(#shadow)">
+    <rect x="627" y="174" width="186" height="66" rx="9" fill="#2857DB"/>
+  </g>
+  <rect x="638" y="183" width="38" height="16" rx="8" fill="#DBEAFE"/>
+  <text x="657" y="194" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#2857DB">1.4</text>
+  <text x="638" y="216" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">Software Development</text>
+  <text x="638" y="231" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#DBEAFE">Core, App, CLI &amp; Admin</text>
+
+  <path d="M 639 240 L 639 492 M 639 300 L 651 300 M 639 396 L 651 396 M 639 492 L 651 492" fill="none" stroke="#2857DB" stroke-width="1.8"/>
+
+  <rect x="651" y="260" width="162" height="78" rx="8" fill="#F0F6FF" stroke="#2857DB" stroke-width="1.4"/>
+  <text x="661" y="279" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#2857DB">1.4.1</text>
+  <text x="661" y="298" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Focus &amp; Haptic Engine</text>
+  <text x="661" y="315" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">4 modes, 6 patterns,</text>
+  <text x="661" y="329" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">earbuds &amp; BLE simulator</text>
+
+  <rect x="651" y="356" width="162" height="78" rx="8" fill="#F0F6FF" stroke="#2857DB" stroke-width="1.4"/>
+  <text x="661" y="375" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#2857DB">1.4.2</text>
+  <text x="661" y="394" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Reviewer &amp; Exam Suite</text>
+  <text x="661" y="411" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">56 lessons, 6 games,</text>
+  <text x="661" y="425" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">search &amp; Exam Builder</text>
+
+  <rect x="651" y="452" width="162" height="78" rx="8" fill="#F0F6FF" stroke="#2857DB" stroke-width="1.4"/>
+  <text x="661" y="471" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#2857DB">1.4.3</text>
+  <text x="661" y="490" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">CLI &amp; Admin PDF Portal</text>
+  <text x="661" y="507" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">astewrist.mjs wrapper,</text>
+  <text x="661" y="521" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">Edge Fns &amp; /admin UI</text>
+
+  <!-- ========================================================= -->
+  <!-- BRANCH 1.5: TESTING & QA (INDIGO #4338CA)                 -->
+  <!-- ========================================================= -->
+  <g filter="url(#shadow)">
+    <rect x="828" y="174" width="186" height="66" rx="9" fill="#4338CA"/>
+  </g>
+  <rect x="839" y="183" width="38" height="16" rx="8" fill="#E0E7FF"/>
+  <text x="858" y="194" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#4338CA">1.5</text>
+  <text x="839" y="216" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">Testing &amp; QA</text>
+  <text x="839" y="231" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#E0E7FF">Automated &amp; Security QA</text>
+
+  <path d="M 840 240 L 840 492 M 840 300 L 852 300 M 840 396 L 852 396 M 840 492 L 852 492" fill="none" stroke="#4338CA" stroke-width="1.8"/>
+
+  <rect x="852" y="260" width="162" height="78" rx="8" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.4"/>
+  <text x="862" y="279" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#4338CA">1.5.1</text>
+  <text x="862" y="298" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Vitest Machine Tests</text>
+  <text x="862" y="315" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">126 tests across 16</text>
+  <text x="862" y="329" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">suites + TS typecheck</text>
+
+  <rect x="852" y="356" width="162" height="78" rx="8" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.4"/>
+  <text x="862" y="375" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#4338CA">1.5.2</text>
+  <text x="862" y="394" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Browser / Mobile QA</text>
+  <text x="862" y="411" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">Chromium 390×844 UX,</text>
+  <text x="862" y="425" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">0 DOM churn &amp; motion</text>
+
+  <rect x="852" y="452" width="162" height="78" rx="8" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.4"/>
+  <text x="862" y="471" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#4338CA">1.5.3</text>
+  <text x="862" y="490" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Security &amp; RLS Audit</text>
+  <text x="862" y="507" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">@cvsu auth, PDF gate</text>
+  <text x="862" y="521" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">&amp; CLI 0600 privacy</text>
+
+  <!-- ========================================================= -->
+  <!-- BRANCH 1.6: DEPLOYMENT & HANDOVER (GREEN #15803D)         -->
+  <!-- ========================================================= -->
+  <g filter="url(#shadow)">
+    <rect x="1029" y="174" width="186" height="66" rx="9" fill="#15803D"/>
+  </g>
+  <rect x="1040" y="183" width="38" height="16" rx="8" fill="#DCFCE7"/>
+  <text x="1059" y="194" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#15803D">1.6</text>
+  <text x="1040" y="216" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">Deploy &amp; Handover</text>
+  <text x="1040" y="231" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#DCFCE7">Release &amp; Turnover</text>
+
+  <path d="M 1041 240 L 1041 492 M 1041 300 L 1053 300 M 1041 396 L 1053 396 M 1041 492 L 1053 492" fill="none" stroke="#15803D" stroke-width="1.8"/>
+
+  <rect x="1053" y="260" width="162" height="78" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="1.4"/>
+  <text x="1063" y="279" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#15803D">1.6.1</text>
+  <text x="1063" y="298" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Vercel Web &amp; PWA</text>
+  <text x="1063" y="315" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">pabantay.vercel.app</text>
+  <text x="1063" y="329" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">static bundle &amp; sw.js</text>
+
+  <rect x="1053" y="356" width="162" height="78" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="1.4"/>
+  <text x="1063" y="375" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#15803D">1.6.2</text>
+  <text x="1063" y="394" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">User &amp; CLI Guides</text>
+  <text x="1063" y="411" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">In-app EN/FIL guide,</text>
+  <text x="1063" y="425" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">Win/Mac/Linux CLI docs</text>
+
+  <rect x="1053" y="452" width="162" height="78" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="1.4"/>
+  <text x="1063" y="471" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700" fill="#15803D">1.6.3</text>
+  <text x="1063" y="490" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Final SE I Papers</text>
+  <text x="1063" y="507" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">Complete 5-paper PDF</text>
+  <text x="1063" y="521" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">&amp; DOCX submission</text>
+
+  <!-- Footer Legend Strip -->
+  <rect x="24" y="550" width="1192" height="34" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="42" y="571" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.8" font-weight="700" fill="#102653">WBS HIERARCHY:</text>
+  <rect x="164" y="560" width="14" height="14" rx="3" fill="#102653"/>
+  <text x="184" y="571" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" fill="#334155">Level 0: Project Root (1.0)</text>
+  <rect x="364" y="560" width="14" height="14" rx="3" fill="#2857DB"/>
+  <text x="384" y="571" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" fill="#334155">Level 1: 6 Deliverable Phases (1.1–1.6)</text>
+  <rect x="642" y="560" width="14" height="14" rx="3" fill="#F0F6FF" stroke="#2857DB" stroke-width="1.2"/>
+  <text x="662" y="571" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" fill="#334155">Level 2: 18 Trackable Work Packages (1.1.1–1.6.3)</text>
+  <text x="1200" y="571" text-anchor="end" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#64748B">100% Scope Coverage</text>
+</svg>

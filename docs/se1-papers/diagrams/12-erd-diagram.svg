@@ -1,0 +1,428 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="920" viewBox="0 0 1320 920">
+  <defs>
+    <filter id="tblShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Pure White Background -->
+  <rect x="0" y="0" width="1320" height="920" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="660" y="28" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#102653">Astewrist Relational Database Schema (Crow's Foot ERD)</text>
+  <text x="660" y="46" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" fill="#475569">SRS §5.3 — PostgreSQL 17 with RLS: Supabase auth.users &amp; 10 Isolated pabantay_* Tables (Migrations 0001, 0005, 0007)</text>
+  <line x1="20" y1="56" x2="1300" y2="56" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- ======================================================================= -->
+  <!-- RELATIONSHIP CONNECTORS & CROW'S FOOT ENDCAPS (ROUTED IN CLEAR GUTTERS) -->
+  <!-- ======================================================================= -->
+
+  <!-- 1. auth.users (1) -> pabantay_cli_pairing_codes (0..*) via Bus A (y=308) -->
+  <path d="M 436 342 L 436 308 L 166 308 L 166 206" fill="none" stroke="#475569" stroke-width="1.6"/>
+  <!-- One (||) at auth.users top (436, 342) -->
+  <line x1="429" y1="335" x2="443" y2="335" stroke="#475569" stroke-width="1.6"/>
+  <line x1="429" y1="330" x2="443" y2="330" stroke="#475569" stroke-width="1.6"/>
+  <!-- Zero-or-Many (O<) at pairing_codes bottom (166, 206) -->
+  <circle cx="166" cy="222" r="4" fill="#FFFFFF" stroke="#475569" stroke-width="1.6"/>
+  <line x1="166" y1="218" x2="158" y2="206" stroke="#475569" stroke-width="1.6"/>
+  <line x1="166" y1="218" x2="174" y2="206" stroke="#475569" stroke-width="1.6"/>
+
+  <!-- 2. auth.users (1) -> pabantay_cli_tokens (0..*) straight vertical x=495 -->
+  <line x1="495" y1="342" x2="495" y2="232" stroke="#475569" stroke-width="1.6"/>
+  <!-- One (||) at auth.users top -->
+  <line x1="488" y1="335" x2="502" y2="335" stroke="#475569" stroke-width="1.6"/>
+  <line x1="488" y1="330" x2="502" y2="330" stroke="#475569" stroke-width="1.6"/>
+  <!-- Zero-or-Many (O<) at cli_tokens bottom (495, 232) -->
+  <circle cx="495" cy="248" r="4" fill="#FFFFFF" stroke="#475569" stroke-width="1.6"/>
+  <line x1="495" y1="244" x2="487" y2="232" stroke="#475569" stroke-width="1.6"/>
+  <line x1="495" y1="244" x2="503" y2="232" stroke="#475569" stroke-width="1.6"/>
+
+  <!-- 3. auth.users (1) -> pabantay_profiles (0..1) via Bus A (y=308) -->
+  <path d="M 552 342 L 552 308 L 818 308 L 818 264" fill="none" stroke="#2857DB" stroke-width="1.8"/>
+  <!-- One (||) at auth.users top -->
+  <line x1="545" y1="335" x2="559" y2="335" stroke="#2857DB" stroke-width="1.8"/>
+  <line x1="545" y1="330" x2="559" y2="330" stroke="#2857DB" stroke-width="1.8"/>
+  <!-- Zero-or-One (O|) at profiles bottom (818, 264) -->
+  <line x1="811" y1="271" x2="825" y2="271" stroke="#2857DB" stroke-width="1.8"/>
+  <circle cx="818" cy="279" r="4" fill="#FFFFFF" stroke="#2857DB" stroke-width="1.8"/>
+
+  <!-- 4. auth.users (0..1) -> pabantay_pdf_access (0..*) [decided_by] via Bus A upper lane (y=292) -->
+  <path d="M 596 342 L 596 292 L 1072 292 L 1072 232" fill="none" stroke="#15803D" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <!-- Zero-or-One (O|) at auth.users top (596, 342) -->
+  <line x1="589" y1="335" x2="603" y2="335" stroke="#15803D" stroke-width="1.6"/>
+  <circle cx="596" cy="327" r="4" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"/>
+  <!-- Zero-or-Many (O<) at pdf_access bottom (1072, 232) -->
+  <circle cx="1072" cy="248" r="4" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"/>
+  <line x1="1072" y1="244" x2="1064" y2="232" stroke="#15803D" stroke-width="1.6"/>
+  <line x1="1072" y1="244" x2="1080" y2="232" stroke="#15803D" stroke-width="1.6"/>
+  <rect x="920" y="282" width="76" height="17" rx="8" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1"/>
+  <text x="958" y="293.5" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="8.8" font-weight="700" fill="#15803D">decided_by</text>
+
+  <!-- 5. pabantay_profiles (1) -> pabantay_pdf_access (0..1) straight horizontal y=156 -->
+  <line x1="964" y1="156" x2="1004" y2="156" stroke="#15803D" stroke-width="1.8"/>
+  <!-- One (||) at profiles right (964) -->
+  <line x1="971" y1="149" x2="971" y2="163" stroke="#15803D" stroke-width="1.8"/>
+  <line x1="976" y1="149" x2="976" y2="163" stroke="#15803D" stroke-width="1.8"/>
+  <!-- Zero-or-One (O|) at pdf_access left (1004) -->
+  <line x1="997" y1="149" x2="997" y2="163" stroke="#15803D" stroke-width="1.8"/>
+  <circle cx="989" cy="156" r="4" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8"/>
+
+  <!-- 6. pabantay_pdf_access (1) -> pabantay_pdf_links (0..*) straight vertical x=1162 -->
+  <line x1="1162" y1="232" x2="1162" y2="342" stroke="#15803D" stroke-width="1.8"/>
+  <!-- One (||) at pdf_access bottom -->
+  <line x1="1155" y1="239" x2="1169" y2="239" stroke="#15803D" stroke-width="1.8"/>
+  <line x1="1155" y1="244" x2="1169" y2="244" stroke="#15803D" stroke-width="1.8"/>
+  <!-- Zero-or-Many (O<) at pdf_links top (1162, 342) -->
+  <circle cx="1162" cy="326" r="4" fill="#FFFFFF" stroke="#15803D" stroke-width="1.8"/>
+  <line x1="1162" y1="330" x2="1154" y2="342" stroke="#15803D" stroke-width="1.8"/>
+  <line x1="1162" y1="330" x2="1170" y2="342" stroke="#15803D" stroke-width="1.8"/>
+
+  <!-- 7. auth.users (1) -> pabantay_activity_logs (0..*) straight horizontal y=424 -->
+  <line x1="350" y1="424" x2="310" y2="424" stroke="#475569" stroke-width="1.6"/>
+  <!-- One (||) at auth.users left (350) -->
+  <line x1="343" y1="417" x2="343" y2="431" stroke="#475569" stroke-width="1.6"/>
+  <line x1="338" y1="417" x2="338" y2="431" stroke="#475569" stroke-width="1.6"/>
+  <!-- Zero-or-Many (O<) at activity_logs right (310) -->
+  <circle cx="326" cy="424" r="4" fill="#FFFFFF" stroke="#475569" stroke-width="1.6"/>
+  <line x1="322" y1="424" x2="310" y2="416" stroke="#475569" stroke-width="1.6"/>
+  <line x1="322" y1="424" x2="310" y2="432" stroke="#475569" stroke-width="1.6"/>
+
+  <!-- 8. auth.users (1) -> pabantay_devices (0..*) straight horizontal y=424 -->
+  <line x1="636" y1="424" x2="676" y2="424" stroke="#475569" stroke-width="1.6"/>
+  <!-- One (||) at auth.users right (636) -->
+  <line x1="643" y1="417" x2="643" y2="431" stroke="#475569" stroke-width="1.6"/>
+  <line x1="648" y1="417" x2="648" y2="431" stroke="#475569" stroke-width="1.6"/>
+  <!-- Zero-or-Many (O<) at devices left (676) -->
+  <circle cx="660" cy="424" r="4" fill="#FFFFFF" stroke="#475569" stroke-width="1.6"/>
+  <line x1="664" y1="424" x2="676" y2="416" stroke="#475569" stroke-width="1.6"/>
+  <line x1="664" y1="424" x2="676" y2="432" stroke="#475569" stroke-width="1.6"/>
+
+  <!-- 9. auth.users (1) -> pabantay_sessions (0..*) via Bus B (y=568) -->
+  <path d="M 442 508 L 442 568 L 196 568 L 196 616" fill="none" stroke="#2857DB" stroke-width="1.7"/>
+  <!-- One (||) at auth.users bottom -->
+  <line x1="435" y1="515" x2="449" y2="515" stroke="#2857DB" stroke-width="1.7"/>
+  <line x1="435" y1="520" x2="449" y2="520" stroke="#2857DB" stroke-width="1.7"/>
+  <!-- Zero-or-Many (O<) at sessions top (196, 616) -->
+  <circle cx="196" cy="600" r="4" fill="#FFFFFF" stroke="#2857DB" stroke-width="1.7"/>
+  <line x1="196" y1="604" x2="188" y2="616" stroke="#2857DB" stroke-width="1.7"/>
+  <line x1="196" y1="604" x2="204" y2="616" stroke="#2857DB" stroke-width="1.7"/>
+
+  <!-- 10. auth.users (1) -> pabantay_jobs (0..*) via Bus B (y=568) -->
+  <path d="M 495 508 L 495 568 L 626 568 L 626 616" fill="none" stroke="#2857DB" stroke-width="1.7"/>
+  <!-- One (||) at auth.users bottom -->
+  <line x1="488" y1="515" x2="502" y2="515" stroke="#2857DB" stroke-width="1.7"/>
+  <line x1="488" y1="520" x2="502" y2="520" stroke="#2857DB" stroke-width="1.7"/>
+  <!-- Zero-or-Many (O<) at jobs top (626, 616) -->
+  <circle cx="626" cy="600" r="4" fill="#FFFFFF" stroke="#2857DB" stroke-width="1.7"/>
+  <line x1="626" y1="604" x2="618" y2="616" stroke="#2857DB" stroke-width="1.7"/>
+  <line x1="626" y1="604" x2="634" y2="616" stroke="#2857DB" stroke-width="1.7"/>
+
+  <!-- 11. auth.users (1) -> pabantay_alerts (0..*) via Bus B upper lane (y=556) -->
+  <path d="M 552 508 L 552 556 L 1140 556 L 1140 616" fill="none" stroke="#2857DB" stroke-width="1.7"/>
+  <!-- One (||) at auth.users bottom -->
+  <line x1="545" y1="515" x2="559" y2="515" stroke="#2857DB" stroke-width="1.7"/>
+  <line x1="545" y1="520" x2="559" y2="520" stroke="#2857DB" stroke-width="1.7"/>
+  <!-- Zero-or-Many (O<) at alerts top (1140, 616) -->
+  <circle cx="1140" cy="600" r="4" fill="#FFFFFF" stroke="#2857DB" stroke-width="1.7"/>
+  <line x1="1140" y1="604" x2="1132" y2="616" stroke="#2857DB" stroke-width="1.7"/>
+  <line x1="1140" y1="604" x2="1148" y2="616" stroke="#2857DB" stroke-width="1.7"/>
+
+  <!-- 12. pabantay_devices (0..1) -> pabantay_alerts (0..*) [device_id] via Bus B lower lane (y=582) -->
+  <path d="M 820 536 L 820 582 L 1030 582 L 1030 616" fill="none" stroke="#0F766E" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <!-- Zero-or-One (O|) at devices bottom (820, 536) -->
+  <line x1="813" y1="543" x2="827" y2="543" stroke="#0F766E" stroke-width="1.6"/>
+  <circle cx="820" cy="551" r="4" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+  <!-- Zero-or-Many (O<) at alerts top (1030, 616) -->
+  <circle cx="1030" cy="600" r="4" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+  <line x1="1030" y1="604" x2="1022" y2="616" stroke="#0F766E" stroke-width="1.6"/>
+  <line x1="1030" y1="604" x2="1038" y2="616" stroke="#0F766E" stroke-width="1.6"/>
+  <rect x="892" y="572" width="68" height="17" rx="8" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1"/>
+  <text x="926" y="583.5" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="8.8" font-weight="700" fill="#0F766E">device_id</text>
+
+  <!-- 13. pabantay_sessions (0..1) -> pabantay_jobs (0..*) [session_id] straight horizontal y=724 -->
+  <line x1="382" y1="724" x2="462" y2="724" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <!-- Zero-or-One (O|) at sessions right (382) -->
+  <line x1="389" y1="717" x2="389" y2="731" stroke="#B45309" stroke-width="1.6"/>
+  <circle cx="397" cy="724" r="4" fill="#FFFFFF" stroke="#B45309" stroke-width="1.6"/>
+  <!-- Zero-or-Many (O<) at jobs left (462) -->
+  <circle cx="446" cy="724" r="4" fill="#FFFFFF" stroke="#B45309" stroke-width="1.6"/>
+  <line x1="450" y1="724" x2="462" y2="716" stroke="#B45309" stroke-width="1.6"/>
+  <line x1="450" y1="724" x2="462" y2="732" stroke="#B45309" stroke-width="1.6"/>
+  <text x="422" y="711" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="8.5" font-weight="700" fill="#B45309">session_id</text>
+
+  <!-- 14. pabantay_jobs (0..1) -> pabantay_alerts (0..*) [job_id] straight horizontal y=724 -->
+  <line x1="846" y1="724" x2="926" y2="724" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <!-- Zero-or-One (O|) at jobs right (846) -->
+  <line x1="853" y1="717" x2="853" y2="731" stroke="#B45309" stroke-width="1.6"/>
+  <circle cx="861" cy="724" r="4" fill="#FFFFFF" stroke="#B45309" stroke-width="1.6"/>
+  <!-- Zero-or-Many (O<) at alerts left (926) -->
+  <circle cx="910" cy="724" r="4" fill="#FFFFFF" stroke="#B45309" stroke-width="1.6"/>
+  <line x1="914" y1="724" x2="926" y2="716" stroke="#B45309" stroke-width="1.6"/>
+  <line x1="914" y1="724" x2="926" y2="732" stroke="#B45309" stroke-width="1.6"/>
+  <text x="886" y="711" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="8.5" font-weight="700" fill="#B45309">job_id</text>
+
+  <!-- 15. pabantay_sessions (0..1) -> pabantay_alerts (0..*) [session_id] bottom channel y=858 -->
+  <path d="M 196 814 L 196 858 L 1110 858 L 1110 834" fill="none" stroke="#4338CA" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <!-- Zero-or-One (O|) at sessions bottom (196, 814) -->
+  <line x1="189" y1="821" x2="203" y2="821" stroke="#4338CA" stroke-width="1.6"/>
+  <circle cx="196" cy="829" r="4" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.6"/>
+  <!-- Zero-or-Many (O<) at alerts bottom (1110, 834) -->
+  <circle cx="1110" cy="849" r="3.8" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.6"/>
+  <line x1="1110" y1="845" x2="1102" y2="834" stroke="#4338CA" stroke-width="1.6"/>
+  <line x1="1110" y1="845" x2="1118" y2="834" stroke="#4338CA" stroke-width="1.6"/>
+  <rect x="598" y="848" width="124" height="17" rx="8" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1"/>
+  <text x="660" y="859.5" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="8.8" font-weight="700" fill="#4338CA">session_id (optional)</text>
+
+  <!-- ======================================================================= -->
+  <!-- TIER 1 ENTITIES (TOP ROW)                                               -->
+  <!-- ======================================================================= -->
+
+  <!-- Entity 1: pabantay_cli_pairing_codes (x=24, y=70, w=286, h=136) -->
+  <g filter="url(#tblShadow)">
+    <rect x="24" y="70" width="286" height="136" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.6"/>
+    <path d="M 32 70 L 302 70 Q 310 70 310 78 L 310 98 L 24 98 L 24 78 Q 24 70 32 70 Z" fill="#B45309"/>
+  </g>
+  <text x="36" y="88" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">pabantay_cli_pairing_codes</text>
+  <g font-family="JetBrains Mono, Consolas, monospace" font-size="9.8">
+    <rect x="34" y="106" width="24" height="14" rx="3" fill="#FEF3C7"/><text x="46" y="116" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400E">PK</text>
+    <text x="64" y="116" fill="#0F172A" font-weight="700">code</text><text x="298" y="116" text-anchor="end" fill="#64748B">text(6)</text>
+    <rect x="34" y="124" width="24" height="14" rx="3" fill="#DBEAFE"/><text x="46" y="134" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1D4ED8">FK</text>
+    <text x="64" y="134" fill="#0F172A">user_id</text><text x="298" y="134" text-anchor="end" fill="#64748B">uuid -&gt; auth.users</text>
+    <text x="64" y="152" fill="#334155">expires_at</text><text x="298" y="152" text-anchor="end" fill="#64748B">timestamptz</text>
+    <text x="64" y="170" fill="#334155">consumed_at</text><text x="298" y="170" text-anchor="end" fill="#64748B">timestamptz?</text>
+    <text x="64" y="188" fill="#334155">created_at</text><text x="298" y="188" text-anchor="end" fill="#64748B">timestamptz</text>
+  </g>
+
+  <!-- Entity 2: pabantay_cli_tokens (x=350, y=70, w=286, h=162) -->
+  <g filter="url(#tblShadow)">
+    <rect x="350" y="70" width="286" height="162" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.6"/>
+    <path d="M 358 70 L 628 70 Q 636 70 636 78 L 636 98 L 350 98 L 350 78 Q 350 70 358 70 Z" fill="#B45309"/>
+  </g>
+  <text x="362" y="88" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">pabantay_cli_tokens</text>
+  <g font-family="JetBrains Mono, Consolas, monospace" font-size="9.8">
+    <rect x="360" y="106" width="24" height="14" rx="3" fill="#FEF3C7"/><text x="372" y="116" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400E">PK</text>
+    <text x="390" y="116" fill="#0F172A" font-weight="700">id</text><text x="624" y="116" text-anchor="end" fill="#64748B">uuid</text>
+    <rect x="360" y="124" width="24" height="14" rx="3" fill="#DBEAFE"/><text x="372" y="134" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1D4ED8">FK</text>
+    <text x="390" y="134" fill="#0F172A">user_id</text><text x="624" y="134" text-anchor="end" fill="#64748B">uuid -&gt; auth.users</text>
+    <text x="390" y="152" fill="#334155">label</text><text x="624" y="152" text-anchor="end" fill="#64748B">text</text>
+    <rect x="360" y="160" width="24" height="14" rx="3" fill="#F1F5F9"/><text x="372" y="170" text-anchor="middle" font-size="8.2" font-weight="700" fill="#475569">UQ</text>
+    <text x="390" y="170" fill="#0F172A">token_hash</text><text x="624" y="170" text-anchor="end" fill="#64748B">text (SHA-256)</text>
+    <text x="390" y="188" fill="#334155">token_prefix</text><text x="624" y="188" text-anchor="end" fill="#64748B">text (pbt_...)</text>
+    <text x="390" y="206" fill="#334155">last_used_at</text><text x="624" y="206" text-anchor="end" fill="#64748B">timestamptz?</text>
+    <text x="390" y="222" fill="#334155">revoked_at</text><text x="624" y="222" text-anchor="end" fill="#64748B">timestamptz?</text>
+  </g>
+
+  <!-- Entity 3: pabantay_profiles (x=676, y=70, w=288, h=194) -->
+  <g filter="url(#tblShadow)">
+    <rect x="676" y="70" width="288" height="194" rx="8" fill="#FFFFFF" stroke="#2857DB" stroke-width="1.6"/>
+    <path d="M 684 70 L 956 70 Q 964 70 964 78 L 964 98 L 676 98 L 676 78 Q 676 70 684 70 Z" fill="#2857DB"/>
+  </g>
+  <text x="688" y="88" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">pabantay_profiles</text>
+  <g font-family="JetBrains Mono, Consolas, monospace" font-size="9.6">
+    <rect x="684" y="106" width="38" height="14" rx="3" fill="#FEF3C7"/><text x="703" y="116" text-anchor="middle" font-size="8.2" font-weight="700" fill="#92400E">PK/FK</text>
+    <text x="728" y="116" fill="#0F172A" font-weight="700">id</text><text x="954" y="116" text-anchor="end" fill="#64748B">uuid -&gt; auth.users</text>
+    <text x="688" y="134" fill="#334155">display_name</text><text x="954" y="134" text-anchor="end" fill="#64748B">text</text>
+    <text x="688" y="151" fill="#334155">student_course</text><text x="954" y="151" text-anchor="end" fill="#64748B">text</text>
+    <text x="688" y="168" fill="#334155">locale / theme</text><text x="954" y="168" text-anchor="end" fill="#64748B">en|fil / light|dark</text>
+    <text x="688" y="185" fill="#334155">vibration_strength</text><text x="954" y="185" text-anchor="end" fill="#64748B">int (25..100)</text>
+    <text x="688" y="202" fill="#334155">phone_fallback_enabled</text><text x="954" y="202" text-anchor="end" fill="#64748B">bool</text>
+    <text x="688" y="219" fill="#334155">protection_enabled</text><text x="954" y="219" text-anchor="end" fill="#64748B">bool</text>
+    <text x="688" y="236" fill="#334155">demo_mode_enabled</text><text x="954" y="236" text-anchor="end" fill="#64748B">bool</text>
+    <text x="688" y="253" fill="#64748B">created_at, updated_at</text><text x="954" y="253" text-anchor="end" fill="#64748B">timestamptz</text>
+  </g>
+
+  <!-- Entity 4: pabantay_pdf_access (x=1004, y=70, w=292, h=162) -->
+  <g filter="url(#tblShadow)">
+    <rect x="1004" y="70" width="292" height="162" rx="8" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"/>
+    <path d="M 1012 70 L 1288 70 Q 1296 70 1296 78 L 1296 98 L 1004 98 L 1004 78 Q 1004 70 1012 70 Z" fill="#15803D"/>
+  </g>
+  <text x="1016" y="88" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">pabantay_pdf_access</text>
+  <g font-family="JetBrains Mono, Consolas, monospace" font-size="9.6">
+    <rect x="1012" y="106" width="38" height="14" rx="3" fill="#FEF3C7"/><text x="1031" y="116" text-anchor="middle" font-size="8.2" font-weight="700" fill="#92400E">PK/FK</text>
+    <text x="1056" y="116" fill="#0F172A" font-weight="700">user_id</text><text x="1286" y="116" text-anchor="end" fill="#64748B">uuid -&gt; profiles</text>
+    <text x="1016" y="135" fill="#334155">status</text><text x="1286" y="135" text-anchor="end" fill="#15803D">pend|appr|deny|revk</text>
+    <text x="1016" y="153" fill="#334155">requested_file</text><text x="1286" y="153" text-anchor="end" fill="#64748B">text (*.pdf)</text>
+    <text x="1016" y="171" fill="#334155">requested_at</text><text x="1286" y="171" text-anchor="end" fill="#64748B">timestamptz</text>
+    <text x="1016" y="189" fill="#334155">decided_at</text><text x="1286" y="189" text-anchor="end" fill="#64748B">timestamptz?</text>
+    <rect x="1012" y="198" width="24" height="14" rx="3" fill="#DBEAFE"/><text x="1024" y="208" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1D4ED8">FK</text>
+    <text x="1042" y="208" fill="#0F172A">decided_by</text><text x="1286" y="208" text-anchor="end" fill="#64748B">uuid? -&gt; auth.users</text>
+  </g>
+
+  <!-- ======================================================================= -->
+  <!-- TIER 2 ENTITIES (MIDDLE ROW — auth.users CENTRAL HUB)                   -->
+  <!-- ======================================================================= -->
+
+  <!-- Entity 5: pabantay_activity_logs (x=24, y=342, w=286, h=180) -->
+  <g filter="url(#tblShadow)">
+    <rect x="24" y="342" width="286" height="180" rx="8" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.6"/>
+    <path d="M 32 342 L 302 342 Q 310 342 310 350 L 310 370 L 24 370 L 24 350 Q 24 342 32 342 Z" fill="#4338CA"/>
+  </g>
+  <text x="36" y="360" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">pabantay_activity_logs</text>
+  <g font-family="JetBrains Mono, Consolas, monospace" font-size="9.6">
+    <rect x="34" y="378" width="24" height="14" rx="3" fill="#FEF3C7"/><text x="46" y="388" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400E">PK</text>
+    <text x="64" y="388" fill="#0F172A" font-weight="700">id</text><text x="298" y="388" text-anchor="end" fill="#64748B">uuid</text>
+    <rect x="34" y="396" width="24" height="14" rx="3" fill="#DBEAFE"/><text x="46" y="406" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1D4ED8">FK</text>
+    <text x="64" y="406" fill="#0F172A">user_id</text><text x="298" y="406" text-anchor="end" fill="#64748B">uuid -&gt; auth.users</text>
+    <text x="64" y="424" fill="#334155">category</text><text x="298" y="424" text-anchor="end" fill="#64748B">sess|job|alrt|dev</text>
+    <text x="64" y="442" fill="#334155">title / subtitle</text><text x="298" y="442" text-anchor="end" fill="#64748B">text</text>
+    <text x="64" y="460" fill="#334155">severity</text><text x="298" y="460" text-anchor="end" fill="#64748B">info|ok|warn|crit</text>
+    <text x="64" y="478" fill="#334155">metadata</text><text x="298" y="478" text-anchor="end" fill="#64748B">jsonb</text>
+    <text x="64" y="496" fill="#334155">created_at</text><text x="298" y="496" text-anchor="end" fill="#64748B">timestamptz</text>
+  </g>
+
+  <!-- Entity 6 (CENTER HUB): auth.users (x=350, y=342, w=286, h=166) -->
+  <g filter="url(#tblShadow)">
+    <rect x="350" y="342" width="286" height="166" rx="8" fill="#F8FAFF" stroke="#102653" stroke-width="2.4"/>
+    <path d="M 358 342 L 628 342 Q 636 342 636 350 L 636 372 L 350 372 L 350 350 Q 350 342 358 342 Z" fill="#102653"/>
+  </g>
+  <text x="362" y="361" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">auth.users</text>
+  <rect x="526" y="349" width="98" height="16" rx="8" fill="#2857DB"/>
+  <text x="575" y="360" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#FFFFFF">SUPABASE AUTH</text>
+  <g font-family="JetBrains Mono, Consolas, monospace" font-size="9.8">
+    <rect x="360" y="382" width="24" height="14" rx="3" fill="#FEF3C7"/><text x="372" y="392" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400E">PK</text>
+    <text x="390" y="392" fill="#0F172A" font-weight="700">id</text><text x="624" y="392" text-anchor="end" fill="#64748B">uuid</text>
+    <text x="390" y="412" fill="#0F172A">email</text><text x="624" y="412" text-anchor="end" fill="#2857DB">@cvsu.edu.ph</text>
+    <text x="390" y="432" fill="#334155">email_confirmed_at</text><text x="624" y="432" text-anchor="end" fill="#64748B">timestamptz?</text>
+    <text x="390" y="452" fill="#334155">raw_app_meta_data</text><text x="624" y="452" text-anchor="end" fill="#64748B">jsonb (role)</text>
+    <text x="390" y="472" fill="#334155">last_sign_in_at</text><text x="624" y="472" text-anchor="end" fill="#64748B">timestamptz?</text>
+    <text x="390" y="492" fill="#64748B">RLS anchor: auth.uid()</text>
+  </g>
+
+  <!-- Entity 7: pabantay_devices (x=676, y=342, w=288, h=194) -->
+  <g filter="url(#tblShadow)">
+    <rect x="676" y="342" width="288" height="194" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6"/>
+    <path d="M 684 342 L 956 342 Q 964 342 964 350 L 964 370 L 676 370 L 676 350 Q 676 342 684 342 Z" fill="#0F766E"/>
+  </g>
+  <text x="688" y="360" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">pabantay_devices</text>
+  <g font-family="JetBrains Mono, Consolas, monospace" font-size="9.6">
+    <rect x="686" y="378" width="24" height="14" rx="3" fill="#FEF3C7"/><text x="698" y="388" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400E">PK</text>
+    <text x="716" y="388" fill="#0F172A" font-weight="700">id</text><text x="954" y="388" text-anchor="end" fill="#64748B">uuid</text>
+    <rect x="686" y="396" width="24" height="14" rx="3" fill="#DBEAFE"/><text x="698" y="406" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1D4ED8">FK</text>
+    <text x="716" y="406" fill="#0F172A">user_id</text><text x="954" y="406" text-anchor="end" fill="#64748B">uuid -&gt; auth.users</text>
+    <text x="716" y="424" fill="#334155">kind / preset</text><text x="954" y="424" text-anchor="end" fill="#64748B">band|tag / text</text>
+    <text x="716" y="442" fill="#334155">name</text><text x="954" y="442" text-anchor="end" fill="#64748B">text</text>
+    <rect x="686" y="450" width="24" height="14" rx="3" fill="#F1F5F9"/><text x="698" y="460" text-anchor="middle" font-size="8.2" font-weight="700" fill="#475569">UQ</text>
+    <text x="716" y="460" fill="#0F172A">mac_or_sim_id</text><text x="954" y="460" text-anchor="end" fill="#64748B">text (per user)</text>
+    <text x="716" y="478" fill="#334155">proximity_state</text><text x="954" y="478" text-anchor="end" fill="#64748B">near|drift|far|off</text>
+    <text x="716" y="496" fill="#334155">battery_pct</text><text x="954" y="496" text-anchor="end" fill="#64748B">int (0..100)</text>
+    <text x="716" y="514" fill="#334155">is_guarded</text><text x="954" y="514" text-anchor="end" fill="#64748B">bool</text>
+  </g>
+
+  <!-- Entity 8: pabantay_pdf_links (x=1004, y=342, w=292, h=144) -->
+  <g filter="url(#tblShadow)">
+    <rect x="1004" y="342" width="292" height="144" rx="8" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6"/>
+    <path d="M 1012 342 L 1288 342 Q 1296 342 1296 350 L 1296 370 L 1004 370 L 1004 350 Q 1004 342 1012 342 Z" fill="#15803D"/>
+  </g>
+  <text x="1016" y="360" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">pabantay_pdf_links</text>
+  <g font-family="JetBrains Mono, Consolas, monospace" font-size="9.6">
+    <rect x="1014" y="380" width="24" height="14" rx="3" fill="#FEF3C7"/><text x="1026" y="390" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400E">PK</text>
+    <text x="1044" y="390" fill="#0F172A" font-weight="700">id</text><text x="1286" y="390" text-anchor="end" fill="#64748B">bigint identity</text>
+    <rect x="1014" y="400" width="24" height="14" rx="3" fill="#DBEAFE"/><text x="1026" y="410" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1D4ED8">FK</text>
+    <text x="1044" y="410" fill="#0F172A">user_id</text><text x="1286" y="410" text-anchor="end" fill="#64748B">uuid -&gt; pdf_access</text>
+    <text x="1044" y="430" fill="#334155">filename</text><text x="1286" y="430" text-anchor="end" fill="#64748B">text (*.pdf)</text>
+    <text x="1044" y="450" fill="#334155">issued_at</text><text x="1286" y="450" text-anchor="end" fill="#64748B">timestamptz</text>
+    <text x="1016" y="472" fill="#15803D" font-size="9">Audit log only (no direct client R/W)</text>
+  </g>
+
+  <!-- ======================================================================= -->
+  <!-- TIER 3 ENTITIES (BOTTOM ROW: SESSIONS, JOBS, ALERTS)                    -->
+  <!-- ======================================================================= -->
+
+  <!-- Entity 9: pabantay_sessions (x=24, y=616, w=358, h=198) -->
+  <g filter="url(#tblShadow)">
+    <rect x="24" y="616" width="358" height="198" rx="8" fill="#FFFFFF" stroke="#2857DB" stroke-width="1.6"/>
+    <path d="M 32 616 L 374 616 Q 382 616 382 624 L 382 644 L 24 644 L 24 624 Q 24 616 32 616 Z" fill="#2857DB"/>
+  </g>
+  <text x="36" y="634" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">pabantay_sessions</text>
+  <g font-family="JetBrains Mono, Consolas, monospace" font-size="9.6">
+    <rect x="34" y="652" width="24" height="14" rx="3" fill="#FEF3C7"/><text x="46" y="662" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400E">PK</text>
+    <text x="64" y="662" fill="#0F172A" font-weight="700">id</text><text x="370" y="662" text-anchor="end" fill="#64748B">uuid</text>
+    <rect x="34" y="670" width="24" height="14" rx="3" fill="#DBEAFE"/><text x="46" y="680" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1D4ED8">FK</text>
+    <text x="64" y="680" fill="#0F172A">user_id</text><text x="370" y="680" text-anchor="end" fill="#64748B">uuid -&gt; auth.users</text>
+    <text x="64" y="698" fill="#334155">mode</text><text x="370" y="698" text-anchor="end" fill="#64748B">deep|exam|over|build</text>
+    <text x="64" y="716" fill="#334155">title</text><text x="370" y="716" text-anchor="end" fill="#64748B">text</text>
+    <text x="64" y="734" fill="#334155">status</text><text x="370" y="734" text-anchor="end" fill="#64748B">active|paused|alert|done</text>
+    <text x="64" y="752" fill="#334155">config_json</text><text x="370" y="752" text-anchor="end" fill="#64748B">jsonb</text>
+    <text x="64" y="770" fill="#334155">started_at</text><text x="370" y="770" text-anchor="end" fill="#64748B">timestamptz</text>
+    <text x="64" y="788" fill="#334155">target_end_at / ended_at</text><text x="370" y="788" text-anchor="end" fill="#64748B">timestamptz?</text>
+  </g>
+
+  <!-- Entity 10: pabantay_jobs (x=462, y=616, w=384, h=212) -->
+  <g filter="url(#tblShadow)">
+    <rect x="462" y="616" width="384" height="212" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.6"/>
+    <path d="M 470 616 L 838 616 Q 846 616 846 624 L 846 644 L 462 644 L 462 624 Q 462 616 470 616 Z" fill="#B45309"/>
+  </g>
+  <text x="474" y="634" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">pabantay_jobs</text>
+  <rect x="756" y="622" width="78" height="16" rx="8" fill="#FEF3C7"/>
+  <text x="795" y="633" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8.2" font-weight="700" fill="#92400E">REALTIME</text>
+  <g font-family="JetBrains Mono, Consolas, monospace" font-size="9.6">
+    <rect x="472" y="652" width="24" height="14" rx="3" fill="#FEF3C7"/><text x="484" y="662" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400E">PK</text>
+    <text x="502" y="662" fill="#0F172A" font-weight="700">id</text><text x="834" y="662" text-anchor="end" fill="#64748B">uuid</text>
+    <rect x="472" y="670" width="24" height="14" rx="3" fill="#DBEAFE"/><text x="484" y="680" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1D4ED8">FK</text>
+    <text x="502" y="680" fill="#0F172A">user_id</text><text x="834" y="680" text-anchor="end" fill="#64748B">uuid -&gt; auth.users</text>
+    <rect x="472" y="688" width="24" height="14" rx="3" fill="#DBEAFE"/><text x="484" y="698" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1D4ED8">FK</text>
+    <text x="502" y="698" fill="#0F172A">session_id</text><text x="834" y="698" text-anchor="end" fill="#64748B">uuid? -&gt; sessions</text>
+    <rect x="472" y="706" width="24" height="14" rx="3" fill="#F1F5F9"/><text x="484" y="716" text-anchor="middle" font-size="8.2" font-weight="700" fill="#475569">UQ</text>
+    <text x="502" y="716" fill="#0F172A">external_job_id</text><text x="834" y="716" text-anchor="end" fill="#64748B">text (per user)</text>
+    <text x="502" y="734" fill="#334155">command / host_name</text><text x="834" y="734" text-anchor="end" fill="#64748B">text (basename)</text>
+    <text x="502" y="752" fill="#334155">status</text><text x="834" y="752" text-anchor="end" fill="#64748B">run|fin|ok|crash|lost</text>
+    <text x="502" y="770" fill="#334155">progress_pct / exit_code</text><text x="834" y="770" text-anchor="end" fill="#64748B">int / int?</text>
+    <text x="502" y="788" fill="#334155">last_heartbeat_at</text><text x="834" y="788" text-anchor="end" fill="#64748B">timestamptz</text>
+    <text x="502" y="806" fill="#64748B">started_at, ended_at</text><text x="834" y="806" text-anchor="end" fill="#64748B">timestamptz</text>
+  </g>
+
+  <!-- Entity 11: pabantay_alerts (x=926, y=616, w=370, h=218) -->
+  <g filter="url(#tblShadow)">
+    <rect x="926" y="616" width="370" height="218" rx="8" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.6"/>
+    <path d="M 934 616 L 1288 616 Q 1296 616 1296 624 L 1296 644 L 926 644 L 926 624 Q 926 616 934 616 Z" fill="#DC2626"/>
+  </g>
+  <text x="938" y="634" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">pabantay_alerts</text>
+  <rect x="1206" y="622" width="78" height="16" rx="8" fill="#FEE2E2"/>
+  <text x="1245" y="633" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8.2" font-weight="700" fill="#B91C1C">REALTIME</text>
+  <g font-family="JetBrains Mono, Consolas, monospace" font-size="9.6">
+    <rect x="936" y="652" width="24" height="14" rx="3" fill="#FEF3C7"/><text x="948" y="662" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400E">PK</text>
+    <text x="966" y="662" fill="#0F172A" font-weight="700">id</text><text x="1284" y="662" text-anchor="end" fill="#64748B">uuid</text>
+    <rect x="936" y="670" width="24" height="14" rx="3" fill="#DBEAFE"/><text x="948" y="680" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1D4ED8">FK</text>
+    <text x="966" y="680" fill="#0F172A">user_id</text><text x="1284" y="680" text-anchor="end" fill="#64748B">uuid -&gt; auth.users</text>
+    <rect x="936" y="688" width="24" height="14" rx="3" fill="#DBEAFE"/><text x="948" y="698" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1D4ED8">FK</text>
+    <text x="966" y="698" fill="#0F172A">session_id / device_id</text><text x="1284" y="698" text-anchor="end" fill="#64748B">uuid? (SET NULL)</text>
+    <rect x="936" y="706" width="24" height="14" rx="3" fill="#DBEAFE"/><text x="948" y="716" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1D4ED8">FK</text>
+    <text x="966" y="716" fill="#0F172A">job_id</text><text x="1284" y="716" text-anchor="end" fill="#64748B">uuid? -&gt; jobs</text>
+    <text x="966" y="734" fill="#334155">pattern_id</text><text x="1284" y="734" text-anchor="end" fill="#64748B">6 haptic enum IDs</text>
+    <text x="966" y="752" fill="#334155">escalation_stage</text><text x="1284" y="752" text-anchor="end" fill="#64748B">int (1 | 2 | 3)</text>
+    <text x="966" y="770" fill="#334155">status</text><text x="1284" y="770" text-anchor="end" fill="#64748B">act|ack|res|esc_ph</text>
+    <text x="966" y="788" fill="#334155">ack_source</text><text x="1284" y="788" text-anchor="end" fill="#64748B">band_tap|ui|auto?</text>
+    <text x="966" y="806" fill="#334155">triggered_at / acknowledged_at</text><text x="1284" y="806" text-anchor="end" fill="#64748B">timestamptz</text>
+  </g>
+
+  <!-- ======================================================================= -->
+  <!-- FOOTER: CROW'S FOOT LEGEND + ISOLATION NOTE                             -->
+  <!-- ======================================================================= -->
+  <rect x="20" y="870" width="1280" height="40" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="34" y="888" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" font-weight="700" fill="#102653">CROW'S FOOT LEGEND:</text>
+  <!-- 1:1 -->
+  <line x1="164" y1="884" x2="206" y2="884" stroke="#475569" stroke-width="1.6"/>
+  <line x1="170" y1="878" x2="170" y2="890" stroke="#475569" stroke-width="1.6"/>
+  <line x1="175" y1="878" x2="175" y2="890" stroke="#475569" stroke-width="1.6"/>
+  <circle cx="194" cy="884" r="3.5" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <line x1="201" y1="878" x2="201" y2="890" stroke="#475569" stroke-width="1.6"/>
+  <text x="214" y="888" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.8" fill="#334155">1 : 0..1</text>
+
+  <!-- 1:0..* -->
+  <line x1="268" y1="884" x2="314" y2="884" stroke="#475569" stroke-width="1.6"/>
+  <line x1="274" y1="878" x2="274" y2="890" stroke="#475569" stroke-width="1.6"/>
+  <line x1="279" y1="878" x2="279" y2="890" stroke="#475569" stroke-width="1.6"/>
+  <circle cx="299" cy="884" r="3.5" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+  <line x1="303" y1="884" x2="314" y2="878" stroke="#475569" stroke-width="1.6"/>
+  <line x1="303" y1="884" x2="314" y2="890" stroke="#475569" stroke-width="1.6"/>
+  <text x="322" y="888" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.8" fill="#334155">1 : 0..* (Mandatory Parent)</text>
+
+  <!-- Dashed optional FK -->
+  <line x1="472" y1="884" x2="510" y2="884" stroke="#475569" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <text x="518" y="888" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.8" fill="#334155">0..1 : 0..* (Nullable FK / ON DELETE SET NULL)</text>
+
+  <!-- Namespace Isolation Note -->
+  <text x="34" y="903" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.6" fill="#475569">
+    <tspan font-weight="700" fill="#102653">Namespace Note:</tspan> All 10 Astewrist tables use the <tspan font-family="JetBrains Mono, Consolas, monospace" font-weight="700" fill="#2857DB">pabantay_*</tspan> prefix with strict Row Level Security (RLS) inside shared Supabase project <tspan font-family="JetBrains Mono, Consolas, monospace">ginpooevqszyhvwvnqct</tspan> to maintain strict isolation from legacy Pagising tables. Realtime publishes <tspan font-family="JetBrains Mono, Consolas, monospace">jobs</tspan>, <tspan font-family="JetBrains Mono, Consolas, monospace">alerts</tspan> &amp; <tspan font-family="JetBrains Mono, Consolas, monospace">activity_logs</tspan>.
+  </text>
+</svg>
