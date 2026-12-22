@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="480" viewBox="0 0 1050 480">
+  <defs>
+    <filter id="cardShadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#102653"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#15803D"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2857DB"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0F766E"/>
+    </marker>
+  </defs>
+
+  <!-- Pure White Background -->
+  <rect x="0" y="0" width="1050" height="480" fill="#FFFFFF"/>
+
+  <!-- Diagram Header -->
+  <text x="525" y="30" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#102653">Astewrist External Interfaces &amp; Organizational Communication Chart</text>
+  <text x="525" y="48" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" fill="#475569">Project Plan §2.1 — Parent Institution, Project Team, Proposed System &amp; End-User Boundaries</text>
+  <line x1="36" y1="58" x2="1014" y2="58" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- TIER 1: PARENT ORGANIZATION -->
+  <g filter="url(#cardShadow)">
+    <rect x="245" y="70" width="560" height="94" rx="10" fill="#FFFFFF" stroke="#15803D" stroke-width="2.5"/>
+    <path d="M 255 70 L 795 70 Q 805 70 805 80 L 805 77 L 245 77 L 245 80 Q 245 70 255 70 Z" fill="#15803D"/>
+  </g>
+  <rect x="442" y="82" width="166" height="18" rx="9" fill="#DCFCE7"/>
+  <text x="525" y="94.5" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#15803D">PARENT ORGANIZATION</text>
+  <text x="525" y="116" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#102653">Cavite State University — CEIT</text>
+  <text x="525" y="134" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#15803D">COSC 70: Software Engineering I  •  Prof. Coleen Creus</text>
+  <text x="525" y="152" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" fill="#475569">Academic supervision, rubric evaluation, milestone reviews &amp; capstone approval</text>
+
+  <!-- TIER 2 LEFT: PROJECT TEAM -->
+  <g filter="url(#cardShadow)">
+    <rect x="30" y="236" width="260" height="156" rx="12" fill="#102653" stroke="#0B1B3D" stroke-width="1.5"/>
+  </g>
+  <rect x="46" y="250" width="98" height="18" rx="9" fill="#1E3A8A"/>
+  <text x="95" y="262.5" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#BFDBFE">PROJECT TEAM</text>
+  <text x="46" y="288" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14.5" font-weight="700" fill="#FFFFFF">Team Astewrist (BSCS 3-1)</text>
+  <line x1="46" y1="298" x2="274" y2="298" stroke="#1E3A8A" stroke-width="1"/>
+  <text x="46" y="317" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" fill="#E2E8F0">• Requirements &amp; SE I documentation</text>
+  <text x="46" y="336" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" fill="#E2E8F0">• Expo mobile/web, CLI &amp; backend dev</text>
+  <text x="46" y="355" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" fill="#E2E8F0">• Automated Vitest QA &amp; UX audits</text>
+  <text x="46" y="374" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" fill="#E2E8F0">• Release management &amp; turnover</text>
+
+  <!-- TIER 2 CENTER: PROPOSED SYSTEM -->
+  <g filter="url(#cardShadow)">
+    <rect x="404" y="236" width="266" height="156" rx="12" fill="#2857DB" stroke="#1D4ED8" stroke-width="1.5"/>
+  </g>
+  <rect x="420" y="250" width="122" height="18" rx="9" fill="#1D4ED8"/>
+  <text x="481" y="262.5" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#DBEAFE">PROPOSED SYSTEM</text>
+  <text x="420" y="288" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">Astewrist Web/Mobile App</text>
+  <text x="420" y="305" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#DBEAFE">+ Node 22 CLI + Supabase Backend</text>
+  <line x1="420" y1="315" x2="654" y2="315" stroke="#3B82F6" stroke-width="1"/>
+  <text x="420" y="333" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" fill="#EFF6FF">• Focus timers &amp; escalating alerts</text>
+  <text x="420" y="352" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" fill="#EFF6FF">• 7-subject Reviewer &amp; Exam Builder</text>
+  <text x="420" y="371" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" fill="#EFF6FF">• RLS Postgres, Realtime &amp; PDF vault</text>
+
+  <!-- TIER 2 RIGHT: CUSTOMERS / END-USERS CONTAINER -->
+  <rect x="780" y="198" width="244" height="218" rx="12" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <rect x="822" y="188" width="160" height="20" rx="10" fill="#0F766E"/>
+  <text x="902" y="201.5" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#FFFFFF">CUSTOMERS / END-USERS</text>
+
+  <!-- Customer Card 1: Students -->
+  <g filter="url(#cardShadow)">
+    <rect x="794" y="220" width="216" height="86" rx="9" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+  </g>
+  <rect x="806" y="229" width="118" height="16" rx="8" fill="#CCFBF1"/>
+  <text x="865" y="240" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#0F766E">PRIMARY END-USERS</text>
+  <text x="806" y="261" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">CvSU BSCS Students</text>
+  <text x="806" y="277" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#0F766E">@cvsu.edu.ph Verified &amp; Guests</text>
+  <text x="806" y="294" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">Focus sessions, alerts, review &amp; CLI</text>
+
+  <!-- Customer Card 2: Admin -->
+  <g filter="url(#cardShadow)">
+    <rect x="794" y="318" width="216" height="86" rx="9" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+  </g>
+  <rect x="806" y="327" width="134" height="16" rx="8" fill="#E0F2FE"/>
+  <text x="873" y="338" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#102653">ADMINISTRATOR / CLIENT</text>
+  <text x="806" y="359" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">DCS / System Admin</text>
+  <text x="806" y="375" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#0F766E">Pinned Admin Portal (/admin)</text>
+  <text x="806" y="392" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#475569">Directory audit &amp; PDF approvals</text>
+
+  <!-- CONNECTORS & LABELED PILLS -->
+
+  <!-- 1. Parent Org <-> Project Team -->
+  <path d="M 380 166 L 380 200 L 160 200 L 160 234" fill="none" stroke="#15803D" stroke-width="2" marker-start="url(#arrowGreen)" marker-end="url(#arrowGreen)"/>
+  <rect x="190" y="187" width="160" height="24" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="1.2"/>
+  <text x="270" y="202.5" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#15803D">Feedback &amp; Approvals</text>
+
+  <!-- 2. Parent Org <-> Proposed System -->
+  <line x1="537" y1="166" x2="537" y2="234" stroke="#2857DB" stroke-width="2" marker-start="url(#arrowBlue)" marker-end="url(#arrowBlue)"/>
+  <rect x="448" y="187" width="178" height="24" rx="12" fill="#FFFFFF" stroke="#2857DB" stroke-width="1.2"/>
+  <text x="537" y="202.5" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#2857DB">Demo &amp; Deliverable Reviews</text>
+
+  <!-- 3. Project Team <-> Proposed System -->
+  <line x1="292" y1="314" x2="402" y2="314" stroke="#102653" stroke-width="2" marker-start="url(#arrowNavy)" marker-end="url(#arrowNavy)"/>
+  <rect x="301" y="295" width="92" height="38" rx="8" fill="#FFFFFF" stroke="#102653" stroke-width="1.2"/>
+  <text x="347" y="311" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#102653">Requirements</text>
+  <text x="347" y="325" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#102653">&amp; Deployment</text>
+
+  <!-- 4. Proposed System <-> Students -->
+  <line x1="672" y1="266" x2="792" y2="266" stroke="#0F766E" stroke-width="2" marker-start="url(#arrowTeal)" marker-end="url(#arrowTeal)"/>
+  <rect x="683" y="247" width="98" height="38" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.2"/>
+  <text x="732" y="263" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#0F766E">Usage, Alerts</text>
+  <text x="732" y="277" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#0F766E">&amp; Study Review</text>
+
+  <!-- 5. Proposed System <-> DCS Admin -->
+  <line x1="672" y1="360" x2="792" y2="360" stroke="#0F766E" stroke-width="2" marker-start="url(#arrowTeal)" marker-end="url(#arrowTeal)"/>
+  <rect x="683" y="341" width="98" height="38" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.2"/>
+  <text x="732" y="357" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#0F766E">PDF Governance</text>
+  <text x="732" y="371" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#0F766E">&amp; Audit Logs</text>
+
+  <!-- 6. Bottom Feedback Loop: End-Users <-> Project Team -->
+  <path d="M 902 418 L 902 446 L 160 446 L 160 394" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,3" marker-start="url(#arrowNavy)" marker-end="url(#arrowNavy)"/>
+  <rect x="335" y="434" width="392" height="24" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="531" y="449.5" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#334155">Stakeholder Interviews, Usability Testing &amp; Acceptance Validation</text>
+</svg>

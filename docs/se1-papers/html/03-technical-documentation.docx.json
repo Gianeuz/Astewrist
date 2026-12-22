@@ -1,0 +1,561 @@
+{
+  "paperType": "tech_doc",
+  "meta": {
+    "title": "Astewrist — Software Engineering I Project Technical Documentation",
+    "author": "Team Astewrist (BSCS 3-1)",
+    "course": "COSC 70: Software Engineering I",
+    "theme": "serif",
+    "docId": "COSC70-TD-03",
+    "version": "1.0",
+    "date": "October 05, 2026",
+    "headerLeft": "Astewrist — Software Engineering I Project Technical Documentation",
+    "headerRight": "COSC70-TD-03 | BSCS 3-1",
+    "footerLeft": "Team Astewrist (BSCS 3-1) | Cavite State University — CEIT (DCS)",
+    "footerStyle": "standard",
+    "differentFirstPageHeaderFooter": true,
+    "baseDir": ".."
+  },
+  "sections": [
+    {
+      "type": "cvsu_header",
+      "emblem": "assets/cvsu-header-emblem.png",
+      "republic": "Republic of the Philippines",
+      "university": "CAVITE STATE UNIVERSITY",
+      "campus": "Don Severino delas Alas Campus",
+      "address": "Indang, Cavite",
+      "college": "COLLEGE OF ENGINEERING AND INFORMATION TECHNOLOGY",
+      "department": "Department of Computer Studies"
+    },
+    {
+      "type": "paragraph",
+      "text": "SOFTWARE ENGINEERING I PROJECT TECHNICAL DOCUMENTATION",
+      "align": "center",
+      "bold": true,
+      "sizePt": 13.5,
+      "color": "102653",
+      "spaceBefore": 4,
+      "spaceAfter": 3
+    },
+    {
+      "type": "paragraph",
+      "text": "**Proposed System:** Astewrist (*\"Focus on what matters.\"*)  |  **Code:** COSC70-TD-03  |  **Course:** COSC 70 (BSCS 3 - 1)  |  **Instructor:** Prof. Coleen Creus",
+      "align": "center",
+      "sizePt": 9.2,
+      "color": "475569",
+      "spaceAfter": 10
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "1. Date Submitted & 2. Project Manager"
+    },
+    {
+      "type": "table",
+      "headerStyle": "blue_grey",
+      "striped": false,
+      "colWidths": [0.55, 1.85, 4.1],
+      "aligns": ["center", "left", "left"],
+      "rows": [
+        [
+          { "text": "1.", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          { "text": "Date Submitted", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          "**October 05, 2026** *(1st Semester, A.Y. 2026–2027)*"
+        ],
+        [
+          { "text": "2.", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          { "text": "Project Manager", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          "**[Project Manager — Surname, FirstName M.I.]**\n*Project planning, schedule tracking, risk governance, stakeholder communication, and milestone integration*"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "3. Members"
+    },
+    {
+      "type": "table",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": true,
+      "colWidths": [0.55, 2.05, 1.55, 2.35],
+      "aligns": ["center", "left", "left", "left"],
+      "headers": ["No.", "Member Name", "Assigned Role", "Primary Responsibilities"],
+      "rows": [
+        [
+          { "text": "3.1", "bold": true, "color": "102653" },
+          "**[System Analyst — Surname, FirstName M.I.]**",
+          "System Analyst",
+          "SWOT & root-cause analysis, requirements elicitation, SRS modeling (DFD, Use Case, ERD, UML Activity), and traceability"
+        ],
+        [
+          { "text": "3.2", "bold": true, "color": "102653" },
+          "**[Developer 1 — Surname, FirstName M.I.]**",
+          "Developer 1 (Frontend / Mobile & Study Tools)",
+          "Expo mobile/web UI, focus session flows, academic reviewer library, lesson games, custom exam builder, and accessibility"
+        ],
+        [
+          { "text": "3.3", "bold": true, "color": "102653" },
+          "**[Developer 2 — Surname, FirstName M.I.]**",
+          "Developer 2 (Backend / Supabase / CLI / BLE)",
+          "`@astewrist/core` state machines, `@astewrist/ble` transport & Web Bluetooth, Supabase PostgreSQL/RLS/Edge Functions, and Node 22 CLI"
+        ],
+        [
+          { "text": "3.4", "bold": true, "color": "102653" },
+          "**[Tester / Documenter — Surname, FirstName M.I.]**",
+          "Tester / Documenter",
+          "Automated Vitest verification (126 tests), browser/mobile UX audits, technical documentation, user guides, and submission QA"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "4. Contact Person"
+    },
+    {
+      "type": "table",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": false,
+      "colWidths": [0.55, 1.95, 4.0],
+      "aligns": ["center", "left", "left"],
+      "rows": [
+        [
+          { "text": "4.1", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          { "text": "Name of Contact Person", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          "**[Name of DCS Chairperson / Faculty Contact]**"
+        ],
+        [
+          { "text": "4.2", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          { "text": "Position or Designation", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          "Chairperson / Faculty Adviser, Department of Computer Studies (CEIT)"
+        ],
+        [
+          { "text": "4.3", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          { "text": "Landline No.", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          "[TBD — (046) XXX-XXXX]"
+        ],
+        [
+          { "text": "4.4", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          { "text": "Mobile No.", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          "[TBD — +63 9XX XXX XXXX]"
+        ],
+        [
+          { "text": "4.5", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          { "text": "Email Address", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          "[TBD — dcs@cvsu.edu.ph]"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "5. The Company"
+    },
+    {
+      "type": "table",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": false,
+      "colWidths": [0.55, 1.95, 4.0],
+      "aligns": ["center", "left", "left"],
+      "rows": [
+        [
+          { "text": "5.1", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          { "text": "Company Name", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          "**Cavite State University — College of Engineering and Information Technology (CEIT), Department of Computer Studies (DCS)**"
+        ],
+        [
+          { "text": "5.2", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          { "text": "Company Address", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          "Don Severino delas Alas Campus, Indang, Cavite 4122, Philippines"
+        ],
+        [
+          { "text": "5.3", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          { "text": "Major Products/Services", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          "Undergraduate instruction in BS Computer Science (BSCS) and allied computing programs, laboratory-based software engineering training, academic advising, and capstone/thesis research supervision."
+        ],
+        [
+          { "text": "5.4", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          { "text": "Minor Products/Services", "bold": true, "fill": "F8FAFC", "color": "102653" },
+          "Curricular review support, student organization mentorship (Computer Science Student Organization — CSSO), academic seminars, and curated digital lecture material distribution."
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "6. Nature of the Proposed System"
+    },
+    {
+      "type": "paragraph",
+      "text": "**Astewrist** (*\"Focus on what matters.\"*) — formally titled *Astewrist: A Web- and Mobile-Based Focus, Multi-Channel Haptic Alert, Build Monitoring, and Academic Review Companion System for BSCS Students of Cavite State University* — is a cross-platform digital seatmate unifying three core pillars: **(1) Smart Session & Job Alerts** with four session modes and escalating multi-channel haptic/audio cues; **(2) Academic Reviewer** covering seven third-year second-semester BSCS subjects (56 lessons, 459 guided checkpoints, 515 flashcard/quiz prompts, 6 lesson games, Boss Battle, and a 10-format Custom Exam Builder); and **(3) Safety Net** monitoring laptop CLI build heartbeats, battery thresholds, and connection reliability. During Software Engineering I, Astewrist is delivered software-first using existing student smartphones, earbuds, browsers, and a simulated BLE transport while preserving the 4-byte `ASTEWRIST_BLE_GATT` contract for an optional Phase 4 physical ESP32/nRF52 wearable."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "6.1 Interrelationship of the Proposed System with Other Systems in the Organization",
+      "pageBreakBefore": true
+    },
+    {
+      "type": "paragraph",
+      "text": "Astewrist operates as an integrative companion layer connecting Cavite State University's institutional identity and department lecture governance workflows to students' local development workstations, personal audio/haptic devices, and managed cloud infrastructure. Figure 1 maps the proposed system (highlighted in Royal Blue `#2857DB`) against five external institutional and technical systems."
+    },
+    {
+      "type": "image",
+      "path": "diagrams/03-system-interrelationship.png",
+      "widthInches": 6.3,
+      "maxHeightInches": 4.2,
+      "caption": "**Figure 1.** Interrelationship of the Proposed Astewrist System (highlighted in Royal Blue `#2857DB`) with University, Workstation, Peripheral, and Cloud Infrastructure Systems."
+    },
+    {
+      "type": "numbered",
+      "start": 1,
+      "items": [
+        "**CvSU Institutional Email System (`@cvsu.edu.ph`):** Serves as the institutional identity boundary enforced by shared validation logic (`supabase/functions/_shared/cvsu.ts`). Registration requires email verification under the `@cvsu.edu.ph` domain, and password recovery returns students via verified links to the `/login` callback fragment. Ephemeral Guest Mode supports temporary local study without writing cloud records.",
+        "**DCS Coursework & Lecture Materials Repository:** Connects the Academic Reviewer to seven BSCS 3-2 subjects (`COSC 90`, `COSC 95`, `COSC 106`, `DCIT 60`, `GNED 09`, `ITEC 85`, and `MATH 4`) comprising 61 private lecture PDFs (941 pages across 62 objects in the private `pabantay_reviewer` Storage bucket). Verified students check status and submit a one-time access request referencing the chosen file via student-facing RPCs (`pabantay_pdf_status`, `pabantay_request_pdf`); DCS administrators review requests via `pabantay_admin_dashboard` and approve, deny, or revoke access through `pabantay_pdf_decide`, after which `pabantay-reviewer-pdf` signs ephemeral 60-second download links and logs issuance metadata.",
+        "**Student Development Workstations (Node 22 CLI Wrapper):** Bridges Windows, macOS, and Linux laptops via the zero-dependency ESM wrapper (`packages/cli/astewrist.mjs`, Node.js 22+). A one-time 6-digit pairing code (`pabantay-cli-pair`) exchanges for a SHA-256-hashed `pbt_...` bearer token stored locally with `0600` POSIX permissions (`~/.pabantay/config.json`). Running `astewrist run <executable>` launches the process without a shell and posts only privacy-safe telemetry (hostname, executable name, job ID, 15-second heartbeats, and exit status — never arguments or stdout/stderr) to `pabantay-job-events`.",
+        "**Personal Audio, Haptic & Optional BLE Hardware:** Delivers escalating cues through `resolveEffectiveAlertOutput()` across four selectable channels: Phone Vibration, synthesized Earbuds Chime (Soft Chime, Clear Ping, Deep Pulse with Bluetooth audio ducking), synchronized Phone + Earbuds, and BLE Wristband (Web Bluetooth API and `SimulatedBleTransport` in SE I; optional Phase 4 physical ESP32/nRF52 wearable).",
+        "**Cloud Hosting & Managed Database (Vercel Edge + Supabase Cloud):** Serves the compiled web PWA over HTTPS via Vercel Edge CDN (`https://pabantay.vercel.app`) alongside Supabase Cloud (project `ginpooevqszyhvwvnqct`) hosting Managed PostgreSQL 17 with Row Level Security, Supabase Auth, four Deno TypeScript Edge Functions, Realtime publications/broadcast channel (`pabantay:user:<uid>`), and private object storage."
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "legacy",
+      "title": "Database Schema Namespace Isolation Note",
+      "text": "Official system branding is **Astewrist** (*\"Focus on what matters.\"*). Live PostgreSQL tables (`pabantay_*`), Edge Functions (`pabantay-*`), Storage bucket (`pabantay_reviewer`), and deployment URL (`pabantay.vercel.app`) retain the `pabantay` namespace prefix to maintain strict schema isolation inside the shared Supabase project (`ginpooevqszyhvwvnqct`) without touching legacy Pagising tables."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "6.2 Department or Section Utilizing the Proposed System",
+      "pageBreakBefore": true
+    },
+    {
+      "type": "paragraph",
+      "text": "The utilizing organizational unit is the **Department of Computer Studies (DCS) — BSCS Program (Faculty/Admin Reviewer and BSCS Students)** under the **College of Engineering and Information Technology (CEIT)**, Cavite State University — Don Severino delas Alas Campus. Figure 2 shows the university and CEIT organizational hierarchy with the utilizing department and its active sub-units prominently shaded in Royal Blue."
+    },
+    {
+      "type": "image",
+      "path": "diagrams/04-org-chart-shaded.png",
+      "widthInches": 6.3,
+      "maxHeightInches": 3.6,
+      "caption": "**Figure 2.** Organizational Chart of Cavite State University — CEIT Highlighting the Shaded Utilizing Department (Department of Computer Studies) and Its Utilizing Sub-Units."
+    },
+    {
+      "type": "table",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": true,
+      "colWidths": [1.55, 1.35, 3.6],
+      "headers": ["Utilizing Sub-Unit", "System Role", "Operational Interaction with Astewrist"],
+      "rows": [
+        [
+          "**BSCS Students** *(3rd Year & Capstone Cohorts)*",
+          "Primary End-Users (Verified `@cvsu.edu.ph` & Guests)",
+          "Start and manage Deep Work, Quiz/Exam, Overnight (Power Nap / Stay Awake), and Build focus sessions; configure phone vibration, earbud chimes, or BLE band alerts; pair personal laptops with Node 22 CLI for long builds and ML training runs; review 7 BSCS 3-2 subjects via checkpoints, flashcards, 6 lesson games, Boss Battle, full-text search, and custom exams; request and open approved private lecture PDFs; track focus targets and deadlines in Daily Insight and Activity Log."
+        ],
+        [
+          "**BSCS Program Coordinator & Admin Reviewer**",
+          "Governance Administrator (`pabantay_admin`)",
+          "Authenticate via isolated memory-only admin session (`/admin`) protected by pinned server-managed metadata; monitor searchable account directory and verification statuses (`pabantay_admin_dashboard`); inspect individual student synced timelines (up to 50 recent records via `pabantay_admin_account`) and five recent issued PDF links; manually approve, deny, revoke, or reconsider per-student access to private DCS lecture PDFs (`pabantay_pdf_decide`)."
+        ],
+        [
+          "**COSC 70 Faculty Adviser**",
+          "Academic & SE I Oversight",
+          "Supervise Software Engineering I methodology, evaluate design specifications and automated test quality gates (126 Vitest checks), and align reviewer coverage with DCS BSCS course syllabi."
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "6.3 Implementation of the Proposed System",
+      "pageBreakBefore": true
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "System Implementation Mode",
+      "text": "**☑ a. Partially automated**      |      ☐ b. Fully automated"
+    },
+    {
+      "type": "paragraph",
+      "text": "Astewrist is implemented as a **partially automated** system combining **19 automated processes** with **4 intentional human-in-the-loop controls** across 6 functional modules (23 sub-modules). Session scheduling, midnight-safe wake timers, escalating multi-channel haptic and earbud audio alerts, 4-byte BLE GATT encoding, 15-second laptop CLI heartbeats, 45-second heartbeat-lost detection, active-recall scoring, game/exam grading, and Realtime cloud synchronization execute automatically. By design, four safety-critical and academic-governance actions remain human-controlled: **(1)** wristband tap or UI alert confirmation so missed overnight naps or crashed builds never auto-dismiss; **(2)** self-graded written rubrics and reflections in custom exams and lesson checkpoints; **(3)** manual laptop CLI host authorization and revocation; and **(4)** DCS administrator approval, denial, or revocation of student access to private copyrighted lecture PDFs."
+    },
+    {
+      "type": "image",
+      "path": "diagrams/05-module-architecture.png",
+      "widthInches": 6.3,
+      "maxHeightInches": 4.3,
+      "caption": "**Figure 3.** Color-Coded Functional Module and Sub-Module Hierarchy of Astewrist (6 Modules, 23 Sub-Modules: 19 Automated Processes and 4 Human-in-the-Loop Controls)."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Module 1: Auth & Access Control (Navy #102653 — 4 Auto · 0 Human-in-Loop)"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "**1.1 Verified `@cvsu.edu.ph` Login & Signup `[Auto]`:** Validates institutional CvSU email eligibility via shared logic (`_shared/cvsu.ts`), requires email confirmation through Supabase Auth, and gates cloud tables via restrictive PostgreSQL RLS policies.",
+        "**1.2 Guest Ephemeral Mode `[Auto]`:** Lets new users skip login from `/welcome` to study and run timers immediately using memory-only temporary state that resets cleanly before account attachment or sign-out.",
+        "**1.3 Password Recovery `[Auto]`:** Issues reset links to verified CvSU addresses and processes password changes through an isolated memory-only recovery session on the `/login` web callback fragment.",
+        "**1.4 Per-User Local Storage Isolation `[Auto]`:** Partitions AsyncStorage journals, onboarding flags, and theme settings per authenticated user ID so shared devices never mix student data.",
+        "**Operational Usage:** Students sign in with verified CvSU credentials for cloud sync and private PDF requests, or enter Guest Mode for instant local focus and study with runtime EN/FIL and Navy Dark/Light switching."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Module 2: Focus & Haptic Alert Engine (Royal Blue #2857DB — 3 Auto · 1 Human-in-Loop)"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "**2.1 Four Session Modes `[Auto]`:** Offers *Deep Work* (5–90 min presets, break blocks, 9 synthetic ambient soundscapes: Rain, Ocean, Forest, Stream, Campfire, Café, brown/pink/white noise), *Quiz/Exam* (strictly silent countdowns blocking all audio output), *Overnight* (independent *Power Nap* with zero pre-wake alerts and midnight-safe wake times vs. *Stay Awake* periodic check-ins), and *Build* (CLI job-linked sessions), safeguarded by `SessionReplaceModal`.",
+        "**2.2 Effective Alert Output Router `[Auto]`:** Single-source `resolveEffectiveAlertOutput()` dynamically routes cues across *BLE Wristband*, *Phone Vibration*, *Earbuds Chime* (Soft Chime, Clear Ping, Deep Pulse with Bluetooth audio ducking at 45%/70%/100% volume), and *Phone + Earbuds* while surfacing honest browser vibration and tab-visibility warnings.",
+        "**2.3 Stage 1→2→3 Escalation & 6 GATT Patterns `[Auto]`:** Escalates unacknowledged cues from gentle pulse to stronger pulse to continuous buzz across six patterns (`WELLNESS_NUDGE`, `TIMER_JOB_WAKEUP`, `JOB_CRASH_ERROR`, `FIND_WRISTBAND`, `LOW_BATTERY`, `CONNECTION_LOST`), encoded as 4-byte GATT commands `[patternId, intensityPct, stage, repeat]`.",
+        "**2.4 Manual Tap / UI Confirmation `[Human-in-Loop]`:** Requires explicit student confirmation via wristband tap (characteristic `6e400003-...`) or screen button (*\"I'm awake\"*, *\"Break taken\"*, *\"Checking error\"*), sending a zero-intensity stop frame and logging resolution.",
+        "**Operational Usage:** Students select a mode on Home or *Start Session*, optionally enable ambient audio, and rely on discreet escalating tactile or earbud cues that persist until physically confirmed."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Module 3: Academic Reviewer & Exam Builder (Teal #0F766E — 4 Auto · 1 Human-in-Loop)"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "**3.1 7 Subjects / 56 Lessons / 459 Guided Checkpoints `[Auto]`:** Structures third-year second-semester BSCS courses (`COSC 90`, `COSC 95`, `COSC 106`, `DCIT 60`, `GNED 09`, `ITEC 85`, `MATH 4`) into page-referenced study checkpoints paired with 61 private lecture PDFs (941 pages).",
+        "**3.2 Flashcards, Recall & Matching · 6 Games & Boss Battle `[Auto]`:** Powers 515 prompts across swipe flashcards, typed recall with accepted aliases, matching pairs, six arcade games (*Case Sort*, *Word Forge*, *Letter Rescue*, *Concept Hunt*, *Spot the Swap*, *Reason Builder*), *Lesson Quest* (224 sorting examples), and *Boss Battle* (health/energy loop, 3-star scoring).",
+        "**3.3 Full-Text Search & Spaced Review Queue `[Auto]`:** Lazily indexed `searchStudyLibrary` resolves queries (e.g., `\"Big O\"` → `COSC 90 · Lesson 2`) with direct practice actions and hidden answers; separates coverage from mastery accuracy (`lessonProgress`) and generates structured post-quiz feedback (`summarizeQuizOutcome`).",
+        "**3.4 Custom Exam Builder `[Auto]`:** Supports 10 question formats including editable SVG bar-chart problems (mean, median, range, sum) and weighted graph problems (shortest path, MST), TXT/TSV/paste imports, resumable timed attempts (1 min/question), and instant missed-item retries.",
+        "**3.5 Self-Graded Written Rubrics & Reflections `[Human-in-Loop]`:** Requires students to review and self-score written open-response exam items and checkpoint reflections against explicit grading criteria.",
+        "**Operational Usage:** Through the center *Reviewer* tab (*Subjects* and *Practice & Tools*), students study with a persistent mini focus timer, drill weak items, play review games, and build tailored mock exams."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Module 4: Laptop CLI & Safety Net (Amber #D97706 — 3 Auto · 1 Human-in-Loop)"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "**4.1 6-Digit Pairing & SHA-256 `pbt_` Token Exchange `[Auto]`:** Mints expiring 6-digit codes in `/laptop-cli` and swaps them once via `pabantay-cli-pair` for SHA-256-hashed `pbt_...` bearer tokens stored in `~/.pabantay/config.json` (mode `0600`).",
+        "**4.2 `astewrist run` 15s Heartbeat & Exit Telemetry `[Auto]`:** Zero-dependency Node 22 ESM CLI wraps executables directly without a shell, transmitting job start, 15-second heartbeats, completion, or crash exit codes to `pabantay-job-events` and Realtime channel `pabantay:user:<uid>` while keeping CLI arguments and console output local.",
+        "**4.3 45s Heartbeat-Lost & Low-Battery Watchdog `[Auto]`:** Combines the client Safety Net machine with `pabantay-heartbeat-sweep` to trigger `CONNECTION_LOST` on jobs silent for `>45s` and `LOW_BATTERY` below `20%` (suppressing band-disconnect lapses in no-wristband modes).",
+        "**4.4 Manual Host Revocation `[Human-in-Loop]`:** Enables students to inspect paired machines in Settings → *Connect Laptop CLI* and explicitly revoke tokens when switching or retiring laptops.",
+        "**Operational Usage:** Students wrap long compiles, test suites, or model training commands with `node packages/cli/astewrist.mjs run <cmd>` so Astewrist alerts them immediately upon completion, crash, or network hang."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Module 5: Activity Log & Daily Insight (Indigo #4338CA — 3 Auto · 0 Human-in-Loop)"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "**5.1 Date-Grouped Filterable Activity Log `[Auto]`:** Records and groups sessions, CLI jobs, alert escalations, and device events under *Today*, *Yesterday*, and *Earlier* with category filters (*All*, *Sessions*, *Jobs*, *Alerts*, *Devices*).",
+        "**5.2 Actionable Notifications Inbox `[Auto]`:** Consolidates active alerts, upcoming deadlines, due review cards, and alert-level logs in the header bell popover with an unread indicator dot.",
+        "**5.3 Daily Insight, Focus Goal Ring & Planner `[Auto]`:** Renders daily focus goal rings with expandable targets, real missed-review countdown timing, carried-forward tasks, and time-budgeted recommendations (`5m | 10m | 15m | 30m | 60m` via `recommendNextActivity`).",
+        "**Operational Usage:** Students open Home to track daily focus goals, launch recommended study tasks sized to their available break window, and audit past runs and alerts in the Activity Log."
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "Module 6: Admin Governance & PDF Portal (Green #15803D — 2 Auto · 1 Human-in-Loop)"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "**6.1 Pinned-Admin Directory & Account Inspector `[Auto]`:** Routes authorized admins to an isolated memory-only `/admin` console validated by pinned Auth UUID and server-assigned `pabantay_admin` metadata, exposing searchable student statuses and up to 50 recent synced records per account (auto-clearing on blur, sign-out, or 10-minute idle timeout).",
+        "**6.2 60s Signed PDF Link Issuer & Audit Log `[Auto]`:** Server-side `pabantay-reviewer-pdf` verifies student session and approval state before signing 60-second private Storage URLs and recording issuance timestamps and filenames via `pabantay_record_pdf_link` without storing raw URLs.",
+        "**6.3 Per-Student PDF Approval / Denial / Revocation `[Human-in-Loop]`:** Allows the DCS administrator to inspect each student's request source and five recent issued links and explicitly approve, deny, revoke, or reconsider full-library access through `pabantay_pdf_decide`.",
+        "**Operational Usage:** DCS administrators govern copyrighted lecture distribution from `/admin` with auditable accountability while students seamlessly open approved PDFs in-browser."
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "Table 1. Summary Matrix of Astewrist Functional Modules, Automation Split, and Backing Infrastructure",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": true,
+      "totalRow": true,
+      "colWidths": [1.65, 1.0, 1.35, 2.5],
+      "aligns": ["left", "center", "left", "left"],
+      "headers": ["Functional Module", "Automation Split", "Primary Users", "Core Services & Data Stores"],
+      "rows": [
+        ["**M1. Auth & Access Control**", "4 Auto · 0 HITL", "Students, Guests, Admin", "Supabase Auth, `_shared/cvsu.ts`, `pabantay_profiles`, AsyncStorage"],
+        ["**M2. Focus & Haptic Alert Engine**", "3 Auto · 1 HITL", "Students, Guests", "`@astewrist/core`, `@astewrist/ble`, `pabantay_sessions`, `pabantay_alerts`"],
+        ["**M3. Academic Reviewer & Exam**", "4 Auto · 1 HITL", "Students, Guests", "7-subject decks (56 lessons / 515 prompts), Local Journal, `pabantay_reviewer`"],
+        ["**M4. Laptop CLI & Safety Net**", "3 Auto · 1 HITL", "Verified Students", "`packages/cli/astewrist.mjs`, `pabantay_cli_*`, `pabantay_jobs`, `pabantay_devices`"],
+        ["**M5. Activity Log & Daily Insight**", "3 Auto · 0 HITL", "Students, Guests", "`pabantay_activity_logs`, Local Journal (`model.ts`), Realtime"],
+        ["**M6. Admin Governance & PDF**", "2 Auto · 1 HITL", "DCS Admin Reviewer", "`pabantay_admin_*` RPCs, `pabantay-reviewer-pdf`, `pabantay_pdf_access`, `pabantay_pdf_links`"],
+        ["Total System Coverage (6 Modules)", "19 Auto · 4 HITL", "DCS BSCS & Admin", "10 live `pabantay_*` tables · 4 Deno Edge Functions · 126 tests"]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "6.4 Platform",
+      "pageBreakBefore": true
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "6.4.1 Operating System"
+    },
+    {
+      "type": "table",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": true,
+      "colWidths": [1.85, 4.65],
+      "headers": ["Execution Tier", "Supported Operating Systems & Runtimes"],
+      "rows": [
+        ["**Client Web PWA**", "Google Chrome, Microsoft Edge, and Apple Safari on **Windows 10/11**, **macOS 13+**, **Linux** (Ubuntu, Fedora, Debian), **Android 10+**, and **iOS 15+** (installable standalone PWA via Web App Manifest)."],
+        ["**Native Mobile Builds (Expo)**", "**Android 10+ (API 29+)** and **iOS 15+** compiled via Expo SDK 58 managed workflow (and Expo Dev Builds for Phase 4 physical BLE hardware)."],
+        ["**Laptop CLI Wrapper**", "**Windows** (PowerShell / Command Prompt), **macOS** (`zsh`), and **Linux** (`bash`) executing on **Node.js 22+** (`v22.22.1` verified; zero external npm dependencies)."]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "6.4.2 Usage"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Network Deployment Mode",
+      "text": "☐ 1. Intranet      |      **☑ 2. Online**"
+    },
+    {
+      "type": "paragraph",
+      "text": "Astewrist operates as an **Online** cloud-synchronized application hosted on Vercel Edge CDN (`https://pabantay.vercel.app`) and connected to Supabase Cloud (`ginpooevqszyhvwvnqct`). An allowlisted Service Worker (`scripts/offline.mjs` → `sw.js`) provides installable PWA offline app-shell caching for bundled study decks, flashcards, and lesson games during transient connectivity drops, whereas institutional account sync, CLI build telemetry, Realtime alerts, admin governance, and 60-second signed private lecture PDFs strictly require internet connectivity (no signed PDF links or account responses enter the offline cache)."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "6.4.3 Software Specifications"
+    },
+    {
+      "type": "numbered",
+      "start": 1,
+      "items": [
+        {
+          "text": "**Programming Language & Core Frameworks:**",
+          "children": [
+            "*Front-End (Mobile, Web PWA & Workspace Packages):* TypeScript `~6.0.3`, React `19.3.0`, React Native `0.88.2`, Expo SDK `~58.1.3`, Expo Router `~58.1.0`, Zustand `^5.1.0`, React Native Reanimated `4.7.1`, React Native SVG `15.16.0`, `@react-native-async-storage/async-storage` `2.2.0`, `@supabase/supabase-js` `^2.120.0`, Zod `^4.6.0`, `expo-audio` `~58.0.12`, `expo-haptics` `~58.0.8`, and standard Web Audio, Web Vibration, Web Bluetooth, and Service Worker APIs.",
+            "*Back-End & Laptop CLI:* PostgreSQL `17` (SQL / PL/pgSQL with Row Level Security across 10 `pabantay_*` tables, guarded RPCs, and Realtime Publications/Broadcast), Deno TypeScript Edge Functions (`pabantay-cli-pair`, `pabantay-job-events`, `pabantay-heartbeat-sweep`, `pabantay-reviewer-pdf`), and Node.js `v22.22.1` zero-dependency ESM CLI (`packages/cli/astewrist.mjs`)."
+          ]
+        },
+        {
+          "text": "**Other Software Tools:** Vercel Edge CDN hosting (`pabantay.vercel.app`, Node `22.x` build pipeline), Supabase Auth & Private Storage (`pabantay_reviewer` bucket: 61 PDFs / 941 pages / 62 objects), Vitest `^5.1.0` (126 automated tests across 16 test files), Git & GitHub, Visual Studio Code, Google Chrome DevTools, Figma (Mobile Prototyping Kit design system lineage), and PDF viewer / browser export tools."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "6.4.4 Hardware Specifications (Minimum Specifications)"
+    },
+    {
+      "type": "table",
+      "caption": "Table 2. Minimum Hardware, Cloud Infrastructure, Network, and Peripheral Specifications",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": true,
+      "colWidths": [0.45, 1.75, 4.3],
+      "aligns": ["center", "left", "left"],
+      "headers": ["No.", "Hardware Category", "Minimum Specifications & Operational Role"],
+      "rows": [
+        [
+          { "text": "1.", "bold": true },
+          "**Workstation** *(Student / Developer Laptop)*",
+          "Dual-core 64-bit CPU (Intel Core i3 / AMD Ryzen 3 or Apple Silicon), 8 GB RAM, 20 GB free SSD storage, 1366×768 display, integrated Wi-Fi (IEEE 802.11ac/ax) & Bluetooth 5.0 adapter."
+        ],
+        [
+          { "text": "2.", "bold": true },
+          "**Server** *(Managed Cloud Infrastructure)*",
+          "Serverless Edge CDN (Vercel Node `22.x` build runtime) + Managed PostgreSQL 17 instance (Supabase cloud project `ginpooevqszyhvwvnqct`, shared free-tier compute with automatic TLS 1.3 & managed private object storage)."
+        ],
+        [
+          { "text": "3.", "bold": true },
+          "**Printer**",
+          "Optional standard inkjet or monochrome laser printer (USB / Wi-Fi, 600 dpi) for printing hard-copy SE I documentation, custom exam sheets, or study notes."
+        ],
+        [
+          { "text": "4.", "bold": true },
+          { "text": "Network Infrastructure", "bold": true, "colSpan": 2, "fill": "EEF4FF", "color": "102653" }
+        ],
+        [
+          "a.",
+          "*Bandwidth*",
+          "Minimum 5 Mbps symmetric broadband / campus Wi-Fi (10+ Mbps recommended for lecture PDF streaming & low-latency Realtime sync)."
+        ],
+        [
+          "b.",
+          "*ISP*",
+          "Philippine commercial or institutional ISP (e.g., PLDT Fiber, Converge ICT, Globe Telecom, or CvSU Campus Wi-Fi / mobile 4G LTE or 5G data)."
+        ],
+        [
+          "c.",
+          "*Topology, cabling*",
+          "Wireless Star Topology (IEEE 802.11ac/ax Wi-Fi) for student devices and Cat5e/Cat6 structured Gigabit Ethernet cabling for campus computer laboratories; encrypted HTTPS (TLS 1.3) and WSS (WebSockets) transport."
+        ],
+        [
+          "d.",
+          "*Routers, switches, etc.*",
+          "Dual-band Wi-Fi 5/6 Access Points, gigabit managed Layer-2 lab switches, and institutional NAT/firewall router permitting outbound TCP port 443."
+        ],
+        [
+          "e.",
+          "*Others*",
+          "Bluetooth 5.0 Low Energy (BLE) short-range radio (2.4 GHz ISM band) for Web Bluetooth / optional wearable pairing; USB-C power delivery."
+        ],
+        [
+          { "text": "5.", "bold": true },
+          "**Others** *(Peripherals & Companion Devices)*",
+          "Smartphone (Android 10+ / iOS 15+) with linear resonant / haptic vibration motor; Bluetooth or wired earbuds/headphones for rhythmic Earbuds Chime cues. **Optional / Phase 4 Future Hardware:** ESP32 / nRF52 BLE 5.0 Haptic Wristband implementing the `ASTEWRIST_BLE_GATT` 4-byte protocol (Service UUID `6e400001-b5a3-f393-e0a9-e50e24dcca9e`; simulated in software during SE I)."
+        ]
+      ]
+    },
+    {
+      "type": "signoff_grid",
+      "title": "Submission & Endorsement",
+      "columns": 2,
+      "entries": [
+        {
+          "label": "Prepared by:",
+          "name": "[Project Manager — Surname, FirstName M.I.]",
+          "role": "Project Manager, Team Astewrist (BSCS 3-1)",
+          "dateLine": true
+        },
+        {
+          "label": "Reviewed by:",
+          "name": "[System Analyst — Surname, FirstName M.I.]",
+          "role": "System Analyst, Team Astewrist (BSCS 3-1)",
+          "dateLine": true
+        },
+        {
+          "label": "Noted by:",
+          "name": "[Name of DCS Chairperson / Faculty Contact]",
+          "role": "Chairperson / Faculty Adviser, DCS — CEIT",
+          "dateLine": true
+        },
+        {
+          "label": "Submitted to:",
+          "name": "Prof. Coleen Creus",
+          "role": "Instructor, COSC 70: Software Engineering I",
+          "dateLine": true
+        }
+      ]
+    }
+  ]
+}

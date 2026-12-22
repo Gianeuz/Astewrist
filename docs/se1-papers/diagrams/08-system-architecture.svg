@@ -1,0 +1,246 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2857DB"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4338CA"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#B45309"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#102653"/>
+    </marker>
+  </defs>
+
+  <!-- Pure White Background -->
+  <rect x="0" y="0" width="1200" height="720" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="600" y="28" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="16.5" font-weight="700" fill="#102653">Astewrist High-Level System Architecture</text>
+  <text x="600" y="46" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11.5" fill="#475569">Project Plan §5.3 — Client Layer, Edge Delivery, Local Workstation CLI &amp; Isolated Supabase Cloud Backend</text>
+  <line x1="24" y1="56" x2="1176" y2="56" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- ========================================================= -->
+  <!-- ZONE 1: CLIENT LAYER (TOP-LEFT)                           -->
+  <!-- ========================================================= -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="68" width="540" height="414" rx="12" fill="#F8FAFF" stroke="#2857DB" stroke-width="2"/>
+    <path d="M 36 68 L 552 68 Q 564 68 564 80 L 564 98 L 24 98 L 24 80 Q 24 68 36 68 Z" fill="#2857DB"/>
+  </g>
+  <text x="40" y="87" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">CLIENT LAYER  •  Expo SDK 58 / React 19.3 / React Native 0.88.2</text>
+
+  <!-- Client Row 1: UI + State/PWA -->
+  <rect x="38" y="109" width="250" height="94" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+  <text x="50" y="128" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#102653">Mobile / Web PWA UI</text>
+  <text x="50" y="143" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" fill="#2857DB">apps/mobile/app/ (5-Tab Router)</text>
+  <text x="50" y="160" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Light &amp; Midnight Navy Dark UI</text>
+  <text x="50" y="175" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Reviewer (7 subj / 56 lessons / 6 games)</text>
+  <text x="50" y="190" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Custom/Mock Exam Builder &amp; Admin</text>
+
+  <rect x="300" y="109" width="250" height="94" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+  <text x="312" y="128" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#102653">State, Offline Shell &amp; Journal</text>
+  <text x="312" y="143" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" fill="#2857DB">Zustand + sw.js + AsyncStorage</text>
+  <text x="312" y="160" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Central useAstewristStore &amp; guards</text>
+  <text x="312" y="175" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Public-asset offline Service Worker</text>
+  <text x="312" y="190" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Per-user local Study Journal (guest tmp)</text>
+
+  <!-- Client Row 2: @astewrist/core + @astewrist/ble -->
+  <rect x="38" y="215" width="250" height="104" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="50" y="234" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#102653">@astewrist/core Engine</text>
+  <text x="50" y="249" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" fill="#2857DB">packages/core/src/</text>
+  <text x="50" y="266" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Session, Escalation &amp; Safety Net FSMs</text>
+  <text x="50" y="281" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• resolveEffectiveAlertOutput() router</text>
+  <text x="50" y="296" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• 6 Haptic patterns, Zod schemas, EN/FIL</text>
+
+  <rect x="300" y="215" width="250" height="104" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="312" y="234" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#102653">@astewrist/ble Transport</text>
+  <text x="312" y="249" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" fill="#2857DB">packages/ble/src/ + browserBand</text>
+  <text x="312" y="266" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• HardwareTransport contract &amp; UUIDs</text>
+  <text x="312" y="281" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• SimulatedBleTransport (Demo &amp; tests)</text>
+  <text x="312" y="296" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Web Bluetooth + Phase 4 native stub</text>
+
+  <!-- Internal vertical arrows to Alert Channels -->
+  <line x1="163" y1="319" x2="163" y2="352" stroke="#B45309" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+  <rect x="92" y="324" width="142" height="18" rx="9" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+  <text x="163" y="336" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.2" font-weight="700" fill="#92400E">Web Audio / Vibration</text>
+
+  <line x1="425" y1="319" x2="425" y2="352" stroke="#2857DB" stroke-width="1.8" marker-start="url(#arrowBlue)" marker-end="url(#arrowBlue)"/>
+  <rect x="357" y="324" width="136" height="18" rx="9" fill="#DBEAFE" stroke="#2857DB" stroke-width="1"/>
+  <text x="425" y="336" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.2" font-weight="700" fill="#1D4ED8">BLE GATT 4-Byte</text>
+
+  <!-- Client Row 3: Multi-Channel Alert Output -->
+  <rect x="38" y="354" width="512" height="114" rx="9" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="50" y="372" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.4" fill="#92400E">MULTI-CHANNEL ALERT OUTPUT CHANNELS (SOFTWARE-FIRST + OPTIONAL BAND)</text>
+
+  <rect x="50" y="382" width="156" height="74" rx="7" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="128" y="400" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#102653">Phone Vibration</text>
+  <text x="128" y="416" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.8" fill="#475569">navigator.vibrate / Haptics</text>
+  <text x="128" y="431" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.8" fill="#475569">6 rhythmic patterns</text>
+  <text x="128" y="446" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="600" fill="#15803D">Silent Quiz/Exam safe</text>
+
+  <rect x="216" y="382" width="156" height="74" rx="7" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="294" y="400" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#102653">Earbuds Chime</text>
+  <text x="294" y="416" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.8" fill="#475569">Web Audio / expo-audio</text>
+  <text x="294" y="431" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.8" fill="#475569">Soft Chime / Ping / Pulse</text>
+  <text x="294" y="446" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="600" fill="#2857DB">24 WAVs + ducking cues</text>
+
+  <rect x="382" y="382" width="156" height="74" rx="7" fill="#FFFFFF" stroke="#2857DB" stroke-width="1.2"/>
+  <text x="460" y="400" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#102653">Optional BLE Band</text>
+  <text x="460" y="416" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="9.2" fill="#2857DB">[id, int, stage, rep]</text>
+  <text x="460" y="431" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.8" fill="#475569">Tap-to-confirm &amp; Battery</text>
+  <text x="460" y="446" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="600" fill="#475569">Simulated / Phase 4 ESP32</text>
+
+  <!-- ========================================================= -->
+  <!-- ZONE 2: DEVELOPER WORKSTATION LAYER (BOTTOM-LEFT)         -->
+  <!-- ========================================================= -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="502" width="540" height="164" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+    <path d="M 36 502 L 552 502 Q 564 502 564 514 L 564 532 L 24 532 L 24 514 Q 24 502 36 502 Z" fill="#B45309"/>
+  </g>
+  <text x="40" y="521" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">DEVELOPER WORKSTATION LAYER  •  Local Node 22 CLI</text>
+
+  <rect x="38" y="544" width="250" height="108" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="50" y="563" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#102653">packages/cli (astewrist.mjs)</text>
+  <text x="50" y="578" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" fill="#B45309">pair | run &lt;prog&gt; | status</text>
+  <text x="50" y="595" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Zero-dep Node 22 process wrapper</text>
+  <text x="50" y="611" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• 15-second job.heartbeat pings</text>
+  <text x="50" y="627" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Reports started, completed, crashed</text>
+  <text x="50" y="643" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Spawns child directly (shell: false)</text>
+
+  <rect x="300" y="544" width="250" height="108" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.5"/>
+  <text x="312" y="563" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#102653">Local Credential &amp; Privacy Guard</text>
+  <text x="312" y="578" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" fill="#B45309">~/.pabantay/config.json (0600)</text>
+  <text x="312" y="595" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Stores scoped pbt_... bearer token</text>
+  <text x="312" y="611" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Sends basename(executable) only</text>
+  <text x="312" y="627" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#15803D" font-weight="600">• Zero CLI args, env or stdout sent</text>
+  <text x="312" y="643" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Revocable per-host from Settings</text>
+
+  <!-- ========================================================= -->
+  <!-- ZONE 3: EDGE DELIVERY LAYER (TOP-RIGHT)                   -->
+  <!-- ========================================================= -->
+  <g filter="url(#shadow)">
+    <rect x="688" y="68" width="488" height="108" rx="12" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+    <path d="M 700 68 L 1164 68 Q 1176 68 1176 80 L 1176 98 L 688 98 L 688 80 Q 688 68 700 68 Z" fill="#0F766E"/>
+  </g>
+  <text x="704" y="87" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">EDGE DELIVERY LAYER  •  Vercel Global CDN</text>
+
+  <rect x="702" y="108" width="460" height="56" rx="8" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5"/>
+  <text x="714" y="127" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#102653">Static SPA &amp; PWA Host  —  pabantay.vercel.app</text>
+  <text x="714" y="144" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" fill="#334155">Expo web export (dist/) • HTTPS/TLS 1.3 • Security headers • PWA manifest &amp; icons</text>
+  <text x="714" y="158" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" fill="#0F766E" font-weight="600">Auto-deployed from GitHub main branch with Vercel Deployment Protection</text>
+
+  <!-- ========================================================= -->
+  <!-- ZONE 4: SUPABASE CLOUD BACKEND (RIGHT)                    -->
+  <!-- ========================================================= -->
+  <g filter="url(#shadow)">
+    <rect x="688" y="196" width="488" height="470" rx="12" fill="#F8FAFC" stroke="#102653" stroke-width="2"/>
+    <path d="M 700 196 L 1164 196 Q 1176 196 1176 208 L 1176 226 L 688 226 L 688 208 Q 688 196 700 196 Z" fill="#102653"/>
+  </g>
+  <text x="704" y="215" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">SUPABASE CLOUD BACKEND  •  Project ginpooevqszyhvwvnqct</text>
+
+  <!-- 4A: Supabase Auth -->
+  <rect x="702" y="238" width="460" height="72" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="714" y="257" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#102653">Supabase Auth &amp; CvSU Eligibility Guard</text>
+  <text x="714" y="274" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" fill="#334155">• Verified @cvsu.edu.ph signup, confirmation &amp; /login password recovery</text>
+  <text x="714" y="291" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" fill="#334155">• Pinned Admin metadata (pabantay_admin) + live session validation</text>
+
+  <!-- 4B: PostgreSQL 17 + Realtime -->
+  <rect x="702" y="324" width="460" height="106" rx="8" fill="#FFFFFF" stroke="#A5B4FC" stroke-width="1.5"/>
+  <text x="714" y="343" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#102653">PostgreSQL 17 (RLS) &amp; Realtime Broadcast</text>
+  <text x="714" y="360" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#4338CA">10 Isolated pabantay_* Tables (Strict RLS + Shared-Project Prefix)</text>
+  <text x="714" y="376" font-family="JetBrains Mono, Consolas, monospace" font-size="9.3" fill="#334155">profiles • devices • sessions • jobs • alerts • activity_logs</text>
+  <text x="714" y="391" font-family="JetBrains Mono, Consolas, monospace" font-size="9.3" fill="#334155">cli_pairing_codes • cli_tokens • pdf_access • pdf_links</text>
+  <text x="714" y="409" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">• Broadcast topic <tspan font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" fill="#4338CA">pabantay:user:&lt;uid&gt;</tspan> + Postgres Changes</text>
+
+  <!-- 4C: 4 Deno Edge Functions -->
+  <rect x="702" y="446" width="460" height="114" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="714" y="465" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#102653">4 Deno Edge Functions  (/functions/v1/)</text>
+
+  <rect x="714" y="475" width="212" height="34" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="723" y="489" font-family="JetBrains Mono, Consolas, monospace" font-size="9.8" font-weight="700" fill="#1D4ED8">pabantay-cli-pair</text>
+  <text x="723" y="502" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.2" fill="#475569">6-digit code &lt;-&gt; SHA-256 pbt_ token</text>
+
+  <rect x="938" y="475" width="212" height="34" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="947" y="489" font-family="JetBrains Mono, Consolas, monospace" font-size="9.8" font-weight="700" fill="#1D4ED8">pabantay-job-events</text>
+  <text x="947" y="502" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.2" fill="#475569">Upsert job, insert alert &amp; broadcast</text>
+
+  <rect x="714" y="517" width="212" height="34" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="723" y="531" font-family="JetBrains Mono, Consolas, monospace" font-size="9.8" font-weight="700" fill="#1D4ED8">pabantay-heartbeat-sweep</text>
+  <text x="723" y="544" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.2" fill="#475569">Flags stale &gt;45s jobs heartbeat_lost</text>
+
+  <rect x="938" y="517" width="212" height="34" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="947" y="531" font-family="JetBrains Mono, Consolas, monospace" font-size="9.8" font-weight="700" fill="#1D4ED8">pabantay-reviewer-pdf</text>
+  <text x="947" y="544" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.2" fill="#475569">Approval check, watermark &amp; audit</text>
+
+  <!-- 4D: Private Storage Bucket -->
+  <rect x="702" y="576" width="460" height="76" rx="8" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.5"/>
+  <text x="714" y="595" font-family="Inter, Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#102653">Private Storage Bucket  —  pabantay_reviewer</text>
+  <text x="714" y="612" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" fill="#334155">• 61 BSCS 3-2 lecture PDFs (941 pages) under third-year-second-sem/</text>
+  <text x="714" y="629" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" fill="#15803D" font-weight="600">• Direct reads revoked; gated 60s signed / watermarked delivery + link log</text>
+
+  <!-- Internal Supabase vertical arrows -->
+  <line x1="932" y1="446" x2="932" y2="432" stroke="#102653" stroke-width="1.6" marker-start="url(#arrowNavy)" marker-end="url(#arrowNavy)"/>
+  <line x1="1044" y1="560" x2="1044" y2="574" stroke="#102653" stroke-width="1.6" marker-end="url(#arrowNavy)"/>
+
+  <!-- ========================================================= -->
+  <!-- INTER-ZONE PROTOCOL ARROWS (CENTRAL CORRIDOR x=564..688)  -->
+  <!-- ========================================================= -->
+
+  <!-- 1. Client <-> Vercel CDN -->
+  <line x1="566" y1="124" x2="686" y2="124" stroke="#0F766E" stroke-width="2" marker-start="url(#arrowTeal)" marker-end="url(#arrowTeal)"/>
+  <rect x="577" y="106" width="98" height="34" rx="7" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.2"/>
+  <text x="626" y="120" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#0F766E">HTTPS / TLS 1.3</text>
+  <text x="626" y="133" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9" fill="#475569">Static PWA</text>
+
+  <!-- 2. Client <-> Supabase Auth -->
+  <line x1="566" y1="274" x2="686" y2="274" stroke="#102653" stroke-width="2" marker-start="url(#arrowNavy)" marker-end="url(#arrowNavy)"/>
+  <rect x="577" y="256" width="98" height="34" rx="7" fill="#FFFFFF" stroke="#102653" stroke-width="1.2"/>
+  <text x="626" y="270" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#102653">HTTPS / JWT</text>
+  <text x="626" y="283" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9" fill="#475569">@cvsu Auth</text>
+
+  <!-- 3. Client <-> Postgres / Realtime -->
+  <line x1="566" y1="376" x2="686" y2="376" stroke="#4338CA" stroke-width="2" marker-start="url(#arrowIndigo)" marker-end="url(#arrowIndigo)"/>
+  <rect x="575" y="358" width="102" height="34" rx="7" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.2"/>
+  <text x="626" y="372" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#4338CA">WSS Realtime</text>
+  <text x="626" y="385" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9" fill="#475569">+ RLS RPCs</text>
+
+  <!-- 4. Client <-> Edge Functions (Pairing & PDF) -->
+  <path d="M 566 462 L 626 462 L 626 488 L 686 488" fill="none" stroke="#2857DB" stroke-width="2" marker-start="url(#arrowBlue)" marker-end="url(#arrowBlue)"/>
+  <rect x="575" y="446" width="102" height="34" rx="7" fill="#FFFFFF" stroke="#2857DB" stroke-width="1.2"/>
+  <text x="626" y="460" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#2857DB">HTTPS / TLS 1.3</text>
+  <text x="626" y="473" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9" fill="#475569">Pair &amp; PDF API</text>
+
+  <!-- 5. Workstation CLI <-> Edge Functions (Job Events & Pair) -->
+  <path d="M 566 574 L 626 574 L 626 534 L 686 534" fill="none" stroke="#B45309" stroke-width="2" marker-start="url(#arrowAmber)" marker-end="url(#arrowAmber)"/>
+  <rect x="575" y="546" width="102" height="36" rx="7" fill="#FFFFFF" stroke="#B45309" stroke-width="1.2"/>
+  <text x="626" y="560" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#B45309">HTTPS + pbt_</text>
+  <text x="626" y="573" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="9" fill="#475569">15s Heartbeats</text>
+
+  <!-- ========================================================= -->
+  <!-- BOTTOM LEGEND BAR                                         -->
+  <!-- ========================================================= -->
+  <rect x="24" y="680" width="1152" height="28" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="40" y="698" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#102653">PROTOCOLS:</text>
+
+  <line x1="126" y1="694" x2="152" y2="694" stroke="#0F766E" stroke-width="2.2"/>
+  <text x="158" y="698" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">HTTPS / TLS 1.3 (PWA &amp; REST)</text>
+
+  <line x1="336" y1="694" x2="362" y2="694" stroke="#4338CA" stroke-width="2.2"/>
+  <text x="368" y="698" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">WSS Realtime Broadcast</text>
+
+  <line x1="518" y1="694" x2="544" y2="694" stroke="#2857DB" stroke-width="2.2"/>
+  <text x="550" y="698" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">BLE GATT 4-Byte Frame &amp; Edge API</text>
+
+  <line x1="756" y1="694" x2="782" y2="694" stroke="#B45309" stroke-width="2.2"/>
+  <text x="788" y="698" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10.2" fill="#334155">Web Audio / Vibration &amp; CLI pbt_ Telemetry</text>
+
+  <text x="1162" y="698" text-anchor="end" font-family="Inter, Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#64748B">Zero Pagising table access</text>
+</svg>

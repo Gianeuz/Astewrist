@@ -1,0 +1,511 @@
+{
+  "paperType": "swot",
+  "meta": {
+    "title": "Astewrist — SWOT Analysis",
+    "author": "Team Astewrist (BSCS 3-1)",
+    "course": "COSC 70: Software Engineering I",
+    "theme": "sans",
+    "docId": "COSC70-SWOT-02",
+    "date": "September 14, 2026",
+    "headerLeft": "Astewrist — SWOT Analysis",
+    "headerRight": "COSC 70 | BSCS 3 - 1",
+    "footerLeft": "Team Astewrist (BSCS 3-1) | Cavite State University — CEIT, DCS",
+    "differentFirstPageHeaderFooter": true,
+    "baseDir": ".."
+  },
+  "sections": [
+    {
+      "type": "cover",
+      "variant": "project_plan",
+      "kicker": "Cavite State University — CEIT, Department of Computer Studies | COSC 70",
+      "docType": "SWOT ANALYSIS",
+      "title": "Astewrist: A Web- and Mobile-Based Focus, Multi-Channel Haptic Alert, Build Monitoring, and Academic Review Companion System for BSCS Students of Cavite State University",
+      "subtitle": "“Focus on what matters.” — Preliminary Systems Analysis & Root-Cause Investigation",
+      "metaRows": [
+        [
+          "Company / Client Name",
+          "Cavite State University — College of Engineering and Information Technology (CEIT), Department of Computer Studies (DCS)"
+        ],
+        [
+          "Client Address",
+          "Don Severino delas Alas Campus, Indang, Cavite 4122, Philippines"
+        ],
+        [
+          "Document Code",
+          "COSC70-SWOT-02"
+        ],
+        [
+          "Course & Section",
+          "COSC 70: Software Engineering I — BSCS 3 - 1 (1st Semester, A.Y. 2026–2027)"
+        ],
+        [
+          "Course Instructor",
+          "Prof. Coleen Creus"
+        ],
+        [
+          "Date of Issue",
+          "September 14, 2026"
+        ],
+        [
+          "Project Manager",
+          "[Project Manager — Surname, FirstName M.I.]"
+        ],
+        [
+          "Group Members\n(Team Astewrist)",
+          "1. [Project Manager — Surname, FirstName M.I.] — Project Manager\n2. [System Analyst — Surname, FirstName M.I.] — System Analyst\n3. [Developer 1 — Surname, FirstName M.I.] — Developer 1 (Frontend / Mobile & Study Tools)\n4. [Developer 2 — Surname, FirstName M.I.] — Developer 2 (Backend / Supabase / CLI / BLE)\n5. [Tester / Documenter — Surname, FirstName M.I.] — Tester / Documenter"
+        ]
+      ],
+      "footerNote": "Prepared by Team Astewrist (BSCS 3-1) for COSC 70: Software Engineering I | Issued September 14, 2026",
+      "pageBreakAfter": true
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "I. SWOT Identification"
+    },
+    {
+      "type": "paragraph",
+      "text": "This SWOT Analysis evaluates the internal technical strengths and scope constraints of the proposed **Astewrist** software-first companion system alongside the external academic, infrastructural, and behavioral conditions of BS Computer Science (BSCS) students and faculty administrators in the Department of Computer Studies (DCS) at Cavite State University — CEIT."
+    },
+    {
+      "type": "table",
+      "compact": true,
+      "striped": false,
+      "colWidths": [3.25, 3.25],
+      "headers": null,
+      "rows": [
+        [
+          { "text": "STRENGTHS (Internal — Helpful)", "bold": true, "fill": "DCFCE7", "color": "14532D" },
+          { "text": "WEAKNESSES (Internal — Harmful)", "bold": true, "fill": "FEE2E2", "color": "7F1D1D" }
+        ],
+        [
+          {
+            "text": "**S1. Software-First Multi-Channel Alert Architecture:** Delivers six distinct alert rhythms across *Phone Vibration*, rhythmic *Earbuds Chime* (Soft Chime, Clear Ping, Deep Pulse), *Phone + Earbuds*, *Web Bluetooth*, and a *Simulated BLE Band* via `resolveEffectiveAlertOutput()`, eliminating mandatory smartwatch purchase while keeping `Quiz/Exam` strictly silent.\n\n**S2. Unified BSCS Focus & Active-Recall Ecosystem:** Combines four session modes (*Deep Work*, *Quiz/Exam*, *Overnight* Power Nap / Stay Awake, *Build*) with a curated 7-subject BSCS reviewer (56 lessons, 459 checkpoints, 515 flashcard/quiz prompts, 6 lesson games, Boss Battle, full-text search, and a 10-format custom exam builder) inside one Expo/PWA interface.\n\n**S3. Zero-Dependency CLI Build Monitoring & Safety Net:** Connects student laptops to mobile/web alerts via a Node.js 22 CLI wrapper (`astewrist run`) emitting 15-second heartbeats, completion/crash events, and 45-second `heartbeat_lost` alerts over Supabase Realtime with SHA-256 hashed pairing tokens (`pbt_*`).\n\n**S4. Institutional Governance, Bilingual UX & Verified Quality:** Enforces verified `@cvsu.edu.ph` authentication, admin-governed 60-second signed links for 61 private lecture PDFs, isolated `pabantay_*` PostgreSQL 17 RLS, runtime EN/FIL localization, and 126 automated Vitest verification tests.",
+            "fill": "FFFFFF"
+          },
+          {
+            "text": "**W1. No Physical BLE Wearable Firmware in SE I Scope:** Native `react-native-ble-plx` transport (`real-ble-transport.ts`) and physical ESP32/nRF52 wristband firmware are deferred to Phase 4, restricting physical wrist-tap validation during SE I to Web Bluetooth tests and the software simulator.\n\n**W2. Browser & Mobile OS Background Constraints:** Mobile web browsers (notably iOS Safari and backgrounded Android tabs) restrict `navigator.vibrate()`, Web Bluetooth, and Web Audio when tabs hide or screens lock, requiring visible-tab notices and explicit fallback cues.\n\n**W3. Device-Local Study Journal Storage:** Signed-in study marks, bookmarks, game best scores, and custom exams persist locally per device (`AsyncStorage`) rather than syncing across devices in real time during SE I, while guest sessions remain temporary in memory.\n\n**W4. Manual Admin Onboarding & Content Stewardship:** Per-student administrator approval for private lecture PDFs and semesterly upkeep of the 7-subject curriculum catalog (61 PDFs, 941 pages) depend on sustained DCS faculty and admin coordination.",
+            "fill": "FFFFFF"
+          }
+        ],
+        [
+          { "text": "OPPORTUNITIES (External — Helpful)", "bold": true, "fill": "DBEAFE", "color": "1E3A8A" },
+          { "text": "THREATS (External — Harmful)", "bold": true, "fill": "FEF3C7", "color": "78350F" }
+        ],
+        [
+          {
+            "text": "**O1. High Smartphone & Earbuds Adoption Among BSCS Students:** Virtually all CvSU CEIT computing students already carry smartphones and wired or Bluetooth earbuds during lab work and review, enabling immediate zero-cost adoption of the installable PWA.\n\n**O2. Lack of a Dedicated DCS Active-Recall & Build-Alert Tool:** Generic Pomodoro timers and unstructured file folders lack BSCS-specific checkpoints, silent exam enforcement, and terminal build-crash notifications, creating clear departmental utility.\n\n**O3. Free-Tier Cloud & Open Web Standards Ecosystem:** Managed Vercel Edge delivery, Supabase PostgreSQL/Auth/Realtime free tiers, and standard Web Audio, Vibration, and Bluetooth APIs keep deployment costs realistic for a student-funded SE I project.\n\n**O4. Seamless Phase 4 Hardware & Cross-Device Sync Pathway:** The decoupled `HardwareTransport` contract, 4-byte `ASTEWRIST_BLE_GATT` protocol, and documented cross-device sync proposal support clean SE II / capstone extension without core re-architecture.",
+            "fill": "FFFFFF"
+          },
+          {
+            "text": "**T1. Browser Vendor Policy & Mobile OS Restrictions:** Evolving iOS Safari and Android Chrome autoplay, vibration, and background-throttling rules can degrade web-based haptic and chime reliability relative to native mobile apps.\n\n**T2. Intermittent Campus Wi-Fi & Power Interruptions:** Unstable laboratory internet connectivity or local power outages can disrupt cloud sign-in, Supabase Realtime CLI heartbeats, and online-only 60-second signed lecture PDF streaming.\n\n**T3. Competition from Entrenched Productivity & Study Apps:** Students habituated to Forest, Quizlet, Anki, Notion, or Messenger chats may hesitate to adopt a new companion unless first-launch value and BSCS relevance are immediately evident.\n\n**T4. Copyright Compliance & Academic Integrity Risks:** Unauthorized redistribution of faculty lecture PDFs or disruptive phone usage during proctored lab exams could invite departmental limits unless strict silent modes and audited PDF controls are maintained.",
+            "fill": "FFFFFF"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "legacy",
+      "title": "Technical Namespace Isolation Note",
+      "text": "The official system brand across all COSC 70 deliverables is **Astewrist**. Live PostgreSQL tables (`pabantay_*`), Edge Functions (`pabantay-*`), and the production Vercel URL (`pabantay.vercel.app`) intentionally retain the `pabantay` namespace prefix to isolate Astewrist data cleanly inside the shared Supabase project."
+    },
+    {
+      "type": "page_break"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "II. SWOT Strategies"
+    },
+    {
+      "type": "paragraph",
+      "text": "Using the TOWS strategic cross-impact framework, Astewrist's internal Strengths (**S1–S4**) and Weaknesses (**W1–W4**) are crossed against external Opportunities (**O1–O4**) and Threats (**T1–T4**) to formulate actionable engineering, deployment, and governance strategies for CvSU — CEIT, DCS."
+    },
+    {
+      "type": "table",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": false,
+      "colWidths": [1.5, 2.5, 2.5],
+      "headers": [
+        "Internal Factors",
+        "External Opportunities (O1–O4)",
+        "External Threats (T1–T4)"
+      ],
+      "rows": [
+        [
+          {
+            "text": "**Own Strengths**\n\n• **S1:** Software-first multi-channel alerts & silent exam router\n• **S2:** Unified 4-mode focus & 7-subject BSCS review ecosystem\n• **S3:** Zero-dependency Node 22 CLI build & safety-net monitor\n• **S4:** CvSU auth, admin PDF governance, EN/FIL UX & 126 tests",
+            "fill": "F8FAFC"
+          },
+          {
+            "text": "**SO STRATEGIES (Maxi-Maxi)**\n\n1. **Zero-Hardware Campus Rollout (S1 + O1):** Deliver Astewrist as an installable PWA defaulting to Phone Vibration and Earbuds Chime so CvSU BSCS students adopt escalating alerts immediately without purchasing smartwatches.\n2. **Unified Lab-to-Review Companion (S2 + O2):** Position the 7-subject BSCS reviewer, 6 lesson games, custom exam builder, and silent `Quiz/Exam` timer as DCS's cohesive replacement for fragmented folders and generic timers.\n3. **Zero-Cost Cloud CLI Telemetry (S3 + O3):** Operate `astewrist run` on Vercel Edge and Supabase free-tier Realtime channels to provide dependable build and ML crash alerts within a student budget.\n4. **Standards-Ready Capstone Pathway (S4 + O4):** Build directly upon the verified `HardwareTransport` abstraction and 4-byte GATT contract to integrate physical ESP32/nRF52 bands in Phase 4 without core rewrites.",
+            "fill": "FFFFFF"
+          },
+          {
+            "text": "**ST STRATEGIES (Maxi-Mini)**\n\n1. **Honest Fallback & Silent-Exam Enforcement (S1 + T1, T4):** Route every cue through `resolveEffectiveAlertOutput()` to surface unsupported web vibration or hidden tabs honestly while strictly blocking audio in `Quiz/Exam` mode.\n2. **Offline App Shell & Heartbeat Resilience (S2, S3 + T2):** Cache bundled study decks via the generated PWA service worker so review persists through campus Wi-Fi drops while the 45-second `heartbeat_lost` watchdog alerts on severed laptop links.\n3. **High-Trust BSCS Differentiation (S2, S4 + T3):** Differentiate from generic productivity apps through verified BSCS course mapping, honest attempt-vs-mastery tracking, bilingual EN/FIL controls, and instant guest exploration.\n4. **Audited PDF Protection & Identity Control (S4 + T4):** Enforce `@cvsu.edu.ph` verification, admin approval gates, 60-second signed links, watermark disclosures, and issuance logs (`pabantay_pdf_links`) to protect faculty materials.",
+            "fill": "FFFFFF"
+          }
+        ],
+        [
+          {
+            "text": "**Own Weaknesses**\n\n• **W1:** Physical BLE firmware deferred to Phase 4\n• **W2:** Mobile browser background & vibration limits\n• **W3:** Device-local study journal storage (SE I)\n• **W4:** Manual PDF approval & catalog upkeep",
+            "fill": "F8FAFC"
+          },
+          {
+            "text": "**WO STRATEGIES (Mini-Maxi)**\n\n1. **Simulator & Web Bluetooth Validation Bridge (W1 + O1, O4):** Leverage `SimulatedBleTransport` (Demo Control Deck) and optional Web Bluetooth pairing to demonstrate and verify all six GATT patterns and tap-to-confirm flows prior to Phase 4 hardware.\n2. **Installable PWA & Native Expo Export Path (W2 + O1, O3):** Guide students through *Add to Home Screen* installation and support Expo native builds using `expo-audio` ducking cues and native haptics to bypass browser restrictions.\n3. **Staged Cross-Device Sync Roadmap (W3 + O3, O4):** Maintain fast offline-capable local `AsyncStorage` journals during SE I while implementing the documented `pabantay_study_*` Supabase sync tables in the subsequent release.\n4. **Single-Approval Admin Queue (W4 + O2):** Use the centralized `/admin` directory RPC so a single faculty/admin approval unlocks all 61 PDFs per verified student, keeping ongoing moderation effort lightweight.",
+            "fill": "FFFFFF"
+          },
+          {
+            "text": "**WT STRATEGIES (Mini-Mini)**\n\n1. **Transparent SE I Scope & Hardware Framing (W1 + T1, T3):** Communicate clearly that physical BLE wearables belong to Phase 4 and lead onboarding with Phone Vibration and Earbuds Chime so users encounter zero broken hardware promises.\n2. **Pre-Session Capability Checks & Tab Notices (W2 + T1, T2):** Provide inline *Test vibration*, *Preview Sound*, and visible-tab notices backed by local countdown clocks so browser throttling or Wi-Fi interruptions do not cause missed alerts.\n3. **Non-Destructive Local Persistence & Imports (W3 + T2, T3):** Scope local journals safely per signed-in account with resumable snapshots and TXT/TSV question imports so students retain study data across connectivity lapses.\n4. **Co-Governed DCS Content & Revocation Policy (W4 + T4):** Establish a lightweight semesterly DCS content audit checklist paired with one-click admin PDF revocation to preserve curriculum accuracy and copyright compliance.",
+            "fill": "FFFFFF"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "page_break"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "III. Problem Identification"
+    },
+    {
+      "type": "paragraph",
+      "text": "Synthesizing the internal and external SWOT findings reveals eight interconnected operational problems experienced by Cavite State University BSCS students during coding sessions, laboratory examinations, overnight project builds, and course review. Each problem carries a locked reference code (**A–H**) used consistently across stratification, prioritization, and root-cause analysis:"
+    },
+    {
+      "type": "table",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": true,
+      "colWidths": [0.65, 4.45, 1.4],
+      "aligns": ["center", "left", "left"],
+      "headers": ["Code", "Identified Problem Statement", "Stratification Tier"],
+      "rows": [
+        [{ "text": "A", "bold": true, "color": "102653" }, "Fragmented study, focus timer, and build-monitoring workflow across disconnected apps", "Root Cause"],
+        [{ "text": "B", "bold": true, "color": "D97706" }, "Frequent context switching and mobile distractions during deep coding or exam review", "Intermediate Cause"],
+        [{ "text": "C", "bold": true, "color": "D97706" }, "Unnoticed long-running code builds, ML training completions, or crashes during away/overnight hours", "Intermediate Cause"],
+        [{ "text": "D", "bold": true, "color": "B91C1C" }, "Disruptive audio alarms unsuitable for silent computer laboratory exams and libraries", "Downstream Effect"],
+        [{ "text": "E", "bold": true, "color": "D97706" }, "Scattered, unorganized BSCS lecture PDFs and lack of structured active-recall practice tools", "Intermediate Cause"],
+        [{ "text": "F", "bold": true, "color": "B91C1C" }, "Misleading self-assessment of study mastery (confusing viewing material with actual quiz accuracy)", "Downstream Effect"],
+        [{ "text": "G", "bold": true, "color": "102653" }, "Cost barrier and hardware unavailability of dedicated study/haptic wearables for students", "Root Cause"],
+        [{ "text": "H", "bold": true, "color": "B91C1C" }, "Cognitive fatigue, missed breaks, and unreliable overnight power-nap wake-ups", "Downstream Effect"]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "note",
+      "title": "Grouping of Identified Problems Across Causal Tiers",
+      "text": "The eight identified problems divide cleanly into three analytical layers that guide downstream stratification and scoring: **Root Causes (A, G)** represent structural workflow and hardware-cost barriers; **Intermediate Causes (B, C, E)** represent recurring operational friction during coding, builds, and lecture review; and **Downstream Effects (D, F, H)** represent observable academic, laboratory, and wellness consequences experienced directly by CvSU BSCS students."
+    },
+    {
+      "type": "page_break"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "IV. Problem Stratification"
+    },
+    {
+      "type": "paragraph",
+      "text": "Figure 1 maps Problems **A** through **H** into directed cause-and-effect chains separating primary **Root Causes** (**A**, **G**) from **Intermediate Causes** (**B**, **C**, **E**) and observable **Downstream Effects** (**D**, **F**, **H**)."
+    },
+    {
+      "type": "image",
+      "path": "diagrams/01-problem-stratification.png",
+      "widthInches": 6.3,
+      "maxHeightInches": 3.4,
+      "caption": "Figure 1. Problem Stratification — Cause-and-Effect Directed Graph mapping Root Causes (A, G) through Intermediate Causes (B, C, E) to Downstream Effects (D, F, H)."
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "**Chain 1 (`A → B → F`):** Fragmented focus timers, study materials, and terminal monitors across disconnected apps (**A**) trigger frequent context switching and phone distractions (**B**), eroding deep comprehension and producing misleading self-assessments of exam mastery (**F**).",
+        "**Chain 2 (`A → E → F`):** Lack of a unified BSCS study workflow (**A**) leaves 61+ lecture PDFs scattered across drives and chat logs without structured checkpoints or active-recall drills (**E**), leading students to confuse passive viewing with real quiz accuracy (**F**).",
+        "**Chain 3 (`G → D` — Direct Impact):** Because dedicated haptic smartwatches pose a high cost barrier for undergraduates (**G**), students rely on audible phone ringtones or speaker alarms that disrupt quiet CEIT computer laboratories, libraries, and proctored exam rooms (**D**).",
+        "**Chain 4 (`G → C → H`):** Without an affordable wrist-level or escalating multi-channel alert bridge (**G**), long-running code builds, ML training completions, and overnight crashes go unnoticed while students rest or step away (**C**), worsening fatigue, missed breaks, and unreliable power-nap wake-ups (**H**)."
+      ]
+    },
+    {
+      "type": "page_break"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "V. Problem Prioritization"
+    },
+    {
+      "type": "paragraph",
+      "text": "To determine which underlying problem yields the highest academic and operational leverage for Software Engineering I, Team Astewrist evaluated the five prioritized root and primary operational problems (**A**, **E**, **D**, **C**, and **G**) against five standardized evaluation criteria."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Evaluation Criteria and Rating Scale"
+    },
+    {
+      "type": "paragraph",
+      "text": "Each criterion is scored on a discrete scale of **0 = Lowest** to **10 = Highest**, giving a maximum composite score of **50 points** per problem:"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "**Urgency (0–10):** How immediately the problem impairs BSCS coursework, exam preparation, laboratory conduct, and software-build completion.",
+        "**Impact on productivity and quality (0–10):** Magnitude of measurable gains in deep focus, active-recall accuracy, and engineering output once resolved.",
+        "**Familiarity of members (0–10):** Team Astewrist's firsthand domain familiarity and technical understanding of the pain point as third-year CvSU BSCS students.",
+        "**Solvability (0–10):** Technical feasibility of solving the problem cleanly through a software-first mobile, web, cloud, and CLI architecture.",
+        "**Implementability (0–10):** Practical feasibility of designing, coding, verifying, and deploying a working solution within the COSC 70 semester timeframe and student budget."
+      ]
+    },
+    {
+      "type": "table",
+      "caption": "Table 1. Problem Prioritization Scoring Matrix (Scale: 0 = Lowest, 10 = Highest; Max Total = 50)",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": false,
+      "colWidths": [2.5, 0.65, 0.8, 0.7, 0.65, 0.65, 0.55],
+      "aligns": ["left", "center", "center", "center", "center", "center", "center"],
+      "headers": [
+        "Prioritized Problem",
+        "Urgency",
+        "Impact on Prod. & Quality",
+        "Familiarity of Members",
+        "Solvability",
+        "Implementability",
+        "Total / Rank"
+      ],
+      "rows": [
+        [
+          { "text": "**Problem A:** Fragmented study, focus timer, and build-monitoring workflow across disconnected apps", "fill": "EEF4FF" },
+          { "text": "9", "bold": true, "fill": "EEF4FF" },
+          { "text": "10", "bold": true, "fill": "EEF4FF" },
+          { "text": "9", "bold": true, "fill": "EEF4FF" },
+          { "text": "9", "bold": true, "fill": "EEF4FF" },
+          { "text": "8", "bold": true, "fill": "EEF4FF" },
+          { "text": "45\n(Rank 1)", "bold": true, "color": "102653", "fill": "EEF4FF" }
+        ],
+        [
+          "**Problem E:** Scattered, unorganized BSCS lecture PDFs and lack of structured active-recall practice tools",
+          "8",
+          "9",
+          "10",
+          "8",
+          "8",
+          { "text": "43\n(Rank 2)", "bold": true }
+        ],
+        [
+          "**Problem D:** Disruptive audio alarms unsuitable for silent computer laboratory exams and libraries",
+          "8",
+          "8",
+          "8",
+          "9",
+          "8",
+          { "text": "41\n(Rank 3)", "bold": true }
+        ],
+        [
+          "**Problem C:** Unnoticed long-running code builds, ML training completions, or crashes during away/overnight hours",
+          "8",
+          "8",
+          "8",
+          "8",
+          "7",
+          { "text": "39\n(Rank 4)", "bold": true }
+        ],
+        [
+          "**Problem G:** Cost barrier and hardware unavailability of dedicated study/haptic wearables for students",
+          "7",
+          "8",
+          "7",
+          "7",
+          "7",
+          { "text": "36\n(Rank 5)", "bold": true }
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Prioritization Result & Architectural Justification",
+      "text": "**Problem A** achieved the highest composite score of **45 out of 50 (Rank 1)**, scoring maximally on productivity impact (10) and strongly across urgency (9), member familiarity (9), solvability (9), and implementability (8). Selecting Problem A as the primary engineering target provides a unified architectural foundation that concurrently addresses Ranks 2 through 5: integrating structured 7-subject BSCS active recall (**Problem E**, Rank 2), enforcing silent exam-room and multi-channel cues (**Problem D**, Rank 3), connecting Node.js 22 CLI build telemetry (**Problem C**, Rank 4), and eliminating mandatory smartwatch expenses through software-first phone vibration, earbuds chimes, and BLE simulation (**Problem G**, Rank 5)."
+    },
+    {
+      "type": "page_break"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "VI. Fishbone Analysis"
+    },
+    {
+      "type": "paragraph",
+      "text": "Figure 2 presents the Ishikawa (Fishbone) cause-and-effect diagram for the **Rank 1 Priority Problem (Problem A: Fragmented study, focus timer, and build-monitoring workflow across disconnected apps)**, tracing its contributing causes across five root-cause dimensions: *People*, *Process*, *Materials*, *Machine / Technology*, and *Management*."
+    },
+    {
+      "type": "image",
+      "path": "diagrams/02-fishbone-ishikawa.png",
+      "widthInches": 6.3,
+      "maxHeightInches": 3.6,
+      "caption": "Figure 2. Ishikawa (Fishbone) Root-Cause Analysis Diagram for Rank 1 Priority Problem A across People, Process, Materials, Machine / Technology, and Management."
+    },
+    {
+      "type": "table",
+      "caption": "Table 2. Summary of Root-Cause Categories for Rank 1 Priority Problem A",
+      "headerStyle": "blue_grey",
+      "compact": false,
+      "striped": true,
+      "colWidths": [1.7, 4.8],
+      "headers": ["Category", "Possible Causes"],
+      "rows": [
+        [
+          { "text": "People", "bold": true, "color": "102653" },
+          "Heavy CS multitasking load; Over-reliance on manual timers; Low awareness of spaced recall; Habitual phone checking."
+        ],
+        [
+          { "text": "Process", "bold": true, "color": "102653" },
+          "Separate apps for focus, review & CLI; No unified exam-silent protocol; Unstructured lecture review habits; Ad-hoc overnight cramming routines."
+        ],
+        [
+          { "text": "Materials", "bold": true, "color": "102653" },
+          "61+ scattered lecture PDFs across 7 subjects; Unindexed slide decks without checkpoints; Static notes lacking active quizzes."
+        ],
+        [
+          { "text": "Machine / Technology", "bold": true, "color": "102653" },
+          "Hardware cost of commercial smartwatches; No laptop-to-wrist build alert bridge; Browser background timer & audio limits; Siloed desktop vs. mobile tools."
+        ],
+        [
+          { "text": "Management", "bold": true, "color": "102653" },
+          "No centralized DCS digital review portal; Manual PDF sharing without access logs; Lack of guided study pacing standards."
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "**Analytical Conclusion:** Because Problem A arises from interacting behavioral, procedural, content, technical, and departmental gaps, a single-purpose timer or file folder cannot break the causal chains identified in Section IV. **Astewrist** resolves all five cause categories in concert through structured session modes and escalating non-disruptive cues (*People & Process*), indexed 7-subject lessons with active-recall checkpoints, games, and custom exams (*Materials*), a cross-platform Expo/PWA + Node 22 CLI + multi-channel alert router (*Machine / Technology*), and verified `@cvsu.edu.ph` access with admin-governed, audited 60-second signed lecture PDF links (*Management*)."
+    },
+    {
+      "type": "page_break"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "Evaluation"
+    },
+    {
+      "type": "paragraph",
+      "text": "Table 3 records the task assignment, schedule compliance, and quality verification remarks for each required SWOT Analysis deliverable prepared by **Team Astewrist (BSCS 3-1)** for **COSC 70: Software Engineering I**."
+    },
+    {
+      "type": "table",
+      "caption": "Table 3. SWOT Analysis Deliverable Tracking and Team Evaluation",
+      "headerStyle": "blue_grey",
+      "compact": true,
+      "striped": true,
+      "colWidths": [1.15, 1.55, 0.8, 0.8, 0.8, 1.4],
+      "aligns": ["left", "left", "center", "center", "center", "left"],
+      "headers": [
+        "Deliverables",
+        "Assigned To",
+        "Date Assigned",
+        "Date Due",
+        "Date Submitted",
+        "Remarks"
+      ],
+      "rows": [
+        [
+          { "text": "SWOT Identification", "bold": true },
+          "[Project Manager — Surname, FirstName M.I.]\n*(Project Manager)*",
+          "September 07, 2026",
+          "September 14, 2026",
+          "September 14, 2026",
+          "Completed on time; 4 concrete entries verified per quadrant and cross-mapped into TOWS strategies."
+        ],
+        [
+          { "text": "Problem Identification", "bold": true },
+          "[System Analyst — Surname, FirstName M.I.]\n*(System Analyst)*",
+          "September 07, 2026",
+          "September 14, 2026",
+          "September 14, 2026",
+          "Completed on time; 8 BSCS operational pain points locked as Problem Codes A–H."
+        ],
+        [
+          { "text": "Problem Stratification", "bold": true },
+          "[Developer 1 — Surname, FirstName M.I.]\n*(Developer 1 — Frontend / Mobile & Study)*",
+          "September 07, 2026",
+          "September 14, 2026",
+          "September 14, 2026",
+          "Completed on time; directed cause-and-effect graph and 4 causal chains verified against Codes A–H."
+        ],
+        [
+          { "text": "Problem Prioritization", "bold": true },
+          "[Developer 2 — Surname, FirstName M.I.]\n*(Developer 2 — Backend / CLI / BLE)*",
+          "September 07, 2026",
+          "September 14, 2026",
+          "September 14, 2026",
+          "Completed on time; 5 criteria scored (0–10 scale) confirming Problem A (45/50) as Rank 1 priority."
+        ],
+        [
+          { "text": "Fishbone Analysis", "bold": true },
+          "[Tester / Documenter — Surname, FirstName M.I.]\n*(Tester / Documenter)*",
+          "September 07, 2026",
+          "September 14, 2026",
+          "September 14, 2026",
+          "Completed on time; 5-category Ishikawa diagram and root-cause table verified for Problem A."
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Team Sign-Off and Certification"
+    },
+    {
+      "type": "paragraph",
+      "text": "We certify that the SWOT identification, strategic cross-impact matrix, problem stratification, scoring prioritization, and Ishikawa root-cause analysis presented in this document accurately reflect the current operational needs of Cavite State University — CEIT, Department of Computer Studies and the scoped design of **Astewrist**."
+    },
+    {
+      "type": "signoff_grid",
+      "columns": 3,
+      "entries": [
+        {
+          "label": "Prepared & Reviewed By:",
+          "name": "[Project Manager — Surname, FirstName M.I.]",
+          "role": "Project Manager",
+          "dateLine": true
+        },
+        {
+          "label": "Project Member:",
+          "name": "[System Analyst — Surname, FirstName M.I.]",
+          "role": "System Analyst",
+          "dateLine": true
+        },
+        {
+          "label": "Project Member:",
+          "name": "[Developer 1 — Surname, FirstName M.I.]",
+          "role": "Developer 1 (Frontend / Mobile)",
+          "dateLine": true
+        },
+        {
+          "label": "Project Member:",
+          "name": "[Developer 2 — Surname, FirstName M.I.]",
+          "role": "Developer 2 (Backend / CLI / BLE)",
+          "dateLine": true
+        },
+        {
+          "label": "Project Member:",
+          "name": "[Tester / Documenter — Surname, FirstName M.I.]",
+          "role": "Tester / Documenter",
+          "dateLine": true
+        },
+        {
+          "label": "Noted / Evaluated By:",
+          "name": "Prof. Coleen Creus",
+          "role": "COSC 70 Instructor",
+          "dateLine": true
+        }
+      ]
+    }
+  ]
+}
