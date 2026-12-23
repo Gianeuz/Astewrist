@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useJournalSelector } from '../../src/learning/Journal';
+import { CompletionMark, useEndAlert } from '../../src/learning/SessionCompletion';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { getNextScheduledAlert, type ScheduledAlertInfo } from '@astewrist/core';
 import { DisclosureArrow, DisclosurePanel } from '../../src/components/Disclosure';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
@@ -21,10 +23,7 @@ import {
   useAppTheme,
   useT,
 } from '../../src/components/ui';
-import {
-  useEffectiveAlertOutput,
-  type AlertOutputCopy,
-} from '../../src/services/alertOutput';
+import { useEffectiveAlertOutput, type AlertOutputCopy } from '../../src/services/alertOutput';
 import { selectTopAlert, useAstewristStore } from '../../src/store/useAstewristStore';
 
 function formatClockTime(ms: number): string {
@@ -157,9 +156,7 @@ function ActiveSessionHero({ alertOut }: { alertOut: AlertOutputCopy }) {
             seconds={session.breakSec || session.blockSec || session.remainingSec}
             color="#FFFFFF"
           />
-          <Text style={[styles.heroSubStat, { textAlign: 'center' }]}>
-            {alertOut.activeStatus}
-          </Text>
+          <Text style={[styles.heroSubStat, { textAlign: 'center' }]}>{alertOut.activeStatus}</Text>
           {nextAlertText ? (
             <View style={styles.nextAlertPill}>
               <Ionicons name="alarm-outline" size={13} color="#8FFFE6" />
@@ -180,7 +177,7 @@ function ActiveSessionHero({ alertOut }: { alertOut: AlertOutputCopy }) {
 }
 
 // Isolated leaf subscriber for elapsed/remaining metrics & progress bar.
-function ActiveSessionProgressCard({ onEndSession }: { onEndSession: () => void }) {
+function ActiveSessionProgressCard() {
   const theme = useAppTheme();
   const router = useRouter();
   const session = useAstewristStore((s) => s.session);
@@ -221,31 +218,23 @@ function ActiveSessionProgressCard({ onEndSession }: { onEndSession: () => void 
       <View style={styles.rowWrap}>
         <ActionButton
           label={
-            session.status === 'completed'
-              ? 'Summary'
-              : session.status === 'alerting'
-                ? 'Confirm'
-                : session.status === 'paused'
-                  ? 'Resume'
-                  : 'Pause'
+            session.status === 'alerting'
+              ? 'Confirm'
+              : session.status === 'paused'
+                ? 'Resume'
+                : 'Pause'
           }
           icon={
             session.status === 'paused'
               ? 'play'
               : session.status === 'alerting'
                 ? 'checkmark-outline'
-                : session.status === 'completed'
-                  ? 'stats-chart-outline'
-                  : 'pause'
+                : 'pause'
           }
           compact
           style={styles.flexBtn}
           onPress={
-            session.status === 'completed'
-              ? onEndSession
-              : session.status === 'alerting'
-                ? () => confirmTopAlert('phone_ui')
-                : pauseOrResume
+            session.status === 'alerting' ? () => confirmTopAlert('phone_ui') : pauseOrResume
           }
         />
         <ActionButton
@@ -360,9 +349,7 @@ function ActiveSessionEscalationCard({ alertOut }: { alertOut: AlertOutputCopy }
         {isAlerting ? (
           <StatusPill
             label={
-              topAlert?.patternId === 'JOB_CRASH_ERROR'
-                ? 'Alert'
-                : `Stage ${activeStage} of 3`
+              topAlert?.patternId === 'JOB_CRASH_ERROR' ? 'Alert' : `Stage ${activeStage} of 3`
             }
             variant={topAlert?.patternId === 'JOB_CRASH_ERROR' ? 'danger' : 'warning'}
           />
@@ -506,12 +493,7 @@ function ActiveSessionSimulatorCard({ alertOut }: { alertOut: AlertOutputCopy })
           nativePressStyle(pressed),
         ]}
       >
-        <View
-          style={[
-            styles.simulatorIconWrap,
-            { backgroundColor: theme.colors.surfaceMuted },
-          ]}
-        >
+        <View style={[styles.simulatorIconWrap, { backgroundColor: theme.colors.surfaceMuted }]}>
           <Ionicons name="flask-outline" size={17} color={theme.colors.actionText} />
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -522,11 +504,7 @@ function ActiveSessionSimulatorCard({ alertOut }: { alertOut: AlertOutputCopy })
             {tr('settings.demoTitle')}
           </Text>
         </View>
-        <DisclosureArrow
-          expanded={simulatorOpen}
-          size={18}
-          color={theme.colors.textMuted}
-        />
+        <DisclosureArrow expanded={simulatorOpen} size={18} color={theme.colors.textMuted} />
       </Pressable>
 
       <DisclosurePanel expanded={simulatorOpen}>
@@ -568,10 +546,7 @@ function ActiveSessionSimulatorCard({ alertOut }: { alertOut: AlertOutputCopy })
               compact
               style={styles.flexBtn}
               onPress={() =>
-                void previewPattern(
-                  topAlert?.patternId ?? 'TIMER_JOB_WAKEUP',
-                  activeStage,
-                )
+                void previewPattern(topAlert?.patternId ?? 'TIMER_JOB_WAKEUP', activeStage)
               }
             />
           </View>
@@ -581,11 +556,113 @@ function ActiveSessionSimulatorCard({ alertOut }: { alertOut: AlertOutputCopy })
   );
 }
 
-export default function ActiveSessionScreen() {
-  const theme = useAppTheme();
+function SessionSummary({
+  id,
+  animate,
+  fromStudy,
+}: {
+  id: string;
+  animate: boolean;
+  fromStudy: boolean;
+}) {
+  const { colors } = useAppTheme();
   const tr = useT();
   const router = useRouter();
+  const run = useJournalSelector((data) => data.runs.find((entry) => entry.id === id));
+  const current = useAstewristStore((s) =>
+    s.session.id === id && s.session.status === 'completed' ? s.session : null,
+  );
+  const acknowledge = useEndAlert(id);
+  const title = run?.title ?? current?.config?.title;
+  const seconds = run?.seconds ?? current?.elapsedSec;
+  const completed = run?.completed ?? !!current;
+  const heading = tr(completed ? 'session.complete' : 'session.ended');
+  const timed =
+    current?.config?.mode === 'hackathon_overnight' || current?.config?.mode === 'build_ml_watch';
+  return (
+    <View style={[styles.root, { backgroundColor: colors.canvas }]}>
+      <AppHeader title={tr('session.summaryTitle')} showBack />
+      <ScreenScrollView bottomSafeArea contentContainerStyle={[styles.content, { flexGrow: 1 }]}>
+        {seconds !== undefined ? (
+          <View
+            style={[styles.telemetryHero, { alignItems: 'center', gap: 12, paddingVertical: 28 }]}
+          >
+            {completed ? (
+              <CompletionMark animate={animate} size={46} color="#8FFFE6" announcement={heading} />
+            ) : (
+              <Ionicons name="stop-circle-outline" size={42} color="#FFFFFF" />
+            )}
+            <Text style={[TYPE.h4, { color: '#FFFFFF' }]}>{heading}</Text>
+            <Text style={[TYPE.h1, { color: '#FFFFFF', textAlign: 'center' }]}>{title}</Text>
+            <View style={{ alignItems: 'center', gap: 4 }}>
+              <Text style={styles.heroBigStat}>
+                {seconds % 60 ? formatDuration(seconds) : seconds / 60 + ' min'}
+              </Text>
+              <Text style={styles.heroSubStat}>
+                {tr(timed ? 'session.elapsed' : 'session.focusedTime')}
+              </Text>
+            </View>
+          </View>
+        ) : (
+          <Text style={[TYPE.h3, { color: colors.text }]}>{tr('session.unavailable')}</Text>
+        )}
+        {acknowledge && (
+          <ActionButton label={tr('session.done')} icon="checkmark-outline" onPress={acknowledge} />
+        )}
+        <View style={{ flex: 1 }} />
+        {fromStudy && router.canGoBack() && (
+          <ActionButton
+            label={tr('session.backStudy')}
+            icon="book-outline"
+            onPress={() => router.back()}
+          />
+        )}
+        <ActionButton
+          label={tr('session.new')}
+          variant={fromStudy || acknowledge ? 'secondary' : 'primary'}
+          icon="timer-outline"
+          onPress={() => router.navigate('/(tabs)/session')}
+        />
+        <ActionButton
+          label={tr('session.stats')}
+          variant="secondary"
+          icon="stats-chart-outline"
+          onPress={() => router.push('/learning?page=stats')}
+        />
+      </ScreenScrollView>
+    </View>
+  );
+}
 
+export default function ActiveSessionScreen() {
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
+  const focused = useIsFocused();
+  const live = useAstewristStore(
+    (s) =>
+      s.session.id === id &&
+      (s.session.status === 'active' ||
+        s.session.status === 'paused' ||
+        s.session.status === 'alerting'),
+  );
+  const wasLive = React.useRef(live);
+  useEffect(() => {
+    wasLive.current = live;
+  }, [live]);
+  if (!live)
+    return (
+      <SessionSummary
+        key={id}
+        id={id}
+        animate={focused && wasLive.current}
+        fromStudy={from === 'study'}
+      />
+    );
+  return <LiveSession id={id} />;
+}
+
+function LiveSession({ id }: { id: string }) {
+  const theme = useAppTheme();
+  const tr = useT();
   const config = useAstewristStore((s) => s.session.config);
   const sessionStatus = useAstewristStore((s) => s.session.status);
   const hasActiveJob = useAstewristStore((s) => Boolean(s.session.activeJob));
@@ -597,8 +674,7 @@ export default function ActiveSessionScreen() {
   const needsBand = alertOutputMode === 'wristband' && !bandConnected;
 
   const handleEndSession = () => {
-    endSession();
-    router.replace('/learning?page=stats');
+    if (useAstewristStore.getState().session.id === id) endSession();
   };
 
   return (
@@ -623,9 +699,14 @@ export default function ActiveSessionScreen() {
           ) : null}
         </View>
 
-        {Platform.OS === 'web' && (config?.mode === 'build_ml_watch' || (config?.mode === 'hackathon_overnight' && config.overnightPreset === 'power_nap')) && (
-          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>Keep this tab visible and the screen awake. Your browser may suspend alerts in the background or when locked. Set a backup alarm.</Text>
-        )}
+        {Platform.OS === 'web' &&
+          (config?.mode === 'build_ml_watch' ||
+            (config?.mode === 'hackathon_overnight' && config.overnightPreset === 'power_nap')) && (
+            <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+              Keep this tab visible and the screen awake. Your browser may suspend alerts in the
+              background or when locked. Set a backup alarm.
+            </Text>
+          )}
         {/* Isolated Live Telemetry & Countdown Hero Card */}
         <ActiveSessionHero alertOut={alertOut} />
 
@@ -636,7 +717,7 @@ export default function ActiveSessionScreen() {
         )}
 
         {/* Isolated Progress & Everyday Session Controls Card */}
-        <ActiveSessionProgressCard onEndSession={handleEndSession} />
+        <ActiveSessionProgressCard />
 
         {/* Alert Stages / Power Nap Wake-Time Escalation Card */}
         <ActiveSessionEscalationCard alertOut={alertOut} />

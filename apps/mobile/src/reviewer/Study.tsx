@@ -1,9 +1,26 @@
 import { webDataSet } from '../theme/responsive';
 import { useJournal } from '../learning/Journal';
-import { day, key, record, summarizeQuizOutcome, type Level, type Saved } from '../learning/model';
+import {
+  day,
+  key,
+  record,
+  RETRY_MINUTES,
+  summarizeQuizOutcome,
+  type Level,
+  type Saved,
+} from '../learning/model';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -42,6 +59,32 @@ export function Study(props: Props) {
     return <Matching items={scope.flatMap((l) => l.checks)} onBack={onBack} saved={saved} />;
   return <Questions {...props} />;
 }
+// A timed mock exam has its own deadline, independent of the focus timer.
+function ExamClock({ end, onExpire }: { end: number; onExpire: () => void }) {
+  const { colors } = useAppTheme();
+  const remaining = () => Math.max(0, Math.ceil((end - Date.now()) / 1000));
+  const [seconds, setSeconds] = useState(remaining);
+  const expire = React.useEffectEvent(onExpire);
+  useEffect(() => {
+    const tick = () => {
+      const left = remaining();
+      setSeconds(left);
+      if (!left) expire();
+    };
+    tick();
+    const timer = setInterval(tick, 500);
+    return () => clearInterval(timer);
+  }, [end]);
+  return (
+    <Text
+      accessibilityRole="timer"
+      style={[TYPE.h3, { color: colors.focusRing, fontVariant: ['tabular-nums'] }]}
+    >
+      Exam · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')} left
+    </Text>
+  );
+}
+
 function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }: Props) {
   const { data, update } = useJournal();
   const params = useLocalSearchParams<Record<string, string>>();
@@ -50,8 +93,8 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
   const tr = useT();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const reduced = Boolean(useReducedMotion());
-  const reducedRef = useRef(reduced);
-  reducedRef.current = reduced;
+  const insets = useSafeAreaInsets();
+  const advanced = useRef<ReviewCard | null>(null);
   const hasMountedRef = useRef(false);
   const title =
     label ??
@@ -66,9 +109,6 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
   );
   const [end, setEnd] = useState(
     () => saved?.end ?? (minutes ? Date.now() + minutes * 60000 : undefined),
-  );
-  const [seconds, setSeconds] = useState(() =>
-    end ? Math.max(0, Math.ceil((end - Date.now()) / 1000)) : 0,
   );
   function prepare(items: ReviewCard[]) {
     return items.map((item) => {
@@ -107,6 +147,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
     if (draft.trim() && !answer) setAnswer(draft.trim());
   };
   const retry = (pool: ReviewCard[]) => {
+    advanced.current = null;
     setDeck(
       prepare(
         mode === 'guide' || daily
@@ -122,7 +163,6 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
     setLevel('Medium');
     if (minutes) {
       setEnd(Date.now() + pool.length * 60000);
-      setSeconds(pool.length * 60);
     }
   };
   const lastSavedRef = useRef('');
@@ -150,6 +190,8 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
     }));
   };
   const next = (again: boolean) => {
+    if (!answer || advanced.current === card) return;
+    advanced.current = card;
     const wrong = again ? [...missed, card] : missed;
     update((j) => record(j, original(card), !again, again ? 'Hard' : level));
     if (index + 1 === deck.length) finish(wrong);
@@ -181,81 +223,132 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
     lastSavedRef.current = serialized;
     update(() => ({ saved: snapshot }));
   }, [card, deck, index, answer, draft, level, end, missed]);
-  useEffect(() => {
-    if (!end || !card) return;
-    const tick = () => setSeconds(Math.max(0, Math.ceil((end - Date.now()) / 1000)));
-    tick();
-    const timer = setInterval(tick, 500);
-    return () => clearInterval(timer);
-  }, [end, card]);
-  useEffect(() => {
-    if (!end || seconds || !card) return;
+  const expireExam = () => {
+    if (!card || advanced.current === card) return;
+    advanced.current = card;
     const pending = deck.slice(index + (answer ? 1 : 0));
     // Unanswered questions count against the exam score but earn no practice XP.
-    if (answer) update((j) => record(j, original(card), correct, level));
+    if (answer) update((j) => record(j, original(card), correct, correct ? level : 'Hard'));
     finish([...missed, ...(answer && !correct ? [card] : []), ...pending]);
-  }, [seconds, end]);
-  useEffect(() => {
+  };
+  useLayoutEffect(() => {
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
       return;
     }
-    scrollRef.current?.scrollTo({ y: 0, animated: !reducedRef.current });
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [index, deck]);
   const toggleStar = () =>
     update((j) => ({
       stars: j.stars.includes(id) ? j.stars.filter((x) => x !== id) : [...j.stars, id],
     }));
+  const docked = graded && !!card;
   return (
-    <ScreenScrollView
-      ref={scrollRef}
-      bottomSafeArea
-      contentContainerStyle={{ padding: 16, gap: 16 }}
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      {!card && outcome ? (
-        <Animated.View
-          key={`${index}-${deck.length}`}
-          entering={Platform.OS !== 'web' && !reduced ? SUMMARY_ENTER : undefined}
-          {...webDataSet({ studyCard: 'true' })}
-          style={{ gap: 16 }}
-        >
-          <Card tone="tinted" style={{ gap: 10, alignItems: 'center' }}>
-            <Text style={[TYPE.h3, { color: colors.textSecondary }]}>
-              {tr(graded ? 'review.scoreTotal' : 'review.reviewed')}
-            </Text>
-            <Text style={[TYPE.h1, { color: colors.text, fontVariant: ['tabular-nums'] }]}>
-              {graded ? outcome.right : outcome.total} / {outcome.total}
-            </Text>
-            {graded ? (
-              <View style={{ alignSelf: 'center' }}>
-                <StatusPill
-                  label={`${outcome.accuracyPct}%`}
-                  variant={
-                    outcome.accuracyPct >= 75
-                      ? 'success'
-                      : outcome.accuracyPct >= 50
-                        ? 'warning'
-                        : 'neutral'
-                  }
-                />
-              </View>
-            ) : missed.length > 0 ? (
-              <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-                {outcome.right} {tr('review.known')} · {missed.length} {tr('review.revisit')}
+      <ScreenScrollView
+        ref={scrollRef}
+        bottomSafeArea={!docked}
+        contentContainerStyle={{ padding: 16, gap: docked ? 10 : 16 }}
+      >
+        {!card && outcome ? (
+          <Animated.View
+            key={`${index}-${deck.length}`}
+            entering={Platform.OS !== 'web' && !reduced ? SUMMARY_ENTER : undefined}
+            {...webDataSet({ studyCard: 'true' })}
+            style={{ gap: 16 }}
+          >
+            <Card tone="tinted" style={{ gap: 10, alignItems: 'center' }}>
+              <Text style={[TYPE.h3, { color: colors.textSecondary }]}>
+                {tr(graded ? 'review.scoreTotal' : 'review.reviewed')}
               </Text>
-            ) : null}
-          </Card>
-
-          {graded && (outcome.strengths.length > 0 || outcome.singleItemTopics.length > 0) && (
-            <Card style={{ gap: 10 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="checkmark-circle-outline" size={18} color={colors.successText} />
-                <Text style={[TYPE.h3, { color: colors.text, flex: 1 }]}>
-                  {tr('quiz.strengths')}
+              <Text style={[TYPE.h1, { color: colors.text, fontVariant: ['tabular-nums'] }]}>
+                {graded ? outcome.right : outcome.total} / {outcome.total}
+              </Text>
+              {graded ? (
+                <View style={{ alignSelf: 'center' }}>
+                  <StatusPill
+                    label={`${outcome.accuracyPct}%`}
+                    variant={
+                      outcome.accuracyPct >= 75
+                        ? 'success'
+                        : outcome.accuracyPct >= 50
+                          ? 'warning'
+                          : 'neutral'
+                    }
+                  />
+                </View>
+              ) : missed.length > 0 ? (
+                <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                  {outcome.right} {tr('review.known')} · {missed.length} {tr('review.revisit')}
                 </Text>
-              </View>
-              {outcome.strengths.length > 0 ? (
-                outcome.strengths.map((topic, idx) => (
+              ) : null}
+            </Card>
+
+            {graded && (outcome.strengths.length > 0 || outcome.singleItemTopics.length > 0) && (
+              <Card style={{ gap: 10 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Ionicons name="checkmark-circle-outline" size={18} color={colors.successText} />
+                  <Text style={[TYPE.h3, { color: colors.text, flex: 1 }]}>
+                    {tr('quiz.strengths')}
+                  </Text>
+                </View>
+                {outcome.strengths.length > 0 ? (
+                  outcome.strengths.map((topic, idx) => (
+                    <React.Fragment key={topic.lessonId}>
+                      {idx > 0 && <HairlineDivider />}
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 8,
+                        }}
+                      >
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={[TYPE.h4, { color: colors.text }]}>{topic.title}</Text>
+                          <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                            {topic.course}
+                          </Text>
+                        </View>
+                        <StatusPill label={`${topic.right}/${topic.total}`} variant="success" />
+                      </View>
+                    </React.Fragment>
+                  ))
+                ) : (
+                  <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                    {tr('quiz.singleItemNote')}
+                  </Text>
+                )}
+              </Card>
+            )}
+
+            {outcome.missedTopics.length > 0 && (
+              <Card tone="warm" style={{ gap: 10 }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Ionicons name="refresh-outline" size={18} color={colors.warningText} />
+                    <Text style={[TYPE.h3, { color: colors.text }]}>{tr('quiz.missedTopics')}</Text>
+                  </View>
+                  {outcome.estimatedPracticeMin > 0 && (
+                    <StatusPill
+                      label={`${tr('quiz.estDuration')} ~${outcome.estimatedPracticeMin} min`}
+                      variant="warning"
+                      icon="time-outline"
+                    />
+                  )}
+                </View>
+                {outcome.missedTopics.map((topic, idx) => (
                   <React.Fragment key={topic.lessonId}>
                     {idx > 0 && <HairlineDivider />}
                     <View
@@ -272,340 +365,336 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
                           {topic.course}
                         </Text>
                       </View>
-                      <StatusPill label={`${topic.right}/${topic.total}`} variant="success" />
+                      <StatusPill
+                        label={`${topic.missedCount} ${tr('progress.missed')}`}
+                        variant="warning"
+                      />
                     </View>
                   </React.Fragment>
-                ))
-              ) : (
-                <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-                  {tr('quiz.singleItemNote')}
-                </Text>
-              )}
-            </Card>
-          )}
+                ))}
+              </Card>
+            )}
 
-          {outcome.missedTopics.length > 0 && (
-            <Card tone="warm" style={{ gap: 10 }}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 8,
-                  flexWrap: 'wrap',
-                }}
-              >
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Ionicons name="refresh-outline" size={18} color={colors.warningText} />
-                  <Text style={[TYPE.h3, { color: colors.text }]}>
-                    {tr('quiz.missedTopics')}
-                  </Text>
-                </View>
-                {outcome.estimatedPracticeMin > 0 && (
-                  <StatusPill
-                    label={`${tr('quiz.estDuration')} ~${outcome.estimatedPracticeMin} min`}
-                    variant="warning"
-                    icon="time-outline"
-                  />
-                )}
-              </View>
-              {outcome.missedTopics.map((topic, idx) => (
-                <React.Fragment key={topic.lessonId}>
-                  {idx > 0 && <HairlineDivider />}
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 8,
-                    }}
-                  >
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={[TYPE.h4, { color: colors.text }]}>{topic.title}</Text>
-                      <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-                        {topic.course}
-                      </Text>
-                    </View>
-                    <StatusPill
-                      label={`${topic.missedCount} ${tr('progress.missed')}`}
-                      variant="warning"
-                    />
-                  </View>
-                </React.Fragment>
-              ))}
-            </Card>
-          )}
-
-          {missed.length > 0 && (
+            {missed.length > 0 && (
+              <ActionButton
+                icon="refresh-outline"
+                label={
+                  graded
+                    ? `${tr('quiz.practiceWeak')} (~${outcome.estimatedPracticeMin} min)`
+                    : `${tr('review.revisit')} · ${missed.length} (~${outcome.estimatedPracticeMin} min)`
+                }
+                onPress={() => retry(missed)}
+              />
+            )}
             <ActionButton
-              icon="refresh-outline"
-              label={
-                graded
-                  ? `${tr('quiz.practiceWeak')} (~${outcome.estimatedPracticeMin} min)`
-                  : `${tr('review.revisit')} · ${missed.length} (~${outcome.estimatedPracticeMin} min)`
-              }
-              onPress={() => retry(missed)}
-            />
-          )}
-          <ActionButton label={tr('review.again')} variant="secondary" onPress={() => retry(all)} />
-          <ActionButton label={tr('review.return')} variant="ghost" onPress={onBack} />
-        </Animated.View>
-      ) : !card ? null : (
-        <>
-          {end && (
-            <Text style={[TYPE.h3, { color: colors.focusRing }]}>
-              Exam · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')} left
-            </Text>
-          )}
-          <SectionHeader title={tr(`review.${mode}`) + ' · ' + (index + 1) + ' / ' + deck.length} />
-          <ProgressBar value={(100 * (index + 1)) / deck.length} />
-          <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-            {minutes ? card.lecture.code + ' · ' : ''}
-            {current ? current.number + ' · ' + current.title : card.lecture.title}
-            {card.pages ? ' · p. ' + card.pages : ''}
-          </Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <ActionButton
-              compact
+              label={tr('review.again')}
               variant="secondary"
-              style={{ flex: 1 }}
-              icon={data.stars.includes(id) ? 'bookmark' : 'bookmark-outline'}
-              label={data.stars.includes(id) ? 'Saved' : 'Save'}
-              onPress={toggleStar}
+              onPress={() => retry(all)}
             />
-            {!end && (
+            <ActionButton label={tr('review.return')} variant="ghost" onPress={onBack} />
+          </Animated.View>
+        ) : !card ? null : (
+          <>
+            {end && <ExamClock end={end} onExpire={expireExam} />}
+            <SectionHeader
+              title={tr(`review.${mode}`) + ' · ' + (index + 1) + ' / ' + deck.length}
+            />
+            <ProgressBar value={(100 * (index + 1)) / deck.length} />
+            <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+              {minutes ? card.lecture.code + ' · ' : ''}
+              {current ? current.number + ' · ' + current.title : card.lecture.title}
+              {card.pages ? ' · p. ' + card.pages : ''}
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
               <ActionButton
                 compact
                 variant="secondary"
                 style={{ flex: 1 }}
-                icon="bulb-outline"
-                label="Tutor"
-                onPress={() =>
-                  router.push({
-                    pathname: '/learning',
-                    params: { page: 'tutor', topic: original(card).answer },
-                  })
-                }
+                icon={data.stars.includes(id) ? 'bookmark' : 'bookmark-outline'}
+                label={tr(data.stars.includes(id) ? 'review.savedItem' : 'review.saveItem')}
+                onPress={toggleStar}
               />
-            )}
-          </View>
-          <SwipeCard
-            key={`${index}-${deck.length}`}
-            revealed={!!answer}
-            onSwipe={
-              mode === 'cards'
-                ? (left) => (answer ? next(left) : setAnswer(card.answer))
-                : undefined
-            }
-          >
-            <Card style={{ gap: 16 }}>
-              <Text style={[TYPE.h2, { color: colors.text }]}>{card.question}</Text>
-              {mode === 'guide' &&
-                (!answer ? (
-                  <TextInput
-                    multiline
-                    accessibilityLabel={tr('review.explain')}
-                    placeholder={tr('review.explain')}
-                    placeholderTextColor={colors.textMuted}
-                    value={draft}
-                    onChangeText={setDraft}
-                    style={[
-                      TYPE.bodyM,
-                      {
-                        fontSize: 16,
-                        minHeight: 94,
-                        textAlignVertical: 'top',
-                        padding: 12,
-                        borderRadius: 12,
-                        borderWidth: 1,
-                        borderColor: colors.borderStrong,
-                        color: colors.text,
-                      },
-                    ]}
-                  />
-                ) : draft.trim() ? (
-                  <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
-                    {tr('review.input')} · {draft.trim()}
-                  </Text>
-                ) : null)}
-              {typed && !answer && (
-                <>
-                  <TextInput
-                    accessibilityLabel={tr('review.input')}
-                    placeholder={tr('review.input')}
-                    placeholderTextColor={colors.textMuted}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    value={draft}
-                    onChangeText={setDraft}
-                    onSubmitEditing={submit}
-                    returnKeyType="done"
-                    style={[
-                      TYPE.bodyM,
-                      {
-                        fontSize: 16,
-                        color: colors.text,
-                        minHeight: 48,
-                        borderColor: colors.borderStrong,
-                        borderRadius: 12,
-                        borderWidth: 1,
-                        paddingHorizontal: 12,
-                      },
-                    ]}
-                  />
-                  <ActionButton
-                    label={tr('review.check')}
-                    disabled={!draft.trim()}
-                    onPress={submit}
-                  />
-                  {hint ? (
-                    <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
-                      {card.answer.replace(/(\S)\S*/g, (w) => w[0] + '•'.repeat(w.length - 1))}
-                    </Text>
-                  ) : (
-                    <ActionButton
-                      label={tr('review.hint')}
-                      variant="ghost"
-                      onPress={() => setHint(true)}
-                    />
-                  )}
-                  <ActionButton
-                    label={tr('review.show')}
-                    variant="secondary"
-                    onPress={() => setAnswer(' ')}
-                  />
-                </>
+              {!end && (
+                <ActionButton
+                  compact
+                  variant="secondary"
+                  style={{ flex: 1 }}
+                  icon="bulb-outline"
+                  label="Tutor"
+                  onPress={() =>
+                    router.push({
+                      pathname: '/learning',
+                      params: { page: 'tutor', topic: original(card).answer },
+                    })
+                  }
+                />
               )}
-              {quiz &&
-                card.choices.map((choice) => {
-                  const right = !!answer && choice === card.answer;
-                  const wrong = answer === choice && !right;
-                  return (
-                    <Pressable
-                      key={choice}
-                      {...webDataSet({ glass: 'tile', ...(answer === choice ? { motion: 'selected' } : {}) })}
-                      accessibilityRole="button"
-                      disabled={!!answer}
-                      onPress={() => setAnswer(choice)}
-                      style={({ pressed }) => ({
-                        minHeight: MIN_TOUCH_TARGET,
-                        justifyContent: 'center',
-                        padding: 14,
-                        borderRadius: 12,
-                        borderWidth: 1,
-                        opacity: pressed ? 0.7 : 1,
-                        backgroundColor: right
-                          ? colors.successBg
-                          : wrong
-                            ? colors.dangerBg
-                            : colors.canvas,
-                        borderColor: right
-                          ? colors.successBorder
-                          : wrong
-                            ? colors.dangerBorder
-                            : colors.borderStrong,
-                      })}
-                    >
+            </View>
+            <SwipeCard
+              key={`${index}-${deck.length}`}
+              graded={graded}
+              revealed={!!answer}
+              onSwipe={
+                mode === 'cards'
+                  ? (left) => (answer ? next(left) : setAnswer(card.answer))
+                  : undefined
+              }
+            >
+              <Card style={{ gap: graded ? 12 : 16 }}>
+                <Text style={[TYPE.h2, { color: colors.text }]}>{card.question}</Text>
+                {mode === 'guide' &&
+                  (!answer ? (
+                    <TextInput
+                      multiline
+                      accessibilityLabel={tr('review.explain')}
+                      placeholder={tr('review.explain')}
+                      placeholderTextColor={colors.textMuted}
+                      value={draft}
+                      onChangeText={setDraft}
+                      style={[
+                        TYPE.bodyM,
+                        {
+                          fontSize: 16,
+                          minHeight: 94,
+                          textAlignVertical: 'top',
+                          padding: 12,
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          borderColor: colors.borderStrong,
+                          color: colors.text,
+                        },
+                      ]}
+                    />
+                  ) : draft.trim() ? (
+                    <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
+                      {tr('review.input')} · {draft.trim()}
+                    </Text>
+                  ) : null)}
+                {typed && !answer && (
+                  <>
+                    <TextInput
+                      accessibilityLabel={tr('review.input')}
+                      placeholder={tr('review.input')}
+                      placeholderTextColor={colors.textMuted}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      value={draft}
+                      onChangeText={setDraft}
+                      onSubmitEditing={submit}
+                      returnKeyType="done"
+                      style={[
+                        TYPE.bodyM,
+                        {
+                          fontSize: 16,
+                          color: colors.text,
+                          minHeight: 48,
+                          borderColor: colors.borderStrong,
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          paddingHorizontal: 12,
+                        },
+                      ]}
+                    />
+                    {hint ? (
+                      <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
+                        {card.answer.replace(/(\S)\S*/g, (w) => w[0] + '•'.repeat(w.length - 1))}
+                      </Text>
+                    ) : (
+                      <ActionButton
+                        label={tr('review.hint')}
+                        variant="ghost"
+                        onPress={() => setHint(true)}
+                      />
+                    )}
+                    <ActionButton
+                      label={tr('review.show')}
+                      variant="secondary"
+                      onPress={() => setAnswer(' ')}
+                    />
+                  </>
+                )}
+                {quiz &&
+                  card.choices.map((choice) => {
+                    const right = !!answer && choice === card.answer;
+                    const wrong = answer === choice && !right;
+                    return (
+                      <Pressable
+                        key={choice}
+                        {...webDataSet({ glass: 'tile', noScale: 'true' })}
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          right || wrong
+                            ? choice + ', ' + tr(right ? 'review.correct' : 'review.wrong')
+                            : choice
+                        }
+                        disabled={!!answer}
+                        onPress={() => setAnswer((current) => current || choice)}
+                        style={({ pressed }) => ({
+                          minHeight: MIN_TOUCH_TARGET,
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          paddingVertical: 12,
+                          paddingHorizontal: 14,
+                          gap: 8,
+                          borderRadius: 12,
+                          borderWidth: 1,
+                          opacity: pressed ? 0.7 : 1,
+                          backgroundColor: right
+                            ? colors.successBg
+                            : wrong
+                              ? colors.dangerBg
+                              : colors.canvas,
+                          borderColor: right
+                            ? colors.successBorder
+                            : wrong
+                              ? colors.dangerBorder
+                              : colors.borderStrong,
+                        })}
+                      >
+                        <Text
+                          style={[
+                            TYPE.bodyM,
+                            {
+                              flex: 1,
+                              color: right
+                                ? colors.successText
+                                : wrong
+                                  ? colors.dangerText
+                                  : colors.text,
+                            },
+                          ]}
+                        >
+                          {choice}
+                        </Text>
+                        <Text
+                          allowFontScaling={false}
+                          style={[
+                            TYPE.h3,
+                            { width: 20, color: right ? colors.successText : colors.dangerText },
+                          ]}
+                        >
+                          {right ? '✓' : wrong ? '✕' : ''}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                {!!answer && (
+                  <View
+                    {...webDataSet(graded ? {} : { motion: 'panel' })}
+                    accessibilityLiveRegion="polite"
+                    style={{ gap: 6 }}
+                  >
+                    {graded && (
                       <Text
                         style={[
-                          TYPE.bodyM,
-                          {
-                            color: right
-                              ? colors.successText
-                              : wrong
-                                ? colors.dangerText
-                                : colors.text,
-                          },
+                          TYPE.h3,
+                          { color: correct ? colors.successText : colors.dangerText },
                         ]}
                       >
-                        {right ? '✓ ' : wrong ? '✕ ' : ''}
-                        {choice}
+                        {tr(correct ? 'review.correct' : 'review.wrong')}
                       </Text>
-                    </Pressable>
-                  );
-                })}
-              {!!answer && (
-                <View
-                  {...webDataSet({ motion: 'panel' })}
-                  accessibilityLiveRegion="polite"
-                  style={{ gap: 6 }}
-                >
-                  {graded && (
-                    <Text
-                      style={[TYPE.h3, { color: correct ? colors.successText : colors.dangerText }]}
+                    )}
+                    {(!quiz || !correct) && (
+                      <Text style={[TYPE.h3, { color: colors.text }]}>{card.answer}</Text>
+                    )}
+                    <Animated.View
+                      entering={
+                        graded && Platform.OS !== 'web' && !reduced ? SUMMARY_ENTER : undefined
+                      }
+                      {...webDataSet(graded ? { motion: 'explanation' } : {})}
+                      style={{ gap: 8 }}
                     >
-                      {tr(correct ? 'review.correct' : 'review.wrong')}
-                    </Text>
-                  )}
-                  {(!quiz || !correct) && (
-                    <Text style={[TYPE.h3, { color: colors.text }]}>{card.answer}</Text>
-                  )}
-                  <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>{card.why}</Text>
+                      <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>{card.why}</Text>
+                      {graded && !correct && (
+                        <Text style={[TYPE.h4, { color: colors.actionText }]}>
+                          {tr('review.reviewDue').replace('{minutes}', String(RETRY_MINUTES))}
+                        </Text>
+                      )}
+                    </Animated.View>
+                  </View>
+                )}
+              </Card>
+            </SwipeCard>
+            {mode === 'cards' && (
+              <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                {tr(answer ? 'review.swipeRate' : 'review.swipeReveal')}
+              </Text>
+            )}
+            {answer !== '' && (!graded || correct) && (
+              <View style={{ gap: 6 }}>
+                <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                  {tr('review.difficulty')}
+                </Text>
+                <View style={{ flexDirection: 'row', gap: 6 }}>
+                  {(['Hard', 'Medium', 'Easy'] as const).map((v) => (
+                    <ActionButton
+                      key={v}
+                      label={tr('review.' + v)}
+                      compact
+                      style={{ flex: 1, paddingHorizontal: 3 }}
+                      variant={level === v ? 'primary' : 'secondary'}
+                      onPress={() => setLevel(v)}
+                    />
+                  ))}
                 </View>
-              )}
-            </Card>
-          </SwipeCard>
-          {mode === 'cards' && (
-            <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-              {answer
-                ? 'Swipe left to revisit or right for got it.'
-                : 'Swipe to reveal the answer.'}
-            </Text>
-          )}
-          {answer !== '' && (
-            <View style={{ gap: 6 }}>
-              <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>How did that feel?</Text>
-              <View style={{ flexDirection: 'row', gap: 6 }}>
-                {(['Hard', 'Medium', 'Easy'] as const).map((v) => (
-                  <ActionButton
-                    key={v}
-                    label={v}
-                    compact
-                    style={{ flex: 1 }}
-                    variant={level === v ? 'primary' : 'secondary'}
-                    onPress={() => setLevel(v)}
-                  />
-                ))}
               </View>
-            </View>
+            )}
+            {!graded && !answer && (
+              <ActionButton label={tr('review.show')} onPress={() => setAnswer(card.answer)} />
+            )}
+            {!!answer && (
+              <>
+                {!graded && (
+                  <View style={{ flexDirection: 'row', gap: 10 }}>
+                    <ActionButton
+                      style={{ flex: 1 }}
+                      variant="secondary"
+                      label={tr('review.revisit')}
+                      onPress={() => next(true)}
+                    />
+                    <ActionButton
+                      style={{ flex: 1 }}
+                      label={tr('review.known')}
+                      onPress={() => next(false)}
+                    />
+                  </View>
+                )}
+                {card.lecture.files.length > 0 && (
+                  <>
+                    <SectionHeader title={tr('review.source')} />
+                    <LibraryAccess>
+                      <LectureLink lecture={card.lecture} />
+                    </LibraryAccess>
+                  </>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </ScreenScrollView>
+      {docked && (
+        <View
+          {...webDataSet({ safeArea: 'footer' })}
+          style={{
+            paddingHorizontal: 16,
+            paddingTop: 10,
+            paddingBottom: 12 + insets.bottom,
+            borderTopWidth: 1,
+            borderColor: colors.border,
+            backgroundColor: colors.canvas,
+          }}
+        >
+          {typed && !answer ? (
+            <ActionButton label={tr('review.check')} disabled={!draft.trim()} onPress={submit} />
+          ) : (
+            <ActionButton
+              label={tr(index + 1 === deck.length ? 'review.finish' : 'review.next')}
+              disabled={!answer}
+              onPress={() => next(!correct)}
+            />
           )}
-          {!graded && !answer && (
-            <ActionButton label={tr('review.show')} onPress={() => setAnswer(card.answer)} />
-          )}
-          {!!answer && (
-            <>
-              {graded ? (
-                <ActionButton
-                  label={tr(index + 1 === deck.length ? 'review.finish' : 'review.next')}
-                  onPress={() => next(!correct)}
-                />
-              ) : (
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <ActionButton
-                    style={{ flex: 1 }}
-                    variant="secondary"
-                    label={tr('review.revisit')}
-                    onPress={() => next(true)}
-                  />
-                  <ActionButton
-                    style={{ flex: 1 }}
-                    label={tr('review.known')}
-                    onPress={() => next(false)}
-                  />
-                </View>
-              )}
-              {card.lecture.files.length > 0 && (
-                <>
-                  <SectionHeader title={tr('review.source')} />
-                  <LibraryAccess>
-                    <LectureLink lecture={card.lecture} />
-                  </LibraryAccess>
-                </>
-              )}
-            </>
-          )}
-        </>
+        </View>
       )}
-    </ScreenScrollView>
+    </KeyboardAvoidingView>
   );
 }

@@ -1,4 +1,4 @@
-import { Platform, useWindowDimensions, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Platform, useWindowDimensions, type ViewStyle } from 'react-native';
 
 export function isDesktopChassisViewport(width: number, height: number): boolean {
   // Require both tablet/desktop width AND tall enough height so phones in landscape
@@ -32,10 +32,21 @@ export function webDataSet(attrs: Record<string, string>): Record<string, unknow
   return { dataSet: attrs };
 }
 
+// Share one native accessibility listener across all press callbacks.
+let reducePressMotion = false;
+if (Platform.OS !== 'web') {
+  void AccessibilityInfo.isReduceMotionEnabled().then((value) => {
+    reducePressMotion = value;
+  });
+  AccessibilityInfo.addEventListener('reduceMotionChanged', (value) => {
+    reducePressMotion = value;
+  });
+}
+
 /**
  * Immediate scale feedback on native press; web uses CSS `:active` for 0ms pointer-down response.
  */
 export function nativePressStyle(pressed: boolean): ViewStyle | undefined {
   if (!pressed || Platform.OS === 'web') return undefined;
-  return { transform: [{ scale: 0.97 }] };
+  return reducePressMotion ? { opacity: 0.75 } : { transform: [{ scale: 0.97 }] };
 }

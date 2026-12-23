@@ -39,6 +39,10 @@ it('excludes rest and pause time from focus minutes and fires one completion', (
   expect(last.state).toMatchObject({ elapsedSec: 1500, remainingSec: 1500, breakSec: 0 });
   const finish = sessionReducer(last.state, { type: 'TICK' }, 57 * 60000);
   expect(finish.state).toMatchObject({ elapsedSec: 3000, status: 'completed' });
+  expect(sessionReducer(finish.state, { type: 'END_SESSION' }, 58 * 60000)).toEqual({
+    state: finish.state,
+    effects: [],
+  });
   expect(finish.effects.some((e) => e.type === 'TRIGGER_ALERT')).toBe(true);
   expect(sessionReducer(finish.state, { type: 'TICK' }, 58 * 60000).effects).toHaveLength(0);
 });

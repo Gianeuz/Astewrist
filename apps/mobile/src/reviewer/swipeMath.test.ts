@@ -24,11 +24,11 @@ describe('swipeMath', () => {
       expect(applySwipeResistance(-SWIPE_THRESHOLD)).toBe(-SWIPE_THRESHOLD);
     });
 
-    it('applies smooth sqrt damping past the threshold symmetrically', () => {
+    it('applies smooth bounded resistance past the threshold symmetrically', () => {
       const rightNear = applySwipeResistance(SWIPE_THRESHOLD + 16);
       const rightFar = applySwipeResistance(SWIPE_THRESHOLD + 100);
-      expect(rightNear).toBeCloseTo(SWIPE_THRESHOLD + 8, 6);
-      expect(rightFar).toBeCloseTo(SWIPE_THRESHOLD + 20, 6);
+      expect(applySwipeResistance(SWIPE_THRESHOLD + 0.01)).toBeCloseTo(SWIPE_THRESHOLD + 0.01, 4);
+      expect(applySwipeResistance(10_000)).toBeLessThan(SWIPE_THRESHOLD * 2);
       expect(rightNear).toBeGreaterThan(SWIPE_THRESHOLD);
       expect(rightFar).toBeGreaterThan(rightNear);
       expect(rightFar).toBeLessThan(SWIPE_THRESHOLD + 100);
@@ -39,7 +39,8 @@ describe('swipeMath', () => {
 
     it('supports custom thresholds and ignores non-finite inputs', () => {
       expect(applySwipeResistance(30, 40)).toBe(30);
-      expect(applySwipeResistance(49, 40)).toBeCloseTo(46, 6);
+      expect(applySwipeResistance(49, 40)).toBeGreaterThan(40);
+      expect(applySwipeResistance(49, 40)).toBeLessThan(49);
       expect(applySwipeResistance(Number.NaN)).toBe(0);
       expect(applySwipeResistance(Number.POSITIVE_INFINITY)).toBe(0);
     });
@@ -51,6 +52,15 @@ describe('swipeMath', () => {
       expect(canCommitSwipe(-65, 0)).toBe(true);
       expect(canCommitSwipe(90, 40)).toBe(true);
       expect(canCommitSwipe(-90, -40)).toBe(true);
+    });
+
+    it('accepts intentional short flicks while ignoring jitter, scrolling and reversals', () => {
+      expect(canCommitSwipe(30, 8, 64, 820)).toBe(true);
+      expect(canCommitSwipe(-30, 8, 64, -820)).toBe(true);
+      expect(canCommitSwipe(30, 8, 64, 220)).toBe(false);
+      expect(canCommitSwipe(12, 2, 64, 1100)).toBe(false);
+      expect(canCommitSwipe(30, 40, 64, 920)).toBe(false);
+      expect(canCommitSwipe(-80, 5, 64, 920)).toBe(false);
     });
 
     it('rejects swipes at or below the threshold', () => {

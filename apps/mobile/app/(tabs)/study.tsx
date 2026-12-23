@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTabReady } from '../../src/components/TabLoading';
 import { AppHeader, ScreenScrollView, useAppTheme, useT } from '../../src/components/ui';
-import { MiniTimer } from '../../src/learning/Dashboard';
+import { MiniTimer } from '../../src/learning/MiniTimer';
 import { ReviewerLibrary } from '../../src/reviewer/ReviewerLibrary';
 
 export default function ReviewerTab() {
@@ -12,7 +12,7 @@ export default function ReviewerTab() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas }}>
       <AppHeader title={tr('review.title')} />
-      <MiniTimer />
+      <MiniTimer resetOnBlur />
       <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
         <ReviewerLibrary />
       </ScreenScrollView>

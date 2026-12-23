@@ -290,6 +290,10 @@ describe('Active Session State Machine', () => {
     ).state;
 
     const res = sessionReducer(state, { type: 'CLI_JOB_EVENT', payload }, 5_000);
+    const finished = sessionReducer(state, { type: 'TICK' }, 3_601_000).state;
+    const late = sessionReducer(finished, { type: 'CLI_JOB_EVENT', payload }, 3_605_000);
+    expect(late.state.status).toBe('completed');
+    expect(late.effects).toEqual(res.effects);
     expect(res.state.activeJob?.status).toBe('crashed');
     expect(
       res.effects.some((e) => e.type === 'TRIGGER_ALERT' && e.patternId === 'JOB_CRASH_ERROR'),

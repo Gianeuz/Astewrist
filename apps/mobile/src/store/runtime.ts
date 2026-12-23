@@ -69,6 +69,8 @@ export interface LocalAlertPlaybackState {
   timestampMs: number;
 }
 
+export type SessionDraft = Pick<SessionConfig, 'title' | 'durationMinutes'>;
+
 export interface AstewristStoreState {
   // Preferences & Onboarding
   hasCompletedOnboarding: boolean;
@@ -165,8 +167,9 @@ export interface AstewristStoreState {
   // Session & Alert Actions
   startSession: (config: SessionConfig) => string;
   endAndStartSession: (config: SessionConfig) => string;
-  sessionPreset: { mode: SessionMode; revision: number };
-  prepareSession: (mode: SessionMode) => void;
+  sessionPreset: { mode: SessionMode; revision: number; draft?: SessionDraft };
+  prepareSession: (mode: SessionMode, draft?: SessionDraft) => void;
+  consumeSessionDraft: (revision: number) => void;
   pauseOrResumeSession: () => void;
   endSession: () => void;
   confirmTopAlert: (source: 'wristband_tap' | 'phone_ui') => void;
@@ -438,7 +441,7 @@ export function createRuntime(api: StoreApi<AstewristStoreState>) {
     if (res.jobTimedOut && s.session.activeJob && s.session.activeJob.status !== 'heartbeat_lost') {
       nextSession = {
         ...s.session,
-        status: s.session.id ? 'alerting' : s.session.status,
+        status: s.session.id && s.session.status !== 'completed' ? 'alerting' : s.session.status,
         activeJob: { ...s.session.activeJob, status: 'heartbeat_lost' },
       };
     }

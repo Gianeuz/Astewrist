@@ -45,3 +45,6 @@ The outgoing page snapshot covered the thumb slide. In controls.css give the swi
 
 ### Reviewer last subject hidden by the dock (2026-12-20)
 Inline content padding overrode the web dock clearance. Use StyleSheet.create for tab scroll content so controls.css can apply bottom padding with the safe area.
+
+### Timer expiry and duplicate session history (2026-12-23)
+Unmounting the mini timer moved the quiz by 52 px. Keep the activity’s row mounted through acknowledgement and push Summary for the matching run. The former Summary handler dispatched END_SESSION, adding a second activity entry and dismissing pending alerts. Terminal runs now ignore early end and remain terminal on late job alerts.

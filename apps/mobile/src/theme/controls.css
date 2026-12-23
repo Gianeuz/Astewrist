@@ -168,7 +168,7 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
   }
   #root [role='radio'][aria-checked='true'],
   [data-motion='selected'] {
-    animation: selection-in 200ms var(--ease-out);
+    animation: selection-in 150ms var(--ease-out);
   }
   @keyframes selection-in {
     from { scale: 0.97; }
@@ -262,10 +262,10 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
   }
   #root [role='tablist']::before,
   [data-segment-indicator='true'] {
-    transition: transform 250ms var(--ease-out);
+    transition: transform 220ms var(--ease-out);
   }
   [data-goal-ring='true'] circle[stroke-dasharray] {
-    transition: stroke-dashoffset 250ms var(--ease-out);
+    transition: stroke-dashoffset 220ms var(--ease-out);
   }
 }
 
@@ -285,7 +285,7 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
 
 /* Leave vertical scrolling and pinch zoom with the browser. */
 [data-swipe-card='true'] {
-  touch-action: pan-y pinch-zoom;
+  touch-action: pan-y pinch-zoom !important;
 }
 @media (prefers-reduced-motion: reduce) {
   [data-swipe-card='true'] {
@@ -323,10 +323,10 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-page-motion='forward'] {
-    animation: page-forward 250ms var(--ease-out);
+    animation: page-forward 220ms var(--ease-out);
   }
   [data-page-motion='back'] {
-    animation: page-back 200ms var(--ease-out);
+    animation: page-back 220ms var(--ease-out);
   }
   [data-page-motion='alert'],
   [data-motion='step'],
@@ -334,13 +334,13 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
     animation: content-in 150ms var(--ease-out);
   }
   [data-motion='step-next'] {
-    animation: step-next 200ms var(--ease-out);
+    animation: step-next 220ms var(--ease-out);
   }
   [data-motion='step-prev'] {
-    animation: step-prev 200ms var(--ease-out);
+    animation: step-prev 220ms var(--ease-out);
   }
   [data-motion='progress'] {
-    transition: transform 250ms var(--ease-out);
+    transition: transform 220ms var(--ease-out);
   }
   [data-motion='dot'] {
     transition: transform 200ms var(--ease-out);
@@ -640,5 +640,18 @@ html:not([data-theme='light']) [data-theme-icon='moon'] {
 @media (prefers-reduced-motion: reduce) {
   .disclosure-panel > .disclosure-inner {
     transform: none;
+  }
+}
+
+/* The floating web tabs overlay the scene. Native tabs already reserve this space. */
+#root [data-session-action='true'] {
+  margin-bottom: calc(var(--dock-height) + var(--dock-gap) + var(--safe-bottom));
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='explanation'] {
+    animation: explanation-in 150ms var(--ease-out);
+  }
+  @keyframes explanation-in {
+    from { opacity: 0; }
   }
 }

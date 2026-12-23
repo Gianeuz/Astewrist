@@ -162,7 +162,7 @@ function QuickFocusCard() {
   const prepareSession = useAstewristStore((s) => s.prepareSession);
 
   const quickMinutes = welcomePreviewMinutes ?? 25;
-  const defaultName = `${tr('mode.deep_work')} · ${quickMinutes} min`;
+  const defaultName = tr('mode.deep_work');
   const [customName, setCustomName] = useState<string | null>(null);
   const [replaceOpen, setReplaceOpen] = useState(false);
   const [pendingConfig, setPendingConfig] = useState<SessionConfig | null>(null);
@@ -207,7 +207,8 @@ function QuickFocusCard() {
   };
 
   const handleCustomize = () => {
-    prepareSession('deep_work');
+    const { title, durationMinutes } = buildConfig();
+    prepareSession('deep_work', { title, durationMinutes });
     router.push('/(tabs)/session');
   };
 
@@ -224,9 +225,6 @@ function QuickFocusCard() {
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[TYPE.h3, { color: theme.colors.text }]}>
                 {tr('home.quickFocus')}
-              </Text>
-              <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-                {tr('mode.deep_work')} · {quickMinutes} min
               </Text>
             </View>
           </View>
@@ -407,7 +405,7 @@ export default function HomeScreen() {
       <AppHeader />
       <HapticPulseBanner />
 
-      <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
+      <ScreenScrollView tabScreen automaticallyAdjustKeyboardInsets contentContainerStyle={styles.content}>
         <Dashboard />
         <ToastBanner message={lastToast || null} />
 
@@ -467,11 +465,7 @@ export default function HomeScreen() {
 
         {/* Quick Launch Horizontal Carousel */}
         <View style={{ gap: 12 }}>
-          <SectionHeader
-            title={tr('home.quickModes')}
-            actionLabel={tr('home.customize')}
-            onAction={() => router.push('/(tabs)/session')}
-          />
+          <SectionHeader title={tr('home.quickModes')} />
           <ScrollView
             {...webDataSet({ scroll: 'horizontal' })}
             horizontal
@@ -636,7 +630,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   quickCard: {
-    gap: 12,
+    paddingTop: 10,
+    gap: 10,
   },
   quickHeaderRow: {
     flexDirection: 'row',

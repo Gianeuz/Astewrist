@@ -20,7 +20,7 @@
 - The web theme button and notification bell stay transparent on press. Theme transitions animate switches on the active tab only. Reduced motion skips the slide.
 - **Daily Insight (local)** — Promoted from Home’s floating FAB into a labeled `Daily Insight & Tasks` row inside the Home Dashboard card (with pending tasks, deadlines and due-card summary) and inline expandable focus goal picker. Opens the time-aware summary at `/learning?page=brief`. The header bell sits beside the theme toggle with an actionable indicator dot.
 - Pomodoro and sound dropdowns share Daily Insight’s animation and respect reduced motion.
-- Quick session cards open a fresh setup form with the chosen mode and a required blank name.
+- Mode shortcuts open fresh setup forms with blank required names. Quick focus Customize carries the edited name and duration once.
 - Reviewer scrolls MATH 4 clear of the floating navigation bar on web.
 - Reviewer exam banner uses solid blue (#2857DB) and SVG rotate transforms with explicit pivots to avoid the React DOM transform-origin warning.
 - Header logos rotate the star 120° during theme switches and respect reduced motion.
@@ -57,7 +57,9 @@
 - **Brand and commercial (local)** — “Focus on what matters.” is final in English and Filipino mode. The upgraded 104-second, 17-scene Remotion film uses 36 fresh 4× (`1560×3376`) captures of the current app (zero retired Gear), a dedicated Web Bluetooth wearable pairing and Power Nap wake-up vibration showcase at `0:27.5–0:42.5` (zero pre-wake alerts, Stage 1→2 wrist escalation, tap-to-silence GATT verified), Lesson Games & Boss Battle, `"Big O"` search, Custom Exam visual math, neural English narration, original 120 BPM score, and SRT captions. See `commercial/README.md` for 4K120 (`3840×2160 @ 120fps`, 12,480 frames, `-15.5 LUFS`, `-1.9 dBTP`), wearable 4K120 excerpt, instrumental 4K120, and 1080p24 exports in ignored `commercial/out/`.
 
 ## Active Next Step
-Local five-phase hardening complete. Four hardened handlers, forward-only 0008, CLI/BLE recovery, native reminders, feature-gated study sync, six store slices and focused UI exports. 156 tests, all typechecks, web and Android/iOS exports, guest Chrome smoke and diff checks passed.
+Local UX pass on feat/engineering-hardening — Quick focus drafts, pinned session and graded study actions, scheduled retry copy, velocity-aware flashcards and run-specific summaries implemented. Mini timer retains its space through acknowledgement. See `docs/archive/astewrist-ux-verification.html` for before/after screenshots and checks.
+Eight guest Chrome quiz runs at 360×740 and 390×844 showed 0 px movement at expiry. Web, Android and iOS exports passed. Check keyboard, large text, screen readers, gestures and hardware alerts on real phones. No commit, push or deployment.
+Local five-phase hardening complete. Four hardened handlers, forward-only 0008, CLI/BLE recovery, native reminders, feature-gated study sync, six store slices and focused UI exports. Tests, all typechecks, web and Android/iOS exports, guest Chrome smoke and diff checks passed.
 Pending explicit approval for SQL, function deployment and minute sweep. Provision reviewed admin IDs during rollout or the dashboard will deny everyone. No live edits. Keep study sync off until two-device testing. Remote crash push needs backend delivery. Physical notification, vibration, audio and GATT QA pending. See INFRA_AND_DEPLOY.md.
 Local English and Filipino terms and privacy pages and Settings credit Gianeuz as developer and show © 2026 Asterwrist. No automatic cloud retention schedule is configured.
 
@@ -78,7 +80,7 @@ Validate paired CLI events and physical GATT tap, battery, haptic and stop behav
 - **Sibling Conversation:** Antigravity conversation `"Pabantay Phase 3: CLI Wrapper & Deploy"` also exists in the workspace.
 
 ## Quick Commands
-- `npm test` — Run all Vitest suites (`156/156` passing across 20 files).
+- `npm test` — Run all Vitest suites (`160/160` passing across 20 files).
 - `npm run typecheck` — TypeScript check across all workspaces.
 - `npm run dev:web` / `npm run dev:mobile` — Local Expo dev server for browser or Expo Go. Run from repo root after `npm install`.
 - `npm run build:web` — Production Expo web export (`apps/mobile/dist`).

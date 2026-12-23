@@ -9,11 +9,11 @@ export const MOTION_DURATION = {
   sheetClose: 180,
   drawerOpen: 220,
   drawerClose: 170,
-  swipeExit: 170,
   theme: 320,
 } as const;
 
 export const MOTION_SPRING = {
+  swipe: { duration: 400, dampingRatio: 0.8 },
   tactile: { stiffness: 420, damping: 34, mass: 0.9 },
   segment: { stiffness: 460, damping: 38, mass: 0.85 },
 } as const;

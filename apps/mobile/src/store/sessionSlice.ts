@@ -17,6 +17,7 @@ export function sessionSlice({
   | 'endAndStartSession'
   | 'sessionPreset'
   | 'prepareSession'
+  | 'consumeSessionDraft'
   | 'pauseOrResumeSession'
   | 'endSession'
 > {
@@ -113,10 +114,17 @@ export function sessionSlice({
     },
 
     sessionPreset: { mode: 'deep_work', revision: 0 },
-    prepareSession: (mode) =>
+    prepareSession: (mode, draft) =>
       set((state) => ({
-        sessionPreset: { mode, revision: state.sessionPreset.revision + 1 },
+        sessionPreset: { mode, draft, revision: state.sessionPreset.revision + 1 },
       })),
+
+    consumeSessionDraft: (revision) => {
+      const preset = get().sessionPreset;
+      if (preset.revision === revision && preset.draft) {
+        set({ sessionPreset: { mode: preset.mode, revision } });
+      }
+    },
 
     pauseOrResumeSession: () => {
       const nowMs = Date.now();
@@ -130,6 +138,8 @@ export function sessionSlice({
     },
 
     endSession: () => {
+      const { status } = get().session;
+      if (status !== 'active' && status !== 'paused' && status !== 'alerting') return;
       const nowMs = Date.now();
       lifecycle.lastSessionStartAtMs = null;
       const res = sessionReducer(get().session, { type: 'END_SESSION' }, nowMs);
