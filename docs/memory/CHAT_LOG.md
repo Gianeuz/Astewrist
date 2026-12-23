@@ -4,6 +4,19 @@
 
 ---
 
+## 2026-12-23 — Focus, Reviewer and completion UX implemented locally
+- Simplified Home, carried one-use Quick focus drafts through the session slice, moved the name up and pinned Start above navigation. Added visual viewport handling for overlay keyboards.
+- Kept graded Study actions fixed, reserved answer icons, showed the scheduler’s real retry interval and isolated mock exam ticks. SwipeCard uses the SDK 58 Gesture Handler version with Reanimated springs.
+- MiniTimer crossfades in place and acknowledges the matching final alert by ID. Active Session shows a read-only journal summary. Prevented terminal sessions from reopening or logging Ended after Completed, including late job alerts.
+- Eight Chrome guest runs across 360×740 and 390×844, navy/light, EN/FIL and both motion settings showed 52 px → 0 px movement. Verified typed focus, mock timeout, manual advancement, rapid taps, early end, one completion and one run. Screenshots in `docs/archive/astewrist-ux-verification.html`.
+- 160 tests, all four typechecks, web and Android/iOS exports and diff checks passed. One short flick missed under load and passed on rerun. Real phone checks remain. No backend, auth, commit, push or deployment changes.
+
+## 2026-12-23 — UX and motion review
+- Reviewed the guest app at `cc2d499` and wrote the reusable prompt in `plans/astewrist-ux-motion-prompt.md`. Updated CURRENT_STATE. No application edits.
+- Local Chrome emulation confirmed Quick focus → Customize drops the edited title and changes 25 to 50 minutes. In a 360 × 740 practice quiz, Next was below the viewport after a wrong answer.
+- Advancing the test clock during a quiz removed the mini timer and shifted answers up 52 px. In a separate reduced-motion run, opening Summary produced both Completed and Ended in Activity.
+- Recommended stable quiz controls, clearer retry timing, an in-place completion cue and a read-only run summary. Mobile web checked at 360 × 740 and 390 × 844. No physical-device testing.
+
 ## 2026-12-23 — Local reliability and refactoring pass
 - Hardened sweep auth, pairing, PDF throttles, CORS and Build binding. Added forward-only 0008 with admin membership, request quotas, alert constraint and verified study RLS. No live SQL, scheduling or deploy.
 - Added CLI endpoint persistence, retry and spawn diagnostics. Web Bluetooth accepts absent battery data, retries once and explains unsupported browsers. Tap integration testing caught a false 0% battery alert before telemetry.

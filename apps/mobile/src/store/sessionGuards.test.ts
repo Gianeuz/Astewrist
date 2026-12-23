@@ -42,7 +42,7 @@ vi.mock('../services/supabase', () => ({
 }));
 
 import { getSupabaseClient, subscribeToAstewristRealtime } from '../services/supabase';
-import { useAstewristStore, selectTopAlert } from './useAstewristStore';
+import { useAstewristStore, selectTopAlert, pendingSessionEnd } from './useAstewristStore';
 import { getAlertOutputCopy } from '../services/alertOutput';
 
 const BASE_DEEP_WORK: SessionConfig = {
@@ -88,6 +88,74 @@ describe('useAstewristStore session guards, performance & effective alert routin
     useAstewristStore.getState().endSession();
     vi.unstubAllGlobals();
     vi.useRealTimers();
+  });
+
+  it('consumes only the latest draft and opens clean mode shortcuts', () => {
+    const get = useAstewristStore.getState;
+    const draft = { title: 'Algorithms', durationMinutes: 25 };
+    get().prepareSession('deep_work', draft);
+    const { revision } = get().sessionPreset;
+    expect(get().sessionPreset.draft).toEqual(draft);
+    get().prepareSession('deep_work', { ...draft, durationMinutes: 90 });
+    get().consumeSessionDraft(revision);
+    expect(get().sessionPreset.draft?.durationMinutes).toBe(90);
+    get().consumeSessionDraft(revision + 1);
+    expect(get().sessionPreset.draft).toBeUndefined();
+    for (const mode of [
+      'deep_work',
+      'lab_exam',
+      'hackathon_overnight',
+      'build_ml_watch',
+    ] as const) {
+      get().prepareSession('deep_work', draft);
+      get().prepareSession(mode);
+      expect(get().sessionPreset).toMatchObject({ mode, draft: undefined });
+    }
+  });
+
+  it('keeps completion read-only and acknowledges only the final alert for this run', () => {
+    const get = useAstewristStore.getState;
+    const id = get().startSession(BASE_DEEP_WORK);
+    vi.advanceTimersByTime(25 * 60_000);
+    get().tick();
+    const final = pendingSessionEnd(get(), id)!;
+    expect(final).toBeTruthy();
+    const engine = get().alertEngine;
+    const end = engine.alerts.find((alert) => alert.id === final)!;
+    useAstewristStore.setState({
+      alertEngine: {
+        ...engine,
+        alerts: [
+          { ...end, id: 'job', sourceType: 'job' },
+          { ...end, id: 'previous', sourceId: 'previous-end' },
+          { ...end, status: 'escalated_phone' },
+        ],
+      },
+    });
+    get().endSession();
+    get().tick();
+    expect(get().session.status).toBe('completed');
+    expect(get().activityLogs.filter((log) => log.title.startsWith('Completed '))).toHaveLength(1);
+    expect(get().activityLogs.some((log) => log.title.startsWith('Ended '))).toBe(false);
+    expect(pendingSessionEnd(get(), id)).toBe(final);
+    const unrelated = get().alertEngine.alerts.slice(0, 2);
+    get().confirmAlertById(final, 'phone_ui');
+    expect(pendingSessionEnd(get(), id)).toBeUndefined();
+    expect(get().alertEngine.alerts.slice(0, 2)).toEqual(unrelated);
+  });
+
+  it('recognizes external acknowledgement and never targets an older run', () => {
+    const get = useAstewristStore.getState;
+    const id = get().startSession(BASE_EXAM);
+    vi.advanceTimersByTime(60 * 60_000);
+    get().tick();
+    const final = pendingSessionEnd(get(), id)!;
+    expect(final).toBeTruthy();
+    get().confirmAlertById(final, 'wristband_tap');
+    expect(pendingSessionEnd(get(), id)).toBeUndefined();
+    const fresh = get().startSession(BASE_DEEP_WORK);
+    expect(pendingSessionEnd(get(), fresh)).toBeUndefined();
+    expect(pendingSessionEnd(get(), id)).toBeUndefined();
   });
 
   it('prevents duplicate starts and duplicate logs on rapid double-taps (<600ms)', () => {

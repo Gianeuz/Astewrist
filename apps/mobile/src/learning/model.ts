@@ -97,6 +97,8 @@ export interface QuizOutcomeSummary {
   estimatedPracticeMin: number;
 }
 
+export const RETRY_MINUTES = 10;
+
 export function record(
   j: Journal,
   c: ReviewCard,
@@ -117,7 +119,7 @@ export function record(
     last: ok,
     level,
     interval,
-    due: now + (ok ? interval * 86400000 : 600000),
+    due: now + (ok ? interval * 86400000 : RETRY_MINUTES * 60_000),
   };
   return {
     ...j,

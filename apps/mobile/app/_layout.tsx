@@ -1,3 +1,4 @@
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSessionNotifications } from '../src/services/sessionNotifications';
 import { screenLayout, useStackAnimation } from '../src/components/PageMotion';
 import { Ambience } from '../src/learning/Ambience';
@@ -104,6 +105,37 @@ export default function RootLayout() {
     };
   }, []);
 
+  // Browsers that overlay the keyboard leave 100dvh unchanged. Size the
+  // app to the visible area only while editing, and leave pinch zoom alone.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const root = document.documentElement;
+    const sync = () => {
+      const field = document.activeElement;
+      if (
+        viewport.scale === 1 &&
+        viewport.height < window.innerHeight &&
+        field?.matches('input, textarea')
+      ) {
+        root.style.setProperty('--editing-height', viewport.height + 'px');
+        field.scrollIntoView({ block: 'nearest' });
+      } else {
+        root.style.removeProperty('--editing-height');
+      }
+    };
+    viewport.addEventListener('resize', sync);
+    document.addEventListener('focusin', sync);
+    document.addEventListener('focusout', sync);
+    return () => {
+      viewport.removeEventListener('resize', sync);
+      document.removeEventListener('focusin', sync);
+      document.removeEventListener('focusout', sync);
+      root.style.removeProperty('--editing-height');
+    };
+  }, []);
+
   // Paint the live page immediately. The browser bar follows the visible crossfade.
   useLayoutEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
@@ -111,7 +143,8 @@ export default function RootLayout() {
     document.documentElement.dataset.theme = themeMode;
     const favicon = document.querySelector<HTMLLinkElement>('#app-favicon');
     if (favicon) {
-      favicon.href = themeMode === 'light' ? '/astewrist-braces-light-192.png' : '/astewrist-braces-192.png';
+      favicon.href =
+        themeMode === 'light' ? '/astewrist-braces-light-192.png' : '/astewrist-braces-192.png';
     }
     document.documentElement.style.backgroundColor = browserColor;
     document.body.style.backgroundColor = browserColor;
@@ -149,48 +182,50 @@ export default function RootLayout() {
       {ready ? (
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
           <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
-          <MobileFrame>
-            <JournalProvider key={userId ?? 'local'} uid={userId}>
-              <Stack
-                screenLayout={screenLayout}
-                screenOptions={{
-                  animation: launching ? 'none' : animation,
-                  headerShown: false,
-                  contentStyle: { backgroundColor: theme.colors.canvas },
-                }}
-              >
-                <Stack.Screen name="index" />
-                <Stack.Screen name="terms" />
-                <Stack.Screen name="privacy" />
-                <Stack.Protected guard={!canUseApp}>
-                  <Stack.Screen name="welcome" />
-                </Stack.Protected>
-                <Stack.Protected guard={!userId}>
-                  <Stack.Screen name="login" />
-                  <Stack.Screen name="admin" />
-                </Stack.Protected>
-                <Stack.Protected guard={canUseApp}>
-                  <Stack.Screen name="(onboarding)" />
-                  <Stack.Screen name="(tabs)" />
-                  <Stack.Screen name="active-session/[id]" />
-                  <Stack.Screen name="alerts/safety-net" />
-                  <Stack.Screen name="alerts/session-alert" />
-                  <Stack.Screen name="wristband-settings" />
-                  <Stack.Screen name="laptop-cli" />
-                  <Stack.Screen name="reviewer" />
-                  <Stack.Screen name="exam" />
-                  <Stack.Screen name="learning" />
-                  <Stack.Screen name="design-system" />
-                </Stack.Protected>
-              </Stack>
-              {canUseApp && (
-                <>
-                  <Ambience />
-                  <DemoControlDeckGate />
-                </>
-              )}
-            </JournalProvider>
-          </MobileFrame>
+          <GestureHandlerRootView>
+            <MobileFrame>
+              <JournalProvider key={userId ?? 'local'} uid={userId}>
+                <Stack
+                  screenLayout={screenLayout}
+                  screenOptions={{
+                    animation: launching ? 'none' : animation,
+                    headerShown: false,
+                    contentStyle: { backgroundColor: theme.colors.canvas },
+                  }}
+                >
+                  <Stack.Screen name="index" />
+                  <Stack.Screen name="terms" />
+                  <Stack.Screen name="privacy" />
+                  <Stack.Protected guard={!canUseApp}>
+                    <Stack.Screen name="welcome" />
+                  </Stack.Protected>
+                  <Stack.Protected guard={!userId}>
+                    <Stack.Screen name="login" />
+                    <Stack.Screen name="admin" />
+                  </Stack.Protected>
+                  <Stack.Protected guard={canUseApp}>
+                    <Stack.Screen name="(onboarding)" />
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="active-session/[id]" />
+                    <Stack.Screen name="alerts/safety-net" />
+                    <Stack.Screen name="alerts/session-alert" />
+                    <Stack.Screen name="wristband-settings" />
+                    <Stack.Screen name="laptop-cli" />
+                    <Stack.Screen name="reviewer" />
+                    <Stack.Screen name="exam" />
+                    <Stack.Screen name="learning" />
+                    <Stack.Screen name="design-system" />
+                  </Stack.Protected>
+                </Stack>
+                {canUseApp && (
+                  <>
+                    <Ambience />
+                    <DemoControlDeckGate />
+                  </>
+                )}
+              </JournalProvider>
+            </MobileFrame>
+          </GestureHandlerRootView>
         </SafeAreaProvider>
       ) : null}
       {launching && (

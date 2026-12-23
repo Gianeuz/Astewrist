@@ -14,7 +14,7 @@ export interface SwipeCueProgress {
 }
 
 /**
- * 1:1 horizontal tracking up to `threshold`, then smooth square-root damping
+ * 1:1 horizontal tracking up to `threshold`, then smooth resistance
  * beyond `threshold` so over-dragging feels tactile and bounded.
  */
 export function applySwipeResistance(
@@ -26,23 +26,28 @@ export function applySwipeResistance(
   const limit = threshold > 0 ? threshold : 0;
   const distance = Math.abs(dx);
   if (distance <= limit) return dx;
-  return Math.sign(dx) * (limit + Math.sqrt(distance - limit) * 2);
+  const excess = distance - limit;
+  // Match the slope on both sides of the threshold and approach a finite bound.
+  return Math.sign(dx) * (limit + excess / (1 + excess / SWIPE_THRESHOLD));
 }
 
 /**
- * Commits a swipe only when horizontal travel exceeds `threshold` and dominates
- * vertical travel so vertical scroll gestures always win.
+ * Accept a short deliberate flick in the direction of travel. Ignore tiny
+ * movements, reversals and diagonal releases dominated by scrolling.
  */
 export function canCommitSwipe(
   dx: number,
   dy: number,
   threshold: number = SWIPE_THRESHOLD,
+  velocityX = 0,
 ): boolean {
   'worklet';
   if (!Number.isFinite(dx) || !Number.isFinite(dy)) return false;
   const limit = threshold > 0 ? threshold : 0;
   const absX = Math.abs(dx);
-  return absX > limit && absX > Math.abs(dy);
+  if (absX <= Math.abs(dy)) return false;
+  const speed = Number.isFinite(velocityX) ? Math.sign(dx) * velocityX : 0;
+  return speed > -650 && (absX > limit || (absX >= 20 && speed >= 650));
 }
 
 /**

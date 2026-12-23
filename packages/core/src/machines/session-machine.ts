@@ -396,6 +396,8 @@ export function sessionReducer(
 
     case 'CLI_JOB_EVENT': {
       const p = event.payload;
+      // Late job alerts still fire, but cannot reopen a finished timer.
+      const alertStatus = state.id && state.status !== 'completed' ? 'alerting' : state.status;
       const existing = state.activeJob;
       const statusMap: Record<CliJobEvent['event'], TrackedJob['status']> = {
         'job.started': 'running',
@@ -443,7 +445,7 @@ export function sessionReducer(
       } else if (p.event === 'job.finishing') {
         nextState = {
           ...nextState,
-          status: state.id ? 'alerting' : state.status,
+          status: alertStatus,
           currentEscalationStage: 1,
         };
         effects.push({
@@ -459,7 +461,7 @@ export function sessionReducer(
       } else if (p.event === 'job.completed') {
         nextState = {
           ...nextState,
-          status: state.id ? 'alerting' : state.status,
+          status: alertStatus,
           currentEscalationStage: 2,
         };
         effects.push({
@@ -482,7 +484,7 @@ export function sessionReducer(
       } else if (p.event === 'job.crashed') {
         nextState = {
           ...nextState,
-          status: state.id ? 'alerting' : state.status,
+          status: alertStatus,
           currentEscalationStage: 3,
         };
         effects.push({
@@ -526,7 +528,9 @@ export function sessionReducer(
     }
 
     case 'END_SESSION': {
-      if (state.status === 'idle') return { state, effects };
+      if (state.status === 'idle' || state.status === 'completed' || state.status === 'ended_early') {
+        return { state, effects };
+      }
       const title = state.config?.title ?? 'Coding Session';
       effects.push({
         type: 'LOG_ACTIVITY',

@@ -39,7 +39,7 @@ import { SessionReplaceModal } from '../../src/components/SessionReplaceModal';
 import { useEffectiveAlertOutput } from '../../src/services/alertOutput';
 import { unlockEarbudAudio } from '../../src/services/audio-tones';
 import { testWebVibration } from '../../src/services/webVibration';
-import { useAstewristStore } from '../../src/store/useAstewristStore';
+import { type AstewristStoreState, useAstewristStore } from '../../src/store/useAstewristStore';
 
 function formatClockTime(ms: number): string {
   const d = new Date(ms);
@@ -213,8 +213,7 @@ function ActiveSessionSummaryCard() {
           style={[
             styles.activeProgressFill,
             {
-              backgroundColor:
-                session.activeJob?.status === 'crashed' ? '#FFA3AC' : '#8FFFE6',
+              backgroundColor: session.activeJob?.status === 'crashed' ? '#FFA3AC' : '#8FFFE6',
               transform: [{ translateX: `${activeProgressPct - 100}%` }],
             },
           ]}
@@ -257,9 +256,7 @@ function ActiveSessionSummaryCard() {
           style={({ pressed }) => [
             styles.activeSecondaryBtn,
             {
-              backgroundColor: pressed
-                ? 'rgba(10, 18, 36, 0.48)'
-                : 'rgba(10, 18, 36, 0.32)',
+              backgroundColor: pressed ? 'rgba(10, 18, 36, 0.48)' : 'rgba(10, 18, 36, 0.32)',
             },
             nativePressStyle(pressed),
           ]}
@@ -308,10 +305,14 @@ export default function StartSessionTab() {
   useTabReady();
   const preset = useAstewristStore((s) => s.sessionPreset);
   // A fresh quick-mode tap resets the form even when the same mode is chosen twice.
-  return <SessionForm key={preset.revision} initialMode={preset.mode} />;
+  return <SessionForm key={preset.revision} preset={preset} />;
 }
 
-function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
+function SessionForm({ preset }: { preset: AstewristStoreState['sessionPreset'] }) {
+  const { mode: initialMode, draft, revision } = preset;
+  useEffect(() => {
+    useAstewristStore.getState().consumeSessionDraft(revision);
+  }, [revision]);
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
@@ -329,9 +330,11 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
 
   const [mode, setMode] = useState<SelectableMode>(initialMode);
   const [overnightPreset, setOvernightPreset] = useState<OvernightPreset>('power_nap');
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(draft?.title ?? '');
   const sessionName = title.trim();
-  const [durationMinutes, setDurationMinutes] = useState(DEFAULT_MINUTES[initialMode]);
+  const [durationMinutes, setDurationMinutes] = useState(
+    draft?.durationMinutes ?? DEFAULT_MINUTES[initialMode],
+  );
   const [leadPreset, setLeadPreset] = useState<'standard' | 'tight'>(
     initialMode === 'hackathon_overnight' ? 'tight' : 'standard',
   );
@@ -433,6 +436,7 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
   })();
 
   const handleModeChange = (next: SelectableMode) => {
+    if (mode === next) return;
     setMode(next);
     setVibTestMessage(null);
     if (next === 'hackathon_overnight') {
@@ -458,8 +462,7 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
     overnightPreset: mode === 'hackathon_overnight' ? overnightPreset : undefined,
     focusBlockMin: mode === 'deep_work' && focus ? focus : undefined,
     breakMin: mode === 'deep_work' && focus ? rest : undefined,
-    checkInMin:
-      mode === 'hackathon_overnight' && !isPowerNap && check ? check : undefined,
+    checkInMin: mode === 'hackathon_overnight' && !isPowerNap && check ? check : undefined,
     sound: mode !== 'lab_exam' && sound !== 'Off' ? sound : undefined,
     durationMinutes,
     eyeBreakIntervalMin: 20,
@@ -469,9 +472,7 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
     leadStage2Min: leadPreset === 'tight' ? 2 : 5,
     leadStage3Min: 1,
     hardCutoffLabel:
-      mode === 'hackathon_overnight' && !isPowerNap
-        ? '3:00 AM hard sleep cutoff'
-        : undefined,
+      mode === 'hackathon_overnight' && !isPowerNap ? '3:00 AM hard sleep cutoff' : undefined,
     watchedCommand: mode === 'build_ml_watch' ? watchedCmd : undefined,
   });
 
@@ -532,9 +533,7 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
     if (Platform.OS === 'web') {
       const status = testWebVibration();
       setVibTestMessage(
-        status === 'requested'
-          ? tr('alertOut.vibrationRequested')
-          : tr(`vibration.${status}`),
+        status === 'requested' ? tr('alertOut.vibrationRequested') : tr(`vibration.${status}`),
       );
       return;
     }
@@ -558,7 +557,7 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
       <AppHeader title={tr('tabs.sessionShort')} />
       <HapticPulseBanner />
 
-      <ScreenScrollView tabScreen contentContainerStyle={styles.content}>
+      <ScreenScrollView contentContainerStyle={styles.content}>
         {/* Isolated Active Session Top Summary Card */}
         <ActiveSessionSummaryCard />
 
@@ -570,12 +569,42 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
           >
             {hasActiveSession ? tr('session.startAnother') : tr('session.heading')}
           </Text>
-          <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-            {tr('session.instructions')}
-          </Text>
         </View>
 
-        {/* Step 1: Session Mode (2x2 Grid) */}
+        {/* Step 1: Session Name + Quick-Fill Suggestion Chips */}
+        <View style={{ gap: 8 }}>
+          <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('session.name')}</Text>
+          <TextInput
+            value={title}
+            onChangeText={setTitle}
+            accessibilityLabel={tr('session.name')}
+            placeholder={tr('session.namePlaceholder')}
+            placeholderTextColor={theme.colors.textMuted}
+            returnKeyType="done"
+            style={[
+              styles.input,
+              {
+                color: theme.colors.text,
+                backgroundColor: theme.mode === 'dark' ? theme.colors.surface : theme.colors.canvas,
+                borderColor: theme.colors.borderStrong,
+              },
+            ]}
+          />
+          <View style={{ gap: 6 }}>
+            <View style={styles.chipRow}>
+              {nameSuggestions.map((suggestion) => (
+                <ChipButton
+                  key={suggestion}
+                  label={suggestion}
+                  active={sessionName === suggestion}
+                  onPress={() => setTitle(suggestion)}
+                />
+              ))}
+            </View>
+          </View>
+        </View>
+
+        {/* Step 2: Session Mode (2x2 Grid) */}
         <View style={{ gap: 8 }}>
           <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('session.mode')}</Text>
           <View style={styles.modeGrid}>
@@ -596,7 +625,7 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
                           ? theme.colors.surface
                           : theme.colors.canvas,
                       borderColor: active ? theme.colors.primary : theme.colors.borderStrong,
-                      borderWidth: active ? 1.5 : 1,
+                      borderWidth: 1.5,
                     },
                     nativePressStyle(pressed),
                   ]}
@@ -643,7 +672,7 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
           </View>
         </View>
 
-        {/* Step 2: Target Duration */}
+        {/* Step 3: Target Duration */}
         <View style={{ gap: 8 }}>
           <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('session.duration')}</Text>
           <SegmentedControl
@@ -675,43 +704,6 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
           </View>
         ) : null}
 
-        {/* Step 3: Session Name + Quick-Fill Suggestion Chips */}
-        <View style={{ gap: 8 }}>
-          <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('session.name')}</Text>
-          <TextInput
-            value={title}
-            onChangeText={setTitle}
-            accessibilityLabel={tr('session.name')}
-            placeholder={tr('session.namePlaceholder')}
-            placeholderTextColor={theme.colors.textMuted}
-            returnKeyType="done"
-            style={[
-              styles.input,
-              {
-                color: theme.colors.text,
-                backgroundColor:
-                  theme.mode === 'dark' ? theme.colors.surface : theme.colors.canvas,
-                borderColor: theme.colors.borderStrong,
-              },
-            ]}
-          />
-          <View style={{ gap: 6 }}>
-            <Text style={[TYPE.bodyS, { color: theme.colors.textMuted }]}>
-              {tr('session.quickNames')}
-            </Text>
-            <View style={styles.chipRow}>
-              {nameSuggestions.map((suggestion) => (
-                <ChipButton
-                  key={suggestion}
-                  label={suggestion}
-                  active={sessionName === suggestion}
-                  onPress={() => setTitle(suggestion)}
-                />
-              ))}
-            </View>
-          </View>
-        </View>
-
         {/* Step 4: CLI / Webhook Command Box (Build mode only) */}
         {mode === 'build_ml_watch' ? (
           <Card animateIn style={{ gap: 8 }}>
@@ -731,8 +723,7 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
                 style={[
                   styles.codePrefix,
                   {
-                    color:
-                      theme.mode === 'dark' ? theme.colors.amber : theme.colors.primaryPressed,
+                    color: theme.mode === 'dark' ? theme.colors.amber : theme.colors.primaryPressed,
                   },
                 ]}
               >
@@ -769,12 +760,7 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
               nativePressStyle(pressed),
             ]}
           >
-            <View
-              style={[
-                styles.optionsIconWrap,
-                { backgroundColor: theme.colors.primarySoft },
-              ]}
-            >
+            <View style={[styles.optionsIconWrap, { backgroundColor: theme.colors.primarySoft }]}>
               <Ionicons name="options-outline" size={18} color={theme.colors.primary} />
             </View>
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -906,25 +892,15 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
             ) : null}
           </Card>
 
-          <View style={styles.ctaRow}>
+          {mode === 'lab_exam' && alertOut.resolved.willVibratePhone ? (
             <ActionButton
-              label={tr('action.startSession')}
-              icon="play"
-              disabled={!sessionName}
-              style={styles.startBtn}
-              onPress={handleStart}
+              label={tr('alertOut.testVibration')}
+              icon="phone-portrait-outline"
+              variant="secondary"
+              compact
+              onPress={handleTestVibration}
             />
-            {mode === 'lab_exam' && alertOut.resolved.willVibratePhone ? (
-              <ActionButton
-                label={tr('alertOut.testVibration')}
-                icon="phone-portrait-outline"
-                variant="secondary"
-                compact
-                style={styles.testVibBtn}
-                onPress={handleTestVibration}
-              />
-            ) : null}
-          </View>
+          ) : null}
 
           {vibTestMessage ? (
             <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
@@ -934,6 +910,22 @@ function SessionForm({ initialMode }: { initialMode: SelectableMode }) {
         </View>
       </ScreenScrollView>
 
+      <View
+        {...webDataSet({ sessionAction: 'true' })}
+        style={{
+          paddingHorizontal: SPACING.md,
+          paddingVertical: 10,
+          borderTopWidth: 1,
+          borderColor: theme.colors.border,
+        }}
+      >
+        <ActionButton
+          label={tr('action.startSession') + ' · ' + durationMinutes + ' min'}
+          icon="play"
+          disabled={!sessionName}
+          onPress={handleStart}
+        />
+      </View>
       <SessionReplaceModal
         visible={replaceModalOpen}
         onReturnOrResume={handleReturnOrResume}
@@ -1197,18 +1189,5 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.semibold,
     fontSize: 12.5,
     lineHeight: 17,
-  },
-  ctaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  startBtn: {
-    flexGrow: 2,
-    flexBasis: 170,
-  },
-  testVibBtn: {
-    flexGrow: 1,
-    flexBasis: 132,
   },
 });

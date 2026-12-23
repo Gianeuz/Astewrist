@@ -8,7 +8,7 @@ import Reanimated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { MOTION_EASING, resolveDuration } from '../theme/motion';
+import { MOTION_DURATION, MOTION_EASING, resolveDuration } from '../theme/motion';
 import { nativePressStyle, webDataSet } from '../theme/responsive';
 import Svg, { Circle } from 'react-native-svg';
 import { DisclosureArrow, DisclosurePanel } from '../components/Disclosure';
@@ -54,7 +54,7 @@ function NativeRingArc({ value, stroke }: { value: number; stroke: string }) {
   const strokeDashoffset = useSharedValue(targetOffset);
 
   useEffect(() => {
-    const duration = resolveDuration(250, reduced);
+    const duration = resolveDuration(MOTION_DURATION.normal, reduced);
     strokeDashoffset.value =
       duration === 0
         ? targetOffset
@@ -581,51 +581,4 @@ export function Dashboard() {
       )}
     </View>
   );
-}
-function MiniTimerBar({ id, status }: { id: string; status: 'active' | 'paused' | 'alerting' }) {
-  const breakSec = useAstewristStore((s) => s.session.breakSec);
-  const blockSec = useAstewristStore((s) => s.session.blockSec);
-  const remainingSec = useAstewristStore((s) => s.session.remainingSec);
-  const title = useAstewristStore((s) => s.session.config?.title ?? '');
-  const pause = useAstewristStore((s) => s.pauseOrResumeSession);
-  const { colors } = useAppTheme();
-  const router = useRouter();
-  const displaySec = breakSec || blockSec || remainingSec;
-  return (
-    <View
-      style={{
-        backgroundColor: colors.primarySoft,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        paddingHorizontal: 14,
-        paddingVertical: 4,
-      }}
-    >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${breakSec ? 'Break ' : ''}${formatDuration(displaySec)} ${title}`}
-        style={{ flex: 1, minHeight: MIN_TOUCH_TARGET, justifyContent: 'center' }}
-        onPress={() => router.navigate(`/active-session/${id}` as never)}
-      >
-        <Text numberOfLines={1} style={[TYPE.h3, { color: colors.text, fontVariant: ['tabular-nums'] }]}>
-          {breakSec ? 'Break · ' : ''}
-          {formatDuration(displaySec)} · {title}
-        </Text>
-      </Pressable>
-      <ActionButton
-        compact
-        variant="secondary"
-        label={status === 'paused' ? 'Resume' : status === 'alerting' ? 'Alert' : 'Pause'}
-        onPress={status === 'alerting' ? () => router.push('/alerts/session-alert') : pause}
-      />
-    </View>
-  );
-}
-
-export function MiniTimer() {
-  const id = useAstewristStore((s) => s.session.id);
-  const status = useAstewristStore((s) => s.session.status);
-  if (!id || (status !== 'active' && status !== 'paused' && status !== 'alerting')) return null;
-  return <MiniTimerBar id={id} status={status} />;
 }

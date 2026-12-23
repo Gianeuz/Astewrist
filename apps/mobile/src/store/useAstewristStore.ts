@@ -22,3 +22,14 @@ export const useAstewristStore = create<AstewristStoreState>((_set, _get, api) =
 export function selectTopAlert(state: AstewristStoreState): AlertItem | null {
   return getTopActiveAlert(state.alertEngine);
 }
+
+// Final alerts can sit behind a higher-priority safety or job alert.
+export function pendingSessionEnd(state: AstewristStoreState, id: string) {
+  if (state.session.id !== id || state.session.status !== 'completed') return undefined;
+  return state.alertEngine.alerts.find(
+    (alert) =>
+      alert.sourceType === 'session' &&
+      alert.sourceId === id + '-end' &&
+      (alert.status === 'active' || alert.status === 'escalated_phone'),
+  )?.id;
+}

@@ -28,7 +28,8 @@ import { DailyBrief } from '../src/learning/DailyBrief';
 import { AppGuide } from '../src/components/AppGuide';
 import { Study } from '../src/reviewer/Study';
 import { useJournal } from '../src/learning/Journal';
-import { Resume, MiniTimer, FocusGoalOptions } from '../src/learning/Dashboard';
+import { MiniTimer } from '../src/learning/MiniTimer';
+import { Resume, FocusGoalOptions } from '../src/learning/Dashboard';
 import { Tutor } from '../src/learning/Tutor';
 import { stats, key, day, dailyCards, percent, imported, coverage } from '../src/learning/model';
 

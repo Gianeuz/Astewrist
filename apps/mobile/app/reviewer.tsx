@@ -13,7 +13,7 @@ import {
   useAppTheme,
   useT,
 } from '../src/components/ui';
-import { MiniTimer } from '../src/learning/Dashboard';
+import { MiniTimer } from '../src/learning/MiniTimer';
 import { useJournal, useJournalSelector } from '../src/learning/Journal';
 import { key, lessonProgress, type Saved } from '../src/learning/model';
 import { Arcade } from '../src/reviewer/Arcade';
