@@ -2,7 +2,7 @@ import { changeTheme } from '../theme/changeTheme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { type AlertOutputMode } from '@astewrist/core';
 import { unlockLocalAlertAudio } from '../services/haptics';
-import { type Runtime, onboardingKey, AstewristStoreState } from './runtime';
+import { type Runtime, navigationTourKey, onboardingKey, AstewristStoreState } from './runtime';
 export function preferencesSlice({
   get,
   set,
@@ -13,6 +13,8 @@ export function preferencesSlice({
 }: Runtime): Pick<
   AstewristStoreState,
   | 'hasCompletedOnboarding'
+  | 'navigationTourPending'
+  | 'finishNavigationTour'
   | 'welcomePreviewMinutes'
   | 'themeMode'
   | 'locale'
@@ -42,6 +44,7 @@ export function preferencesSlice({
 > {
   return {
     hasCompletedOnboarding: false,
+    navigationTourPending: false,
     welcomePreviewMinutes: null,
     themeMode: 'dark',
     locale: 'en',
@@ -54,8 +57,19 @@ export function preferencesSlice({
     phoneFallbackEnabled: true,
     protectionEnabled: true,
     permissions: { bluetooth: false, notifications: false },
-    completeOnboarding: () => {
-      const id = get().cloudUserId;
+    finishNavigationTour: (result) => {
+      const { cloudUserId, guestMode } = get();
+      if (!cloudUserId && !guestMode) return;
+      set({ navigationTourPending: false });
+      void AsyncStorage.setItem(navigationTourKey(cloudUserId), result).catch(() => undefined);
+    },
+    completeOnboarding: (options) => {
+      const { cloudUserId: id, navigationTourPending } = get();
+      if (options?.skipTour) get().finishNavigationTour('skipped');
+      else if (id && navigationTourPending) {
+        // A restarted app can distinguish interrupted tours from pre-tour accounts.
+        void AsyncStorage.setItem(navigationTourKey(id), 'pending').catch(() => undefined);
+      }
       if (id) void AsyncStorage.setItem(onboardingKey(id), '1').catch(() => undefined);
       set({ hasCompletedOnboarding: true });
     },

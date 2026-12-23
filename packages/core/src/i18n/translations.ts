@@ -195,6 +195,19 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'auth.retry': 'Could not connect. Try again.',
 
     // Onboarding slides
+    'tour.replay': 'Replay Navigation Tutorial',
+    'tour.replayHint': 'Explore the five tabs with a guided walkthrough',
+    'tour.alertPending': 'Resolve the active alert before starting the tutorial.',
+    'tour.progress': '{step} of {total}',
+    'tour.tap': 'Tap {tab}',
+    'tour.skip': 'Skip tutorial',
+    'tour.done': 'You’re all set!',
+    'tour.session': 'Set up a focus session, exam timer, or power nap.',
+    'tour.study': 'Find lessons, practice quizzes, and study materials.',
+    'tour.log': 'Check your session history and recent alerts.',
+    'tour.settings': 'Manage your preferences, alerts, and connected devices.',
+    'tour.home': 'Return to your dashboard for quick actions and daily tasks.',
+
     'onboarding.skip': 'Skip',
     'onboarding.continue': 'Continue',
     'onboarding.getStarted': 'Get started',
@@ -680,6 +693,19 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     'auth.retry': 'Hindi makakonekta. Subukan ulit.',
 
     // Onboarding slides
+    'tour.replay': 'Ulitin ang tutorial sa pag-navigate',
+    'tour.replayHint': 'Kilalanin ang limang tab sa tulong ng gabay',
+    'tour.alertPending': 'Asikasuhin muna ang alerto bago simulan ang tutorial.',
+    'tour.progress': '{step} sa {total}',
+    'tour.tap': 'I-tap ang {tab}',
+    'tour.skip': 'Laktawan ang tutorial',
+    'tour.done': 'Handa ka na!',
+    'tour.session': 'Dito mag-set up ng focus session, timer para sa pagsusulit, o power nap.',
+    'tour.study': 'Hanapin dito ang mga aralin, pagsasanay, at iba pang materyales sa pag-aaral.',
+    'tour.log': 'Balikan dito ang mga nakaraang session at mga kamakailang alerto.',
+    'tour.settings': 'Ayusin dito ang mga kagustuhan, alerto, at nakakonektang device.',
+    'tour.home': 'Bumalik sa dashboard para sa mga shortcut at gawain ngayong araw.',
+
     'onboarding.skip': 'Laktawan',
     'onboarding.continue': 'Magpatuloy',
     'onboarding.getStarted': 'Magsimula',

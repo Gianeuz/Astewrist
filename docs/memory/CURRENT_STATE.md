@@ -1,7 +1,7 @@
 # Astewrist — Current State
 
 > **Read this file FIRST at the start of every conversation.** Kept intentionally compact (<90 lines) for minimal token usage.
-> Last Updated: 2026-12-23
+> Last Updated: 2026-12-24
 
 ## Status Summary
 - **Project:** **Astewrist** — CS student capstone project (Expo mobile/web app + BLE haptic band simulator + Supabase realtime backend + local CLI wrapper).
@@ -50,6 +50,7 @@
 - **Theme:** Navy dark by default from launch. Existing saved light preferences are respected. CLI pairing and Build command panels now follow the theme. Web controls use bundled controls.css for instant colors, including Home cards and header. A manual choice wins over cloud refreshes for the current session.
 
 - **Phone installation (local)** — Home reminder and Settings → Help & Guides → Add to Home Screen. Android install prompt or manual steps, Safari instructions, seven-day dismissal.
+- **Navigation tutorial (local)** — First guest visit or completed student setup starts a five-tab spotlight tour. Skip intro skips both. Settings → Help & Guides replays the tour. Local preferences remember completion or Skip. Active alerts release the overlay. EN/FIL, both themes and reduced motion supported.
 - **App guide (local)** — Settings → Help & Guides → How to use Astewrist opens six topics with animated expansion, press feedback and reduced-motion support. Also available from Study tools and the last onboarding slide.
 - **Custom exams (local)** — Reviewer → Build an exam. Ten formats, editable chart and graph problems, saved exams, one resumable attempt, timed practice, answer review and retry. English controls. Guest data is temporary.
 - **Study tools (local)** — Home and Reviewer link to a study journal with one resume point, missed questions, bookmarks, spaced review, challenges, mock exams, analytics, planner, profile, offline shell, imports and tutor. Signed-in data stays local by default. Study sync is feature-gated. Guests use memory only.
@@ -80,7 +81,7 @@ Validate paired CLI events and physical GATT tap, battery, haptic and stop behav
 - **Sibling Conversation:** Antigravity conversation `"Pabantay Phase 3: CLI Wrapper & Deploy"` also exists in the workspace.
 
 ## Quick Commands
-- `npm test` — Run all Vitest suites (`160/160` passing across 20 files).
+- `npm test` — Run all Vitest suites (`166/166` passing across 21 files).
 - `npm run typecheck` — TypeScript check across all workspaces.
 - `npm run dev:web` / `npm run dev:mobile` — Local Expo dev server for browser or Expo Go. Run from repo root after `npm install`.
 - `npm run build:web` — Production Expo web export (`apps/mobile/dist`).

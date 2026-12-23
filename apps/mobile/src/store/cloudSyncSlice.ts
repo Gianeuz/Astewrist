@@ -12,7 +12,7 @@ import {
   sendCloudTestJobEvent,
   subscribeToAstewristRealtime,
 } from '../services/supabase';
-import { type Runtime, onboardingKey, AstewristStoreState, generate6DigitCode } from './runtime';
+import { type Runtime, navigationTourKey, onboardingKey, AstewristStoreState, generate6DigitCode } from './runtime';
 export function cloudSyncSlice({
   get,
   set,
@@ -51,6 +51,11 @@ export function cloudSyncSlice({
     continueAsGuest: () => {
       if (get().cloudUserId || recoveryPage || get().cloudStatus === 'connecting') return;
       set({ guestMode: true, hasCompletedOnboarding: true, cloudError: null });
+      void AsyncStorage.getItem(navigationTourKey(null))
+        .then((saved) => {
+          if (get().guestMode && !saved) set({ navigationTourPending: true });
+        })
+        .catch(() => undefined);
     },
     authReady: false,
     cloudConfigured: isSupabaseConfigured(),
@@ -83,11 +88,13 @@ export function cloudSyncSlice({
         email: string | null,
         displayName: unknown,
         onboarded: boolean,
+        navigationTourPending: boolean,
       ) => {
         const name = typeof displayName === 'string' ? displayName.trim() : '';
         set((state) => ({
           authReady: true,
           hasCompletedOnboarding: onboarded,
+          navigationTourPending,
           cloudStatus: 'connecting',
           loadingSnapshot: true,
           loadingPairingCode: true,
@@ -182,18 +189,20 @@ export function cloudSyncSlice({
         }
         if (get().cloudUserId === user.id) return;
         if (get().cloudUserId) detachUser();
-        void AsyncStorage.getItem(onboardingKey(user.id))
-          .catch(() => null)
-          .then((saved) => {
-            if (revision !== current) return;
-            if (get().guestMode) detachUser(true);
-            void attachUser(
-              user.id,
-              user.email ?? null,
-              user.user_metadata?.display_name,
-              saved === '1',
-            );
-          });
+        void Promise.all([
+          AsyncStorage.getItem(onboardingKey(user.id)).catch(() => null),
+          AsyncStorage.getItem(navigationTourKey(user.id)).catch(() => null),
+        ]).then(([saved, tour]) => {
+          if (revision !== current) return;
+          if (get().guestMode) detachUser(true);
+          void attachUser(
+            user.id,
+            user.email ?? null,
+            user.user_metadata?.display_name,
+            saved === '1',
+            tour === 'pending' || (!tour && saved !== '1'),
+          );
+        });
       });
 
       return () => {

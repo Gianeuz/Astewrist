@@ -4,6 +4,13 @@
 
 ---
 
+## 2026-12-24 — Interactive navigation tutorial implemented locally
+- Added a bilingual five-tap spotlight tour for first-time guests and new students after setup. Skipping the intro skips both. Settings → Help & Guides can replay it independently.
+- Added measured tab targets, focused-screen readiness, keyboard and touch isolation, reduced motion, and local per-user or guest tour preferences. Alerts and measurement timeouts unlock navigation.
+- Preserved the navigator across web desktop frame changes and fixed clipped landscape tab labels. Updated PROJECT_SPEC and ARCHITECTURE.
+- Chrome checks passed for guest and mocked student flows, interruption and restart, skip, replay, rapid taps, keyboard, theme and locale, rotation, desktop resize and timer alert acknowledgement. External services were blocked during browser tests.
+- 166 tests, all four typechecks, web build, Android and iOS exports and diff checks passed. Physical device and screen reader checks remain. No backend edits, commit, push or deployment.
+
 ## 2026-12-23 — Focus, Reviewer and completion UX implemented locally
 - Simplified Home, carried one-use Quick focus drafts through the session slice, moved the name up and pinned Start above navigation. Added visual viewport handling for overlay keyboards.
 - Kept graded Study actions fixed, reserved answer icons, showed the scheduler’s real retry interval and isolated mock exam ticks. SwipeCard uses the SDK 58 Gesture Handler version with Reanimated springs.

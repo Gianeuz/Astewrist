@@ -1,3 +1,4 @@
+import { useNavigationTour } from '../../src/components/tour/NavigationTourProvider';
 import { InstallPrompt } from '../../src/components/InstallPrompt';
 import { DisclosureArrow, DisclosurePanel } from '../../src/components/Disclosure';
 import { useJournal } from '../../src/learning/Journal';
@@ -30,6 +31,7 @@ import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 export default function SettingsTab() {
   useTabReady();
+  const { replay } = useNavigationTour();
   const loading = useAstewristStore((s) => s.loadingSnapshot);
   const theme = useAppTheme();
   const tr = useT();
@@ -304,6 +306,18 @@ export default function SettingsTab() {
         <View style={{ gap: 8 }}>
           <SectionHeader title={tr('settings.helpGuides')} />
           <Card style={styles.groupedCard}>
+            <ListRow
+              title={tr('tour.replay')}
+              subtitle={tr(replay ? 'tour.replayHint' : 'tour.alertPending')}
+              onPress={replay}
+              showChevron={!!replay}
+              leading={
+                <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
+                  <Ionicons name="navigate-outline" size={17} color={theme.colors.primary} />
+                </View>
+              }
+            />
+            <HairlineDivider inset={48} />
             <ListRow
               title={locale === 'fil' ? 'Paano gamitin ang Astewrist' : 'How to use Astewrist'}
               subtitle={

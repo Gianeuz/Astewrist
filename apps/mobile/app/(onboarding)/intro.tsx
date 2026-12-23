@@ -104,7 +104,7 @@ export default function OnboardingIntroScreen() {
   };
 
   const handleSkip = () => {
-    completeOnboarding();
+    completeOnboarding({ skipTour: true });
     router.replace('/(tabs)/home');
   };
 

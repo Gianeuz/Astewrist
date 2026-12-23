@@ -1,3 +1,4 @@
+import { NavigationTourProvider, TourTabButton, useNavigationTour } from '../../src/components/tour/NavigationTourProvider';
 import { SlidingTabBar } from '../../src/components/SlidingTabBar';
 import { TabLoading } from '../../src/components/TabLoading';
 import React from 'react';
@@ -10,6 +11,15 @@ import { useAppTheme, useT } from '../../src/components/ui';
 import { useResponsiveLayout } from '../../src/components/MobileFrame';
 
 export default function TabsLayout() {
+  return (
+    <NavigationTourProvider>
+      <MainTabs />
+    </NavigationTourProvider>
+  );
+}
+
+function MainTabs() {
+  const { active: touring } = useNavigationTour();
   const [warmTabs, setWarmTabs] = React.useState(false);
   const theme = useAppTheme();
   const tr = useT();
@@ -33,7 +43,10 @@ export default function TabsLayout() {
             )
           : undefined
       }
-      screenOptions={{
+      screenOptions={({ route }) => ({
+        tabBarButton: touring
+          ? (button) => <TourTabButton name={route.name} button={button} />
+          : undefined,
         sceneStyle: { backgroundColor: theme.colors.canvas },
         headerShown: false,
         // Defer the other tab bundles until the initial screen has painted.
@@ -74,7 +87,7 @@ export default function TabsLayout() {
           lineHeight: 13,
           marginTop: 2,
         },
-      }}
+      })}
     >
       <Tabs.Screen
         name="home"

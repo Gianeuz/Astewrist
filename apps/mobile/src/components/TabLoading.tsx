@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react';
-import { useIsFocused } from 'expo-router';
+import { useNavigationTour } from './tour/NavigationTourProvider';
+import { useIsFocused, useRoute } from 'expo-router';
 import { Platform, StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -119,6 +120,12 @@ export function TabLoading({
 
 export function useTabReady() {
   const signal = useContext(TabReady);
+  const { ready } = useNavigationTour();
+  const { name } = useRoute();
+  const focused = useIsFocused();
+  useLayoutEffect(() => {
+    if (focused) ready(name);
+  }, [focused, name, ready]);
   useLayoutEffect(() => {
     signal?.(true);
   }, [signal]);
