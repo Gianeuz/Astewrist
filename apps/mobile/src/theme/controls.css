@@ -200,6 +200,10 @@ body :is([data-glass='toolbar']:not(:empty), [data-deck]) {
   #root [role='tablist'] {
     --dock-pad: 3px;
   }
+  /* Leave room for the full tab label in the shorter landscape dock. */
+  #root [role='tablist'] [role='tab'] {
+    padding-block: 2px;
+  }
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   #root [role='tablist'],

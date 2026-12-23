@@ -21,12 +21,15 @@ export function MobileFrame({ children }: { children: React.ReactNode }) {
 
   if (!isDesktopChassis) {
     if (Platform.OS === 'web') {
+      // Keep the navigator mounted when resizing across the desktop breakpoint.
       return (
-        <View
-          {...webDataSet({ safeArea: 'root' })}
-          style={[styles.nativeRoot, { backgroundColor: theme.colors.canvas }]}
-        >
-          {children}
+        <View style={styles.nativeRoot}>
+          <View
+            {...webDataSet({ safeArea: 'root' })}
+            style={[styles.nativeRoot, { backgroundColor: theme.colors.canvas }]}
+          >
+            {children}
+          </View>
         </View>
       );
     }

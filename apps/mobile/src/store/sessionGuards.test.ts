@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { SessionConfig } from '@astewrist/core';
 
 const { mockPlayAlertOutput, mockStopLocalAlertOutput, mockUnlockLocalAlertAudio } = vi.hoisted(
@@ -386,4 +387,86 @@ it('clears guest data before account attachment and resets listeners, sessions a
     off();
     vi.mocked(getSupabaseClient).mockReturnValue(null);
   }
+});
+
+describe('navigation tutorial persistence', () => {
+  const get = useAstewristStore.getState;
+  const storage = new Map<string, string>();
+  let attach: (id: string) => void;
+  let dispose: () => void;
+
+  beforeEach(() => {
+    storage.clear();
+    useAstewristStore.setState(useAstewristStore.getInitialState(), true);
+    vi.mocked(AsyncStorage.getItem).mockImplementation(async (key) => storage.get(key) ?? null);
+    vi.mocked(AsyncStorage.setItem).mockImplementation(async (key, value) => { storage.set(key, value); });
+    vi.mocked(AsyncStorage.removeItem).mockImplementation(async (key) => { storage.delete(key); });
+    vi.mocked(getSupabaseClient).mockReturnValue({
+      auth: {
+        onAuthStateChange: (fn: Function) => {
+          attach = (id) => fn('SIGNED_IN', {
+            user: { id, email: 'test@cvsu.edu.ph', email_confirmed_at: 'ok' },
+          });
+          return { data: { subscription: { unsubscribe: vi.fn() } } };
+        },
+        signOut: async () => ({ error: null }),
+      },
+    } as unknown as ReturnType<typeof getSupabaseClient>);
+    dispose = get().initCloudAuth();
+  });
+
+  afterEach(() => {
+    dispose();
+    vi.mocked(getSupabaseClient).mockReturnValue(null);
+    vi.mocked(AsyncStorage.getItem).mockResolvedValue(null);
+    vi.mocked(AsyncStorage.setItem).mockResolvedValue(undefined);
+    vi.mocked(AsyncStorage.removeItem).mockResolvedValue(undefined);
+    useAstewristStore.setState(useAstewristStore.getInitialState(), true);
+  });
+
+  async function signIn(id: string) {
+    attach(id);
+    await vi.waitFor(() => expect(get().cloudUserId).toBe(id));
+  }
+
+  it('keeps an interrupted tour pending across login, independently of setup and other accounts', async () => {
+    await signIn('first');
+    expect(get().hasCompletedOnboarding).toBe(false);
+    get().completeOnboarding();
+    expect(get().navigationTourPending).toBe(true);
+    await get().signOutCloud();
+    await signIn('first');
+    expect(get().hasCompletedOnboarding).toBe(true);
+    expect(get().navigationTourPending).toBe(true);
+    get().finishNavigationTour('completed');
+    await signIn('second');
+    expect(get().navigationTourPending).toBe(true);
+    get().completeOnboarding({ skipTour: true });
+    expect(get().navigationTourPending).toBe(false);
+    await signIn('first');
+    expect(get().navigationTourPending).toBe(false);
+    await signIn('second');
+    expect(get().navigationTourPending).toBe(false);
+  });
+
+  it('does not prompt students who were onboarded before the tutorial existed', async () => {
+    storage.set('pabantay:onboarding:legacy', '1');
+    await signIn('legacy');
+    expect(get().navigationTourPending).toBe(false);
+    get().resetOnboarding();
+    get().completeOnboarding();
+    expect(get().navigationTourPending).toBe(false);
+  });
+
+  it('remembers guest Skip without suppressing the first student tutorial', async () => {
+    get().continueAsGuest();
+    await vi.waitFor(() => expect(get().navigationTourPending).toBe(true));
+    get().finishNavigationTour('skipped');
+    await get().signOutCloud();
+    get().continueAsGuest();
+    await Promise.resolve();
+    expect(get().navigationTourPending).toBe(false);
+    await signIn('first');
+    expect(get().navigationTourPending).toBe(true);
+  });
 });

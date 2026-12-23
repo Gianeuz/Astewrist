@@ -91,5 +91,8 @@ Home prioritizes immediate student actions without duplicating cards: `Dashboard
 ### Laptop pairing
 Settings → Alerts & Devices → Connect Laptop CLI navigates to `/laptop-cli`, hosting `LaptopPairing` (direct Node command + bilingual Windows/macOS/Linux guide), paired host revocation, revocable-host privacy note, and signed-in test crash trigger.
 
+### Navigation tutorial
+First-time guests and students who finish setup get a five-tap tour on Home. Each step highlights the next tab and accepts only that action or Skip tutorial. The order is Session → Reviewer → Activity → Settings → Home. Skipping the intro slides also skips the tour. Guests choosing Skip for now on Welcome still get the tour. Completion and Skip are remembered per account or guest on this device. An interrupted first tour starts over on the next eligible launch. Alerts take priority.
+
 ### App guide
-Settings groups How to use Astewrist and Replay Onboarding Walkthrough under Help & Guides above Demo Mode. Study tools and the last onboarding slide also open the guide. Expand topics independently for numbered instructions. Topic headers respond to presses, chevrons rotate and steps ease open and closed unless reduced motion is enabled. Feature shortcuts are available after setup.
+Settings groups Replay Navigation Tutorial, How to use Astewrist and Replay Onboarding Walkthrough under Help & Guides above Demo Mode. Study tools and the last onboarding slide also open the guide. Expand topics independently for numbered instructions. Topic headers respond to presses, chevrons rotate and steps ease open and closed unless reduced motion is enabled. Feature shortcuts are available after setup.

@@ -41,6 +41,7 @@ export const createTransport = () =>
   });
 
 export const onboardingKey = (id: string) => 'pabantay:onboarding:' + id;
+export const navigationTourKey = (id: string | null) => 'pabantay:navigation-tour:' + (id ?? 'guest');
 
 export const INITIAL_BAND: BandDevice = {
   id: 'pabantay-band-sim-01',
@@ -74,6 +75,7 @@ export type SessionDraft = Pick<SessionConfig, 'title' | 'durationMinutes'>;
 export interface AstewristStoreState {
   // Preferences & Onboarding
   hasCompletedOnboarding: boolean;
+  navigationTourPending: boolean;
   welcomePreviewMinutes: number | null;
   themeMode: ThemeMode;
   locale: Locale;
@@ -134,7 +136,8 @@ export interface AstewristStoreState {
   revokeCliHost: (tokenId: string) => Promise<void>;
   testCloudJobRoundtrip: () => Promise<void>;
   tick: () => void;
-  completeOnboarding: () => void;
+  completeOnboarding: (options?: { skipTour: boolean }) => void;
+  finishNavigationTour: (result: 'skipped' | 'completed') => void;
   resetOnboarding: () => void;
   setWelcomePreviewMinutes: (minutes: number) => void;
   grantPermission: (key: keyof PermissionsState) => void;
