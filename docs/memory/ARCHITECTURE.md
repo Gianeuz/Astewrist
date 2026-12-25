@@ -46,7 +46,7 @@
 - `packages/cli/` (`@astewrist/cli`)
   - `astewrist.mjs` implements pair, run and status. The `pabantay` alias and `~/.pabantay/config.json` (0600) preserve existing scripts and pairings.
 - `commercial/` — Standalone 4K120 Remotion commercial pipeline: `src/` (`index.jsx`, `NapWatch.jsx`, `mix.cjs`, `narration.json`), `scripts/` (`capture-all.cjs`, `prepare.cjs`, `score.py`, `generate_narration.py`, `render-4k.cjs`), `public/`, and gitignored `out/`.
-- `docs/` — Documentation hub (`README.md`), `memory/` (`AGENTS.md` memory bank), active specs/guides (`cross-device-sync-proposal.md`, `feedback-form.md`), and `archive/` (UX review PDF & prompt).
+- `docs/` — The index in `README.md` links to `memory/`, `se1-papers/` (academic papers, diagrams and build scripts), `cross-device-sync-proposal.md`, `feedback-form.md` and `archive/` (UX review PDF, prompt and verification report).
 - `logos/` — Final A2 Braces SVG brand masters (`*.svg`) and raster/GIF exports (`exports/`).
 
 ## BLE GATT Contract (`ASTEWRIST_BLE_GATT`)

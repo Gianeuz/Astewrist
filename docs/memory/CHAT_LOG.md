@@ -4,6 +4,12 @@
 
 ---
 
+## 2026-12-26 — Astewrist folder cleanup
+- Removed empty `plans/`, the tracked Python bytecode under `docs/se1-papers/scripts/` and two local Vitest caches under `packages/ble` and `packages/core`.
+- Moved Python cache rules from `commercial/.gitignore` to the root `.gitignore` so they also cover the paper scripts.
+- Updated the root README, docs index and architecture map to list the SE I papers and archived UX verification report. Preserved app files, dependencies and exports.
+- Verified all 56 local Markdown paths, four workspace links, 166 tests, all four typechecks and `git diff --check`. No commit or push.
+
 ## 2026-12-24 — Interactive navigation tutorial implemented locally
 - Added a bilingual five-tap spotlight tour for first-time guests and new students after setup. Skipping the intro skips both. Settings → Help & Guides can replay it independently.
 - Added measured tab targets, focused-screen readiness, keyboard and touch isolation, reduced motion, and local per-user or guest tour preferences. Alerts and measurement timeouts unlock navigation.
