@@ -4,6 +4,26 @@
 
 ---
 
+## 2026-12-27 — Study sync branch
+- Selected `feat(study-sync)` for the uncommitted study synchronization work.
+- Created and switched to the local branch from `origin/main` at `20eb855` after PR #31. Kept `feat/engineering-hardening` intact.
+- Confirmed the same base tree and matching working changes across the switch. Updated CURRENT_STATE.
+- No upstream configured, commit, push or deployment.
+
+## 2026-12-26 — Study synchronization implementation (local)
+- Chose automatic uploads with first-use disclosure and live refresh plus polling for verified students. Kept the documented first-release scope and feature flag off by default.
+- Added forward-only 0009 after pending 0008, verified-owner writes, revision-only study notices and a disposable SQL test suite. No Pagising changes.
+- Updated the journal, validation, merge engine and active practice safeguards for offline retries, multi-tab persistence, two independent conflict choices and imported-content exclusion. Added EN/FIL Settings and Study tools indicators, privacy copy and release instructions.
+- All 201 tests in 24 files, four typechecks, web and Android/iOS exports passed. PostgreSQL 18/19 tests covered RLS, competing writers and admin provisioning.
+- Isolated Chrome sessions with local PostgreSQL and simulated Auth/Realtime transferred drafts in about one second. Checked missed answers, reconnect conflicts, stale screens, sign-out, guests, account switching, both themes and languages.
+- Live Supabase and physical phone testing pending. No production migrations, deployment, commit or push.
+
+## 2026-12-26 — Updating the app and keeping Supabase data
+- Explained home screen installation and a proposed Android APK preview using Expo Build and Expo Update with the existing Supabase backend.
+- Added and indexed `docs/app-updates-and-sync.md` with setup commands, an activity log check across updates and a browser-to-phone study data checklist. Updated CURRENT_STATE.
+- Confirmed in code that signed-in cloud history and local study progress are separate. Migration 0008 and testing with sync enabled on both clients remain pending.
+- All 179 tests and four workspace typechecks passed. Documentation only. No EAS configuration, APK, device test, live SQL, deployment, commit or push.
+
 ## 2026-12-26 — Local performance pass on feat/engineering-hardening
 - Kept the Expo and TypeScript stack and immediate per-edit saves. Direct font and Ionicons imports cut the web worker’s uncompressed asset list from 112 files (16,653,990 bytes) to 66 (6,280,319 bytes). The seven required fonts loaded offline.
 - Reviewer and Learning now restore decks by key and reuse card IDs. Journal selectors skip unrelated draft changes. Dashboard and Daily Insight share summary calculations and only the study plan needs lesson rankings.

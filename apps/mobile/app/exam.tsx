@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AppHeader, Card, ScreenScrollView, useAppTheme } from '../src/components/ui';
-import { useJournalSelector, useJournalUpdate } from '../src/learning/Journal';
+import { useJournalSelector, useJournalUpdate, useRemoteVersion } from '../src/learning/Journal';
 import { cards } from '../src/reviewer/decks';
 import { useAstewristStore } from '../src/store/useAstewristStore';
 import { defaults, finish, start, submit, type Attempt, type Paper } from '../src/exam/model';
@@ -17,6 +17,7 @@ export default function Exam() {
   const router = useRouter();
   const guest = useAstewristStore((x) => x.guestMode);
   const saved = useJournalSelector((j) => j.papers) ?? [];
+  const examVersion = useRemoteVersion('examVersion');
   const run = useJournalSelector((j) => j.examAttempt);
   const [paper, setPaper] = useState<Paper | null>(null);
   const [index, setIndex] = useState(-1);
@@ -48,7 +49,8 @@ export default function Exam() {
     setPaper(p);
     setDirty(false);
     setConfirm(false);
-    update(() => ({ examAttempt: start(p) }));
+    const examAttempt = start(p);
+    update(() => ({ examAttempt }));
   };
   const saveAttempt = (a: Attempt | 'submit') =>
     update((old) => {
@@ -121,6 +123,7 @@ export default function Exam() {
       >
         {run ? (
           <Player
+            key={examVersion}
             attempt={run}
             save={saveAttempt}
             complete={(a) => {
@@ -130,7 +133,7 @@ export default function Exam() {
               setResult(a);
             }}
             leave={() => {
-              update(() => ({ examAttempt: undefined }));
+              update((old) => old.examAttempt === run ? { examAttempt: undefined } : {});
               open(null);
             }}
           />

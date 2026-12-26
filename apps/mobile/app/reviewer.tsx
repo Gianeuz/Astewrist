@@ -529,9 +529,9 @@ function Activities({
             {...webDataSet({ glass: 'control' })}
             onPress={() =>
               update((old) => ({
-                stars: old.stars.includes(pin)
+                stars: isBookmarked
                   ? old.stars.filter((item) => item !== pin)
-                  : [...old.stars, pin],
+                  : Array.from(new Set([...old.stars, pin])),
               }))
             }
             style={({ pressed }) => [

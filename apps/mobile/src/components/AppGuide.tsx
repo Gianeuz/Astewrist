@@ -7,6 +7,7 @@ import { MOTION_DURATION, MOTION_EASING, resolveDuration } from '../theme/motion
 import { DisclosureArrow, DisclosurePanel } from './Disclosure';
 import { ActionButton, Card, useAppTheme } from './ui';
 import { TYPE } from '../theme/tokens';
+import { useAstewristStore } from '../store/useAstewristStore';
 
 const topics = [
   {
@@ -83,6 +84,12 @@ const topicLayout = LinearTransition.duration(MOTION_DURATION.panelOpen).easing(
 
 function GuideTopic({ topic, setup }: { topic: (typeof topics)[number]; setup: boolean }) {
   const [expanded, setExpanded] = useState(topic === topics[0]);
+  const fil = useAstewristStore((s) => s.locale === 'fil');
+  const steps = topic.route === '/(tabs)/settings'
+    ? [...topic.steps, fil
+      ? 'Tingnan ang Pag-sync ng pag-aaral sa Settings. Kung naka-on, mag-sign in sa parehong account sa dalawang device. I-tap ang I-sync ngayon bago lumipat. Kung magkaiba ang progreso, piliin ang Ihambing.'
+      : 'Check Study synchronization in Settings. When it’s on, sign in to the same account on both devices. Tap Sync now before switching. If progress differs, use Compare to choose which version to keep.']
+    : topic.steps;
   const { colors } = useAppTheme();
   const router = useRouter();
   const reduced = Boolean(useReducedMotion());
@@ -119,7 +126,7 @@ function GuideTopic({ topic, setup }: { topic: (typeof topics)[number]; setup: b
       </Animated.View>
       <DisclosurePanel expanded={expanded}>
         <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 14 }}>
-          {topic.steps.map((step, i) => (
+          {steps.map((step, i) => (
             <View key={step} style={{ flexDirection: 'row', gap: 10 }}>
               <Text style={[TYPE.h4, { color: colors.focusRing }]}>{i + 1}.</Text>
               <Text style={[TYPE.bodyM, { color: colors.textSecondary, flex: 1 }]}>{step}</Text>

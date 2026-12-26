@@ -30,7 +30,7 @@ export function Matching({
 }) {
   const { colors } = useAppTheme();
   const tr = useT();
-  const update = useJournalUpdate();
+  const update = useJournalUpdate(true);
   const params = useLocalSearchParams<Record<string, string>>();
   const [sets, setSets] = useState(() => {
     if (!saved?.groups) return rounds(items);

@@ -2,6 +2,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSessionNotifications } from '../src/services/sessionNotifications';
 import { screenLayout, useStackAnimation } from '../src/components/PageMotion';
 import { Ambience } from '../src/learning/Ambience';
+import { StudySyncPrompts } from '../src/learning/StudySyncUI';
 import { JournalProvider } from '../src/learning/Journal';
 import '../src/theme/controls.css';
 import React, { useEffect, useLayoutEffect } from 'react';
@@ -183,6 +184,7 @@ export default function RootLayout() {
           <GestureHandlerRootView>
             <MobileFrame>
               <JournalProvider key={userId ?? 'local'} uid={userId}>
+                {userId && <StudySyncPrompts />}
                 <Stack
                   screenLayout={screenLayout}
                   screenOptions={{

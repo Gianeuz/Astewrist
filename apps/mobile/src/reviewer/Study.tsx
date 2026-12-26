@@ -1,5 +1,7 @@
+import { Resume } from '../learning/Dashboard';
+import { useAstewristStore } from '../store/useAstewristStore';
 import { webDataSet } from '../theme/responsive';
-import { useJournalSelector, useJournalUpdate } from '../learning/Journal';
+import { useJournalSelector, useJournalUpdate, useRemoteVersion } from '../learning/Journal';
 import {
   day,
   key,
@@ -63,6 +65,20 @@ const SUMMARY_ENTER = FadeIn.duration(MOTION_DURATION.fast).easing(MOTION_EASING
 
 export function Study(props: Props) {
   const { scope, mode, onBack, saved } = props;
+  const version = useRemoteVersion('practiceVersion');
+  const [opened] = useState(version);
+  const { colors } = useAppTheme();
+  const fil = useAstewristStore((s) => s.locale === 'fil');
+  if (opened !== version)
+    return (
+      <ScreenScrollView bottomSafeArea contentContainerStyle={{ gap: 16, padding: 16 }}>
+        <Text accessibilityLiveRegion="polite" style={[TYPE.h3, { color: colors.text }]}>
+          {fil ? 'Nagbago ang pagsasanay sa ibang device o tab.' : 'Practice changed on another device or tab.'}
+        </Text>
+        <Resume />
+        <ActionButton variant="secondary" label={fil ? 'Bumalik' : 'Go back'} onPress={onBack} />
+      </ScreenScrollView>
+    );
   if (mode === 'match')
     return <Matching items={props.items ?? scope.flatMap((l) => l.checks)} onBack={onBack} saved={saved} />;
   return <Questions {...props} />;
@@ -82,7 +98,7 @@ function ExamClock({ end, onExpire }: { end: number; onExpire: () => void }) {
 }
 
 function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }: Props) {
-  const update = useJournalUpdate();
+  const update = useJournalUpdate(true);
   const params = useLocalSearchParams<Record<string, string>>();
   const router = useRouter();
   const { colors } = useAppTheme();
@@ -222,7 +238,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
   }, [index, deck]);
   const toggleStar = () =>
     update((j) => ({
-      stars: j.stars.includes(id) ? j.stars.filter((x) => x !== id) : [...j.stars, id],
+      stars: bookmarked ? j.stars.filter((x) => x !== id) : Array.from(new Set([...j.stars, id])),
     }));
   const docked = graded && !!card;
   return (
