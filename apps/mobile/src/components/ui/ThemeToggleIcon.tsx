@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { DARK_THEME, LIGHT_THEME } from '../../theme/tokens';
 import { webDataSet } from '../../theme/responsive';
 import { useAppTheme } from './hooks';

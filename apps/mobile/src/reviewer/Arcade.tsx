@@ -1,10 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { ActionButton, Card, ListRow, ScreenScrollView, useAppTheme } from '../components/ui';
 import { Bar } from '../exam/Widgets';
-import { useJournal } from '../learning/Journal';
+import { useJournalSelector, useJournalUpdate } from '../learning/Journal';
 import { percent, record } from '../learning/model';
 import { TYPE } from '../theme/tokens';
 import { subjects, type Lesson } from './decks';
@@ -54,8 +54,7 @@ export function Arcade({
 }) {
   const { colors } = useAppTheme();
   const router = useRouter();
-  const { data } = useJournal();
-  const best = data.gameBest ?? {};
+  const best = useJournalSelector((j) => j.gameBest) ?? {};
   const game = games.find((g) => g.id === gameId);
   const course = scope[0]?.source.code;
   const single = scope.length === 1;
@@ -287,7 +286,7 @@ function Play({
   nextTitle?: string;
 }) {
   const { colors } = useAppTheme();
-  const { update, data } = useJournal();
+  const update = useJournalUpdate();
   const router = useRouter();
   const [turns, setTurns] = useState(() => rounds(lesson, game.id));
   const [position, setPosition] = useState(0);
@@ -301,6 +300,7 @@ function Play({
   const right = position + Number(!!result) - missed.length;
   const last = position === turns.length - 1;
   const id = scoreKey(game, lesson);
+  const bestScore = useJournalSelector((j) => j.gameBest?.[id]);
 
   function finish(ok: boolean, attempt?: string) {
     if (locked.current) return;
@@ -339,7 +339,7 @@ function Play({
             {right} / {turns.length}
           </Text>
           <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
-            {retry ? 'Retry' : game.title} · Best full round {data.gameBest?.[id]}%
+            {retry ? 'Retry' : game.title} · Best full round {bestScore}%
           </Text>
           <Text style={[TYPE.bodyM, { color: colors.successText }]}>
             Best streak · {bestStreak}

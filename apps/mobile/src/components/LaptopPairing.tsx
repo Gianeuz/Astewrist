@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { validPairingCode } from '../store/cloudSyncSlice';
 import { useAstewristStore } from '../store/useAstewristStore';
 import { FONTS, RADII, TYPE } from '../theme/tokens';
 import { LoadingSkeleton } from './LoadingSkeleton';
@@ -31,7 +33,8 @@ export function LaptopPairing() {
   const { colors } = useAppTheme();
   const tr = useT();
   const fil = useAstewristStore((s) => s.locale === 'fil');
-  const signedIn = useAstewristStore((s) => !!s.cloudUserId);
+  const userId = useAstewristStore((s) => s.cloudUserId);
+  const signedIn = !!userId;
   const loading = useAstewristStore((s) => s.loadingPairingCode);
   const code = useAstewristStore((s) => s.cliPairingCode);
   const live = useAstewristStore((s) => s.cliCodeIsLive);
@@ -42,6 +45,14 @@ export function LaptopPairing() {
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(Date.now);
   const expiry = Date.parse(expiresAt ?? '');
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!userId) return;
+      setNow(Date.now());
+      void refresh('open');
+    }, [userId, refresh]),
+  );
+
   useEffect(() => {
     if (!signedIn || !live || !Number.isFinite(expiry)) return;
     const update = () => setNow(Date.now());
@@ -53,7 +64,7 @@ export function LaptopPairing() {
     };
   }, [signedIn, live, expiry]);
 
-  const available = signedIn && live && expiry > now && /^\d{6}$/.test(code);
+  const available = signedIn && live && validPairingCode(code, expiresAt, now);
   const text = [TYPE.bodyS, { color: colors.textSecondary }];
   const heading = [TYPE.h4, { color: colors.text }];
   const guide = fil ? 'Paano ikonekta ang laptop' : 'How to pair your laptop';

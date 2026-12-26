@@ -10,6 +10,7 @@ import { searchStudyLibrary } from '../reviewer/search';
 import {
   dailyBrief,
   stats,
+  summaryStats,
   day,
   dailyCards,
   coverage,
@@ -22,9 +23,18 @@ import {
   recommendNextActivity,
   summarizeQuizOutcome,
 } from './model';
-import { empty as coreEmpty, day as coreDay, percent as corePercent } from './journalCore';
+import { empty as coreEmpty, day as coreDay, percent as corePercent, restoreCards } from './journalCore';
 
 describe('study journal', () => {
+  it('restores the full saved order including custom cards and rejects missing IDs', () => {
+    const custom = imported('Q|A', 'Practice', -1)[0];
+    const pool = [cards[0], custom, { ...custom, answer: 'B' }];
+    const ids = [key(custom), key(cards[0]), key(custom)];
+    expect(restoreCards(pool, ids)).toEqual([custom, cards[0], custom]);
+    expect(restoreCards([cards[0]], ids)).toBeUndefined();
+    expect(restoreCards(pool, [])).toEqual([]);
+  });
+
   it('advances intervals by confidence and clears mistakes on recall', () => {
     const j = empty(),
       c = cards[0];
@@ -68,6 +78,26 @@ describe('study journal', () => {
 
 describe('daily insight', () => {
   const now = new Date(2026, 11, 20, 12).getTime();
+  it('keeps the summary and full stats consistent across the local day boundary', () => {
+    const j = record(empty(), cards[0], true, 'Medium', now);
+    j.runs = [59, 121].map((seconds) => ({
+      seconds, at: now, title: 'Study', completed: true, id: String(seconds),
+    }));
+    j.deadlines = [{ date: day(now), title: 'Exam', course: 'COSC 90' }];
+    const { topics, ...summary } = stats(j, now);
+    expect(topics).toHaveLength(lessons.length);
+    expect(summaryStats(j, now)).toEqual(summary);
+    expect(summary).toMatchObject({ streak: 1, today: 180, xp: 12, days: { [day(now)]: 3 } });
+    expect(summaryStats(j, new Date(2026, 11, 21).getTime()))
+      .toMatchObject({ streak: 1, today: 0, deadlines: [] });
+  });
+
+  it('counts due cards while deduplicating missed questions in the brief', () => {
+    const j = record(empty(), cards[0], false, 'Hard', now);
+    j.custom = [cards[0]];
+    expect(dailyBrief(j, now)).toMatchObject({ due: 0, missedCount: 1, waitingCount: 1 });
+    expect(dailyBrief(j, now + 600000)).toMatchObject({ due: 2, dueNowCount: 1, waitingCount: 0 });
+  });
   it('summarizes deadlines, pending tasks and due reviews together', () => {
     const j = record(empty(), cards[0], false, 'Hard', now - 600000);
     j.deadlines = [{ date: day(now, 1), title: 'Exam', course: 'Math' }];

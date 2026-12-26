@@ -18,22 +18,36 @@ function createJournal() {
   }));
 }
 const Context = createContext<ReturnType<typeof createJournal> | null>(null);
-export function useJournal() {
-  const store = useContext(Context)!;
-  const data = useStore(store, (s) => s.data);
-  const update = useMemo(
+function useJournalStore() {
+  const store = useContext(Context);
+  if (!store) throw new Error('Journal hooks must be used within JournalProvider');
+  return store;
+}
+
+// A resumed deck is fixed for the run. Re-reading the resume slot on every
+// draft write would rebuild the very screen that produced the edit.
+export function useInitialJournal<T>(select: (data: Journal) => T): T {
+  const store = useJournalStore();
+  const [initial] = useState(() => select(store.getState().data));
+  return initial;
+}
+
+export function useJournalUpdate() {
+  const store = useJournalStore();
+  return useMemo(
     () => (fn: (old: Journal) => Partial<Journal>) =>
-      store.setState((s) => ({ data: { ...s.data, ...fn(s.data) } })),
+      store.setState((s) => {
+        const changes = fn(s.data);
+        return Object.keys(changes).length ? { data: { ...s.data, ...changes } } : s;
+      }),
     [store],
   );
-  return { data, update };
 }
 
 export function useJournalSelector<T>(selector: (data: Journal) => T): T {
-  const store = useContext(Context);
-  if (!store) throw new Error('useJournalSelector must be used within JournalProvider');
-  return useStore(store, (s) => selector(s.data));
+  return useStore(useJournalStore(), (s) => selector(s.data));
 }
+
 export function JournalProvider({
   children,
   uid,

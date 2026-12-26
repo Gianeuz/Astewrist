@@ -1,4 +1,4 @@
-import { createInitialSessionState, getTopActiveAlert, sessionReducer } from '@astewrist/core';
+import { createInitialSessionState, sessionReducer } from '@astewrist/core';
 import { unlockLocalAlertAudio } from '../services/haptics';
 import { recordSessionStartInCloud } from '../services/supabase';
 import { type Runtime, AstewristStoreState, makeId, INITIAL_SESSION } from './runtime';
@@ -35,7 +35,7 @@ export function sessionSlice({
       }
 
       // 2. Advance alert escalation ticks
-      if (getTopActiveAlert(get().alertEngine)) {
+      if (get().alertEngine.activeAlertId !== null) {
         dispatchAlertEngine({ type: 'TICK' }, nowMs);
       }
 

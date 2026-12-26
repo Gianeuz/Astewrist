@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { ActionButton, Card, useAppTheme } from '../components/ui';
-import { useJournal } from '../learning/Journal';
+import { useJournalSelector } from '../learning/Journal';
 import { key } from '../learning/model';
 import { lessons, subjects } from '../reviewer/decks';
 import {
@@ -227,11 +227,13 @@ export function Draw({
   create: (items: Item[], preset: Partial<Paper>) => void;
   cancel: () => void;
 }) {
-  const { data } = useJournal();
+  const custom = useJournalSelector((j) => j.custom);
+  const marks = useJournalSelector((j) => j.marks);
+  const stars = useJournalSelector((j) => j.stars);
   const { colors } = useAppTheme();
   const sources = [
     ...subjects.map((x) => String(x[0])),
-    ...(data.custom.length ? ['My notes'] : []),
+    ...(custom.length ? ['My notes'] : []),
   ];
   const [courses, setCourses] = useState<string[]>(
     course && sources.includes(course) ? [course] : sources,
@@ -256,8 +258,8 @@ export function Draw({
   const [random, setRandom] = useState(true);
   const pools = [
     ...lessons.map((l) => ({ id: l.id, course: l.source.code, title: l.title, items: l.cards })),
-    ...Array.from(new Set(data.custom.map((c) => c.lecture.id))).map((id) => {
-      const items = data.custom.filter((c) => c.lecture.id === id);
+    ...Array.from(new Set(custom.map((c) => c.lecture.id))).map((id) => {
+      const items = custom.filter((c) => c.lecture.id === id);
       return { id, course: 'My notes', title: items[0].lecture.title, items };
     }),
   ].filter((l) => courses.includes(l.course));
@@ -270,12 +272,12 @@ export function Draw({
     .flatMap((l) => l.items)
     .filter((c) => {
       const id = key(c),
-        mark = data.marks[id];
+        mark = marks[id];
       return (
         filter === 'All' ||
         (filter === 'Missed' && mark?.last === false) ||
         (filter === 'New' && !mark) ||
-        (filter === 'Bookmarked' && data.stars.includes(id)) ||
+        (filter === 'Bookmarked' && stars.includes(id)) ||
         (filter === 'Due' && mark?.due <= Date.now())
       );
     });

@@ -2,7 +2,7 @@ import { LegalLinks } from '../src/components/legal/Legal';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ActionButton, AppHeader, Card, Countdown, ScreenScrollView, SegmentedControl, useAppTheme, useT,

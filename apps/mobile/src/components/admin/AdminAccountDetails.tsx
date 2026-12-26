@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { type Account, type PdfRequest, useAdminSession } from '../../services/adminSession';
 import { TYPE } from '../../theme/tokens';
 import { ActionButton, Card, useAppTheme, useT } from '../ui';

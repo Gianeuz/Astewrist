@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View, Platform } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter, useIsFocused } from 'expo-router';
+import { useShallow } from 'zustand/react/shallow';
 import Reanimated, {
   useAnimatedProps,
   useReducedMotion,
@@ -23,19 +24,19 @@ import {
 } from '../components/ui';
 import { useAstewristStore } from '../store/useAstewristStore';
 import { FONTS, MIN_TOUCH_TARGET, RADII, TYPE } from '../theme/tokens';
-import { cards } from '../reviewer/decks';
-import { useJournal, useJournalSelector } from './Journal';
-import { dailyBrief, missedReviewStatus, stats, percent } from './model';
+import { useJournalSelector, useJournalUpdate } from './Journal';
+import { dailyBrief, summaryStats, percent } from './model';
 
 export function FocusGoalOptions() {
-  const { data, update } = useJournal();
+  const current = useJournalSelector((j) => j.goal);
+  const update = useJournalUpdate();
   return (
     <View style={{ flexDirection: 'row', gap: 6 }}>
       {[30, 60, 90, 120].map((goal) => (
         <ActionButton
           style={{ flex: 1 }}
           compact
-          variant={data.goal === goal ? 'primary' : 'secondary'}
+          variant={current === goal ? 'primary' : 'secondary'}
           key={goal}
           label={goal + 'm'}
           onPress={() => update(() => ({ goal }))}
@@ -112,9 +113,24 @@ export function Ring({ value }: { value: number }) {
   );
 }
 
+// Draft text and exam responses change on every keystroke. Home and Reviewer
+// only need the navigation target and the progress displayed on their cards.
+export function useResumeSummary() {
+  const saved = useJournalSelector(useShallow(({ saved }) => {
+    if (!saved) return undefined;
+    const { title, params, index, ids, groups } = saved;
+    return { title, params, index, ids, groups };
+  }));
+  const examAttempt = useJournalSelector(useShallow(({ examAttempt }) => {
+    if (!examAttempt) return undefined;
+    const { paper, index, submitted } = examAttempt;
+    return { paper, index, submitted };
+  }));
+  return { saved, examAttempt };
+}
+
 export function Resume() {
-  const saved = useJournalSelector((d) => d.saved);
-  const examAttempt = useJournalSelector((d) => d.examAttempt);
+  const { saved, examAttempt } = useResumeSummary();
   const router = useRouter();
   const { colors } = useAppTheme();
   const tr = useT();
@@ -240,8 +256,31 @@ export function useBriefClock() {
   return now;
 }
 
+export function useStudySummary(fil: boolean) {
+  const now = useBriefClock();
+  const marks = useJournalSelector((j) => j.marks);
+  const days = useJournalSelector((j) => j.days);
+  const runs = useJournalSelector((j) => j.runs);
+  const deadlines = useJournalSelector((j) => j.deadlines);
+  const custom = useJournalSelector((j) => j.custom);
+  const tasks = useJournalSelector((j) => j.tasks);
+  const daily = useJournalSelector((j) => j.daily);
+  const goal = useJournalSelector((j) => j.goal);
+  // Retry times advance throughout the day. Run history and streaks only roll over at midnight.
+  const dayStart = new Date(now).setHours(0, 0, 0, 0);
+  const progress = React.useMemo(
+    () => summaryStats({ marks, days, runs, deadlines }, dayStart),
+    [marks, days, runs, deadlines, dayStart],
+  );
+  const brief = React.useMemo(
+    () => dailyBrief({ marks, custom, deadlines, tasks, daily }, now, fil),
+    [marks, custom, deadlines, tasks, daily, now, fil],
+  );
+  return { now, progress, brief, goal, runs };
+}
+
 export function Dashboard() {
-  const { data } = useJournal();
+  const studyName = useJournalSelector((j) => j.name);
   const { colors } = useAppTheme();
   const tr = useT();
   const router = useRouter();
@@ -259,17 +298,13 @@ export function Dashboard() {
       : 0,
   );
   const seconds = activeElapsedMin * 60;
-  const now = useBriefClock();
-  const pool = React.useMemo(() => [...cards, ...data.custom], [data.custom]);
-  const s = React.useMemo(() => stats(data, now), [data, now]);
-  const brief = React.useMemo(() => dailyBrief(data, now, fil), [data, now, fil]);
-  const missStatus = React.useMemo(() => missedReviewStatus(data, pool, now), [data, pool, now]);
+  const { now, progress: s, brief, goal, runs } = useStudySummary(fil);
   const when = new Date(now),
     hour = when.getHours();
-  const name = (data.name || profile).split(' ')[0];
+  const name = (studyName || profile).split(' ')[0];
   const minutes = Math.floor((seconds + s.today) / 60);
   const d = s.deadlines[0],
-    last = data.runs[0];
+    last = runs[0];
 
   const greeting =
     hour < 12
@@ -294,14 +329,14 @@ export function Dashboard() {
   const pillBorder = pillWarning ? colors.warningBorder : colors.successBorder;
 
   const missedSummary =
-    missStatus.missedCount > 0
-      ? missStatus.dueNowCount > 0
-        ? `${missStatus.missedCount} ${tr('progress.missed')} · ${tr('progress.dueNow')}`
-        : missStatus.nextDueInMin !== null
-          ? `${missStatus.missedCount} ${tr('progress.missed')} · ${tr('progress.reviewInMin')} ${missStatus.nextDueInMin} min`
-          : `${missStatus.missedCount} ${tr('progress.missed')}`
+    brief.missedCount > 0
+      ? brief.dueNowCount > 0
+        ? `${brief.missedCount} ${tr('progress.missed')} · ${tr('progress.dueNow')}`
+        : brief.nextDueInMin !== null
+          ? `${brief.missedCount} ${tr('progress.missed')} · ${tr('progress.reviewInMin')} ${brief.nextDueInMin} min`
+          : `${brief.missedCount} ${tr('progress.missed')}`
       : null;
-  const otherDue = Math.max(0, brief.due - missStatus.dueNowCount);
+  const otherDue = Math.max(0, brief.due - brief.dueNowCount);
   const briefParts = [
     brief.pending > 0 && `${brief.pending} ${tr('home.pendingTasks')}`,
     brief.deadlines.length > 0 &&
@@ -393,11 +428,11 @@ export function Dashboard() {
             },
           ]}
         >
-          <Ring value={Math.min(100, percent(minutes, data.goal))} />
+          <Ring value={Math.min(100, percent(minutes, goal))} />
           <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
             <Text style={[TYPE.h4, { color: colors.accent }]}>{tr('home.focusGoal')}</Text>
             <Text style={[TYPE.h1, { color: colors.text, fontVariant: ['tabular-nums'] }]}>
-              {minutes} / {data.goal} min
+              {minutes} / {goal} min
             </Text>
             {(s.streak > 0 || s.tries > 0) && (
               <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
@@ -480,13 +515,13 @@ export function Dashboard() {
           />
         </View>
 
-        {missStatus.missedCount > 0 && (
+        {brief.missedCount > 0 && (
           <>
             <HairlineDivider />
             <View style={{ paddingHorizontal: 14, paddingVertical: 10 }}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`${tr('home.reviewMistakes')} (${missStatus.missedCount})`}
+                accessibilityLabel={`${tr('home.reviewMistakes')} (${brief.missedCount})`}
                 onPress={() => router.push('/learning?page=misses')}
                 style={({ pressed }) => [
                   {
@@ -517,7 +552,7 @@ export function Dashboard() {
                     { color: colors.warningText, fontVariant: ['tabular-nums'] },
                   ]}
                 >
-                  {tr('progress.retry')} {missStatus.missedCount}
+                  {tr('progress.retry')} {brief.missedCount}
                 </Text>
                 <Ionicons name="chevron-forward" size={15} color={colors.warningText} />
               </Pressable>

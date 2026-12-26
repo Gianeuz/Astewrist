@@ -3,7 +3,7 @@ import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React, { useMemo, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ActivityLogCategory, Locale } from '@astewrist/core';
 import { MOTION_DURATION, MOTION_EASING } from '../../src/theme/motion';
 import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';

@@ -1,13 +1,13 @@
 import { useNavigationTour } from '../../src/components/tour/NavigationTourProvider';
 import { InstallPrompt } from '../../src/components/InstallPrompt';
 import { DisclosureArrow, DisclosurePanel } from '../../src/components/Disclosure';
-import { useJournal } from '../../src/learning/Journal';
+import { useJournalSelector } from '../../src/learning/Journal';
 import { Image } from 'react-native';
 import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { legalCopy } from '../../src/components/legal/legalCopy';
 import { useRouter } from 'expo-router';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
@@ -38,9 +38,11 @@ export default function SettingsTab() {
   const router = useRouter();
   const [capstoneOpen, setCapstoneOpen] = useState(false);
 
-  const { data: student } = useJournal();
+  const name = useJournalSelector((j) => j.name);
+  const photo = useJournalSelector((j) => j.photo);
+  const course = useJournalSelector((j) => j.course);
   const original = useAstewristStore((s) => s.profileName);
-  const profileName = student.name || original;
+  const profileName = name || original;
   const signedIn = useAstewristStore((s) => Boolean(s.cloudUserId));
   const themeMode = useAstewristStore((s) => s.themeMode);
   const setThemeMode = useAstewristStore((s) => s.setThemeMode);
@@ -100,8 +102,8 @@ export default function SettingsTab() {
           ) : signedIn ? (
             <>
               <View style={[styles.avatar, { backgroundColor: theme.colors.primarySoft }]}>
-                {student.photo ? (
-                  <Image source={{ uri: student.photo }} style={styles.profilePhoto} />
+                {photo ? (
+                  <Image source={{ uri: photo }} style={styles.profilePhoto} />
                 ) : profileName ? (
                   <Text style={[styles.avatarText, { color: theme.colors.primary }]}>
                     {profileName.slice(0, 2).toUpperCase()}
@@ -121,9 +123,9 @@ export default function SettingsTab() {
                     {cloudEmail}
                   </Text>
                 )}
-                {!!student.course && (
+                {!!course && (
                   <Text style={[TYPE.bodyS, styles.profileLine, { color: theme.colors.textSecondary }]}>
-                    {student.course}
+                    {course}
                   </Text>
                 )}
               </View>

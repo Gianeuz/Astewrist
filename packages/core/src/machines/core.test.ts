@@ -76,6 +76,33 @@ describe('Haptic patterns & GATT encoding', () => {
 });
 
 describe('Escalation Engine (priority preemption + tap confirm + phone fallback)', () => {
+  it('prefers the newest equal-priority alert and keeps list order on exact ties', () => {
+    let state = createInitialAlertEngineState();
+    for (const [id, time] of [['first', 2000], ['second', 2000], ['older', 1000]] as const) {
+      state = alertEngineReducer(
+        state,
+        {
+          type: 'TRIGGER_ALERT',
+          id,
+          patternId: 'TIMER_JOB_WAKEUP',
+          title: 'Reminder',
+          subtitle: 'Check in',
+          confirmLabel: 'Done',
+          sourceType: 'session',
+          sourceId: id,
+        },
+        time,
+      ).state;
+    }
+    for (const id of ['second', 'first', 'older']) {
+      expect(getTopActiveAlert(state)?.id).toBe(id);
+      expect(state.activeAlertId).toBe(id);
+      state = alertEngineReducer(state, { type: 'ACKNOWLEDGE_TOP', ackSource: 'phone_ui' }, 3000).state;
+    }
+    expect(getTopActiveAlert(state)).toBeNull();
+    expect(state.activeAlertId).toBeNull();
+  });
+
   it('preempts lower priority wellness nudge when job alarm fires and restores after tap', () => {
     let state = createInitialAlertEngineState();
 
@@ -144,6 +171,10 @@ describe('Escalation Engine (priority preemption + tap confirm + phone fallback)
 
     expect(getTopActiveAlert(state)?.stage).toBe(1);
 
+    const pending = alertEngineReducer(state, { type: 'TICK' }, 29_999);
+    expect(pending.state).toBe(state);
+    expect(pending.effects).toEqual([]);
+
     // After 30s -> Stage 2
     state = alertEngineReducer(state, { type: 'TICK' }, 30_000).state;
     expect(getTopActiveAlert(state)?.stage).toBe(2);
@@ -153,6 +184,7 @@ describe('Escalation Engine (priority preemption + tap confirm + phone fallback)
     expect(getTopActiveAlert(state)?.stage).toBe(3);
 
     // After 45s at Stage 3 -> Phone Fallback
+    expect(alertEngineReducer(state, { type: 'TICK' }, 104_999).state).toBe(state);
     const rFallback = alertEngineReducer(state, { type: 'TICK' }, 105_000);
     expect(getTopActiveAlert(rFallback.state)?.status).toBe('escalated_phone');
     expect(
@@ -164,6 +196,9 @@ describe('Escalation Engine (priority preemption + tap confirm + phone fallback)
           e.stage === 3,
       ),
     ).toBe(true);
+    const afterFallback = alertEngineReducer(rFallback.state, { type: 'TICK' }, 150_000);
+    expect(afterFallback.state).toBe(rFallback.state);
+    expect(afterFallback.effects).toEqual([]);
   });
 
   it('routes alerts directly to phone vibration or earbud chimes without a connected wristband', () => {

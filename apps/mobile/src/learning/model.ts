@@ -133,28 +133,22 @@ export function coverage(j: Journal, items: ReviewCard[]) {
 }
 
 export function lessonProgress(
-  j: Journal,
+  j: Pick<Journal, 'marks' | 'results'>,
   items: ReviewCard[],
   now = Date.now(),
   lessonId?: number,
 ): LessonProgress {
   const seenKeys = new Set<string>();
-  const uniqueItems: ReviewCard[] = [];
-  for (const item of items) {
-    const id = key(item);
-    if (!seenKeys.has(id)) {
-      seenKeys.add(id);
-      uniqueItems.push(item);
-    }
-  }
-
   let attempted = 0;
   let correct = 0;
   const missedCards: ReviewCard[] = [];
   let earliestFutureDue: number | null = null;
 
-  for (const item of uniqueItems) {
-    const mark = j.marks[key(item)];
+  for (const item of items) {
+    const id = key(item);
+    if (seenKeys.has(id)) continue;
+    seenKeys.add(id);
+    const mark = j.marks[id];
     if (!mark) continue;
     attempted += 1;
     if (mark.last) {
@@ -177,7 +171,7 @@ export function lessonProgress(
     }
   }
 
-  const total = uniqueItems.length;
+  const total = seenKeys.size;
   return {
     total,
     attempted,
@@ -192,21 +186,28 @@ export function lessonProgress(
 }
 
 export function missedReviewStatus(
-  j: Journal,
+  j: Pick<Journal, 'marks'>,
   pool: ReviewCard[],
   now = Date.now(),
 ): MissedReviewStatus {
+  return reviewCounts(j.marks, pool, now).missed;
+}
+
+function reviewCounts(marks: Journal['marks'], pool: ReviewCard[], now: number) {
   const seenKeys = new Set<string>();
+  let due = 0;
   let dueNowCount = 0;
   let waitingCount = 0;
   let earliestFutureDue: number | null = null;
 
   for (const item of pool) {
     const id = key(item);
-    if (seenKeys.has(id)) continue;
+    const mark = marks[id];
+    if (!mark) continue;
+    // Due counts describe the whole deck. Mistakes are unique by question key.
+    if (mark.due <= now) due++;
+    if (mark.last !== false || seenKeys.has(id)) continue;
     seenKeys.add(id);
-    const mark = j.marks[id];
-    if (!mark || mark.last !== false) continue;
     if (mark.due <= now) {
       dueNowCount += 1;
     } else {
@@ -223,11 +224,8 @@ export function missedReviewStatus(
       : null;
 
   return {
-    missedCount,
-    dueNowCount,
-    waitingCount,
-    nextDueAtMs: earliestFutureDue,
-    nextDueInMin,
+    due,
+    missed: { missedCount, dueNowCount, waitingCount, nextDueAtMs: earliestFutureDue, nextDueInMin },
   };
 }
 
@@ -243,14 +241,16 @@ export function dailyCards(date: string) {
   return all.slice(0, 10);
 }
 
-export function dailyBrief(j: Journal, now: number, fil = false) {
+export function dailyBrief(
+  j: Pick<Journal, 'tasks' | 'deadlines' | 'marks' | 'custom' | 'daily'>,
+  now: number,
+  fil = false,
+) {
   const today = day(now);
   const tasks = (j.tasks ?? []).filter((task) => !task.completedOn || task.completedOn === today);
   const pending = tasks.filter((task) => !task.completedOn).length;
   const deadlines = j.deadlines.filter((item) => item.date === today);
-  const pool = [...cards, ...j.custom];
-  const due = pool.filter((card) => j.marks[key(card)]?.due <= now).length;
-  const missed = missedReviewStatus(j, pool, now);
+  const { due, missed } = reviewCounts(j.marks, cards.concat(j.custom), now);
   const complete = j.daily === today;
   const waitingText =
     due === 0 && missed.missedCount > 0
@@ -282,8 +282,7 @@ export function dailyBrief(j: Journal, now: number, fil = false) {
     due,
     complete,
     text,
-    missedCount: missed.missedCount,
-    nextDueInMin: missed.nextDueInMin,
+    ...missed,
   };
 }
 
@@ -299,16 +298,16 @@ function deadlineWhenLabel(dateStr: string, todayStr: string, fil: boolean): str
 }
 
 function pickBestLessonForCourse(
-  j: Journal,
+  j: Pick<Journal, 'marks' | 'results'>,
   courseLessons: Lesson[],
   now: number,
 ): { lesson: Lesson; prog: LessonProgress } {
-  let chosen = courseLessons[0];
-  let chosenProg = lessonProgress(j, chosen.cards, now, chosen.id);
+  let chosen: { lesson: Lesson; prog: LessonProgress } | undefined;
   let bestScore = -1;
 
   for (const lesson of courseLessons) {
-    const prog = lessonProgress(j, lesson.cards, now, lesson.id);
+    // Ranking uses current marks only. Skip the last-score lookup through every past quiz.
+    const prog = lessonProgress(j, lesson.cards, now);
     // Prioritize lessons with outstanding missed cards, then weak attempted lessons, then first unattempted.
     let score = 0;
     if (prog.missedCount > 0) {
@@ -322,23 +321,23 @@ function pickBestLessonForCourse(
     }
     if (score > bestScore) {
       bestScore = score;
-      chosen = lesson;
-      chosenProg = prog;
+      chosen = { lesson, prog };
     }
   }
-  return { lesson: chosen, prog: chosenProg };
+  return chosen!;
 }
 
 export function recommendNextActivity(
-  j: Journal,
+  j: Pick<Journal, 'custom' | 'marks' | 'deadlines' | 'runs' | 'results'> & {
+    saved?: Pick<Saved, 'title' | 'params' | 'index' | 'ids' | 'groups'>;
+    examAttempt?: Pick<NonNullable<Journal['examAttempt']>, 'paper'>;
+  },
   now = Date.now(),
   availableMin?: AvailableMinutes | null,
   fil = false,
 ): StudyRecommendation {
   const todayStr = day(now);
-  const pool = [...cards, ...j.custom];
-  const missed = missedReviewStatus(j, pool, now);
-  const dueCards = pool.filter((c) => j.marks[key(c)]?.due <= now);
+  const { due, missed } = reviewCounts(j.marks, cards.concat(j.custom), now);
   const upcomingDeadlines = j.deadlines
     .filter((d) => d.date >= todayStr)
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -369,16 +368,13 @@ export function recommendNextActivity(
     }
   }
 
-  // Pick general target lesson (deadline lesson -> most missed -> weakest attempted -> first unattempted -> Lesson 1)
-  const targetPicked = deadlineMatch
-    ? { lesson: deadlineMatch.lesson, prog: deadlineMatch.prog }
-    : pickBestLessonForCourse(j, lessons, now);
-  const targetLesson = targetPicked.lesson;
-  const targetProg = targetPicked.prog;
+  // Resume, due review and mock exams don't need a full-library lesson ranking.
+  const target = () => deadlineMatch ?? pickBestLessonForCourse(j, lessons, now);
 
   // Time-picker constrained recommendations
   if (availableMin != null) {
     if (availableMin === 5) {
+      const { lesson: targetLesson, prog: targetProg } = target();
       const reason = deadlineMatch
         ? fil
           ? `Mabilisang 5-min flashcards para sa "${deadlineMatch.deadline.title}" (${deadlineWhenLabel(deadlineMatch.deadline.date, todayStr, true)}).`
@@ -434,21 +430,22 @@ export function recommendNextActivity(
           isNewUserDefault: false,
         };
       }
-      if (dueCards.length > 0) {
+      if (due > 0) {
         return {
           kind: 'due_review',
           title: fil
-            ? `Balikan ang ${dueCards.length} due na card`
-            : `Review ${dueCards.length} due card${dueCards.length === 1 ? '' : 's'}`,
+            ? `Balikan ang ${due} due na card`
+            : `Review ${due} due card${due === 1 ? '' : 's'}`,
           reason: fil
             ? 'Walang maling tanong ngayon — gamitin ang 10 min sa mga card na due para sa review.'
             : 'No missed questions right now — use your 10 min on cards due for spaced review.',
           actionLabel: fil ? 'Balikan ang due cards' : 'Review due cards',
-          estimatedMin: Math.min(10, Math.max(3, Math.ceil(dueCards.length * 0.75))),
+          estimatedMin: Math.min(10, Math.max(3, Math.ceil(due * 0.75))),
           route: { pathname: '/learning', params: { page: 'due' } },
           isNewUserDefault: false,
         };
       }
+      const { lesson: targetLesson } = target();
       return {
         kind: 'flashcards',
         title: `${targetLesson.source.code} · ${targetLesson.title}`,
@@ -470,6 +467,7 @@ export function recommendNextActivity(
     }
 
     if (availableMin === 15) {
+      const { lesson: targetLesson, prog: targetProg } = target();
       const reason = deadlineMatch
         ? fil
           ? `15-min practice quiz para sa "${deadlineMatch.deadline.title}" (${deadlineWhenLabel(deadlineMatch.deadline.date, todayStr, true)}).`
@@ -505,6 +503,7 @@ export function recommendNextActivity(
     }
 
     if (availableMin === 30) {
+      const { lesson: targetLesson, prog: targetProg } = target();
       const reason = deadlineMatch
         ? fil
           ? `30-min nakatutok na aralin para sa "${deadlineMatch.deadline.title}" (${deadlineWhenLabel(deadlineMatch.deadline.date, todayStr, true)}).`
@@ -633,17 +632,17 @@ export function recommendNextActivity(
   }
 
   // 2. Cards due now
-  if (dueCards.length > 0) {
+  if (due > 0) {
     return {
       kind: 'due_review',
       title: fil
-        ? `Balikan ang ${dueCards.length} due na card`
-        : `Review ${dueCards.length} due card${dueCards.length === 1 ? '' : 's'}`,
+        ? `Balikan ang ${due} due na card`
+        : `Review ${due} due card${due === 1 ? '' : 's'}`,
       reason: fil
-        ? `Handa na ngayon ang ${dueCards.length} spaced-review card para mas tumatak sa isip.`
-        : `${dueCards.length} spaced-review card${dueCards.length === 1 ? ' is' : 's are'} ready now to reinforce recall.`,
+        ? `Handa na ngayon ang ${due} spaced-review card para mas tumatak sa isip.`
+        : `${due} spaced-review card${due === 1 ? ' is' : 's are'} ready now to reinforce recall.`,
       actionLabel: fil ? 'Balikan ngayon' : 'Review due cards',
-      estimatedMin: Math.max(2, Math.min(15, Math.ceil(dueCards.length * 0.75))),
+      estimatedMin: Math.max(2, Math.min(15, Math.ceil(due * 0.75))),
       route: { pathname: '/learning', params: { page: 'due' } },
       isNewUserDefault: false,
     };
@@ -728,6 +727,7 @@ export function recommendNextActivity(
   }
 
   if (!isNewUser) {
+    const { lesson: targetLesson } = target();
     return {
       kind: 'flashcards',
       title: `${targetLesson.source.code} · ${targetLesson.title}`,
@@ -847,31 +847,49 @@ export function summarizeQuizOutcome(
   };
 }
 
-export function stats(j: Journal, now = Date.now()) {
-  const marks = Object.values(j.marks);
-  const tries = marks.reduce((a, m) => a + m.tries, 0),
-    right = marks.reduce((a, m) => a + m.right, 0);
-  const xp = tries * 2 + right * 8 + j.runs.reduce((a, r) => a + Math.floor(r.seconds / 60), 0);
+export function summaryStats(
+  j: Pick<Journal, 'marks' | 'days' | 'runs' | 'deadlines'>,
+  now = Date.now(),
+) {
+  let tries = 0;
+  let right = 0;
+  for (const mark of Object.values(j.marks)) {
+    tries += mark.tries;
+    right += mark.right;
+  }
+  let xp = tries * 2 + right * 8;
+  const todayKey = day(now);
+  let today = 0;
   const days = { ...j.days };
-  for (const r of j.runs)
-    if (r.seconds >= 60) days[day(r.at)] = (days[day(r.at)] || 0) + Math.floor(r.seconds / 60);
+  for (const run of j.runs) {
+    const date = day(run.at);
+    const minutes = Math.floor(run.seconds / 60);
+    xp += minutes;
+    if (run.seconds >= 60) days[date] = (days[date] || 0) + minutes;
+    if (date === todayKey) today += run.seconds;
+  }
   let streak = 0;
-  for (let i = days[day(now)] ? 0 : 1; days[day(now, -i)]; i++) streak++;
-  const today = j.runs.filter((r) => day(r.at) === day(now)).reduce((n, r) => n + r.seconds, 0);
+  for (let i = days[todayKey] ? 0 : 1; days[day(now, -i)]; i++) streak++;
   const accuracy = percent(right, tries);
   const deadlines = j.deadlines
-    .filter((d) => d.date >= day(now))
+    .filter((d) => d.date >= todayKey)
     .sort((a, b) => a.date.localeCompare(b.date));
+  return { xp, tries, right, accuracy, days, streak, today, deadlines, level: 1 + Math.floor(xp / 250) };
+}
+
+export function stats(j: Journal, now = Date.now()) {
+  const summary = summaryStats(j, now);
+  const today = Date.parse(day(now));
   const topics = lessons
     .map((l) => {
       const seen = l.cards.map((c) => j.marks[key(c)]).filter(Boolean);
       const score = percent(seen.filter((m) => m.last).length, seen.length);
-      const deadline = deadlines.find((d) => d.course === l.source.code);
+      const deadline = summary.deadlines.find((d) => d.course === l.source.code);
       const priority =
         (deadline
           ? Math.max(
               0,
-              90 - Math.floor((Date.parse(deadline.date) - Date.parse(day(now))) / 86400000) * 4,
+              90 - Math.floor((Date.parse(deadline.date) - today) / 86400000) * 4,
             )
           : 0) +
         (seen.length ? 100 - score : 30) +
@@ -879,18 +897,7 @@ export function stats(j: Journal, now = Date.now()) {
       return { l, score, seen: seen.length, priority, deadline };
     })
     .sort((a, b) => b.priority - a.priority);
-  return {
-    xp,
-    tries,
-    right,
-    accuracy,
-    days,
-    streak,
-    today,
-    deadlines,
-    topics,
-    level: 1 + Math.floor(xp / 250),
-  };
+  return { ...summary, topics };
 }
 
 export function imported(text: string, title: string, id: number): ReviewCard[] {

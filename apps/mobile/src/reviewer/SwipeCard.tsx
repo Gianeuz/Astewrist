@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAppTheme } from '../components/ui';
 import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../theme/motion';
 import { webDataSet } from '../theme/responsive';

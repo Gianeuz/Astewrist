@@ -1,7 +1,7 @@
 import { supportsBrowserBand } from '../src/services/browserBand';
 import React, { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   ORDERED_HAPTIC_PATTERNS,
   buildToneSchedule,

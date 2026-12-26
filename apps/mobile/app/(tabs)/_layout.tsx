@@ -4,7 +4,7 @@ import { TabLoading } from '../../src/components/TabLoading';
 import React from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FONTS } from '../../src/theme/tokens';
 import { useAppTheme, useT } from '../../src/components/ui';

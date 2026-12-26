@@ -20,6 +20,10 @@ build/
 coverage/
 *.tsbuildinfo
 
+# Python scripts for papers and commercial assets
+__pycache__/
+*.pyc
+
 # Local scratch & ad-hoc exports
 tmp/
 output/

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import { MOTION_DURATION, MOTION_EASING, resolveDuration } from '../theme/motion';

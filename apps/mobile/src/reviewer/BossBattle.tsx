@@ -1,8 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActionButton, Card, ScreenScrollView, useAppTheme } from '../components/ui';
-import { useJournal } from '../learning/Journal';
+import { useJournalSelector, useJournalUpdate } from '../learning/Journal';
 import { record } from '../learning/model';
 import { TYPE } from '../theme/tokens';
 import { nativePressStyle } from '../theme/responsive';
@@ -28,7 +28,8 @@ export function BossBattle({
   back: () => void;
 }) {
   const { colors } = useAppTheme();
-  const { data, update } = useJournal();
+  const update = useJournalUpdate();
+  const bestScore = useJournalSelector((j) => j.gameBest?.[scoreKey(game, lesson)]);
   const course = lesson.source.code as keyof typeof bosses;
   const boss = bosses[course];
   const [queue, setQueue] = useState<ReviewCard[]>(() => shuffled(lesson.cards));
@@ -99,7 +100,7 @@ export function BossBattle({
             {total} / {attempts}
           </Text>
           <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
-            Hits per attempt · Best {data.gameBest?.[scoreKey(game, lesson)]}%
+            Hits per attempt · Best {bestScore}%
           </Text>
           <Text style={[TYPE.bodyM, { color: colors.successText, textAlign: 'center' }]}>
             {total === attempts

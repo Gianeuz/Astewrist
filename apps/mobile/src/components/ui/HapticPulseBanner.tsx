@@ -9,7 +9,7 @@ import Reanimated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { HAPTIC_PATTERNS, buildToneSchedule } from '@astewrist/core';
 import { MOTION_DURATION, MOTION_EASING } from '../../theme/motion';
 import { nativePressStyle, webDataSet } from '../../theme/responsive';

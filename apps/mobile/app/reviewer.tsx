@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ActionButton,
@@ -14,8 +14,9 @@ import {
   useT,
 } from '../src/components/ui';
 import { MiniTimer } from '../src/learning/MiniTimer';
-import { useJournal, useJournalSelector } from '../src/learning/Journal';
-import { key, lessonProgress, type Saved } from '../src/learning/model';
+import { useInitialJournal, useJournalSelector, useJournalUpdate } from '../src/learning/Journal';
+import { restoreCards } from '../src/learning/journalCore';
+import { key, lessonProgress } from '../src/learning/model';
 import { Arcade } from '../src/reviewer/Arcade';
 import {
   activities,
@@ -36,27 +37,6 @@ import { Study } from '../src/reviewer/Study';
 import { nativePressStyle, webDataSet } from '../src/theme/responsive';
 import { MIN_TOUCH_TARGET, RADII, TYPE } from '../src/theme/tokens';
 
-function RetryMissedStudy({
-  scope,
-  mode,
-  saved,
-  onBack,
-}: {
-  scope: Lesson[];
-  mode: Activity;
-  saved?: Saved;
-  onBack: () => void;
-}) {
-  const { data } = useJournal();
-  const [missedOnlyCards] = useState(() => {
-    if (saved) return saved.ids.map((id) => cards.find((c) => key(c) === id)!);
-    const pool = scope.flatMap((l) => l.cards);
-    const missed = pool.filter((c) => data.marks[key(c)]?.last === false);
-    return missed.length > 0 ? missed : undefined;
-  });
-  return <Study scope={scope} saved={saved} items={missedOnlyCards} mode={mode} onBack={onBack} />;
-}
-
 export default function ReviewerScreen() {
   const { course, mode, lesson, resume, game, retryMissed } = useLocalSearchParams<{
     game?: string;
@@ -66,16 +46,6 @@ export default function ReviewerScreen() {
     lesson?: string;
     retryMissed?: string;
   }>();
-  const journalSaved = useJournalSelector((d) => (resume ? d.saved : undefined));
-  const [saved] = useState(() =>
-    resume &&
-    journalSaved?.params.course === course &&
-    journalSaved?.params.lesson === lesson &&
-    journalSaved?.params.mode === mode &&
-    journalSaved?.ids.every((id) => cards.some((c) => key(c) === id))
-      ? journalSaved
-      : undefined,
-  );
   const subject = subjects.find(([code]) => code === course);
   const router = useRouter();
   const tr = useT();
@@ -94,6 +64,20 @@ export default function ReviewerScreen() {
   const selected = courseLessons.find((l) => String(l.id) === lesson);
   const study = activities.find(([name]) => name === mode)?.[0];
   const studyScope = selected ? [selected] : courseLessons;
+  const { saved, items } = useInitialJournal(({ saved, marks }) => {
+    if (!study || !subject) return {};
+    if (resume && saved && saved.params.course === course &&
+        saved.params.lesson === lesson && saved.params.mode === mode) {
+      const pool = study === 'match' ? studyScope.flatMap((l) => l.checks) : cards;
+      const restored = restoreCards(pool, saved.ids);
+      if (restored) return { saved, items: restored };
+    }
+    if (retryMissed === '1') {
+      const missed = studyScope.flatMap((l) => l.cards).filter((c) => marks[key(c)]?.last === false);
+      if (missed.length) return { items: missed };
+    }
+    return {};
+  });
   const studyKey = `${course}/${lesson}/${study}${retryMissed === '1' ? '/retry' : ''}`;
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas }}>
@@ -116,18 +100,14 @@ export default function ReviewerScreen() {
           back={back}
         />
       ) : study && subject ? (
-        retryMissed === '1' && !saved ? (
-          <RetryMissedStudy key={studyKey} scope={studyScope} mode={study} onBack={back} />
-        ) : (
-          <Study
-            key={studyKey}
-            scope={studyScope}
-            saved={saved}
-            items={saved?.ids.map((id) => cards.find((c) => key(c) === id)!)}
-            mode={study}
-            onBack={back}
-          />
-        )
+        <Study
+          key={studyKey}
+          scope={studyScope}
+          saved={saved}
+          items={items}
+          mode={study}
+          onBack={back}
+        />
       ) : (
         <ScreenScrollView bottomSafeArea contentContainerStyle={{ padding: 16, gap: 14 }}>
           {subject ? (
@@ -149,12 +129,16 @@ function Course({ code, title }: { code: Subject; title: string }) {
   const router = useRouter();
   const tr = useT();
   const { colors, mode: themeMode } = useAppTheme();
-  const { data } = useJournal();
+  const marks = useJournalSelector((j) => j.marks);
+  const results = useJournalSelector((j) => j.results);
   const [query, setQuery] = useState('');
   const search = query.trim();
   const courseLessons = lessonsBySubject[code];
   const courseCards = cardsBySubject[code];
-  const courseProg = lessonProgress(data, courseCards);
+  const courseProg = useMemo(
+    () => lessonProgress({ marks, results }, courseCards),
+    [marks, results, courseCards],
+  );
   const searchHits = useMemo(
     () => (search ? searchStudyLibrary(search, undefined, code).lessons : null),
     [search, code],
@@ -356,7 +340,7 @@ function Course({ code, title }: { code: Subject; title: string }) {
             );
           })
         : courseLessons.map((l) => {
-            const prog = lessonProgress(data, l.cards, undefined, l.id);
+            const prog = lessonProgress({ marks, results }, l.cards, undefined, l.id);
             const detail = prog.unattempted
               ? `${tr('progress.notStarted')} · ${l.cards.length} ${tr('review.cards')} · ${l.files.length} PDF`
               : `${prog.attempted}/${prog.total} ${tr('progress.attempted')} · ${prog.correct} ${tr('progress.correct')}` +
@@ -457,9 +441,9 @@ function Activities({
   const router = useRouter();
   const tr = useT();
   const { colors } = useAppTheme();
-  const { data, update } = useJournal();
+  const update = useJournalUpdate();
   const pin = 'lesson:' + selected?.id;
-  const isBookmarked = selected ? data.stars.includes(pin) : false;
+  const isBookmarked = useJournalSelector((j) => !!selected && j.stars.includes(pin));
   const files = selected?.files ?? lectures.filter((l) => l.code === code);
   const active = selected ? [selected] : scope;
   const lessonParam = String(selected?.id ?? 'all');

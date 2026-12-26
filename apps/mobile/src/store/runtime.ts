@@ -153,7 +153,7 @@ export interface AstewristStoreState {
   restoreProtection: () => Promise<void>;
   setDemoModeEnabled: (enabled: boolean) => void;
   setDemoDrawerOpen: (open: boolean) => void;
-  regenerateCliPairingCode: () => Promise<void>;
+  regenerateCliPairingCode: (trigger?: 'open' | 'refresh') => Promise<void>;
   clearToast: () => void;
 
   // Band Actions
@@ -413,9 +413,10 @@ export function createRuntime(api: StoreApi<AstewristStoreState>) {
     event: Parameters<typeof alertEngineReducer>[1],
     nowMs = Date.now(),
   ) => {
-    const res = alertEngineReducer(get().alertEngine, event, nowMs);
-    set({ alertEngine: res.state });
-    applyAlertEffects(res.effects);
+    const current = get().alertEngine;
+    const res = alertEngineReducer(current, event, nowMs);
+    if (res.state !== current) set({ alertEngine: res.state });
+    if (res.effects.length) applyAlertEffects(res.effects);
   };
 
   const runSafetyNetCheck = (nowMs = Date.now()) => {

@@ -31,6 +31,7 @@ Completed deliverables kept for capstone reference:
 | --- | --- |
 | [Astewrist-UX-Review.pdf](archive/Astewrist-UX-Review.pdf) | 9-page pre-redesign student UX walkthrough and review PDF (PR #22) |
 | [ux-improvement-prompt.md](archive/ux-improvement-prompt.md) | Implementation & performance-optimization prompt derived from the UX review (executed in PR #23) |
+| [astewrist-ux-verification.html](archive/astewrist-ux-verification.html) | Before-and-after screenshots and checks for Quick focus, Reviewer practice, and session completion |
 
 ## Related Guides Outside `docs/`
 

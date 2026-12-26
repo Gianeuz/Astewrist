@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AppHeader, Card, ScreenScrollView, useAppTheme } from '../src/components/ui';
-import { useJournal } from '../src/learning/Journal';
+import { useJournalSelector, useJournalUpdate } from '../src/learning/Journal';
 import { cards } from '../src/reviewer/decks';
 import { useAstewristStore } from '../src/store/useAstewristStore';
 import { defaults, finish, start, submit, type Attempt, type Paper } from '../src/exam/model';
@@ -12,12 +12,12 @@ import { Chip, Copy, styles as s } from '../src/exam/Widgets';
 
 export default function Exam() {
   const { course, lesson } = useLocalSearchParams<{ course?: string; lesson?: string }>();
-  const { data, update } = useJournal();
+  const update = useJournalUpdate();
   const { colors } = useAppTheme();
   const router = useRouter();
   const guest = useAstewristStore((x) => x.guestMode);
-  const saved = data.papers ?? [];
-  const run = data.examAttempt;
+  const saved = useJournalSelector((j) => j.papers) ?? [];
+  const run = useJournalSelector((j) => j.examAttempt);
   const [paper, setPaper] = useState<Paper | null>(null);
   const [index, setIndex] = useState(-1);
   const [editing, edit] = useState(-1);
@@ -50,11 +50,16 @@ export default function Exam() {
     setConfirm(false);
     update(() => ({ examAttempt: start(p) }));
   };
-  const saveAttempt = (a: Attempt) =>
+  const saveAttempt = (a: Attempt | 'submit') =>
     update((old) => {
-      if (old.examAttempt !== run) return {};
-      if (run && !run.submitted && run.end && Date.now() >= run.end)
-        return { examAttempt: submit(run) };
+      const current = old.examAttempt;
+      if (!current || !run) return {};
+      // A last keystroke can reach the journal just before React commits its render.
+      // Submit the latest responses only if this is still the same attempt.
+      if (current.paper !== run.paper || current.end !== run.end) return {};
+      if (current !== run && a !== 'submit') return {};
+      if (a === 'submit' || (!current.submitted && current.end && Date.now() >= current.end))
+        return current.submitted ? {} : { examAttempt: submit(current) };
       return { examAttempt: a };
     });
   const store = () => {

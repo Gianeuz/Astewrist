@@ -88,7 +88,7 @@ The app starts with the band disconnected. Web Bluetooth pairing is available fo
 | [packages/cli](packages/cli) | Laptop pairing, command execution, and job status ([CLI guide](packages/cli/README.md)) |
 | [supabase](supabase) | Database migrations (`pabantay_*`) and Edge Functions |
 | [commercial](commercial) | 4K 120fps Remotion product commercial pipeline ([commercial guide](commercial/README.md)) |
-| [docs](docs/README.md) | Project memory bank (`docs/memory/`), [friend-test guide](docs/feedback-form.md), [cross-device sync proposal](docs/cross-device-sync-proposal.md), and archived UX review |
+| [docs](docs/README.md) | [Project memory](docs/memory/), [SE I papers](docs/se1-papers/README.md), [friend-test guide](docs/feedback-form.md), [sync proposal](docs/cross-device-sync-proposal.md), and [UX archive](docs/archive/) |
 | [logos](logos) | Final A2 Braces SVG brand masters (`logos/*.svg`) and raster/preview exports (`logos/exports/`) |
 | [scripts](scripts) | Workspace utilities for native earbud WAV generation and tester Google Form creation |
 
