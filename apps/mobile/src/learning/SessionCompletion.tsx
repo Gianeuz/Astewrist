@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { AccessibilityInfo, Platform, Text } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { pendingSessionEnd, useAstewristStore } from '../store/useAstewristStore';
 import { MOTION_DURATION, MOTION_EASING, useMotionDuration } from '../theme/motion';

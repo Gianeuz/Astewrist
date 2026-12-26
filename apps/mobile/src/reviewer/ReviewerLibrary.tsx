@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import {
   ActionButton,
@@ -17,7 +17,7 @@ import {
 } from '../components/ui';
 import { ExamBanner } from '../exam/Widgets';
 import { Resume } from '../learning/Dashboard';
-import { useJournal } from '../learning/Journal';
+import { useJournalSelector } from '../learning/Journal';
 import { day, key, lessonProgress } from '../learning/model';
 import { MOTION_DURATION, MOTION_EASING } from '../theme/motion';
 import { nativePressStyle, webDataSet } from '../theme/responsive';
@@ -32,7 +32,11 @@ const NATIVE_TAB_ENTER = FadeIn.duration(MOTION_DURATION.fast).easing(MOTION_EAS
 
 export function ReviewerLibrary() {
   const router = useRouter();
-  const { data } = useJournal();
+  const marks = useJournalSelector((j) => j.marks);
+  const results = useJournalSelector((j) => j.results);
+  const custom = useJournalSelector((j) => j.custom);
+  const stars = useJournalSelector((j) => j.stars);
+  const daily = useJournalSelector((j) => j.daily);
   const { colors } = useAppTheme();
   const tr = useT();
   const reduced = Boolean(useReducedMotion());
@@ -58,9 +62,15 @@ export function ReviewerLibrary() {
 
   const searchResults = useMemo(() => {
     if (!search) return null;
-    return searchStudyLibrary(search, data.custom);
-  }, [search, data.custom]);
+    return searchStudyLibrary(search, custom);
+  }, [search, custom]);
 
+  const progress = useMemo(
+    () => new Map(subjects.map(([code]) => [
+      code, lessonProgress({ marks, results }, cardsBySubject[code]),
+    ])),
+    [marks, results],
+  );
   const matchingLessons: LessonSearchHit[] = searchResults ? searchResults.lessons : [];
   const matchingSubjects = searchResults ? searchResults.subjects : subjects;
 
@@ -68,14 +78,14 @@ export function ReviewerLibrary() {
     if (tab !== 'tools') {
       return { dueCount: 0, missCount: 0, starCount: 0, pinnedCount: 0 };
     }
-    const pool = [...cards, ...data.custom];
-    const starSet = new Set(data.stars);
+    const pool = [...cards, ...custom];
+    const starSet = new Set(stars);
     let due = 0;
     let miss = 0;
     let star = 0;
     for (const item of pool) {
       const k = key(item);
-      const mark = data.marks[k];
+      const mark = marks[k];
       if (mark) {
         if (mark.due <= toolsNow) due++;
         if (mark.last === false) miss++;
@@ -87,9 +97,9 @@ export function ReviewerLibrary() {
       if (starSet.has('lesson:' + l.id)) pinned++;
     }
     return { dueCount: due, missCount: miss, starCount: star, pinnedCount: pinned };
-  }, [tab, data.marks, data.stars, data.custom, toolsNow]);
+  }, [tab, marks, stars, custom, toolsNow]);
 
-  const dailyDone = data.daily === day();
+  const dailyDone = daily === day();
 
   const goLearning = (page: string) =>
     router.push({ pathname: '/learning', params: { page } });
@@ -268,8 +278,7 @@ export function ReviewerLibrary() {
           )}
 
           {matchingSubjects.map(([code, name, icon]) => {
-            const subjectCards = cardsBySubject[code];
-            const prog = lessonProgress(data, subjectCards);
+            const prog = progress.get(code)!;
             const progressLabel = prog.unattempted
               ? tr('progress.notStarted')
               : `${prog.masteryPct}% ${tr('progress.mastered')} · ${prog.attempted}/${prog.total} ${tr('progress.attempted')}`;

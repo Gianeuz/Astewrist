@@ -1,7 +1,7 @@
 import { LoadingSkeleton } from './LoadingSkeleton';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { emailRedirectTo, isCvsuEmail, isVerifiedCvsuUser } from '../services/account';
 import { getSupabaseClient, recoveryPage } from '../services/supabase';
 import { FONTS, RADII, SPACING, TYPE } from '../theme/tokens';

@@ -13,6 +13,11 @@ import {
   subscribeToAstewristRealtime,
 } from '../services/supabase';
 import { type Runtime, navigationTourKey, onboardingKey, AstewristStoreState, generate6DigitCode } from './runtime';
+
+export function validPairingCode(code: string, expiresAt: string | null, now: number) {
+  return /^\d{6}$/.test(code) && Date.parse(expiresAt ?? '') > now;
+}
+
 export function cloudSyncSlice({
   get,
   set,
@@ -45,6 +50,8 @@ export function cloudSyncSlice({
   | 'testCloudJobRoundtrip'
   | 'regenerateCliPairingCode'
 > {
+  let pairingRequest = 0;
+  let pairingError: string | null = null;
   return {
     cliPairingCode: '482915',
     guestMode: false,
@@ -91,13 +98,13 @@ export function cloudSyncSlice({
         navigationTourPending: boolean,
       ) => {
         const name = typeof displayName === 'string' ? displayName.trim() : '';
+        pairingError = null;
         set((state) => ({
           authReady: true,
           hasCompletedOnboarding: onboarded,
           navigationTourPending,
           cloudStatus: 'connecting',
           loadingSnapshot: true,
-          loadingPairingCode: true,
           cloudUserId: userId,
           cloudEmail: email,
           cloudError: null,
@@ -147,21 +154,7 @@ export function cloudSyncSlice({
           },
         });
 
-        // Automatically mint a real 6-digit pairing code when signed in
-        try {
-          const live = await createLiveCliPairingCode();
-          if (get().cloudUserId !== userId) return;
-          set({
-            cliPairingCode: live.code,
-            cliCodeExpiresAt: live.expiresAt,
-            cliCodeIsLive: true,
-          });
-        } catch {
-          // Keep existing fallback code if edge function unreachable
-        }
-
-        if (get().cloudUserId === userId)
-          set({ cloudStatus: 'connected', loadingPairingCode: false });
+        if (get().cloudUserId === userId) set({ cloudStatus: 'connected' });
       };
 
       const detachUser = (leavingGuest = false) => {
@@ -330,32 +323,48 @@ export function cloudSyncSlice({
       }
     },
 
-    regenerateCliPairingCode: async () => {
-      const { cloudUserId, loadingPairingCode } = get();
-      if (loadingPairingCode) return;
-      if (cloudUserId) {
-        set({ loadingPairingCode: true });
-        try {
-          const live = await createLiveCliPairingCode();
-          if (get().cloudUserId !== cloudUserId) return;
-          set({
-            cliPairingCode: live.code,
-            cliCodeExpiresAt: live.expiresAt,
-            cliCodeIsLive: true,
+    regenerateCliPairingCode: async (trigger = 'refresh') => {
+      const { cloudUserId, loadingPairingCode, cliCodeIsLive, cliPairingCode, cliCodeExpiresAt } =
+        get();
+      if (!cloudUserId || loadingPairingCode) return;
+      if (
+        trigger === 'open' &&
+        cliCodeIsLive &&
+        validPairingCode(cliPairingCode, cliCodeExpiresAt, Date.now())
+      ) return;
+
+      // Reset clears loading. The request ID also guards a later login by the same user.
+      const request = ++pairingRequest;
+      const current = () =>
+        request === pairingRequest && get().cloudUserId === cloudUserId && get().loadingPairingCode;
+      set({ loadingPairingCode: true });
+      try {
+        const live = await createLiveCliPairingCode();
+        if (!current()) return;
+        const clearError = pairingError && get().cloudError === pairingError;
+        pairingError = null;
+        set({
+          cliPairingCode: live.code,
+          cliCodeExpiresAt: live.expiresAt,
+          cliCodeIsLive: true,
+          loadingPairingCode: false,
+          ...(clearError && { cloudError: null }),
+          ...(trigger === 'refresh' && {
             lastToastMessage:
               get().locale === 'fil' ? 'Handa na ang bagong code.' : 'New pairing code ready.',
-          });
-          return;
-        } catch (err) {
-          if (get().cloudUserId !== cloudUserId) return;
-          set({
-            cloudError: err instanceof Error ? err.message : 'Failed to mint pairing code',
-          });
-        } finally {
-          if (get().cloudUserId === cloudUserId) set({ loadingPairingCode: false });
-        }
+          }),
+        });
+      } catch (err) {
+        if (!current()) return;
+        pairingError = err instanceof Error ? err.message : 'Failed to mint pairing code';
+        set({
+          cloudError: pairingError,
+          loadingPairingCode: false,
+          cliPairingCode: generate6DigitCode(),
+          cliCodeIsLive: false,
+          cliCodeExpiresAt: null,
+        });
       }
-      set({ cliPairingCode: generate6DigitCode(), cliCodeIsLive: false });
     },
   };
 }

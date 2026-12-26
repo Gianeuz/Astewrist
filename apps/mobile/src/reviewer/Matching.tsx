@@ -1,6 +1,6 @@
 import { webDataSet } from '../theme/responsive';
 import { useLocalSearchParams } from 'expo-router';
-import { useJournal } from '../learning/Journal';
+import { useJournalUpdate } from '../learning/Journal';
 import { key, record, type Saved } from '../learning/model';
 import React, { useState } from 'react';
 import { Pressable, Text } from 'react-native';
@@ -30,11 +30,11 @@ export function Matching({
 }) {
   const { colors } = useAppTheme();
   const tr = useT();
-  const { update } = useJournal();
+  const update = useJournalUpdate();
   const params = useLocalSearchParams<Record<string, string>>();
   const [sets, setSets] = useState(() => {
     if (!saved?.groups) return rounds(items);
-    const pool = saved.ids.map((id) => items.find((c) => key(c) === id)!);
+    const pool = [...items]; // Already restored in saved order by the route.
     return saved.groups.map((size) => {
       const questions = pool.splice(0, size);
       return { questions, terms: shuffled(questions) };
@@ -46,7 +46,9 @@ export function Matching({
   const [missed, setMissed] = useState(() => items.filter((c) => saved?.missed?.includes(key(c))));
   const [wrong, setWrong] = useState<ReviewCard>();
   const set = sets[index];
-  const total = sets.reduce((n, s) => n + s.questions.length, 0);
+  const ids = React.useMemo(() => sets.flatMap((s) => s.questions.map(key)), [sets]);
+  const groups = React.useMemo(() => sets.map((s) => s.questions.length), [sets]);
+  const total = ids.length;
   React.useEffect(() => {
     const { resume: _, ...route } = params;
     if (set)
@@ -54,8 +56,8 @@ export function Matching({
         saved: {
           params: route,
           title: set.questions[0].lecture.code + ' · Match pairs',
-          ids: sets.flatMap((s) => s.questions.map(key)),
-          groups: sets.map((s) => s.questions.length),
+          ids,
+          groups,
           index,
           matched: done.map(key),
           missed: missed.map(key),

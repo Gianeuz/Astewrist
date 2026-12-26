@@ -19,7 +19,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Redirect, useFocusEffect } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   type Account,
   type PdfRequest,

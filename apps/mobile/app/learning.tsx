@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { Image, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Picker from 'expo-document-picker';
 import * as Photos from 'expo-image-picker';
 import { File } from 'expo-file-system';
@@ -27,11 +28,12 @@ import { MockExam, mockQuestions, mockScope } from '../src/learning/MockExam';
 import { DailyBrief } from '../src/learning/DailyBrief';
 import { AppGuide } from '../src/components/AppGuide';
 import { Study } from '../src/reviewer/Study';
-import { useJournal } from '../src/learning/Journal';
+import { restoreCards } from '../src/learning/journalCore';
+import { useInitialJournal, useJournalSelector, useJournalUpdate } from '../src/learning/Journal';
 import { MiniTimer } from '../src/learning/MiniTimer';
 import { Resume, FocusGoalOptions } from '../src/learning/Dashboard';
 import { Tutor } from '../src/learning/Tutor';
-import { stats, key, day, dailyCards, percent, imported, coverage } from '../src/learning/model';
+import { stats, summaryStats, key, day, dailyCards, percent, imported, coverage } from '../src/learning/model';
 
 const titles: Record<string, string> = {
   tools: 'Study tools',
@@ -64,7 +66,8 @@ export default function Learning() {
   const router = useRouter();
   const { colors: c, mode } = useAppTheme();
   const tr = useT();
-  const { data: j, update } = useJournal();
+  const update = useJournalUpdate();
+  const j = useJournalSelector(useShallow(({ saved, examAttempt, ...study }) => study));
   const fil = useAstewristStore((s) => s.locale === 'fil');
   const logs = useAstewristStore((s) => s.activityLogs);
   const topAlert = useAstewristStore(selectTopAlert);
@@ -78,39 +81,46 @@ export default function Learning() {
   const [subject, setSubject] = useState<string>(subjects[0][0]);
   const [error, setError] = useState('');
   const [removalId, setRemovalId] = useState(0);
-  const s = stats(j);
-  const pool = [...cards, ...j.custom];
-  const misses = pool.filter((x) => j.marks[key(x)]?.last === false);
-  const due = pool.filter((x) => j.marks[key(x)]?.due <= Date.now());
-  const pinned = lessons.filter((l) => j.stars.includes('lesson:' + l.id));
-  const stars = pool.filter((x) => j.stars.includes(key(x)));
-  const exam = page === 'timed' ? mockScope(examSubject, examLesson) : undefined;
-  const [saved] = useState(() =>
-    resume &&
-    j.saved?.params.page === page &&
-    (page !== 'timed' ||
-      (j.saved.params.examSubject === examSubject && j.saved.params.examLesson === examLesson)) &&
-    j.saved.ids.every((id) => pool.some((x) => key(x) === id))
-      ? j.saved
-      : undefined,
+  const now = Date.now();
+  const dayStart = new Date(now).setHours(0, 0, 0, 0);
+  const s = useMemo(
+    () => ['tools', 'stats', 'news'].includes(page) ? summaryStats(j, dayStart) : null,
+    [page, j.marks, j.runs, j.days, j.deadlines, dayStart],
   );
-  const [items] = useState(() =>
-    saved
-      ? saved.ids.map((id) => pool.find((x) => key(x) === id)!)
-      : page === 'daily'
-        ? dailyCards(day())
-        : page === 'misses'
-          ? misses
-          : page === 'stars'
-            ? stars
-            : page === 'due'
-              ? due
-              : page === 'custom'
-                ? j.custom.filter((x) => String(x.lecture.id) === deck)
-                : exam
-                  ? mockQuestions(exam, size)
-                  : null,
+  const topics = page === 'plan' ? stats(j, now).topics : [];
+  const pool = useMemo(() => cards.concat(j.custom), [j.custom]);
+  const misses = useMemo(() => page === 'tools' || page === 'misses'
+    ? pool.filter((x) => j.marks[key(x)]?.last === false) : [], [pool, j.marks, page]);
+  const due = ['tools', 'news', 'due'].includes(page)
+    ? pool.filter((x) => j.marks[key(x)]?.due <= now) : [];
+  const { pinned, stars } = useMemo(() => {
+    if (!['tools', 'bookmarks', 'stars'].includes(page)) return { pinned: [], stars: [] };
+    const savedKeys = new Set(j.stars);
+    return {
+      pinned: lessons.filter((l) => savedKeys.has('lesson:' + l.id)),
+      stars: pool.filter((x) => savedKeys.has(key(x))),
+    };
+  }, [page, pool, j.stars]);
+  const exam = useMemo(
+    () => page === 'timed' ? mockScope(examSubject, examLesson) : undefined,
+    [page, examSubject, examLesson],
   );
+  const { saved, items } = useInitialJournal(({ saved }) => {
+    if (resume && saved?.params.page === page &&
+        (page !== 'timed' ||
+          (saved.params.examSubject === examSubject && saved.params.examLesson === examLesson))) {
+      const restored = restoreCards(pool, saved.ids);
+      if (restored) return { saved, items: restored };
+    }
+    switch (page) {
+      case 'daily': return { items: dailyCards(day(now)) };
+      case 'misses': return { items: misses };
+      case 'stars': return { items: stars };
+      case 'due': return { items: due };
+      case 'custom': return { items: j.custom.filter((x) => String(x.lecture.id) === deck) };
+      default: return { items: exam ? mockQuestions(exam, size) : null };
+    }
+  });
   const go = (page: string, params: Record<string, string> = {}) =>
     router.push({ pathname: '/learning', params: { page, ...params } });
   const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/home'));
@@ -211,14 +221,14 @@ export default function Learning() {
       setError('Select a smaller JPEG, PNG or WebP photo under 450 KB.');
     }
   };
-  const max = Math.max(1, ...Object.values(s.days));
+  const max = page === 'stats' && s ? Math.max(1, ...Object.values(s.days)) : 1;
   const alertLogs = logs
     .filter(
       (l) =>
         l.category === 'alerts' || l.severity === 'warning' || l.severity === 'critical',
     )
     .slice(0, 10);
-  const achievements = [
+  const achievements = page === 'stats' && s ? [
     ['First step', 'Complete your first review prompt', s.tries >= 1],
     ['Century · 100 answers', 'Answer 100 review questions', s.tries >= 100],
     ['Seven-day streak', 'Study or focus for 7 days in a row', s.streak >= 7],
@@ -228,7 +238,7 @@ export default function Learning() {
       j.results.some((r) => r.total >= 10 && r.total === r.right),
     ],
     ['Focus hour', 'Complete a 60-minute focus session', j.runs.some((r) => r.seconds >= 3600)],
-  ] as const;
+  ] as const : [];
   return (
     <View style={{ flex: 1, backgroundColor: c.canvas }}>
       <AppHeader
@@ -296,7 +306,7 @@ export default function Learning() {
                 empty('Save a lesson or question to find it here.')}
             </>
           )}
-          {page === 'tools' && (
+          {page === 'tools' && s && (
             <>
               <Resume />
               <Card tone="tinted" style={{ gap: 10 }}>
@@ -339,7 +349,7 @@ export default function Learning() {
             </>
           )}
           {(page === 'exam' || exam) && <MockExam />}
-          {page === 'stats' && (
+          {page === 'stats' && s && (
             <>
               <Card tone="tinted" style={{ gap: 10 }}>
                 <Text style={[TYPE.h2, { color: c.text }]}>
@@ -523,7 +533,7 @@ export default function Learning() {
               <FocusGoalOptions />
               <SectionHeader title="Recommended next" />
               <Text style={sub}>Based on upcoming exams, due cards and missed questions.</Text>
-              {s.topics.slice(0, 3).map(({ l, deadline, score, seen }) => (
+              {topics.slice(0, 3).map(({ l, deadline, score, seen }) => (
                 <Card key={l.id}>
                   <ListRow
                     title={l.title}
@@ -544,10 +554,10 @@ export default function Learning() {
                 </Card>
               ))}
               <SectionHeader title="Needs practice" />
-              {s.topics.filter((x) => x.seen && x.score < 75).length === 0 && (
+              {topics.filter((x) => x.seen && x.score < 75).length === 0 && (
                 <Text style={sub}>Lessons below 75% recall will appear here.</Text>
               )}
-              {s.topics
+              {topics
                 .filter((x) => x.seen && x.score < 75)
                 .map(({ l, score }) => (
                   <ListRow
@@ -709,7 +719,7 @@ export default function Learning() {
               />
             </>
           )}
-          {page === 'news' && (
+          {page === 'news' && s && (
             <>
               <Text style={sub}>{tr('news.inboxSub')}</Text>
               <ActionButton

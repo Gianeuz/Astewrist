@@ -101,3 +101,20 @@ export function percent(n: number, d: number): number {
 export function key(c: ReviewCard): string {
   return c.lecture.id + '|' + c.question;
 }
+
+// Keep the saved order (including repeats) and the first match for each ID.
+// If a card has been removed, never apply old progress to a partial deck.
+export function restoreCards(pool: ReviewCard[], ids: string[]): ReviewCard[] | undefined {
+  const byId = new Map<string, ReviewCard>();
+  for (const card of pool) {
+    const id = key(card);
+    if (!byId.has(id)) byId.set(id, card);
+  }
+  const restored: ReviewCard[] = [];
+  for (const id of ids) {
+    const card = byId.get(id);
+    if (!card) return undefined;
+    restored.push(card);
+  }
+  return restored;
+}

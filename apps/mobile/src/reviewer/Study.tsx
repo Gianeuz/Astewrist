@@ -1,5 +1,5 @@
 import { webDataSet } from '../theme/responsive';
-import { useJournal } from '../learning/Journal';
+import { useJournalSelector, useJournalUpdate } from '../learning/Journal';
 import {
   day,
   key,
@@ -22,7 +22,7 @@ import {
   View,
 } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   ActionButton,
   Card,
@@ -39,7 +39,15 @@ import { MOTION_DURATION, MOTION_EASING } from '../theme/motion';
 import { MIN_TOUCH_TARGET, TYPE } from '../theme/tokens';
 import { matches, shuffled, type ReviewCard, type Lesson, type Activity } from './decks';
 import { Matching } from './Matching';
+import { useCountdown } from '../exam/useCountdown';
 import { LectureLink, LibraryAccess } from './LectureLink';
+
+// True/false prompts transform the question, but progress always uses its source card.
+type StudyCard = ReviewCard & { original?: ReviewCard };
+
+function original(card: StudyCard) {
+  return card.original ?? card;
+}
 
 type Props = {
   scope: Lesson[];
@@ -56,25 +64,13 @@ const SUMMARY_ENTER = FadeIn.duration(MOTION_DURATION.fast).easing(MOTION_EASING
 export function Study(props: Props) {
   const { scope, mode, onBack, saved } = props;
   if (mode === 'match')
-    return <Matching items={scope.flatMap((l) => l.checks)} onBack={onBack} saved={saved} />;
+    return <Matching items={props.items ?? scope.flatMap((l) => l.checks)} onBack={onBack} saved={saved} />;
   return <Questions {...props} />;
 }
 // A timed mock exam has its own deadline, independent of the focus timer.
 function ExamClock({ end, onExpire }: { end: number; onExpire: () => void }) {
   const { colors } = useAppTheme();
-  const remaining = () => Math.max(0, Math.ceil((end - Date.now()) / 1000));
-  const [seconds, setSeconds] = useState(remaining);
-  const expire = React.useEffectEvent(onExpire);
-  useEffect(() => {
-    const tick = () => {
-      const left = remaining();
-      setSeconds(left);
-      if (!left) expire();
-    };
-    tick();
-    const timer = setInterval(tick, 500);
-    return () => clearInterval(timer);
-  }, [end]);
+  const seconds = useCountdown(end, onExpire);
   return (
     <Text
       accessibilityRole="timer"
@@ -86,7 +82,7 @@ function ExamClock({ end, onExpire }: { end: number; onExpire: () => void }) {
 }
 
 function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }: Props) {
-  const { data, update } = useJournal();
+  const update = useJournalUpdate();
   const params = useLocalSearchParams<Record<string, string>>();
   const router = useRouter();
   const { colors } = useAppTheme();
@@ -116,6 +112,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
       const proposed = item.choices[(item.question.length + item.lecture.id) % 2];
       return {
         ...item,
+        original: item,
         question: item.question + '\n\n“' + proposed + '”',
         answer: proposed === item.answer ? 'True' : 'False',
         choices: ['True', 'False'],
@@ -131,30 +128,24 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
   const [draft, setDraft] = useState(saved?.draft ?? '');
   const [hint, setHint] = useState(false);
   const [level, setLevel] = useState<Level>(saved?.confidence ?? 'Medium');
-  const [missed, setMissed] = useState(() =>
-    deck.filter((c) => saved?.missed.includes(key(original(c)))),
-  );
+  const [missed, setMissed] = useState(() => {
+    const ids = new Set(saved?.missed);
+    return ids.size ? deck.filter((c) => ids.has(key(original(c)))) : [];
+  });
   const card = deck[index];
   const correct = card && (typed ? matches(answer, card.answer) : answer === card.answer);
   const current = scope.find((l) => l.id === card?.lecture.id);
-  function original(c: ReviewCard) {
-    return mode === 'truth'
-      ? all.find((x) => x.lecture.id === c.lecture.id && c.question.startsWith(x.question + '\n'))!
-      : c;
-  }
-  const id = card ? key(original(card)) : '';
+  const ids = useMemo(() => deck.map((c) => key(original(c))), [deck]);
+  const missedIds = useMemo(() => missed.map((c) => key(original(c))), [missed]);
+  const id = ids[index] ?? '';
+  const bookmarked = useJournalSelector((j) => j.stars.includes(id));
   const submit = () => {
     if (draft.trim() && !answer) setAnswer(draft.trim());
   };
   const retry = (pool: ReviewCard[]) => {
     advanced.current = null;
-    setDeck(
-      prepare(
-        mode === 'guide' || daily
-          ? pool.map((c) => (all.includes(c) ? c : original(c)))
-          : shuffled(pool.map((c) => (all.includes(c) ? c : original(c)))),
-      ),
-    );
+    const sources = pool.map(original);
+    setDeck(prepare(mode === 'guide' || daily ? sources : shuffled(sources)));
     setMissed([]);
     setIndex(0);
     setAnswer('');
@@ -165,13 +156,15 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
       setEnd(Date.now() + pool.length * 60000);
     }
   };
-  const lastSavedRef = useRef('');
+  const [route] = useState(() => {
+    const { resume: _, ...route } = params;
+    return route;
+  });
   const outcome = useMemo(
     () => (!card ? summarizeQuizOutcome(deck, missed, scope) : null),
     [card, deck, missed, scope],
   );
   const finish = (wrong: ReviewCard[]) => {
-    lastSavedRef.current = '';
     setMissed(wrong);
     setIndex(deck.length);
     update((j) => ({
@@ -204,25 +197,14 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
       setLevel('Medium');
     }
   };
+  // Keep saves immediate. Only the answer fields change while typing.
   useEffect(() => {
-    if (!card) return;
-    const { resume: _, ...route } = params;
+    if (!card || advanced.current === card) return;
     const snapshot: Saved = {
-      params: route,
-      title,
-      ids: deck.map((c) => key(original(c))),
-      index,
-      missed: missed.map((c) => key(original(c))),
-      end,
-      answer,
-      draft,
-      confidence: level,
+      params: route, title, ids, index, missed: missedIds, end, answer, draft, confidence: level,
     };
-    const serialized = JSON.stringify(snapshot);
-    if (serialized === lastSavedRef.current) return;
-    lastSavedRef.current = serialized;
     update(() => ({ saved: snapshot }));
-  }, [card, deck, index, answer, draft, level, end, missed]);
+  }, [card, route, title, ids, index, missedIds, end, answer, draft, level, update]);
   const expireExam = () => {
     if (!card || advanced.current === card) return;
     advanced.current = card;
@@ -410,8 +392,8 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
                 compact
                 variant="secondary"
                 style={{ flex: 1 }}
-                icon={data.stars.includes(id) ? 'bookmark' : 'bookmark-outline'}
-                label={tr(data.stars.includes(id) ? 'review.savedItem' : 'review.saveItem')}
+                icon={bookmarked ? 'bookmark' : 'bookmark-outline'}
+                label={tr(bookmarked ? 'review.savedItem' : 'review.saveItem')}
                 onPress={toggleStar}
               />
               {!end && (

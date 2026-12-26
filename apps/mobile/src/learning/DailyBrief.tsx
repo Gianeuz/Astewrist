@@ -1,19 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { DisclosureArrow, DisclosurePanel } from '../components/Disclosure';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { Card, HairlineDivider, ListRow, useAppTheme, useT } from '../components/ui';
-import { cards } from '../reviewer/decks';
 import { useAstewristStore } from '../store/useAstewristStore';
 import { TYPE } from '../theme/tokens';
-import { FocusGoalOptions, Ring, useBriefClock } from './Dashboard';
-import { useJournal } from './Journal';
-import { dailyBrief, day, missedReviewStatus, percent, stats, type BriefTask } from './model';
+import { FocusGoalOptions, Ring, useStudySummary } from './Dashboard';
+import { useJournalUpdate } from './Journal';
+import { day, percent, type BriefTask } from './model';
 
 function Checklist({ tasks, fil }: { tasks: BriefTask[]; fil: boolean }) {
   const { colors: c } = useAppTheme();
-  const { update } = useJournal();
+  const update = useJournalUpdate();
   const [draft, setDraft] = useState('');
   const placeholder = fil ? 'Magdagdag ng gawain' : 'Add a task';
   const add = () => {
@@ -77,9 +76,8 @@ function Checklist({ tasks, fil }: { tasks: BriefTask[]; fil: boolean }) {
 }
 
 export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => void }) {
-  const { data } = useJournal();
   const [goalOpen, setGoalOpen] = useState(false);
-  const now = useBriefClock();
+  const { now, progress, brief: summary, goal, runs } = useStudySummary(fil);
   const { colors: c } = useAppTheme();
   const tr = useT();
   const router = useRouter();
@@ -91,15 +89,14 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
       : 0,
   );
   const seconds = activeElapsedMin * 60;
-  const pool = useMemo(() => [...cards, ...data.custom], [data.custom]);
-  const summary = useMemo(() => dailyBrief(data, now, fil), [data, now, fil]);
-  const missStatus = useMemo(() => missedReviewStatus(data, pool, now), [data, pool, now]);
-  const progress = useMemo(() => stats(data, now), [data, now]);
   const minutes = Math.floor((progress.today + seconds) / 60);
-  const left = Math.max(0, data.goal - minutes);
+  const left = Math.max(0, goal - minutes);
   const yesterday = day(now, -1);
-  const previous = Math.floor(data.runs.reduce((total, run) =>
-    day(run.at) === yesterday ? total + run.seconds : total, 0) / 60);
+  const previous = useMemo(
+    () => Math.floor(runs.reduce((total, run) =>
+      day(run.at) === yesterday ? total + run.seconds : total, 0) / 60),
+    [runs, yesterday],
+  );
   const next = progress.deadlines[0];
   const metrics = [
     { label: fil ? 'Sunod na araw' : 'Day streak', value: progress.streak },
@@ -137,9 +134,9 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
             accessibilityHint={fil ? 'Baguhin ang layunin sa pagpokus' : 'Adjust daily focus goal'}
             onPress={() => setGoalOpen((open) => !open)}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <Ring value={Math.min(100, percent(minutes, data.goal))} />
+            <Ring value={Math.min(100, percent(minutes, goal))} />
             <View style={{ flex: 1, gap: 4 }}>
-              <Text style={[TYPE.h2, { color: c.text }]}>{minutes} / {data.goal} min</Text>
+              <Text style={[TYPE.h2, { color: c.text }]}>{minutes} / {goal} min</Text>
               <Text style={[TYPE.bodyM, { color: c.textSecondary }]}>
                 {left ? (fil ? `${left} min pa sa layunin mo` : `${left} min left to reach your focus goal`)
                   : fil ? 'Naabot mo ang layunin mo!' : 'Focus goal reached!'}
@@ -164,12 +161,12 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
         {row(
           'albums-outline',
           fil ? 'Pagbabalik-aral' : 'Study review',
-          missStatus.missedCount > 0
-            ? missStatus.dueNowCount > 0
-              ? `${missStatus.missedCount} ${tr('progress.missed')} · ${tr('progress.dueNow')}`
-              : missStatus.nextDueInMin !== null
-                ? `${missStatus.missedCount} ${tr('progress.missed')} · ${tr('progress.reviewInMin')} ${missStatus.nextDueInMin} min`
-                : `${missStatus.missedCount} ${tr('progress.missed')}`
+          summary.missedCount > 0
+            ? summary.dueNowCount > 0
+              ? `${summary.missedCount} ${tr('progress.missed')} · ${tr('progress.dueNow')}`
+              : summary.nextDueInMin !== null
+                ? `${summary.missedCount} ${tr('progress.missed')} · ${tr('progress.reviewInMin')} ${summary.nextDueInMin} min`
+                : `${summary.missedCount} ${tr('progress.missed')}`
             : summary.due
               ? fil
                 ? `Balikan ang ${summary.due} card`
@@ -183,7 +180,7 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
                   : 'Try today’s 10-question challenge',
           () =>
             go(
-              missStatus.missedCount > 0
+              summary.missedCount > 0
                 ? 'misses'
                 : summary.due
                   ? 'due'

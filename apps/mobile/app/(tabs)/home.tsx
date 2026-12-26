@@ -1,12 +1,12 @@
 import { InstallPrompt } from '../../src/components/InstallPrompt';
 import { SessionReplaceModal } from '../../src/components/SessionReplaceModal';
-import { Dashboard, Resume, useBriefClock } from '../../src/learning/Dashboard';
-import { useJournal } from '../../src/learning/Journal';
+import { Dashboard, Resume, useBriefClock, useResumeSummary } from '../../src/learning/Dashboard';
+import { useJournalSelector } from '../../src/learning/Journal';
 import { recommendNextActivity, type AvailableMinutes } from '../../src/learning/model';
 import { useTabReady } from '../../src/components/TabLoading';
 import React, { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import type { SessionConfig, SessionMode } from '@astewrist/core';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
@@ -305,14 +305,21 @@ function RecommendedNextCard() {
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
-  const { data } = useJournal();
+  const { saved, examAttempt } = useResumeSummary();
+  const marks = useJournalSelector((j) => j.marks);
+  const custom = useJournalSelector((j) => j.custom);
+  const deadlines = useJournalSelector((j) => j.deadlines);
+  const runs = useJournalSelector((j) => j.runs);
+  const results = useJournalSelector((j) => j.results);
   const fil = useAstewristStore((s) => s.locale === 'fil');
   const now = useBriefClock();
   const [selectedMin, setSelectedMin] = useState<AvailableMinutes | null>(null);
 
   const rec = useMemo(
-    () => recommendNextActivity(data, now, selectedMin, fil),
-    [data, now, selectedMin, fil],
+    () => recommendNextActivity(
+      { saved, examAttempt, marks, custom, deadlines, runs, results }, now, selectedMin, fil,
+    ),
+    [saved, examAttempt, marks, custom, deadlines, runs, results, now, selectedMin, fil],
   );
 
   return (

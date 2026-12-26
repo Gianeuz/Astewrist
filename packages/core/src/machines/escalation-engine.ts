@@ -94,15 +94,18 @@ export function createInitialAlertEngineState(
 }
 
 export function getTopActiveAlert(state: AlertEngineState): AlertItem | null {
-  const unresolved = state.alerts.filter(
-    (a) => a.status === 'active' || a.status === 'escalated_phone',
-  );
-  if (unresolved.length === 0) return null;
-  unresolved.sort((a, b) => {
-    if (b.priority !== a.priority) return b.priority - a.priority;
-    return b.triggeredAtMs - a.triggeredAtMs;
-  });
-  return unresolved[0] ?? null;
+  let top: AlertItem | null = null;
+  for (const alert of state.alerts) {
+    if (alert.status !== 'active' && alert.status !== 'escalated_phone') continue;
+    if (
+      !top ||
+      alert.priority > top.priority ||
+      (alert.priority === top.priority && alert.triggeredAtMs > top.triggeredAtMs)
+    ) {
+      top = alert;
+    }
+  }
+  return top;
 }
 
 function buildHapticEffectForAlert(
@@ -329,60 +332,35 @@ export function alertEngineReducer(
       const topBefore = getTopActiveAlert(state);
       if (!topBefore) return { state, effects };
 
-      let mutatedTop: AlertItem | null = null;
-      let triggeredFallback = false;
-
-      const nextAlerts = state.alerts.map((a) => {
-        if (a.id !== topBefore.id) return a;
-        const elapsedInStage = nowMs - a.stageUpdatedAtMs;
-
-        if (a.escalating && a.stage < 3 && elapsedInStage >= stepMs) {
-          const nextStage: EscalationStage = a.stage === 1 ? 2 : 3;
-          mutatedTop = { ...a, stage: nextStage, stageUpdatedAtMs: nowMs };
-          return mutatedTop;
-        }
-
-        if (
-          a.stage === 3 &&
-          a.status === 'active' &&
-          state.phoneFallbackEnabled &&
-          elapsedInStage >= fallbackMs
-        ) {
-          triggeredFallback = true;
-          mutatedTop = { ...a, status: 'escalated_phone', stageUpdatedAtMs: nowMs };
-          return mutatedTop;
-        }
-
-        return a;
-      });
-
-      const nextState: AlertEngineState = { ...state, alerts: nextAlerts };
-
-      if (mutatedTop) {
-        const alertObj = mutatedTop as AlertItem;
-        if (triggeredFallback) {
-          const spec = HAPTIC_PATTERNS[alertObj.patternId];
-          effects.push({
-            type: 'NOTIFY_PHONE_FALLBACK',
-            alertId: alertObj.id,
-            patternId: alertObj.patternId,
-            stage: alertObj.stage,
-            intensityPct: getScaledIntensity(
-              alertObj.patternId,
-              alertObj.stage,
-              nextState.userStrengthPct,
-            ),
-            repeat: spec.repeatUntilAck,
-            title: alertObj.title,
-            subtitle: alertObj.subtitle,
-            reason: 'unacknowledged_timeout',
-          });
-        } else {
-          effects.push(...buildHapticEffectForAlert(alertObj, nextState));
-        }
+      const elapsed = nowMs - topBefore.stageUpdatedAtMs;
+      let nextTop: AlertItem;
+      if (topBefore.escalating && topBefore.stage < 3 && elapsed >= stepMs) {
+        nextTop = { ...topBefore, stage: topBefore.stage === 1 ? 2 : 3, stageUpdatedAtMs: nowMs };
+        effects.push(...buildHapticEffectForAlert(nextTop, state));
+      } else if (
+        topBefore.stage === 3 &&
+        topBefore.status === 'active' &&
+        state.phoneFallbackEnabled &&
+        elapsed >= fallbackMs
+      ) {
+        nextTop = { ...topBefore, status: 'escalated_phone', stageUpdatedAtMs: nowMs };
+        effects.push({
+          type: 'NOTIFY_PHONE_FALLBACK',
+          alertId: nextTop.id,
+          patternId: nextTop.patternId,
+          stage: nextTop.stage,
+          intensityPct: getScaledIntensity(nextTop.patternId, nextTop.stage, state.userStrengthPct),
+          repeat: HAPTIC_PATTERNS[nextTop.patternId].repeatUntilAck,
+          title: nextTop.title,
+          subtitle: nextTop.subtitle,
+          reason: 'unacknowledged_timeout',
+        });
+      } else {
+        return { state, effects };
       }
 
-      return { state: nextState, effects };
+      const alerts = state.alerts.map((a) => (a === topBefore ? nextTop : a));
+      return { state: { ...state, alerts }, effects };
     }
 
     case 'ACKNOWLEDGE_TOP':

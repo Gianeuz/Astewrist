@@ -1,13 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View, Pressable, Text } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActionButton, Card, formatDuration, useAppTheme } from '../components/ui';
 import { Diagram } from './Diagram';
 import { Ring } from '../learning/Dashboard';
 import { percent } from '../learning/model';
 import { TYPE } from '../theme/tokens';
 import { Bar, Chip, Copy, Field, styles as s } from './Widgets';
-import { formats, grade, submit, type Attempt, type Item } from './model';
+import { formats, grade, type Attempt, type Item } from './model';
+import { useCountdown } from './useCountdown';
 
 function Response({
   item,
@@ -247,6 +248,16 @@ function answered(i: Item, v: string[]) {
   );
 }
 
+function ExamCountdown({ end, onExpire }: { end: number; onExpire: () => void }) {
+  const { colors } = useAppTheme();
+  const seconds = useCountdown(end, onExpire);
+  return (
+    <Copy kind="h3" color={seconds < 30 ? colors.dangerText : colors.text}>
+      {formatDuration(seconds)}
+    </Copy>
+  );
+}
+
 export function Player({
   attempt: a,
   save,
@@ -254,7 +265,7 @@ export function Player({
   leave,
 }: {
   attempt: Attempt;
-  save: (a: Attempt) => void;
+  save: (a: Attempt | 'submit') => void;
   complete: (a: Attempt) => void;
   leave: () => void;
 }) {
@@ -264,20 +275,10 @@ export function Player({
   const item = paper.items[n],
     values = a.responses[n],
     locked = a.checked[n];
-  const [now, setNow] = useState(Date.now);
   const [review, setReview] = useState(false);
   const [exit, setExit] = useState(false);
   const [map, setMap] = useState(false);
   const done = paper.items.filter((x, i) => answered(x, a.responses[i])).length;
-  const time = a.end ? Math.max(0, Math.ceil((a.end - now) / 1000)) : 0;
-  useEffect(() => {
-    if (!a.end || a.submitted) return;
-    const timer = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(timer);
-  }, [a.end, a.submitted]);
-  useEffect(() => {
-    if (!a.submitted && a.end && now >= a.end) save(submit(a));
-  }, [now, a, save]);
   const navigate = (index: number) => {
     setMap(false);
     setReview(false);
@@ -288,7 +289,7 @@ export function Player({
     if (index < 0)
       return (
         <>
-          <Copy kind="h2">{a.end && now >= a.end ? 'Time’s up' : 'Exam submitted'}</Copy>
+          <Copy kind="h2">{a.end && Date.now() >= a.end ? 'Time’s up' : 'Exam submitted'}</Copy>
           <Copy>
             {done} of {total} answered. Unanswered items count as missed.
           </Copy>
@@ -332,11 +333,7 @@ export function Player({
         <Copy kind="h4">
           Question {n + 1} of {total}
         </Copy>
-        {!!a.end && (
-          <Copy kind="h3" color={time < 30 ? c.dangerText : c.text}>
-            {formatDuration(time)}
-          </Copy>
-        )}
+        {!!a.end && <ExamCountdown end={a.end} onExpire={() => save('submit')} />}
         {streak > 1 && (
           <Copy kind="h4" color={c.amber}>
             {streak} in a row!
@@ -411,7 +408,7 @@ export function Player({
             {total - done} unanswered · {a.flags.filter(Boolean).length} flagged. Unanswered
             questions count as missed.
           </Copy>
-          <ActionButton label="Submit exam" onPress={() => save(submit(a))} />
+          <ActionButton label="Submit exam" onPress={() => save('submit')} />
           <ActionButton variant="outline" label="Keep working" onPress={() => setReview(false)} />
         </Card>
       ) : (

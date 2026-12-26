@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform, Pressable, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { nativePressStyle } from '../../theme/responsive';
 import { selectTopAlert } from '../../store/useAstewristStore';
 import { useJournalSelector } from '../../learning/Journal';

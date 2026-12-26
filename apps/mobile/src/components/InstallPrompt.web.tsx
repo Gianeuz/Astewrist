@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { create } from 'zustand';
 import { DisclosureArrow, DisclosurePanel } from './Disclosure';
 import { ActionButton, BrandMark, Card, HairlineDivider, ListRow, useAppTheme } from './ui';

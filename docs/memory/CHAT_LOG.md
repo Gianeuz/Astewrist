@@ -4,6 +4,13 @@
 
 ---
 
+## 2026-12-26 — Local performance pass on feat/engineering-hardening
+- Kept the Expo and TypeScript stack and immediate per-edit saves. Direct font and Ionicons imports cut the web worker’s uncompressed asset list from 112 files (16,653,990 bytes) to 66 (6,280,319 bytes). The seven required fonts loaded offline.
+- Reviewer and Learning now restore decks by key and reuse card IDs. Journal selectors skip unrelated draft changes. Dashboard and Daily Insight share summary calculations and only the study plan needs lesson rankings.
+- Custom and mock exam clocks use the original deadline, update at visible second boundaries and refresh after suspension. The alert engine preserves priority order and skips unchanged store writes. Pairing code generation waits for the laptop screen.
+- Alternating local Chrome production exports at 390×844 with mocked cloud data, median of three runs each. Over 60 resumed recall keystrokes, script time fell from 174 to 101 ms, input to next frame from 4.4 to 2.3 ms (median), and post-GC JS heap from 14.31 to 13.22 MB. All 60 writes persisted. Launch overlay dismissal was similar at 2,065 vs 2,051 ms.
+- Verified 179 tests across 23 suites, four typechecks, web and both native exports. Chrome covered the idle exam (60 → 0 question updates in 30s), manual and timed submissions, final answer, search, resume, guest isolation and mocked pairing. No attached phone for battery or hardware QA. No live service changes, commit, push or deployment.
+
 ## 2026-12-26 — Astewrist folder cleanup
 - Removed empty `plans/`, the tracked Python bytecode under `docs/se1-papers/scripts/` and two local Vitest caches under `packages/ble` and `packages/core`.
 - Moved Python cache rules from `commercial/.gitignore` to the root `.gitignore` so they also cover the paper scripts.

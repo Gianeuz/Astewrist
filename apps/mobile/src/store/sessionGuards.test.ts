@@ -209,6 +209,32 @@ describe('useAstewristStore session guards, performance & effective alert routin
     ).toBe(true);
   });
 
+  it('publishes no store updates between alert stages and plays the next stage once', () => {
+    const get = useAstewristStore.getState;
+    get().setAlertOutputMode('phone_vibrate');
+    get().tick();
+    get().demoAdvanceEscalation();
+    expect(selectTopAlert(get())?.stage).toBe(1);
+    mockPlayAlertOutput.mockClear();
+    const listener = vi.fn();
+    const off = useAstewristStore.subscribe(listener);
+    try {
+      for (let i = 0; i < 29; i++) {
+        vi.advanceTimersByTime(1000);
+        get().tick();
+      }
+      expect(listener).not.toHaveBeenCalled();
+      expect(mockPlayAlertOutput).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1000);
+      get().tick();
+      get().tick();
+      expect(selectTopAlert(get())?.stage).toBe(2);
+      expect(mockPlayAlertOutput).toHaveBeenCalledTimes(1);
+    } finally {
+      off();
+    }
+  });
+
   it('keeps safetyNet reference stable across unchanged ticks', () => {
     useAstewristStore.getState().setAlertOutputMode('phone_vibrate');
     useAstewristStore.getState().tick();

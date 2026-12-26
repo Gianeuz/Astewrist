@@ -1,12 +1,12 @@
 import React from 'react';
 import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import Svg, { Path, Rect, G, Circle } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { ProgressBar, useAppTheme } from '../components/ui';
 import { nativePressStyle } from '../theme/responsive';
 import { MIN_TOUCH_TARGET, TYPE } from '../theme/tokens';
-import { useJournal } from '../learning/Journal';
+import { useJournalSelector } from '../learning/Journal';
 
 export const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
@@ -148,9 +148,9 @@ export function Bar({ value, color }: { value: number; color?: string }) {
 }
 export function ExamBanner() {
   const router = useRouter();
-  const { data } = useJournal();
-  const run = data.examAttempt;
-  const label = run ? 'Resume exam' : 'Build an exam';
+  const paper = useJournalSelector((j) => j.examAttempt?.paper);
+  const index = useJournalSelector((j) => j.examAttempt?.index ?? 0);
+  const label = paper ? 'Resume exam' : 'Build an exam';
   return (
     <Pressable
       accessibilityLabel={label}
@@ -207,8 +207,8 @@ export function ExamBanner() {
             {label}
           </Copy>
           <Copy color="#EDF2FF">
-            {run
-              ? run.paper.name + ' · ' + (run.index + 1) + ' / ' + run.paper.items.length
+            {paper
+              ? paper.name + ' · ' + (index + 1) + ' / ' + paper.items.length
               : 'Mix question types, choose lessons and set your pace.'}
           </Copy>
           <View
@@ -223,7 +223,7 @@ export function ExamBanner() {
             }}
           >
             <Copy kind="h4" color="#173EA7">
-              {run ? 'Continue' : 'Customize'}
+              {paper ? 'Continue' : 'Customize'}
             </Copy>
             <Ionicons name="arrow-forward" size={16} color="#173EA7" />
           </View>
