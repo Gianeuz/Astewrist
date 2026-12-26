@@ -6,6 +6,7 @@
 - **Remote:** `https://github.com/Gianeuz/Astewrist.git`
 - **Local Workspace:** `/home/gianeuz/Documents/astewrist`
 - **Default Branch:** `main` (Vercel auto-deploys from `main`).
+- **Android prerelease** — [v0.1.0-android.1](https://github.com/Gianeuz/Astewrist/releases/tag/v0.1.0-android.1) requires repository access. GitHub's source archives contain base `4e83145`. Apply the attached Android source patch to that base to obtain the build changes. The APK and SHA-256 file are separate release assets.
 
 ## Supabase Backend
 - **Organization ID:** `ogywxphqscxueuhpnzbh`
@@ -45,6 +46,11 @@
   - `EXPO_PUBLIC_SUPABASE_URL`
   - `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - Both variables are configured in Vercel for `production`, `preview`, and `development`.
+
+## Android builds and updates
+- See [the installation guide](../app-updates-and-sync.md). `npm run build:android:test` creates an ignored APK under `output/`. It uses a separate test identity, local signing outside Git, no OTA and an explicit shell opt-in for study uploads.
+- `apps/mobile/eas.json` sets remote build numbers with auto-increment, a preview APK and a production app bundle. Each profile names its own environment and channel. The Expo SDK 58 client uses `expo-updates` with fingerprint compatibility. Link the Expo account and configure the update URL before building for online updates.
+- Configure the two public Supabase settings separately in each EAS environment. The supplied Vercel settings do not propagate to Expo. Keep test and production data separate.
 
 ## Standard Commands
 ```bash

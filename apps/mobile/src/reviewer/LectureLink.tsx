@@ -8,6 +8,7 @@ import { getSupabaseClient } from '../services/supabase';
 import { LoadingSkeleton } from '../components/LoadingSkeleton';
 import { TYPE, type AstewristTheme } from '../theme/tokens';
 import type { Lecture } from './decks';
+import { pdfBytes } from './pdfBytes';
 
 // The reserved tab is foregrounded on mobile before the watermarked PDF arrives.
 function showPageSkeleton(tab: Window, colors: AstewristTheme['colors'], label: string) {
@@ -71,9 +72,12 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
           window.location.assign(pdfUrl);
         }
       } else {
+        const bytes = await pdfBytes(data);
+        if (uid !== useAstewristStore.getState().cloudUserId) return;
         const pdfFile = new File(Paths.cache, `pabantay-${file}`);
-        await pdfFile.write(await data.arrayBuffer());
-        await pdfFile.preview();
+        await pdfFile.write(bytes);
+        if (uid !== useAstewristStore.getState().cloudUserId) return;
+        await pdfFile.preview({ mimeType: 'application/pdf' });
       }
     } catch {
       tab?.close();

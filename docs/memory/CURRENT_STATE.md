@@ -49,7 +49,7 @@
 - **Loading (local):** Web tab skeletons cover first-load route downloads. Theme-aware skeletons during account, log, pairing, recovery and PDF requests. Reduced motion supported.
 - **Theme:** Navy dark by default from launch. Existing saved light preferences are respected. CLI pairing and Build command panels now follow the theme. Web controls use bundled controls.css for instant colors, including Home cards and header. A manual choice wins over cloud refreshes for the current session.
 
-- **Phone installation** — Home reminder and Settings → Help & Guides → Add to Home Screen locally. See [updates and sync](../app-updates-and-sync.md) for the Android preview plan. Expo Update remains unconfigured. Keep browser data until supported study records are verified on the phone.
+- **Phone installation** — [Private GitHub prerelease v0.1.0-android.1](https://github.com/Gianeuz/Astewrist/releases/tag/v0.1.0-android.1) includes the signed APK, checksum and Android source patch for base `4e83145`. Tested offline on Android 11 emulator. [Build and Expo setup](../app-updates-and-sync.md). Test ID `com.pabantay.app.local` has OTA off. Expo account linking and first online build pending.
 - **Navigation tutorial (local)** — First guest visit or completed student setup starts a five-tab spotlight tour. Skip intro skips both. Settings → Help & Guides replays the tour. Local preferences remember completion or Skip. Active alerts release the overlay. EN/FIL, both themes and reduced motion supported.
 - **App guide (local)** — Settings → Help & Guides → How to use Astewrist opens six topics with animated expansion, press feedback and reduced-motion support. Also available from Study tools and the last onboarding slide.
 - **Custom exams (local)** — Reviewer → Build an exam. Ten formats, editable chart and graph problems, saved exams, one resumable attempt, timed practice, answer review and retry. English controls. Guest data is temporary.
@@ -58,7 +58,7 @@
 - **Brand and commercial (local)** — “Focus on what matters.” is final in English and Filipino mode. The upgraded 104-second, 17-scene Remotion film uses 36 fresh 4× (`1560×3376`) captures of the current app (zero retired Gear), a dedicated Web Bluetooth wearable pairing and Power Nap wake-up vibration showcase at `0:27.5–0:42.5` (zero pre-wake alerts, Stage 1→2 wrist escalation, tap-to-silence GATT verified), Lesson Games & Boss Battle, `"Big O"` search, Custom Exam visual math, neural English narration, original 120 BPM score, and SRT captions. See `commercial/README.md` for 4K120 (`3840×2160 @ 120fps`, 12,480 frames, `-15.5 LUFS`, `-1.9 dBTP`), wearable 4K120 excerpt, instrumental 4K120, and 1080p24 exports in ignored `commercial/out/`.
 
 ## Active Next Step
-Study sync on local branch `feat(study-sync)` behind `EXPO_PUBLIC_STUDY_SYNC`. 0009 adds owner-only revisions, validated uploads and live refresh. EN/FIL status, manual retry and durable two-slot choices. Local SQL and simulated browser checks passed. Test migrations 0008 then 0009 in isolated Supabase with two browsers and a physical phone before approved rollout. See [sync checks](../cross-device-sync-proposal.md).
+Study sync committed at `4e83145` on `feat(study-sync)`. Local APK and production still default to device-only study data. Test 0008 then 0009 on an isolated 0007 baseline with two browsers and a physical phone before approved rollout. See [sync checks](../cross-device-sync-proposal.md).
 Local performance pass on `feat/engineering-hardening` — Web offline assets fell from 16.65 to 6.28 MB uncompressed. Study saves remain immediate. Custom and mock exams isolate the clock, pairing codes load on demand and unchanged alert ticks skip store writes. Web, Android and iOS exports passed. Check on-device response, battery and hardware alerts. No commit, push or deployment.
 Local UX pass on feat/engineering-hardening — Quick focus drafts, pinned session and graded study actions, scheduled retry copy, velocity-aware flashcards and run-specific summaries implemented. Mini timer retains its space through acknowledgement. See `docs/archive/astewrist-ux-verification.html` for before/after screenshots and checks.
 Eight guest Chrome quiz runs at 360×740 and 390×844 showed 0 px movement at expiry. Web, Android and iOS exports passed. Check keyboard, large text, screen readers, gestures and hardware alerts on real phones. No commit, push or deployment.
@@ -83,7 +83,7 @@ Validate paired CLI events and physical GATT tap, battery, haptic and stop behav
 - **Sibling Conversation:** Antigravity conversation `"Pabantay Phase 3: CLI Wrapper & Deploy"` also exists in the workspace.
 
 ## Quick Commands
-- `npm test` — Run all Vitest suites (`201/201` passing across 24 files).
+- `npm test` — Run all Vitest suites (`204/204` passing across 25 files).
 - `npm run typecheck` — TypeScript check across all workspaces.
 - `npm run dev:web` / `npm run dev:mobile` — Local Expo dev server for browser or Expo Go. Run from repo root after `npm install`.
 - `npm run build:web` — Production Expo web export (`apps/mobile/dist`).

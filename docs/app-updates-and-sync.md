@@ -5,30 +5,35 @@ Astewrist already runs on Expo. Keep the same Supabase project for released web 
 ## Choose how students install it
 
 - **Home screen shortcut or web app.** Open [the deployed site](https://pabantay.vercel.app) in Chrome on Android or Safari on iPhone. Use the browser's **Add to Home Screen** or **Install app** option. After a web release on Vercel, reopen or reload while online. This is the quickest way to try the deployed version.
-- **Android app for testers.** Create a signed APK with Expo Build. Use Expo Update for compatible JavaScript and asset changes. A Vercel deployment alone won't update an APK.
+- **Astewrist Test** runs from a locally signed APK. It works without Expo Go or a development server. Install the next local APK over this one to update it.
+- **Astewrist with Expo Update** requires a one-time Expo account link and a new build. Compatible JavaScript and asset updates then arrive through Expo. A Vercel deployment alone won't update an APK.
 
-## Build an Android preview
+## Install or rebuild the local test APK
 
-These are setup instructions. The repository does not yet have an Expo Update configuration. Start at the repository root with an Expo account. Run the [Expo setup commands](https://docs.expo.dev/eas-update/getting-started/) in the [mobile workspace](https://docs.expo.dev/build-reference/build-with-monorepos/).
+Transfer `output/Astewrist-Test-0.1.0.apk` to an Android phone, open it from Files, and tap **Install**. If Android requests permission to install from Files, allow it just for this installation and turn it off afterward. Open **Astewrist Test**. Choose **Skip for now** for a guest walkthrough without cloud writes. Signed-in activity uses the Supabase project configured at build time.
+
+For repeat builds on Linux, install the workspace dependencies, JDK 17 or 21, OpenSSL and the Android SDK with platform 37, Build Tools 37.0.0, NDK and CMake. Set `ANDROID_HOME` if the SDK lives outside `~/Android/Sdk`. Configure the mobile [environment variables](../apps/mobile/.env.example) for login. Run this command at the repository root.
+
+```bash
+npm run build:android:test
+```
+
+The [build script](../scripts/build-android-test.sh) generates Android in a temporary workspace. Keep its private signing files under `~/.local/share/astewrist/android-test/` (or your XDG data directory) out of Git. Reuse them for subsequent local installs. The separate package `com.pabantay.app.local` keeps the test app independent of `com.pabantay.app`. The apps have separate storage. Local-only work won't follow you into an Expo build.
+
+Local test APKs have over-the-air updates disabled. Study uploads default to off, even if enabled in `.env`. For a migrated **test** backend only, run `EXPO_PUBLIC_STUDY_SYNC=true npm run build:android:test` with the test backend's public settings. Verify both clients before enabling uploads in a release.
+
+## Link Expo and build an update-capable APK
+
+`expo-updates` is installed. [The build profiles](../apps/mobile/eas.json) separate internal preview APKs from production Play Store bundles. The [fingerprint policy](https://docs.expo.dev/eas-update/runtime-versions/) matches updates to compatible native builds. To finish the [one-time Expo setup](https://docs.expo.dev/eas-update/getting-started/), start at the repository root with your Expo account.
 
 ```bash
 cd apps/mobile
 npx eas-cli@latest login
-npx eas-cli@latest build:configure
-npx expo install expo-updates
+npx eas-cli@latest init
 npx eas-cli@latest update:configure
 ```
 
-Link the intended Expo project, or create one if needed. Check that `app.json` has a project ID, update URL and runtime version. In the generated `eas.json`, merge the following [preview settings](https://docs.expo.dev/build-reference/apk/) into `build.preview`. Keep other profiles intact.
-
-```json
-{
-  "distribution": "internal",
-  "channel": "preview",
-  "environment": "preview",
-  "android": { "buildType": "apk" }
-}
-```
+Confirm the Expo owner and project before linking. The current slug is `pabantay`. Check that `extra.eas.projectId` and `updates.url` in [app.json](../apps/mobile/app.json) refer to that same project. Keep the runtime policy set to `fingerprint`. Run Expo commands from [apps/mobile](https://docs.expo.dev/build-reference/build-with-monorepos/).
 
 In the Expo project's **Environment variables**, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for **preview**. Use the same Supabase project as the web version being tested. Use a test account. A preview channel controls who gets an app update, but writes still reach the configured database. Keep any migration experiments on a separate test database.
 
@@ -62,4 +67,4 @@ The current release keeps signed-in study data on the device. After an enabled r
 2. Check **Settings → Study synchronization**. **On this device only** means that build has sync disabled. On enabled builds, uploading starts automatically. Tap **Sync now** and wait for **Synced**. If either device shows **Compare**, review both copies before choosing one.
 3. Check the phone’s Home resume card, bookmarks and missed questions. Keep the browser data until supported progress appears on the phone. Clearing browser storage also erases local-only work.
 
-For a test release, first apply [0008](../supabase/migrations/0008_pabantay_hardening.sql) and [0009](../supabase/migrations/0009_pabantay_study_sync.sql) to an isolated test database. Set `EXPO_PUBLIC_STUDY_SYNC=true` for both the test website and Android preview, then rebuild both. Follow the [device test checklist](cross-device-sync-proposal.md#test-and-release-checklist) and [production approval steps](memory/INFRA_AND_DEPLOY.md#pending-0008-rollout-local-only-explicit-approval-required). Migration 0008 also changes admin access.
+For a test release, start with an isolated database matching Astewrist through 0007. Apply [0008](../supabase/migrations/0008_pabantay_hardening.sql) and [0009](../supabase/migrations/0009_pabantay_study_sync.sql) in order. Create sample progress on the test site with sync off. Enable `EXPO_PUBLIC_STUDY_SYNC=true` on that same test site and the Android preview, then rebuild both. Use the same verified test user. Signup and recovery still link to the production login page. Follow the [device test checklist](cross-device-sync-proposal.md#test-and-release-checklist) and [production approval steps](memory/INFRA_AND_DEPLOY.md#pending-0008-rollout-local-only-explicit-approval-required). Migration 0008 also changes admin access.

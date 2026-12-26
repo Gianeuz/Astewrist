@@ -39,3 +39,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Local Android builds and signing credentials
+*.apk
+*.aab
+*.keystore
+credentials.json

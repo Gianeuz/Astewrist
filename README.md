@@ -19,6 +19,8 @@ npm run dev:web
 
 Open the URL printed by Expo. For Android or iOS development, run `npm run dev:mobile` instead.
 
+To install **Astewrist Test** on Android without a development server, see the [APK and Expo Update guide](docs/app-updates-and-sync.md). On a configured Linux workstation, `npm run build:android:test` writes the signed test APK to `output/`.
+
 ### Try it without an account or wristband
 
 1. Choose **Skip for now** on the welcome screen. Guest activity clears when you sign in or close the app.
@@ -92,7 +94,7 @@ The app starts with the band disconnected. Web Bluetooth pairing is available fo
 | [commercial](commercial) | 4K 120fps Remotion product commercial pipeline ([commercial guide](commercial/README.md)) |
 | [docs](docs/README.md) | [Project memory](docs/memory/), [SE I papers](docs/se1-papers/README.md), [friend-test guide](docs/feedback-form.md), [study synchronization](docs/cross-device-sync-proposal.md), and [UX archive](docs/archive/) |
 | [logos](logos) | Final A2 Braces SVG brand masters (`logos/*.svg`) and raster/preview exports (`logos/exports/`) |
-| [scripts](scripts) | Workspace utilities for native earbud WAV generation and tester Google Form creation |
+| [scripts](scripts) | Local Android test builds, native earbud WAV generation and tester Google Form creation |
 
 Run checks from the workspace root.
 

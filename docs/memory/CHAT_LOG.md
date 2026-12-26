@@ -4,6 +4,19 @@
 
 ---
 
+## 2026-12-27 — Published Android test prerelease on GitHub
+- Published `v0.1.0-android.1` in Gianeuz/Astewrist. The repository remains private. Access is required to download the installer.
+- Uploaded the signed APK, SHA-256 file and a source patch for ten Android build and app files. Verified the patch applies to tagged base `4e83145` and reproduces those local changes.
+- Confirmed GitHub's three asset digests, tag target and prerelease status. Downloaded the published APK and matched its checksum to the emulator-tested file.
+- Updated CURRENT_STATE and INFRA_AND_DEPLOY. No commit, branch push, production web deployment or database changes.
+
+## 2026-12-27 — Android test APK and Expo Update preparation
+- Built and locally signed `output/Astewrist-Test-0.1.0.apk` for ARM64, ARMv7 and x86_64. Separate test ID, private signing files outside Git, no OTA. Added `scripts/build-android-test.sh`, npm command, build guide and ignore rules.
+- Aligned Expo SDK 58 patches, added expo-system-ui and expo-updates, configured fingerprint compatibility and separate preview APK and production bundle profiles. Excluded unused microphone and overlay permissions. Expo sign-in and project linking remain pending.
+- Fixed native PDF Blob reads with FileReader fallback, account checks and explicit PDF MIME type. Physical viewer testing remains.
+- Verified 204 tests, four typechecks, disposable SQL checks, web and both native exports, Expo Doctor 20/20, EAS profile parsing, APK signature and alignment. On an offline Android 11 emulator checked cold launch, guest tour, timer, Reviewer, flashcards, theme and same-version reinstall with tutorial preference retained.
+- Public Supabase settings included. Study uploads remain disabled until 0008 and 0009 are verified on an isolated baseline. No live account tests, SQL changes, deployment, commit or push.
+
 ## 2026-12-27 — Study sync branch
 - Selected `feat(study-sync)` for the uncommitted study synchronization work.
 - Created and switched to the local branch from `origin/main` at `20eb855` after PR #31. Kept `feat/engineering-hardening` intact.
