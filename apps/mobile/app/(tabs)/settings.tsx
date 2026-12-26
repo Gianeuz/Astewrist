@@ -2,6 +2,7 @@ import { useNavigationTour } from '../../src/components/tour/NavigationTourProvi
 import { InstallPrompt } from '../../src/components/InstallPrompt';
 import { DisclosureArrow, DisclosurePanel } from '../../src/components/Disclosure';
 import { useJournalSelector } from '../../src/learning/Journal';
+import { StudySyncStatus } from '../../src/learning/StudySyncUI';
 import { Image } from 'react-native';
 import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
@@ -144,11 +145,11 @@ export default function SettingsTab() {
                         ? tr('auth.pending')
                         : realtimeStatus === 'SUBSCRIBED'
                           ? locale === 'fil'
-                            ? 'Realtime Aktibo'
-                            : 'Realtime Live'
+                            ? 'Live na mga aktibidad'
+                            : 'Live activity updates'
                           : locale === 'fil'
-                            ? 'Naka-sync'
-                            : 'Cloud Synced'
+                            ? 'Naka-sign in'
+                            : 'Signed in'
                     }
                     variant={cloudStatus === 'connected' ? 'success' : 'neutral'}
                   />
@@ -178,6 +179,8 @@ export default function SettingsTab() {
             </>
           )}
         </View>
+
+        {signedIn && <StudySyncStatus />}
 
         {/* Preferences Section */}
         <View style={{ gap: 8 }}>

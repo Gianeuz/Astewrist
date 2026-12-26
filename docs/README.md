@@ -20,7 +20,8 @@ Maintained per [AGENTS.md](../AGENTS.md) so every engineering session starts wit
 | Document | Purpose |
 | --- | --- |
 | [se1-papers/README.md](se1-papers/README.md) | COSC 70 Software Engineering I documentation suite: 5 papers (Title Proposal, SWOT, Tech Doc, Project Plan, SRS; 79 US Letter PDF pages + editable `.docx`) and 14 diagrams |
-| [cross-device-sync-proposal.md](cross-device-sync-proposal.md) | Follow-up technical proposal for signed-in cross-device study sync (`pabantay_study_*` tables, RLS, offline merge) |
+| [app-updates-and-sync.md](app-updates-and-sync.md) | Install the web app, build an Android preview, test an update and check which data moves between devices |
+| [cross-device-sync-proposal.md](cross-device-sync-proposal.md) | Study synchronization coverage, conflict choices, database contracts and release checks |
 | [feedback-form.md](feedback-form.md) | Friend-test instructions and 54-question Google Form setup paired with [scripts/create-feedback-form.gs](../scripts/create-feedback-form.gs) |
 
 ## Archive (`docs/archive/`)

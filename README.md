@@ -19,6 +19,8 @@ npm run dev:web
 
 Open the URL printed by Expo. For Android or iOS development, run `npm run dev:mobile` instead.
 
+To install **Astewrist Test** on Android without a development server, see the [APK and Expo Update guide](docs/app-updates-and-sync.md). On a configured Linux workstation, `npm run build:android:test` writes the signed test APK to `output/`.
+
 ### Try it without an account or wristband
 
 1. Choose **Skip for now** on the welcome screen. Guest activity clears when you sign in or close the app.
@@ -45,7 +47,9 @@ Select **Reviewer → Build an exam** to mix subjects and lessons, hand-pick que
 
 You can flag items and jump between questions. Timers continue while away. Written work uses a self-check against a marking guide. Results show accuracy by format, explanations and a retry for missed items. One unfinished custom exam can resume separately from normal Reviewer practice. Saved exams and attempts are temporary for guests.
 
-Signed-in study progress is saved on the current device. The optional sync feature for marks, bookmarks and unfinished practice is off by default pending migration 0008 and two-device verification. Guests stay in memory. Private lecture PDFs require a verified CvSU account, an internet connection and admin approval. In any lesson, select **Request PDF access**. Choose the PDF you want to open. One request covers the entire library. The admin can see the requested filename and the file and time for each PDF delivered after approval. Use **Check status** after approval.
+Signed-in study progress saves immediately on the current device. [Study synchronization](docs/cross-device-sync-proposal.md) is off by default pending migrations 0008 and 0009 and live device checks. On enabled builds, verified students automatically sync bookmarks, card progress, review schedules, unfinished practice and in-progress custom exams. Check **Settings → Study synchronization** before switching devices. Guests use temporary memory.
+
+Private lecture PDFs require a verified CvSU account, an internet connection and admin approval. In any lesson, select **Request PDF access**. Choose the PDF you want to open. One request covers the entire library. The admin can see the requested filename and the file and time for each PDF delivered after approval. Use **Check status** after approval.
 
 The administrator opens **☰ → PDF access** to approve, deny or revoke access. Denied and revoked requests stay in the list for reconsideration. The function returns dynamically watermarked PDF bytes directly with `Cache-Control: no-store`. Revocation blocks future requests. Previously saved copies remain available.
 
@@ -88,9 +92,9 @@ The app starts with the band disconnected. Web Bluetooth pairing is available fo
 | [packages/cli](packages/cli) | Laptop pairing, command execution, and job status ([CLI guide](packages/cli/README.md)) |
 | [supabase](supabase) | Database migrations (`pabantay_*`) and Edge Functions |
 | [commercial](commercial) | 4K 120fps Remotion product commercial pipeline ([commercial guide](commercial/README.md)) |
-| [docs](docs/README.md) | [Project memory](docs/memory/), [SE I papers](docs/se1-papers/README.md), [friend-test guide](docs/feedback-form.md), [sync proposal](docs/cross-device-sync-proposal.md), and [UX archive](docs/archive/) |
+| [docs](docs/README.md) | [Project memory](docs/memory/), [SE I papers](docs/se1-papers/README.md), [friend-test guide](docs/feedback-form.md), [study synchronization](docs/cross-device-sync-proposal.md), and [UX archive](docs/archive/) |
 | [logos](logos) | Final A2 Braces SVG brand masters (`logos/*.svg`) and raster/preview exports (`logos/exports/`) |
-| [scripts](scripts) | Workspace utilities for native earbud WAV generation and tester Google Form creation |
+| [scripts](scripts) | Local Android test builds, native earbud WAV generation and tester Google Form creation |
 
 Run checks from the workspace root.
 

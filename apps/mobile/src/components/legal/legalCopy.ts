@@ -2,7 +2,7 @@ export const legalCopy = {
   en: {
     copyright: '© 2026 Asterwrist. All rights reserved.',
     credit: 'Developed by Gianeuz',
-    date: 'Updated December 20, 2026',
+    date: 'Updated December 26, 2026',
     agreement: 'By creating an account, you agree to the Terms and Conditions and acknowledge the Privacy Policy.',
     terms: {
       title: 'Terms and Conditions',
@@ -18,7 +18,8 @@ export const legalCopy = {
     privacy: {
       title: 'Privacy Policy',
       sections: [
-        ['Guest and device storage', 'Guest study progress is temporary. The app may keep preferences and cached files on this device. Signed-in study journals, Daily Insight tasks, custom exams and practice results are stored locally. Clearing app or site data may erase them.'],
+        ['Guest and device storage', 'Guest study progress is temporary. The app may keep preferences and cached files on this device. For signed-in students, imported decks and activities using them, photos, tasks, goals, planner entries, saved exam templates, study history and scores stay on this device. Clearing app or site data may erase them and any changes waiting to sync.'],
+        ['Study synchronization', 'When this feature is available, Astewrist automatically uploads your existing and new bookmarks, card attempts, review schedules, unfinished practice and in-progress custom exams to Supabase under your verified student account. This includes questions, answers, drafts, time limits and a device identifier for syncing. Check Settings for sync status before switching devices.'],
         ['Accounts and sync', 'Supabase handles sign-in and email verification. We use your email, account ID, sign-in history, display name, course and preferences to manage access and personalize the app. Session titles, settings, times and activity logs can sync to your account. Avoid sensitive details in names or titles.'],
         ['Devices and job alerts', 'The paired CLI sends the computer name, program name, job ID, heartbeats and exit status for alerts. Command arguments and output stay on your computer.'],
         ['PDF access and administration', 'Lecture PDFs display your CvSU email and access time as a watermark. We record access requests, approval status and links issued for lecture PDFs. Authorized administrators can review account details, synced records and PDF access history to manage permissions, troubleshoot and investigate misuse.'],
@@ -31,7 +32,7 @@ export const legalCopy = {
   fil: {
     copyright: '© 2026 Asterwrist. Nakalaan ang lahat ng karapatan.',
     credit: 'Binuo ni Gianeuz',
-    date: 'Na-update noong Disyembre 20, 2026',
+    date: 'Na-update noong Disyembre 26, 2026',
     agreement: 'Sa paggawa ng account, sumasang-ayon ka sa mga tuntunin at kinikilala mo ang patakaran sa privacy.',
     terms: {
       title: 'Mga Tuntunin at Kundisyon',
@@ -47,7 +48,8 @@ export const legalCopy = {
     privacy: {
       title: 'Patakaran sa Privacy',
       sections: [
-        ['Sa iyong device', 'Pansamantala ang progreso ng bisita. Maaaring manatili ang mga setting at naka-cache na file. Sa device nakaimbak ang journal, mga gawain sa Buod ng araw, sariling pagsusulit at resulta ng pagsasanay ng naka-sign in na gumagamit. Maaaring mawala ang mga ito kapag binura ang data ng app o site.'],
+        ['Sa iyong device', 'Pansamantala ang progreso ng bisita. Maaaring manatili ang mga setting at naka-cache na file. Para sa mga naka-sign in, sa device lang ang mga inangkat na deck at aktibidad na gumagamit nito, larawan, gawain, layunin, planner, mga template ng pagsusulit, kasaysayan ng pag-aaral at mga marka. Kapag binura ang data ng app o site, maaaring mawala ang mga ito pati mga pagbabagong hindi pa na-sync.'],
+        ['Pag-sync ng pag-aaral', 'Kapag available ang feature na ito, awtomatikong ina-upload ng Astewrist sa Supabase sa ilalim ng iyong beripikadong student account ang dati at bagong mga bookmark, pagtatangka sa bawat card, iskedyul ng pagre-review at mga hindi pa tapos na pagsasanay at sariling pagsusulit. Kasama rito ang mga tanong, sagot, draft, takdang oras at pantukoy ng device para sa pag-sync. Tingnan ang status sa Settings bago lumipat ng device.'],
         ['Account at pag-sync', 'Supabase ang namamahala sa pag-sign in at pagberipika ng email. Ginagamit namin ang email, account ID, tala ng pag-sign in, pangalan, kurso at mga setting para sa access at pag-angkop ng app. Maaaring ma-sync ang pamagat, setting at oras ng session at mga aktibidad. Iwasan ang sensitibong detalye sa mga pangalan o pamagat.'],
         ['Mga device at alerto', 'Para sa mga alerto, ipinapadala ng CLI ang pangalan ng computer at programa, job ID, regular na status at resulta ng pagtakbo. Sa computer lang ang mga argumento at output ng command.'],
         ['Mga PDF at admin', 'Makikita sa watermark ng lecture PDF ang iyong CvSU email at oras ng pag-access. Itinatala ang mga kahilingan, pahintulot at link na ibinigay para sa mga PDF. Maaaring suriin ng awtorisadong admin ang account, naka-sync na tala at kasaysayan ng access sa PDF para pamahalaan ang pahintulot, ayusin ang problema at siyasatin ang pang-aabuso.'],

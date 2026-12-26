@@ -30,6 +30,7 @@ import { AppGuide } from '../src/components/AppGuide';
 import { Study } from '../src/reviewer/Study';
 import { restoreCards } from '../src/learning/journalCore';
 import { useInitialJournal, useJournalSelector, useJournalUpdate } from '../src/learning/Journal';
+import { StudySyncStatus } from '../src/learning/StudySyncUI';
 import { MiniTimer } from '../src/learning/MiniTimer';
 import { Resume, FocusGoalOptions } from '../src/learning/Dashboard';
 import { Tutor } from '../src/learning/Tutor';
@@ -313,12 +314,14 @@ export default function Learning() {
                 <Text style={[TYPE.h3, { color: c.text }]}>
                   Level {s.level} · {s.xp} XP
                 </Text>
-                <Text style={sub}>
-                  {signed
-                    ? 'Saved to this device for your account.'
-                    : 'Guest activity is temporary. Sign in to save progress.'}{' '}
-                  Starting a new activity replaces your resume point.
-                </Text>
+                {signed ? <StudySyncStatus compact /> : (
+                  <Text style={sub}>{fil
+                    ? 'Pansamantala ang aktibidad ng bisita. Mag-sign in para ma-save ang progreso.'
+                    : 'Guest activity is temporary. Sign in to save progress.'}</Text>
+                )}
+                <Text style={sub}>{fil
+                  ? 'Papalitan ng bagong aktibidad ang huli mong tinigilan.'
+                  : 'Starting a new activity replaces your resume point.'}</Text>
                 <ActionButton
                   label={
                     j.daily === day()
