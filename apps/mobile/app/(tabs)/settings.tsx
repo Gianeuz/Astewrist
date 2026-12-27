@@ -44,6 +44,7 @@ export default function SettingsTab() {
   const course = useJournalSelector((j) => j.course);
   const original = useAstewristStore((s) => s.profileName);
   const profileName = name || original;
+  const configured = useAstewristStore((s) => s.cloudConfigured);
   const signedIn = useAstewristStore((s) => Boolean(s.cloudUserId));
   const themeMode = useAstewristStore((s) => s.themeMode);
   const setThemeMode = useAstewristStore((s) => s.setThemeMode);
@@ -65,6 +66,18 @@ export default function SettingsTab() {
   const cloudError = useAstewristStore((s) => s.cloudError);
   const realtimeStatus = useAstewristStore((s) => s.realtimeStatus);
   const signOutCloud = useAstewristStore((s) => s.signOutCloud);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
+  const signOut = async () => {
+    setSigningOut(true);
+    setSignOutError(null);
+    try {
+      await signOutCloud();
+      setSignOutError(useAstewristStore.getState().cloudError);
+    } finally {
+      setSigningOut(false);
+    }
+  };
   const lastToast = useAstewristStore((s) => s.lastToastMessage);
 
   const bandConnected = band.connectionState === 'connected';
@@ -95,7 +108,7 @@ export default function SettingsTab() {
               : null
           }
         />
-        <ToastBanner message={cloudError || null} tone="warning" />
+        <ToastBanner message={cloudError === signOutError ? null : cloudError} tone="warning" />
 
         <View style={[styles.profileHero, signedIn && styles.signedInProfile]}>
           {(signedIn ? loading : cloudStatus === 'connecting') ? (
@@ -163,19 +176,21 @@ export default function SettingsTab() {
               </View>
               <Text style={[TYPE.h2, { color: theme.colors.text }]}>{tr('auth.noProfile')}</Text>
               <Text style={[TYPE.bodyM, styles.guestCopy, { color: theme.colors.textSecondary }]}>
-                {tr('auth.signupPrompt')}
+                {tr(configured ? 'auth.signupPrompt' : 'auth.unavailable')}
               </Text>
-              <View style={styles.guestActions}>
-                <ActionButton
-                  label={tr('auth.signup')}
-                  onPress={() => router.push({ pathname: '/login', params: { mode: 'signup' } })}
-                />
-                <ActionButton
-                  label={tr('auth.login')}
-                  variant="ghost"
-                  onPress={() => router.push('/login')}
-                />
-              </View>
+              {configured && (
+                <View style={styles.guestActions}>
+                  <ActionButton
+                    label={tr('auth.signup')}
+                    onPress={() => router.push({ pathname: '/login', params: { mode: 'signup' } })}
+                  />
+                  <ActionButton
+                    label={tr('auth.login')}
+                    variant="ghost"
+                    onPress={() => router.push('/login')}
+                  />
+                </View>
+              )}
             </>
           )}
         </View>
@@ -469,11 +484,13 @@ export default function SettingsTab() {
 
         {signedIn && (
           <View style={{ marginTop: SPACING.sm }}>
+            <ToastBanner message={cloudError === signOutError ? signOutError : null} tone="warning" />
             <ActionButton
               label={locale === 'fil' ? 'Mag-sign out' : 'Sign out'}
               icon="log-out-outline"
               variant="secondary"
-              onPress={() => void signOutCloud()}
+              loading={signingOut}
+              onPress={signOut}
             />
           </View>
         )}

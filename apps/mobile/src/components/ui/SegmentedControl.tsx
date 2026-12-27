@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
 import { SlideTrack } from '../SlideTrack';
 import Reanimated, {

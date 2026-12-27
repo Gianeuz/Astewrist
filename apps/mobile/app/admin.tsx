@@ -422,7 +422,8 @@ export default function AdminScreen() {
     };
   }, [open]);
   const [busy, setBusy] = useState(false);
-  const [decisionError, setDecisionError] = useState(false);
+  const [decisionError, setDecisionError] = useState<string | null>(null);
+  const [refreshFailed, setRefreshFailed] = useState(false);
   useFocusEffect(useCallback(() => closeAdminSession, []));
   useEffect(() => {
     if (!session) return;
@@ -440,26 +441,31 @@ export default function AdminScreen() {
   ) => {
     if (busy) return;
     setBusy(true);
-    setDecisionError(false);
+    setDecisionError(null);
+    setRefreshFailed(false);
     try {
       const { error } = await session.client.rpc('pabantay_pdf_decide', {
         student: request.id,
         decision,
         expected: request.status,
       });
-      setDecisionError(!!error);
+      if (error) setDecisionError(request.id);
       await refreshAdminSession(session);
     } catch {
-      setDecisionError(true);
+      setDecisionError(request.id);
     } finally {
       setBusy(false);
     }
   };
   const load = async () => {
-    setDecisionError(false);
+    if (busy) return;
+    setDecisionError(null);
+    setRefreshFailed(false);
     setBusy(true);
     try {
       await refreshAdminSession(session);
+    } catch {
+      setRefreshFailed(true);
     } finally {
       setBusy(false);
     }
@@ -525,14 +531,6 @@ export default function AdminScreen() {
                   <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
                     {tr('pdf.scope')}
                   </Text>
-                  {decisionError && (
-                    <Text
-                      accessibilityRole="alert"
-                      style={[TYPE.bodyM, { color: colors.dangerText }]}
-                    >
-                      {tr('pdf.failed')}
-                    </Text>
-                  )}
                   {!summary.pdfRequests.length && (
                     <Card>
                       <Text style={label}>{tr('pdf.empty')}</Text>
@@ -598,6 +596,11 @@ export default function AdminScreen() {
                           </View>
                         ))}
                       </View>
+                      {decisionError === request.id && (
+                        <Text accessibilityRole="alert" style={[TYPE.bodyM, { color: colors.dangerText }]}>
+                          {tr('pdf.failed')}
+                        </Text>
+                      )}
                       {request.status === 'approved' ? (
                         <ActionButton
                           disabled={busy}
@@ -652,6 +655,11 @@ export default function AdminScreen() {
                     </Card>
                   ))}
                 </View>
+              )}
+              {refreshFailed && (
+                <Text accessibilityRole="alert" style={[TYPE.bodyM, { color: colors.dangerText }]}>
+                  {tr('auth.retry')}
+                </Text>
               )}
               <ActionButton
                 icon="refresh"

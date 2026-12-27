@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LaptopPairing } from '../src/components/LaptopPairing';
@@ -28,6 +28,17 @@ export default function LaptopCliScreen() {
   const testCloudJobRoundtrip = useAstewristStore((s) => s.testCloudJobRoundtrip);
   const lastToast = useAstewristStore((s) => s.lastToastMessage);
   const cloudError = useAstewristStore((s) => s.cloudError);
+  const [pending, setPending] = useState<string | null>(null);
+  const run = async (action: string) => {
+    if (pending) return;
+    setPending(action);
+    try {
+      if (action === 'test') await testCloudJobRoundtrip();
+      else await revokeCliHost(action);
+    } finally {
+      setPending(null);
+    }
+  };
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
@@ -85,7 +96,8 @@ export default function LaptopCliScreen() {
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Revoke ${host.label}`}
-                      onPress={() => void revokeCliHost(host.id)}
+                      disabled={!!pending}
+                      onPress={() => void run(host.id)}
                       style={({ pressed }) => [
                         styles.revokeBtn,
                         { backgroundColor: theme.colors.dangerBg },
@@ -93,7 +105,7 @@ export default function LaptopCliScreen() {
                       ]}
                     >
                       <Text style={[styles.revokeText, { color: theme.colors.dangerText }]}>
-                        Revoke
+                        {pending === host.id ? tr('auth.pending') : fil ? 'Alisin' : 'Revoke'}
                       </Text>
                     </Pressable>
                   </View>
@@ -118,7 +130,9 @@ export default function LaptopCliScreen() {
               icon="cloud-upload-outline"
               variant="secondary"
               compact
-              onPress={() => void testCloudJobRoundtrip()}
+              disabled={!!pending}
+              loading={pending === 'test'}
+              onPress={() => void run('test')}
             />
           </Card>
         ) : null}

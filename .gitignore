@@ -45,3 +45,51 @@ npm-debug.log*
 
 # Private reviewer source material (hosted separately in Supabase Storage)
 /[[]3.2] Third Year - Second Sem/
+
+# Local workspace notes, coursework, embedded screenshots and private exports
+/docs/memory/
+/docs/archive/
+/docs/se1-papers/
+*.pdf
+*.docx
+*.patch
+*.diff
+*.har
+*.heapsnapshot
+*.log.*
+*.zip
+*.tar.gz
+*.tgz
+*.bak
+*.dump
+*.sql.gz
+*.sqlite*
+*.db
+
+# Local service state and credentials, including files copied into the repo
+.vercel/
+.pabantay/
+.supabase/
+.npmrc
+.netrc
+.envrc
+.envrc.*
+*.env
+*.pem
+*.pfx
+*.keystore
+*.apk
+*.aab
+*.ipa
+*.der
+*.pkcs12
+*.gpg
+*.kdbx
+credentials*.json
+service-account*.json
+*firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+secrets/
+id_rsa
+id_ed25519

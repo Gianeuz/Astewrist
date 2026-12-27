@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import type { BackgroundSound } from '@astewrist/core';
 import { useAudioPlayer } from 'expo-audio';
 import { useAstewristStore, selectTopAlert } from '../store/useAstewristStore';

@@ -1,4 +1,4 @@
-import React from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { FONTS, PALETTE, SPACING, TYPE } from '../src/theme/tokens';
 import {
@@ -22,6 +22,7 @@ const SWATCHES = [
 
 export default function DesignSystemScreen() {
   const theme = useAppTheme();
+  const [sample, setSample] = useState('');
   const themeMode = useAstewristStore((s) => s.themeMode);
   const setThemeMode = useAstewristStore((s) => s.setThemeMode);
 
@@ -94,22 +95,25 @@ export default function DesignSystemScreen() {
             8px rhythm · 12px buttons & inputs · 16px flat cards · minimum 44px touch targets · Amber reserved for haptic & alert signals.
           </Text>
           <View style={styles.btnGrid}>
-            <ActionButton label="Primary" compact style={styles.flexBtn} onPress={() => undefined} />
+            <ActionButton label="Primary" compact style={styles.flexBtn} onPress={() => setSample('Primary')} />
             <ActionButton
               label="Secondary"
               variant="secondary"
               compact
               style={styles.flexBtn}
-              onPress={() => undefined}
+              onPress={() => setSample('Secondary')}
             />
             <ActionButton
               label="Haptic"
               variant="amber"
               compact
               style={styles.flexBtn}
-              onPress={() => undefined}
+              onPress={() => setSample('Haptic')}
             />
           </View>
+          <Text accessibilityLiveRegion="polite" style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+            {sample ? `${sample} preview selected.` : 'Tap a sample to preview its style.'} No alerts are sent.
+          </Text>
         </Card>
 
         <Card style={{ gap: 10 }}>

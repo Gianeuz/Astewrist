@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createLiveCliPairingCode,
   getSupabaseClient,
+  revokeCliHostToken,
+  sendCloudTestJobEvent,
   subscribeToAstewristRealtime,
 } from '../services/supabase';
 import { validPairingCode } from './cloudSyncSlice';
@@ -20,6 +22,8 @@ vi.mock('../services/supabase', () => ({
   fetchCloudSnapshot: async () => ({ profile: null, logs: [], cliHosts: [] }),
   subscribeToAstewristRealtime: vi.fn(() => () => {}),
   createLiveCliPairingCode: vi.fn(),
+  revokeCliHostToken: vi.fn(),
+  sendCloudTestJobEvent: vi.fn(),
 }));
 
 const get = useAstewristStore.getState;
@@ -30,6 +34,38 @@ describe('on-demand laptop pairing', () => {
   beforeEach(() => {
     useAstewristStore.setState(useAstewristStore.getInitialState(), true);
     mint.mockReset().mockResolvedValue(live('123456'));
+  });
+
+  it('keeps the laptop visible after a failed revoke and removes it only on confirmation', async () => {
+    const host = { id: 'one', label: 'Laptop', createdAt: '', lastUsedAt: null, tokenPrefix: '' };
+    const hosts = [host, { ...host, id: 'two' }];
+    useAstewristStore.setState({ cloudUserId: 'student', pairedCliHosts: hosts, locale: 'en' });
+    vi.mocked(revokeCliHostToken).mockRejectedValueOnce(new Error('internal message'));
+    await get().revokeCliHost(host.id);
+    expect(get().pairedCliHosts).toEqual(hosts);
+    expect(get().cloudError).toMatch(/^Could not confirm/);
+    expect(get().cloudError).not.toContain('internal message');
+    expect(get().lastToastMessage).toBeNull();
+
+    vi.mocked(revokeCliHostToken).mockResolvedValueOnce(undefined);
+    await get().revokeCliHost(host.id);
+    expect(get().pairedCliHosts).toEqual([hosts[1]]);
+    expect(get().cloudError).toBeNull();
+    expect(get().lastToastMessage).toContain('revoked');
+  });
+
+  it('does not carry a delayed laptop action result across sign-out', async () => {
+    useAstewristStore.setState({ cloudUserId: 'student' });
+    let finish!: () => void;
+    const pending = new Promise<void>((resolve) => { finish = resolve; });
+    vi.mocked(revokeCliHostToken).mockReturnValueOnce(pending);
+    vi.mocked(sendCloudTestJobEvent).mockReturnValueOnce(pending);
+    const jobs = [get().revokeCliHost('one'), get().testCloudJobRoundtrip()];
+    await get().signOutCloud();
+    useAstewristStore.setState({ cloudUserId: 'student', lastToastMessage: null });
+    finish();
+    await Promise.all(jobs);
+    expect(get().lastToastMessage).toBeNull();
   });
 
   it('skips guests and connects restored accounts to realtime without minting a code', async () => {
@@ -87,7 +123,7 @@ describe('on-demand laptop pairing', () => {
     await get().regenerateCliPairingCode('open');
     expect(mint).toHaveBeenCalledOnce();
     expect(get()).toMatchObject({
-      cloudError: 'Offline',
+      cloudError: 'Could not get a pairing code. Check your connection and refresh.',
       loadingPairingCode: false,
       cliCodeIsLive: false,
     });

@@ -22,10 +22,18 @@ create function auth.uid() returns uuid language sql stable as $$
   select (auth.jwt()->>'sub')::uuid
 $$;
 grant usage on schema auth to authenticated, anon;
+-- Minimal Storage fixtures for the reviewer policy in migrations 0003 and 0005.
+create schema storage;
+create table storage.objects (bucket_id text, name text);
+create function storage.foldername(text) returns text[] language sql immutable as $$
+  select string_to_array(regexp_replace($1, '(^|/)[^/]*$', ''), '/')
+$$;
 create publication supabase_realtime;
 set client_min_messages = warning;
 \ir ../migrations/0001_pabantay_schema.sql
-\ir ../migrations/0008_pabantay_hardening.sql
+\ir ../migrations/0002_pabantay_cvsu_access.sql
+\ir ../migrations/0003_pabantay_reviewer.sql
+\ir ../migrations/0004_pabantay_admin_dashboard.sql
 
 insert into auth.users(id, email, email_confirmed_at, raw_app_meta_data) values
 ('00000000-0000-0000-0000-000000000001', 'alice@cvsu.edu.ph', now(), '{}'),
@@ -33,22 +41,45 @@ insert into auth.users(id, email, email_confirmed_at, raw_app_meta_data) values
 ('00000000-0000-0000-0000-000000000003', 'pending@cvsu.edu.ph', null, '{}'),
 ('00000000-0000-0000-0000-000000000004', 'someone@example.com', now(), '{}'),
 ('00000000-0000-0000-0000-000000000005', 'faculty@cvsu.edu.ph', now(), '{"pabantay_admin":true}');
+
+-- Even a verified, admin-marked password session requires explicit provisioning.
+set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000005","session_id":"00000000-0000-0000-0000-000000000006","amr":[{"method":"password"}]}';
+insert into auth.sessions (id,user_id) values ((auth.jwt()->>'session_id')::uuid, auth.uid());
+create function pg_temp.pabantay_expect_admin_denial() returns void language plpgsql as $$
+begin
+  perform public.pabantay_admin_dashboard();
+  raise exception 'Admin access accepted without provisioning';
+exception when insufficient_privilege then
+  if sqlerrm <> 'Admin access required' then raise; end if;
+end $$;
+set role authenticated;
+select pg_temp.pabantay_expect_admin_denial();
+reset role;
+\ir ../migrations/0005_pabantay_pdf_access.sql
+\ir ../migrations/0006_pabantay_admin_account.sql
+\ir ../migrations/0007_pabantay_pdf_files.sql
+set role authenticated;
+select pg_temp.pabantay_expect_admin_denial();
+reset role;
+\ir ../migrations/0008_pabantay_hardening.sql
+set role authenticated;
+select pg_temp.pabantay_expect_admin_denial();
+reset role;
+insert into public.pabantay_admins values (auth.uid());
+set role authenticated;
+do $$ begin
+  assert public.pabantay_admin_dashboard() ? 'accounts';
+  assert not has_function_privilege(current_user, 'public.pabantay_admin_summary()', 'execute');
+end $$;
+reset role;
+
 -- A pending deployment may already hold study rows. Retain them at revision 0.
 insert into public.pabantay_study_bookmarks (user_id, target_key, target_type, updated_at)
 values ('00000000-0000-0000-0000-000000000001', 'lesson:0', 'lesson', 'epoch');
 \ir ../migrations/0009_pabantay_study_sync.sql
 
--- The 0008 admin switch requires explicit provisioning before dashboard access.
-set request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000005","session_id":"00000000-0000-0000-0000-000000000006","amr":[{"method":"password"}]}';
-insert into auth.sessions (id,user_id) values ((auth.jwt()->>'session_id')::uuid, auth.uid());
 do $$
 begin
-  begin
-    perform public.pabantay_admin_summary();
-    raise exception 'Admin access accepted without provisioning';
-  exception when insufficient_privilege then null; end;
-  insert into public.pabantay_admins values (auth.uid());
-  assert public.pabantay_admin_summary() ? 'accounts';
   assert (select array_agg(tablename::text) = array['pabantay_study_versions']
     from pg_publication_tables where pubname = 'supabase_realtime' and tablename like 'pabantay_study_%');
   assert (select array_agg(column_name::text order by ordinal_position) = array['user_id', 'revision']

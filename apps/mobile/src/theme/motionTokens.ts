@@ -20,7 +20,7 @@ export const MOTION_SPRING = {
 
 export type OverlayPhase = 'closed' | 'open' | 'closing';
 
-export interface OverlayTransition {
+interface OverlayTransition {
   phase: OverlayPhase;
   unmountDelayMs: number | null;
 }

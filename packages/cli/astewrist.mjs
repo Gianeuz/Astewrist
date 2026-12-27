@@ -9,15 +9,17 @@ const directory = join(homedir(), '.pabantay');
 const path = join(directory, 'config.json');
 const hostName = hostname();
 const override = process.env.ASTEWRIST_API_URL?.trim();
-const base = (override || 'https://ginpooevqszyhvwvnqct.supabase.co/functions/v1').replace(
-  /\/+$/,
-  '',
-);
-const endpoint = base + '/pabantay-';
-let eventsEndpoint;
+// Pair against the server displayed in the app. Never silently contact another deployment.
+function functionsBase(value) {
+  if (!value) throw Error('Use the full pairing command from Settings or set ASTEWRIST_API_URL.');
+  const url = validEndpoint(value);
+  if (!url) throw Error('Use an HTTPS functions URL or a local development server.');
+  return url.replace(/\/+$/, '');
+}
 function validEndpoint(value) {
   try {
     const url = new URL(value);
+    if (url.username || url.password || url.search || url.hash) return undefined;
     if (
       url.protocol === 'https:' ||
       (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))
@@ -27,9 +29,9 @@ function validEndpoint(value) {
   return undefined;
 }
 
-async function request(action, body, token) {
+async function request(url, body, token) {
   const response = await fetch(
-    action === 'job-events' && !override && eventsEndpoint ? eventsEndpoint : endpoint + action,
+    url,
     {
       method: body ? 'POST' : 'GET',
       redirect: 'error',
@@ -47,18 +49,23 @@ async function request(action, body, token) {
 }
 async function main([action, ...args]) {
   if (action === 'pair') {
-    const code = args.join('');
+    const hasServer = args.at(-2) === '--api-url';
+    const code = (hasServer ? args.slice(0, -2) : args).join('');
     if (!/^\d{6}$/.test(code)) throw Error('Enter the six-digit live code from Settings.');
-    const { token, eventsEndpoint: target } = await request('cli-pair', {
+    const base = functionsBase(hasServer ? args.at(-1) : override);
+    const { token, eventsEndpoint: target } = await request(base + '/pabantay-cli-pair', {
       action: 'exchange',
       code,
       label: hostName,
     });
     if (typeof token !== 'string' || !token.startsWith('pbt_'))
       throw Error('Unexpected pairing response.');
+    const endpoint = validEndpoint(target ?? base + '/pabantay-job-events');
+    if (!endpoint || new URL(endpoint).origin !== new URL(base).origin)
+      throw Error('Unexpected job server. Check the pairing address.');
     await mkdir(directory, { mode: 0o700, recursive: true });
     const temp = path + '.' + randomUUID();
-    await writeFile(temp, JSON.stringify({ token, eventsEndpoint: validEndpoint(target) }), {
+    await writeFile(temp, JSON.stringify({ token, eventsEndpoint: endpoint }), {
       mode: 0o600,
       flag: 'wx',
     });
@@ -67,16 +74,18 @@ async function main([action, ...args]) {
     return;
   }
   if (action !== 'status' && (action !== 'run' || !args.length)) {
-    console.log('astewrist pair <code> | astewrist run <program> [args...] | astewrist status');
+    console.log('astewrist pair <code> --api-url <functions-url> | astewrist run <program> [args...] | astewrist status');
     return;
   }
   const config = await readFile(path, 'utf8').catch(() => {
     throw Error('First run astewrist pair <code>');
   });
-  const { token } = JSON.parse(config);
-  eventsEndpoint = validEndpoint(JSON.parse(config).eventsEndpoint);
+  const { token, eventsEndpoint: saved } = JSON.parse(config);
+  let eventsEndpoint = validEndpoint(saved);
+  if (saved && !eventsEndpoint) throw Error('Invalid job server. Pair again from Settings.');
+  eventsEndpoint ??= functionsBase(override) + '/pabantay-job-events';
   if (action === 'status') {
-    const { activeJobs } = await request('job-events', undefined, token);
+    const { activeJobs } = await request(eventsEndpoint, undefined, token);
     console.log('Paired · active jobs:', activeJobs.length);
     return;
   }
@@ -84,7 +93,7 @@ async function main([action, ...args]) {
   const jobId = randomUUID(),
     command = basename(args[0]);
   const report = (event, extra = {}) =>
-    request('job-events', { jobId, command, hostName, event, ...extra }, token);
+    request(eventsEndpoint, { jobId, command, hostName, event, ...extra }, token);
   await report('job.started');
   const child = spawn(args[0], args.slice(1), { stdio: 'inherit', shell: false });
   let signal;

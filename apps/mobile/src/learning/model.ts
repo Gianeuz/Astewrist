@@ -16,9 +16,6 @@ import {
   type Deadline,
   type Journal,
   type Level,
-  type Mark,
-  type Result,
-  type Run,
   type Saved,
 } from './journalCore';
 
@@ -28,12 +25,8 @@ export {
   key,
   percent,
   type BriefTask,
-  type Deadline,
   type Journal,
   type Level,
-  type Mark,
-  type Result,
-  type Run,
   type Saved,
 };
 
@@ -78,7 +71,7 @@ export interface StudyRecommendation {
   isNewUserDefault: boolean;
 }
 
-export interface QuizTopicSummary {
+interface QuizTopicSummary {
   lessonId: number;
   course: string;
   title: string;

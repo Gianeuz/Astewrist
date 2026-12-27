@@ -1,6 +1,6 @@
 import { DisclosureArrow, DisclosurePanel } from '../../src/components/Disclosure';
 import { useTabReady } from '../../src/components/TabLoading';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -473,7 +473,7 @@ function SessionForm({ preset }: { preset: AstewristStoreState['sessionPreset'] 
     leadStage3Min: 1,
     hardCutoffLabel:
       mode === 'hackathon_overnight' && !isPowerNap ? '3:00 AM hard sleep cutoff' : undefined,
-    watchedCommand: mode === 'build_ml_watch' ? watchedCmd : undefined,
+    watchedCommand: mode === 'build_ml_watch' ? watchedCmd.trim() || undefined : undefined,
   });
 
   const handleStart = () => {
@@ -537,7 +537,9 @@ function SessionForm({ preset }: { preset: AstewristStoreState['sessionPreset'] 
       );
       return;
     }
-    void previewPattern('WELLNESS_NUDGE', 1, undefined, 'phone_vibrate').then(setVibTestMessage);
+    void previewPattern('WELLNESS_NUDGE', 1, undefined, 'phone_vibrate')
+      .then(setVibTestMessage)
+      .catch(() => setVibTestMessage(tr('patterns.failed')));
   };
 
   const alertChannelIcon: keyof typeof Ionicons.glyphMap =
@@ -590,6 +592,11 @@ function SessionForm({ preset }: { preset: AstewristStoreState['sessionPreset'] 
               },
             ]}
           />
+          {!sessionName && (
+            <Text accessibilityLiveRegion="polite" style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
+              {tr('session.nameRequired')}
+            </Text>
+          )}
           <View style={{ gap: 6 }}>
             <View style={styles.chipRow}>
               {nameSuggestions.map((suggestion) => (
@@ -708,7 +715,7 @@ function SessionForm({ preset }: { preset: AstewristStoreState['sessionPreset'] 
         {mode === 'build_ml_watch' ? (
           <Card animateIn style={{ gap: 8 }}>
             <Text style={[TYPE.h4, { color: theme.colors.text }]}>
-              CLI / Webhook command to watch
+              Build command (local note)
             </Text>
             <View
               style={[
@@ -730,6 +737,7 @@ function SessionForm({ preset }: { preset: AstewristStoreState['sessionPreset'] 
                 $ astewrist run
               </Text>
               <TextInput
+                accessibilityLabel="Build command (local note)"
                 value={watchedCmd}
                 onChangeText={setWatchedCmd}
                 autoCapitalize="none"
@@ -741,7 +749,7 @@ function SessionForm({ preset }: { preset: AstewristStoreState['sessionPreset'] 
               />
             </View>
             <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
-              Alerts on finishing, exit 0, CUDA OOM crash (triple pulse), or lost SSH heartbeat.
+              Run this command on your paired laptop. This field stays on this device and does not start the job.
             </Text>
           </Card>
         ) : null}

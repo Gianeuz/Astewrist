@@ -1,4 +1,3 @@
-import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTabReady } from '../../src/components/TabLoading';
 import { AppHeader, ScreenScrollView, useAppTheme, useT } from '../../src/components/ui';

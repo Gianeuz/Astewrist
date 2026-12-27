@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { HAPTIC_PATTERNS } from '@astewrist/core';
@@ -12,6 +12,7 @@ import {
   StatusPill,
   ToastBanner,
   useAppTheme,
+  useDeviceFeedback,
   useT,
 } from '../../src/components/ui';
 import { selectTopAlert, useAstewristStore } from '../../src/store/useAstewristStore';
@@ -25,6 +26,7 @@ export default function SessionAlertScreen() {
   const confirmTopAlert = useAstewristStore((s) => s.confirmTopAlert);
   const simulateWristbandTap = useAstewristStore((s) => s.simulateWristbandTap);
   const previewPattern = useAstewristStore((s) => s.previewPattern);
+  const feedback = useDeviceFeedback();
   const demoAdvanceEscalation = useAstewristStore((s) => s.demoAdvanceEscalation);
   const demoTriggerJobScenario = useAstewristStore((s) => s.demoTriggerJobScenario);
   const [confirmBanner, setConfirmBanner] = useState<string | null>(null);
@@ -45,6 +47,7 @@ export default function SessionAlertScreen() {
           : `${alertOut.activeStatus} — tap below to confirm.`;
 
   const handleConfirm = (via: 'phone_ui' | 'wristband_tap') => {
+    feedback.show(null);
     const label = topAlert?.confirmLabel ?? tr('action.imAwake');
     if (via === 'wristband_tap') {
       simulateWristbandTap();
@@ -163,11 +166,12 @@ export default function SessionAlertScreen() {
                 variant="secondary"
                 compact
                 style={styles.flexBtn}
-                onPress={() => void previewPattern(pattern.id, stage)}
+                onPress={() => feedback.run(previewPattern(pattern.id, stage))}
               />
             )}
           </View>
 
+          <ToastBanner {...feedback.notice} />
           <ToastBanner message={confirmBanner || null} />
         </Card>}
 

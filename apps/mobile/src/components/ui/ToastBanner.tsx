@@ -103,7 +103,13 @@ export function ToastBanner({
         size={16}
         color={fg}
       />
-      <Text style={[styles.toastText, { color: fg }]}>{active.message}</Text>
+      <Text
+        accessibilityLiveRegion="polite"
+        accessibilityRole={active.tone === 'warning' ? 'alert' : undefined}
+        style={[styles.toastText, { color: fg }]}
+      >
+        {active.message}
+      </Text>
     </>
   );
 

@@ -14,7 +14,7 @@ export type Mark = {
 
 export type Deadline = { title: string; course: string; date: string };
 
-export type Result = {
+type Result = {
   at: number;
   label: string;
   right: number;
@@ -22,7 +22,7 @@ export type Result = {
   lessonId?: number;
 };
 
-export type Run = {
+type Run = {
   at: number;
   title: string;
   seconds: number;

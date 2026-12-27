@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View, Pressable, Text } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActionButton, Card, formatDuration, useAppTheme } from '../components/ui';

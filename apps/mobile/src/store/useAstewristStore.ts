@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { getTopActiveAlert, type AlertItem } from '@astewrist/core';
 import { createRuntime, type AstewristStoreState } from './runtime';
-export type { AstewristStoreState, PermissionsState, LocalAlertPlaybackState } from './runtime';
+export type { AstewristStoreState, PermissionsState } from './runtime';
 import { preferencesSlice } from './preferencesSlice';
 import { bleTransportSlice } from './bleTransportSlice';
 import { sessionSlice } from './sessionSlice';

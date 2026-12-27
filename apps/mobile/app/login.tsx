@@ -188,6 +188,7 @@ export default function LoginScreen() {
                   value={email}
                   onChangeText={(value) => {
                     setEmail(value);
+                    setFaculty(false);
                     setError('');
                     setConfirm(false);
                     setResent(false);
@@ -203,17 +204,17 @@ export default function LoginScreen() {
                   placeholderTextColor={colors.textMuted}
                   style={inputStyle}
                 />
-                {signup && !valid && (
+                {!valid && (signup || !!email) && (
                   <Text
                     accessibilityLiveRegion="polite"
                     style={[
                       TYPE.bodyS,
                       {
-                        color: address.includes('@') ? colors.dangerText : colors.textSecondary,
+                        color: email ? colors.dangerText : colors.textSecondary,
                       },
                     ]}
                   >
-                    {tr('auth.domain')}
+                    {tr(signup ? 'auth.domain' : 'auth.invalidEmail')}
                   </Text>
                 )}
               </View>
@@ -223,7 +224,10 @@ export default function LoginScreen() {
                   ref={passwordRef}
                   accessibilityLabel={tr('auth.password')}
                   value={password}
-                  onChangeText={setPassword}
+                  onChangeText={(value) => {
+                    setPassword(value);
+                    setError('');
+                  }}
                   editable={!busy}
                   secureTextEntry
                   autoCapitalize="none"
@@ -271,7 +275,11 @@ export default function LoginScreen() {
               {!signup && university && (
                 <ActionButton compact variant="ghost" disabled={busy}
                   label={faculty ? 'Faculty login selected · Switch to student' : 'Use faculty admin login'}
-                  onPress={() => setFaculty(!faculty)} />
+                  onPress={() => {
+                    setError('');
+                    setConfirm(false);
+                    setFaculty(!faculty);
+                  }} />
               )}
               <ActionButton
                 loading={busy && !sending}

@@ -19,7 +19,7 @@ export interface AlertOutputCopy {
   warningText: string | null;
 }
 
-export function getWebAlertCapabilities(): {
+function getWebAlertCapabilities(): {
   platform: 'web' | 'ios' | 'android';
   webVibrationSupported: boolean;
   webTabHidden: boolean;

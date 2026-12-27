@@ -1,4 +1,4 @@
-project_id = "ginpooevqszyhvwvnqct"
+project_id = "astewrist-local"
 
 [functions.pabantay-cli-pair]
 verify_jwt = false

@@ -2,7 +2,7 @@
   "name": "astewrist-monorepo",
   "private": true,
   "version": "0.1.0",
-  "description": "Astewrist — Digital seatmate for CS students (Mobile App + BLE Haptic Band/Tag Companion + CLI)",
+  "description": "Astewrist — Digital seatmate for CS students (Mobile App + BLE Haptic Band + CLI)",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -13,6 +13,7 @@
     "build:web": "npm run export:web --workspace=@astewrist/mobile",
     "build:android:test": "bash scripts/build-android-test.sh",
     "generate:tones": "node scripts/generate-earbud-tones.mjs",
+    "check:controls": "node scripts/check-controls.mjs",
     "test": "vitest run",
     "test:core": "npm test --workspace=@astewrist/core",
     "test:ble": "npm test --workspace=@astewrist/ble",

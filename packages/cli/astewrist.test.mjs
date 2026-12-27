@@ -12,7 +12,11 @@ it('pairs privately and reports command results without arguments or output', ()
  let failed=false;globalThis.setTimeout=(fn)=>queueMicrotask(fn);
  globalThis.fetch=async(url,opts)=>{
  const payload=JSON.parse(opts.body)
- if(payload.action==='exchange')return Response.json({eventsEndpoint:'https://example.org/events',token:'pbt_'+crypto.randomUUID()})
+ if(payload.action==='exchange'){
+   if(url!=='https://example.org/functions/v1/pabantay-cli-pair')throw Error('Unexpected server')
+   const eventsEndpoint=payload.code==='111111'?'https://other.example.org/events':'https://example.org/events'
+   return Response.json({eventsEndpoint,token:'pbt_'+crypto.randomUUID()})
+ }
  if(url!=="https://example.org/events")throw Error(url);
  if(payload.event!=="job.started"&&!failed){failed=true;throw Error("offline")}
  appendFileSync(process.env.HOME+'/events',JSON.stringify(payload)+'\\n')
@@ -27,9 +31,13 @@ it('pairs privately and reports command results without arguments or output', ()
           fileURLToPath(new URL('./astewrist.mjs', import.meta.url)),
           ...args,
         ],
-        { env: { ...process.env, HOME: home, USERPROFILE: home } },
+        { env: { ...process.env, HOME: home, USERPROFILE: home, ASTEWRIST_API_URL: '' } },
       );
-    expect(run('pair', '123456').status).toBe(0);
+    const api = 'https://example.org/functions/v1';
+    expect(run('pair', '123456').stderr.toString()).toContain('ASTEWRIST_API_URL');
+    expect(run('pair', '123456', '--api-url', 'http://example.org').stderr.toString()).toContain('HTTPS');
+    expect(run('pair', '111111', '--api-url', api).stderr.toString()).toContain('Unexpected job server');
+    expect(run('pair', '123456', '--api-url', api).status).toBe(0);
     if (process.platform !== 'win32')
       expect(statSync(join(home, '.pabantay/config.json')).mode & 0o777).toBe(0o600);
     expect(run('run', process.execPath, '-e', "console.log('private output')").status).toBe(0);

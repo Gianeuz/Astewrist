@@ -1,4 +1,3 @@
-import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Reanimated, { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Path, Rect } from 'react-native-svg';

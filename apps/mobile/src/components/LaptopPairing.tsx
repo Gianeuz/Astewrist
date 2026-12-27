@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { SUPABASE_URL } from '../services/supabase';
 import { validPairingCode } from '../store/cloudSyncSlice';
 import { useAstewristStore } from '../store/useAstewristStore';
 import { FONTS, RADII, TYPE } from '../theme/tokens';
@@ -34,6 +35,7 @@ export function LaptopPairing() {
   const tr = useT();
   const fil = useAstewristStore((s) => s.locale === 'fil');
   const userId = useAstewristStore((s) => s.cloudUserId);
+  const configured = useAstewristStore((s) => s.cloudConfigured);
   const signedIn = !!userId;
   const loading = useAstewristStore((s) => s.loadingPairingCode);
   const code = useAstewristStore((s) => s.cliPairingCode);
@@ -79,7 +81,7 @@ export function LaptopPairing() {
   return (
     <>
       <View style={styles.row}>
-        <Text style={[...text, { flex: 1 }]}>{loading ? tr('auth.pending') : hint}</Text>
+        <Text style={[...text, { flex: 1 }]}>{!configured ? tr('auth.unavailable') : loading ? tr('auth.pending') : hint}</Text>
         {signedIn && (
           <Pressable
             accessibilityRole="button"
@@ -101,7 +103,7 @@ export function LaptopPairing() {
             <StatusPill label="Live" variant="success" />
           </View>
           <Text style={text}>{fil ? 'Sa folder ng proyektong Astewrist, patakbuhin ito.' : 'Run this from the Astewrist project folder on your laptop.'}</Text>
-          <Command>{cli + ' pair ' + code}</Command>
+          <Command>{cli + ' pair ' + code + ' --api-url ' + new URL(SUPABASE_URL).origin + '/functions/v1'}</Command>
         </View>
       )}
       <Pressable

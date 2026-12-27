@@ -1,4 +1,3 @@
-import React from 'react';
 import Svg, { Circle, G, Line, Rect, Text as Label } from 'react-native-svg';
 import { useAppTheme } from '../components/ui';
 import { isGraph, type Visual } from './visual';

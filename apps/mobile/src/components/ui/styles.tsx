@@ -1,4 +1,3 @@
-import React from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING } from '../../theme/tokens';
 
