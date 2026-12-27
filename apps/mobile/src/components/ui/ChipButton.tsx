@@ -1,4 +1,3 @@
-import React from 'react';
 import { Pressable, Text, type StyleProp, type ViewStyle } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { nativePressStyle, webDataSet } from '../../theme/responsive';

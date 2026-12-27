@@ -48,3 +48,6 @@ Inline content padding overrode the web dock clearance. Use StyleSheet.create fo
 
 ### Timer expiry and duplicate session history (2026-12-23)
 Unmounting the mini timer moved the quiz by 52 px. Keep the activity’s row mounted through acknowledgement and push Summary for the matching run. The former Summary handler dispatched END_SESSION, adding a second activity entry and dismissing pending alerts. Terminal runs now ignore early end and remain terminal on late job alerts.
+
+### Account re-entry and laptop revocation (2026-12-27)
+An ID-only comparison let old responses reach a later login with the same ID. The cloud slice invalidates callbacks across auth changes and unmounts. A filtered token update can affect no rows without a database error. Require the affected ID and retain the host on failure. See cloudAuth.test.ts, laptopPairing.test.ts and cloudPrivacy.test.ts.

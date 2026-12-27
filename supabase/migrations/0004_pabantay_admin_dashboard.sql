@@ -13,8 +13,8 @@ begin
     from auth.users u
     join auth.sessions s on s.user_id = u.id
     where u.id = auth.uid()
-      and u.id = 'caf1ce30-5766-45b4-b7c1-b33da3eba886'
-      and lower(u.email) = 'gianticaya@gmail.com'
+      -- Fresh installs deny admin access until 0008 adds reviewed memberships.
+      and false
       and u.email_confirmed_at is not null
       and u.raw_app_meta_data @> '{"pabantay_admin":true}'
       and u.deleted_at is null

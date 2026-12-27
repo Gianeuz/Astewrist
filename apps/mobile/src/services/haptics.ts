@@ -16,7 +16,7 @@ import {
 
 import { startWebVibration, type VibrationStatus } from './webVibration';
 
-export interface PlayPhoneVibrationOptions {
+interface PlayPhoneVibrationOptions {
   onStatus?: (status: VibrationStatus) => void;
   intensityPct?: number;
   repeat?: boolean;
@@ -56,7 +56,7 @@ function clearVibrationTimers(): void {
 /**
  * Immediately stops any active phone vibration pattern or repeating loop.
  */
-export function stopPhoneVibration(): void {
+function stopPhoneVibration(): void {
   vibrationGeneration += 1;
   clearVibrationTimers();
 
@@ -127,7 +127,7 @@ function triggerIosPulseBurst(
  * across Android (OS-level repeating pattern), iOS (timed Taptic Engine bursts),
  * and Mobile Web (navigator.vibrate with optional repeat loop).
  */
-export async function playPhoneVibrationPattern(
+async function playPhoneVibrationPattern(
   patternId: HapticPatternId,
   stage: EscalationStage = 2,
   options?: PlayPhoneVibrationOptions,

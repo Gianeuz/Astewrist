@@ -58,9 +58,8 @@
 
 ## Phase 3 CLI Contract
 - Local Node 22 workspace in `packages/cli` supports pair, run and status. Starts a child directly, reports start, 15-second heartbeats and terminal state without arguments or output. Uses a per-user config with mode 0600 on POSIX. See the package README.
-- Endpoints:
-  - Pair: `POST https://ginpooevqszyhvwvnqct.supabase.co/functions/v1/pabantay-cli-pair`
-  - Events: `POST https://ginpooevqszyhvwvnqct.supabase.co/functions/v1/pabantay-job-events` (`Authorization: Bearer pbt_...`)
+- The mobile pairing command includes `--api-url` for the configured functions base. CLI accepts an explicit URL or ASTEWRIST_API_URL. Pair via pabantay-cli-pair and pin the same-origin pabantay-job-events endpoint. Older unpinned configs need the override or re-pairing.
+- Account changes increment a revision protecting asynchronous snapshots, realtime callbacks and laptop actions. Cloud session inserts omit watchedCommand. CLI revocation requires a matching returned row.
 - Event types: `started`, `progress`, `heartbeat`, `finishing`, `completed`, `crashed`, `heartbeat_lost`.
 
 ### Launch screen

@@ -150,6 +150,7 @@ function AccessGate({ uid, children }: React.PropsWithChildren<{ uid: string | n
   const tr = useT();
   const { colors } = useAppTheme();
   const router = useRouter();
+  const configured = useAstewristStore((s) => s.cloudConfigured);
   const [status, setStatus] = useState(uid ? 'loading' : 'guest');
   const check = useCallback(
     async (file?: string) => {
@@ -190,9 +191,9 @@ function AccessGate({ uid, children }: React.PropsWithChildren<{ uid: string | n
               accessibilityLiveRegion="polite"
               style={[TYPE.bodyM, { color: colors.textSecondary }]}
             >
-              {tr('pdf.' + status)}
+              {tr(configured ? 'pdf.' + status : 'auth.unavailable')}
             </Text>
-            {status !== 'none' && (
+            {configured && status !== 'none' && (
               <ActionButton
                 icon={uid ? 'refresh' : 'lock-closed-outline'}
                 variant="secondary"

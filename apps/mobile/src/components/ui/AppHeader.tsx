@@ -71,7 +71,7 @@ export function AppHeader({
               accessibilityRole="button"
               {...webDataSet({ glass: 'back' })}
               accessibilityLabel="Go back"
-              onPress={onBack ?? (() => router.back())}
+              onPress={onBack ?? (() => router.canGoBack() ? router.back() : router.replace('/'))}
               hitSlop={6}
               style={({ pressed }) => [
                 styles.backBtn,

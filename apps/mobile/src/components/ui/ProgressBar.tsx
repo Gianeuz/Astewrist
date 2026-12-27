@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
 import Reanimated, {
   useAnimatedStyle,

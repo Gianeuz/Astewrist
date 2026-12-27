@@ -60,8 +60,6 @@ interface IndexedSubject {
 interface SearchIndex {
   subjects: IndexedSubject[];
   lessons: IndexedLesson[];
-  lessonIndexById: Map<number, number>;
-  subjectSet: Set<string>;
 }
 
 function normalizeText(raw: string): string {
@@ -132,9 +130,7 @@ function getSearchIndex(): SearchIndex {
     };
   });
 
-  const lessonIndexById = new Map<number, number>();
-  const indexedLessons: IndexedLesson[] = lessons.map((lesson, idx) => {
-    lessonIndexById.set(lesson.id, idx);
+  const indexedLessons: IndexedLesson[] = lessons.map((lesson) => {
     const course = lesson.source.code as Subject;
     const subjectName = subjectByCode.get(course) ?? '';
     const codeNorm = normalizeText(course);
@@ -188,8 +184,6 @@ function getSearchIndex(): SearchIndex {
   cachedIndex = {
     subjects: indexedSubjects,
     lessons: indexedLessons,
-    lessonIndexById,
-    subjectSet: new Set(subjects.map(([c]) => c)),
   };
   return cachedIndex;
 }

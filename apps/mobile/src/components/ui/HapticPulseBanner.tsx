@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import Reanimated, {
   FadeIn,

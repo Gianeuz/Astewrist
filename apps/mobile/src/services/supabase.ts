@@ -194,12 +194,15 @@ export async function recordSessionStartInCloud(
   const client = getSupabaseClient();
   if (!client) return;
 
+  // A pasted command can contain private paths or arguments. Only the CLI
+  // reports the executable name, never the student's full command line.
+  const { watchedCommand: _localOnly, ...sessionConfig } = config;
   await client.from('pabantay_sessions').insert({
     user_id: userId,
     mode: config.mode,
     title: config.title,
     status: 'active',
-    config_json: config,
+    config_json: sessionConfig,
     started_at: new Date(startedAtMs).toISOString(),
     target_end_at: new Date(startedAtMs + config.durationMinutes * 60_000).toISOString(),
   });
@@ -253,11 +256,15 @@ export async function createLiveCliPairingCode(): Promise<{
 
 export async function revokeCliHostToken(tokenId: string): Promise<void> {
   const client = getSupabaseClient();
-  if (!client) return;
-  await client
+  if (!client) throw new Error('Supabase is not configured');
+  // An RLS-filtered update can succeed with zero rows. Require the affected ID.
+  const { data, error } = await client
     .from('pabantay_cli_tokens')
     .update({ revoked_at: new Date().toISOString() })
-    .eq('id', tokenId);
+    .eq('id', tokenId)
+    .select('id')
+    .single();
+  if (error || data?.id !== tokenId) throw new Error('Could not confirm laptop revocation');
 }
 
 export async function sendCloudTestJobEvent(payload: CliJobEvent): Promise<void> {

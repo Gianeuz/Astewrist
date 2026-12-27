@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -18,6 +18,7 @@ import {
   SegmentedControl,
   ToastBanner,
   useAppTheme,
+  useDeviceFeedback,
   useT,
 } from '../../src/components/ui';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
@@ -31,12 +32,12 @@ export default function BuzzPatternsScreen() {
   const setAlertOutputMode = useAstewristStore((s) => s.setAlertOutputMode);
   const previewPattern = useAstewristStore((s) => s.previewPattern);
   const completeOnboarding = useAstewristStore((s) => s.completeOnboarding);
-  const [previewToast, setPreviewToast] = useState<string | null>(null);
+  const feedback = useDeviceFeedback();
 
   const handlePreview = async (id: HapticPatternId, toastKey: string) => {
     const modeLabel = tr(`output.${alertOutputMode}Short`);
     const msg = `${modeLabel} · ${tr(toastKey)}`;
-    setPreviewToast(await previewPattern(id, 2, msg));
+    await feedback.run(previewPattern(id, 2, msg));
   };
 
   const handleFinish = () => {
@@ -108,7 +109,7 @@ export default function BuzzPatternsScreen() {
           ))}
         </Card>
 
-        <ToastBanner message={previewToast || null} />
+        <ToastBanner {...feedback.notice} />
 
         <ActionButton
           label={tr('patterns.finishSetup')}

@@ -4,7 +4,7 @@ import { Dashboard, Resume, useBriefClock, useResumeSummary } from '../../src/le
 import { useJournalSelector } from '../../src/learning/Journal';
 import { recommendNextActivity, type AvailableMinutes } from '../../src/learning/model';
 import { useTabReady } from '../../src/components/TabLoading';
-import React, { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
@@ -23,6 +23,7 @@ import {
   ToastBanner,
   formatDuration,
   useAppTheme,
+  useDeviceFeedback,
   useT,
 } from '../../src/components/ui';
 import { SESSION_MODES } from '../../src/store/sessionModes';
@@ -387,6 +388,7 @@ export default function HomeScreen() {
   const locale = useAstewristStore((s) => s.locale);
   const protectionEnabled = useAstewristStore((s) => s.protectionEnabled);
   const restoreProtection = useAstewristStore((s) => s.restoreProtection);
+  const restore = useDeviceFeedback();
   const isLapse = useAstewristStore((s) => s.safetyNet.status === 'lapse');
   const lapseIssueTitle = useAstewristStore((s) => s.safetyNet.issues[0]?.title ?? null);
   const sessionId = useAstewristStore((s) => s.session.id);
@@ -446,7 +448,7 @@ export default function HomeScreen() {
                 variant="amber"
                 compact
                 style={{ flex: 1 }}
-                onPress={() => void restoreProtection()}
+                onPress={() => restore.run(restoreProtection(), undefined, tr('pairBand.failed'))}
               />
               {isLapse && (
                 <ActionButton
@@ -459,6 +461,7 @@ export default function HomeScreen() {
                 />
               )}
             </View>
+            <ToastBanner {...restore.notice} />
           </Card>
         )}
 

@@ -28,7 +28,7 @@ import {
 import { RADII, SPACING, TYPE } from '../theme/tokens';
 import { nativePressStyle, webDataSet } from '../theme/responsive';
 import { selectTopAlert, useAstewristStore } from '../store/useAstewristStore';
-import { ActionButton, SegmentedControl, StatusPill, useAppTheme } from './ui';
+import { ActionButton, SegmentedControl, StatusPill, ToastBanner, useAppTheme, useDeviceFeedback } from './ui';
 
 export interface DemoControlDeckProps {
   phase?: OverlayPhase;
@@ -147,6 +147,7 @@ export function DemoControlDeck({ phase = 'open' }: DemoControlDeckProps = {}) {
   const alertOutputMode = useAstewristStore((s) => s.alertOutputMode);
   const setAlertOutputMode = useAstewristStore((s) => s.setAlertOutputMode);
   const previewPattern = useAstewristStore((s) => s.previewPattern);
+  const feedback = useDeviceFeedback();
   const topAlert = useAstewristStore(selectTopAlert);
 
   const simulateWristbandTap = useAstewristStore((s) => s.simulateWristbandTap);
@@ -253,7 +254,7 @@ export function DemoControlDeck({ phase = 'open' }: DemoControlDeckProps = {}) {
                 value={alertOutputMode}
                 onChange={(mode) => {
                   setAlertOutputMode(mode);
-                  void previewPattern('WELLNESS_NUDGE', 2, undefined, mode);
+                  void feedback.run(previewPattern('WELLNESS_NUDGE', 2, undefined, mode));
                 }}
                 options={[
                   { value: 'wristband', label: 'Band' },
@@ -262,6 +263,7 @@ export function DemoControlDeck({ phase = 'open' }: DemoControlDeckProps = {}) {
                   { value: 'phone_and_earbuds', label: 'Both' },
                 ]}
               />
+              <ToastBanner {...feedback.notice} />
               <View style={styles.rowWrap}>
                 <ActionButton
                   label="Simulate Tap"

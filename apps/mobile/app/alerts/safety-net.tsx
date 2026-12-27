@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
@@ -12,6 +11,7 @@ import {
   StatusPill,
   ToastBanner,
   useAppTheme,
+  useDeviceFeedback,
   useT,
 } from '../../src/components/ui';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
@@ -26,16 +26,11 @@ export default function SafetyNetScreen() {
   const session = useAstewristStore((s) => s.session);
   const restoreProtection = useAstewristStore((s) => s.restoreProtection);
   const demoToggleBandDrop = useAstewristStore((s) => s.demoToggleBandDrop);
-  const [restoredMsg, setRestoredMsg] = useState<string | null>(null);
+  const feedback = useDeviceFeedback();
 
   const isWristbandMode = alertOutputMode === 'wristband';
   const heartbeatLost = session.activeJob?.status === 'heartbeat_lost';
   const allHealthy = (!isWristbandMode || band.connectionState === 'connected') && !heartbeatLost;
-
-  const handleReconnect = async () => {
-    await restoreProtection();
-    setRestoredMsg('Reconnection confirmed. Astewrist protection restored.');
-  };
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.canvas }]}>
@@ -119,7 +114,8 @@ export default function SafetyNetScreen() {
             <View style={{ gap: 8 }}>
               <ActionButton
                 label={tr('home.connectSim')}
-                onPress={() => void handleReconnect()}
+                disabled={band.connectionState !== 'disconnected'}
+                onPress={() => feedback.run(restoreProtection(), undefined, tr('pairBand.failed'))}
               />
               {!allHealthy ? (
                 <ActionButton
@@ -128,7 +124,7 @@ export default function SafetyNetScreen() {
                   icon="headset-outline"
                   onPress={() => {
                     setAlertOutputMode('phone_and_earbuds');
-                    setRestoredMsg('Switched to Phone + Earbuds — protection active without a wristband.');
+                    feedback.show(null);
                   }}
                 />
               ) : null}
@@ -142,7 +138,7 @@ export default function SafetyNetScreen() {
             />
           )}
 
-          <ToastBanner message={restoredMsg && allHealthy ? restoredMsg : null} />
+          <ToastBanner {...feedback.notice} />
         </Card>
 
         <ActionButton
@@ -154,7 +150,7 @@ export default function SafetyNetScreen() {
           variant="secondary"
           icon="flask-outline"
           onPress={() => {
-            setRestoredMsg(null);
+            feedback.show(null);
             demoToggleBandDrop();
           }}
         />

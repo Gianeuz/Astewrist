@@ -1,4 +1,3 @@
-import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { testWebVibration } from '../../src/services/webVibration';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -17,6 +16,7 @@ import {
   StatusPill,
   ToastBanner,
   useAppTheme,
+  useDeviceFeedback,
   useT,
 } from '../../src/components/ui';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
@@ -33,7 +33,7 @@ export default function PairBandScreen() {
   const scanForBand = useAstewristStore((s) => s.scanForBand);
   const connectBand = useAstewristStore((s) => s.connectBand);
   const previewPattern = useAstewristStore((s) => s.previewPattern);
-  const [testToast, setTestToast] = useState<string | null>(null);
+  const feedback = useDeviceFeedback();
 
   const isWristbandMode = alertOutputMode === 'wristband';
   const isConnected = band.connectionState === 'connected';
@@ -58,12 +58,13 @@ export default function PairBandScreen() {
 
   const handleSelectNoBandMode = (mode: AlertOutputMode) => {
     setAlertOutputMode(mode);
-    setTestToast(null);
+    feedback.show(null);
   };
 
   const handleTestOutput = async () => {
     if (Platform.OS === 'web' && alertOutputMode === 'phone_vibrate') {
-      setTestToast(tr(`vibration.${testWebVibration()}`));
+      const status = testWebVibration();
+      feedback.show(tr(`vibration.${status}`), status !== 'requested');
       return;
     }
     const msg =
@@ -74,7 +75,7 @@ export default function PairBandScreen() {
           : alertOutputMode === 'phone_and_earbuds'
             ? 'Phone vibration and earbuds tone requested.'
             : tr('pairBand.testToast');
-    setTestToast(await previewPattern('WELLNESS_NUDGE', 2, msg));
+    await feedback.run(previewPattern('WELLNESS_NUDGE', 2, msg));
   };
 
   const testBtnLabel =
@@ -185,7 +186,7 @@ export default function PairBandScreen() {
                 label={isScanning ? tr('pairBand.scanningBtn') : tr('pairBand.scanBtn')}
                 icon="bluetooth-outline"
                 disabled={isScanning}
-                onPress={() => void scanForBand()}
+                onPress={() => feedback.run(scanForBand(), undefined, tr('pairBand.failed'))}
               />
             ) : null}
 
@@ -195,7 +196,7 @@ export default function PairBandScreen() {
                 variant="amber"
                 icon="link-outline"
                 disabled={isConnecting}
-                onPress={() => void connectBand()}
+                onPress={() => feedback.run(connectBand(), undefined, tr('pairBand.failed'))}
               />
             ) : null}
           </View>
@@ -213,14 +214,14 @@ export default function PairBandScreen() {
               }
               onPress={() => void handleTestOutput()}
             />
-            <ToastBanner message={testToast || null} />
+            <ToastBanner {...feedback.notice} />
             <ActionButton
               label={tr('pairBand.continue')}
               icon="arrow-forward"
               onPress={() => router.push('/(onboarding)/buzz-patterns')}
             />
           </View>
-        ) : null}
+        ) : <ToastBanner {...feedback.notice} />}
 
         <Pressable
           accessibilityRole="button"

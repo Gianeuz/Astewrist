@@ -25,6 +25,7 @@ import {
   ToastBanner,
   formatRelativeTime,
   useAppTheme,
+  useDeviceFeedback,
   useT,
 } from '../src/components/ui';
 import { useAstewristStore } from '../src/store/useAstewristStore';
@@ -84,7 +85,9 @@ export default function WristbandSettingsScreen() {
 
   const [previewStage, setPreviewStage] = useState<EscalationStage>(2);
   const [testStatus, setTestStatus] = useState<VibrationStatus | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const pairing = useDeviceFeedback();
+  const sound = useDeviceFeedback();
+  const feedback = useDeviceFeedback();
 
   const isConnected = band.connectionState === 'connected';
   const usesEarbuds =
@@ -95,37 +98,29 @@ export default function WristbandSettingsScreen() {
   const handleSelectOutput = (mode: AlertOutputMode) => {
     setTestStatus(null);
     setAlertOutputMode(mode);
-    setToast(`Active output: ${tr(`output.${mode}`)}`);
+    pairing.show(null);
+    sound.show(null);
+    feedback.show(null);
   };
 
   const handleToneStyleChange = (next: AlertToneStyle) => {
     setToneStyle(next);
-    void previewPattern(
+    void sound.run(previewPattern(
       'WELLNESS_NUDGE',
       2,
       `Alert sound · ${tr(`output.tone.${next}`)}`,
       'earbuds_tone',
-    );
-    setToast(`Alert sound set to ${tr(`output.tone.${next}`)}.`);
+    ));
   };
 
   const handlePreview = async (id: HapticPatternId, toastKey: string) => {
     const modeLabel = tr(`output.${alertOutputMode}Short`);
     const msg = `${modeLabel} · Stage ${previewStage} — ${tr(toastKey)}`;
-    try {
-      setToast(await previewPattern(id, previewStage, msg));
-    } catch {
-      setToast('Could not send this pattern. Reconnect and try again.');
-    }
+    await feedback.run(previewPattern(id, previewStage, msg));
   };
 
   const handleFind = async () => {
-    try {
-      await findMyWristband();
-      setToast('Find My Wristband command sent.');
-    } catch {
-      setToast('Band disconnected. Try connecting again.');
-    }
+    await feedback.run(findMyWristband(), 'Find My Wristband command sent.', tr('pairBand.failed'));
   };
 
   return (
@@ -197,13 +192,11 @@ export default function WristbandSettingsScreen() {
                 label="Pair Bluetooth band"
                 disabled={band.connectionState !== 'disconnected'}
                 onPress={() =>
-                  void pair()
-                    .then(() => setToast('Bluetooth band connected.'))
-                    .catch(() =>
-                      setToast(
-                        'Pairing cancelled or incompatible band. Use an Astewrist band with haptic and tap support.',
-                      ),
-                    )
+                  pairing.run(
+                    pair(),
+                    'Bluetooth band connected.',
+                    'Pairing cancelled or incompatible band. Use an Astewrist band with haptic and tap support.',
+                  )
                 }
               />
             )}
@@ -219,10 +212,11 @@ export default function WristbandSettingsScreen() {
               variant={isConnected ? 'secondary' : 'primary'}
               compact
               onPress={() => {
-                setToast(null);
-                void (isConnected ? disconnectBand() : connectBand());
+                feedback.show(null);
+                void pairing.run(isConnected ? disconnectBand() : connectBand(), undefined, tr('pairBand.failed'));
               }}
             />
+            <ToastBanner {...pairing.notice} />
           </Card>
         ) : null}
 
@@ -274,15 +268,15 @@ export default function WristbandSettingsScreen() {
             icon="headset-outline"
             compact
             onPress={() => {
-              void previewPattern(
+              void sound.run(previewPattern(
                 'WELLNESS_NUDGE',
                 2,
-                tr(`output.tone.${toneStyle}`),
+                `${tr('output.testEarbuds')} · ${tr(`output.tone.${toneStyle}`)}`,
                 'earbuds_tone',
-              );
-              setToast(`${tr('output.testEarbuds')} · ${tr(`output.tone.${toneStyle}`)}`);
+              ));
             }}
           />
+          <ToastBanner {...sound.notice} />
         </Card>
 
         {/* Vibration Motor Strength */}
@@ -317,12 +311,12 @@ export default function WristbandSettingsScreen() {
                     // Direct tap, independent of audio initialization and alert loops.
                     setTestStatus(testWebVibration());
                   } else {
-                    void previewPattern(
+                    void feedback.run(previewPattern(
                       'TIMER_JOB_WAKEUP',
                       previewStage,
                       tr('vibration.requested'),
                       'phone_vibrate',
-                    ).then(setToast);
+                    ));
                   }
                 }}
               />
@@ -405,7 +399,7 @@ export default function WristbandSettingsScreen() {
           />
         ) : null}
 
-        <ToastBanner message={toast || null} />
+        <ToastBanner {...feedback.notice} />
       </ScreenScrollView>
     </View>
   );

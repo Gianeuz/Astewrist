@@ -54,8 +54,8 @@ export const defaults: Paper = {
   instant: true,
   shuffle: true,
 };
-export const isGroup = (kind: Kind) => ['match', 'list', 'multiple'].includes(kind);
-export const isNumber = (s: string) =>
+const isGroup = (kind: Kind) => ['match', 'list', 'multiple'].includes(kind);
+const isNumber = (s: string) =>
   /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s.trim()) && Number.isFinite(Number(s));
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 const unique = (items: string[]) => [...new Map(items.map((x) => [norm(x), x])).values()];

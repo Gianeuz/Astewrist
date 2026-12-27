@@ -6,17 +6,9 @@ import {
   nextOverlayPhase,
   resolveDuration,
   type OverlayPhase,
-  type OverlayTransition,
 } from './motionTokens';
 
-export {
-  MOTION_DURATION,
-  MOTION_SPRING,
-  nextOverlayPhase,
-  resolveDuration,
-  type OverlayPhase,
-  type OverlayTransition,
-};
+export { MOTION_DURATION, MOTION_SPRING, resolveDuration, type OverlayPhase };
 
 // Crisp, tactile deceleration curves matching --ease-out in public/index.html.
 export const MOTION_EASING = {

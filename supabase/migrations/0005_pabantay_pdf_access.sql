@@ -37,7 +37,7 @@ begin
 end;
 $$;
 
--- Keep the existing pinned account, role and live session checks in one place.
+-- Keep admin authorization in one place. Fresh installs remain closed until 0008.
 alter function public.pabantay_admin_dashboard() rename to pabantay_admin_summary;
 revoke all on function public.pabantay_admin_summary() from public, anon, authenticated;
 

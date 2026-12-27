@@ -4,6 +4,19 @@
 
 ---
 
+## 2026-12-27 — Public source preparation and privacy review
+- Reviewed 409 tracked paths and 1,383 Git file versions across 82 commits. Existing private history contains personal identifiers. Keep it private. No credential match from Gitleaks. GitHub release metadata now shows a regular release.
+- Preserved 71 local documents and staged only their removal from tracking. Added ignore rules, public README, release checks, source export and JSX control checks. Created a separate 289-file repository at `../Astewrist-public` and a ZIP in output. No commits, pushes, visibility changes, deployment or live SQL.
+- Removed unused code and search indexes. Protected same-account re-entry, stopped cloud command uploads and false laptop revocation success, removed embedded server defaults and admin identity, and put validation feedback beside affected controls.
+- Clean ZIP passed npm ci, 221 tests, four typechecks, 420 control sites, web export, SQL and guest Chrome. Disposable PostgreSQL 18/19 verified admin provisioning. Account forms used network-blocked Chrome. Hardware and live service flows remain pending.
+- Cold Welcome median 2.05 s vs 0.97 s reduced motion. See docs/release-checks.md for three suggestions and output/public-release-audit.md for private findings and Git commands.
+
+## 2026-12-27 — GitHub release sidebar comparison
+- Verified that PR #32 merged the Android changes into main at `238636c`.
+- Confirmed that the Astewrist APK is attached to a published prerelease. GitHub reports no Latest release.
+- Beatro Light v1.1.0 is a regular release marked Latest. GitHub excludes prereleases from Latest.
+- Updated CURRENT_STATE. No release settings, assets or repository permissions changed.
+
 ## 2026-12-27 — Published Android test prerelease on GitHub
 - Published `v0.1.0-android.1` in Gianeuz/Astewrist. The repository remains private. Access is required to download the installer.
 - Uploaded the signed APK, SHA-256 file and a source patch for ten Android build and app files. Verified the patch applies to tagged base `4e83145` and reproduces those local changes.

@@ -1,5 +1,4 @@
 import { screenLayout, useStackAnimation } from '../../src/components/PageMotion';
-import React from 'react';
 import { Stack } from 'expo-router';
 import { useAppTheme } from '../../src/components/ui';
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, type PointerEvent } from 'react';
 import type { SlideTrackProps } from './SlideTrack';
 
 type Drag = {

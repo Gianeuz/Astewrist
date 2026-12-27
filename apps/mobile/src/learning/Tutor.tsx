@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { ActionButton, Card, useAppTheme } from '../components/ui';
 import { TYPE } from '../theme/tokens';
@@ -80,6 +80,7 @@ export function Tutor({ topic, items }: { topic: string; items: ReviewCard[] }) 
   const [response, setResponse] = useState('');
   const [busy, setBusy] = useState(false);
   const ask = async () => {
+    if (busy || !q.trim()) return;
     const matches = retrieve(q, items);
     setRefs(matches);
     setResponse('');
@@ -116,6 +117,9 @@ export function Tutor({ topic, items }: { topic: string; items: ReviewCard[] }) 
         explain the matches locally.
       </Text>
       <TextInput
+        accessibilityLabel="Study topic"
+        returnKeyType="search"
+        onSubmitEditing={() => void ask()}
         value={q}
         editable={!busy}
         placeholder="Ask about an algorithm, formula or term"

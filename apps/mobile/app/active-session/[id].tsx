@@ -21,6 +21,7 @@ import {
   ToastBanner,
   formatDuration,
   useAppTheme,
+  useDeviceFeedback,
   useT,
 } from '../../src/components/ui';
 import { useEffectiveAlertOutput, type AlertOutputCopy } from '../../src/services/alertOutput';
@@ -464,6 +465,7 @@ function ActiveSessionSimulatorCard({ alertOut }: { alertOut: AlertOutputCopy })
   const topAlert = useAstewristStore(selectTopAlert);
   const simulateWristbandTap = useAstewristStore((s) => s.simulateWristbandTap);
   const previewPattern = useAstewristStore((s) => s.previewPattern);
+  const feedback = useDeviceFeedback();
   const demoAdvanceEscalation = useAstewristStore((s) => s.demoAdvanceEscalation);
   const demoTriggerJobScenario = useAstewristStore((s) => s.demoTriggerJobScenario);
 
@@ -546,10 +548,11 @@ function ActiveSessionSimulatorCard({ alertOut }: { alertOut: AlertOutputCopy })
               compact
               style={styles.flexBtn}
               onPress={() =>
-                void previewPattern(topAlert?.patternId ?? 'TIMER_JOB_WAKEUP', activeStage)
+                feedback.run(previewPattern(topAlert?.patternId ?? 'TIMER_JOB_WAKEUP', activeStage))
               }
             />
           </View>
+          <ToastBanner {...feedback.notice} />
         </View>
       </DisclosurePanel>
     </Card>

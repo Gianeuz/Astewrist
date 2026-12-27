@@ -32,7 +32,8 @@ import {
 } from '@astewrist/ble';
 import { playAlertOutput, stopLocalAlertOutput } from '../services/haptics';
 import { insertLogInCloud, type PairedCliHost } from '../services/supabase';
-export const nowSeed = Date.now();
+
+const nowSeed = Date.now();
 
 export const createTransport = () =>
   new SimulatedBleTransport({
@@ -70,7 +71,7 @@ export interface LocalAlertPlaybackState {
   timestampMs: number;
 }
 
-export type SessionDraft = Pick<SessionConfig, 'title' | 'durationMinutes'>;
+type SessionDraft = Pick<SessionConfig, 'title' | 'durationMinutes'>;
 
 export interface AstewristStoreState {
   // Preferences & Onboarding

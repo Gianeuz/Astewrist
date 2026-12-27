@@ -1,4 +1,3 @@
-import React from 'react';
 import { Text, View } from 'react-native';
 import catalog from '../../reviewer/catalog.json';
 import { TYPE } from '../../theme/tokens';

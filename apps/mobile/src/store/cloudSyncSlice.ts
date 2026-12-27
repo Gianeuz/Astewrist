@@ -52,6 +52,12 @@ export function cloudSyncSlice({
 > {
   let pairingRequest = 0;
   let pairingError: string | null = null;
+  // A new login can have the same user ID as an earlier, still pending request.
+  let revision = 0;
+  const accountGuard = (userId: string | null) => {
+    const started = revision;
+    return () => started === revision && get().cloudUserId === userId;
+  };
   return {
     cliPairingCode: '482915',
     guestMode: false,
@@ -90,6 +96,8 @@ export function cloudSyncSlice({
         return () => undefined;
       }
 
+      let disposed = false;
+      let attached = false;
       const attachUser = async (
         userId: string,
         email: string | null,
@@ -98,6 +106,8 @@ export function cloudSyncSlice({
         navigationTourPending: boolean,
       ) => {
         const name = typeof displayName === 'string' ? displayName.trim() : '';
+        const current = accountGuard(userId);
+        attached = true;
         pairingError = null;
         set((state) => ({
           authReady: true,
@@ -123,41 +133,42 @@ export function cloudSyncSlice({
             protectionEnabled: s.protectionEnabled,
           });
 
-          if (get().cloudUserId !== userId) return;
+          if (!current()) return;
           await get().refreshCloudSnapshot();
         } catch {
-          if (get().cloudUserId === userId) set({ cloudError: 'Could not load account data.' });
+          if (current()) set({ cloudError: 'Could not load account data.' });
         } finally {
-          if (get().cloudUserId === userId) set({ loadingSnapshot: false });
+          if (current()) set({ loadingSnapshot: false });
         }
-        if (get().cloudUserId !== userId) return;
+        if (!current()) return;
 
         lifecycle.unsubscribeRealtime?.();
         lifecycle.unsubscribeRealtime = subscribeToAstewristRealtime(userId, {
           onCliJobEvent: (payload) => {
-            if (get().cloudUserId !== userId) return;
+            if (!current()) return;
             const nowMs = Date.now();
             const res = sessionReducer(get().session, { type: 'CLI_JOB_EVENT', payload }, nowMs);
             set({ session: res.state });
             applySessionEffects(res.effects, nowMs);
           },
           onRemoteLogInserted: (entry) => {
-            if (get().cloudUserId !== userId) return;
+            if (!current()) return;
             set((curr) => {
               if (curr.activityLogs.some((item) => item.id === entry.id)) return curr;
               return { activityLogs: [entry, ...curr.activityLogs].slice(0, 80) };
             });
           },
           onStatusChange: (status) => {
-            if (get().cloudUserId !== userId) return;
+            if (!current()) return;
             set({ realtimeStatus: status });
           },
         });
 
-        if (get().cloudUserId === userId) set({ cloudStatus: 'connected' });
+        if (current()) set({ cloudStatus: 'connected' });
       };
 
       const detachUser = (leavingGuest = false) => {
+        attached = false;
         const { cloudUserId } = get();
         if (!cloudUserId && !leavingGuest) {
           set({ authReady: true, cloudStatus: 'offline_demo' });
@@ -166,12 +177,11 @@ export function cloudSyncSlice({
         resetAccount();
       };
 
-      // Ignore pending storage reads after a sign-out or account switch.
-      let revision = 0;
       const { data: authSub } = client.auth.onAuthStateChange((_event, session) => {
-        const current = ++revision;
+        if (disposed) return;
         const user = session?.user;
         if (!user || accountRole(user) !== 'student') {
+          revision++;
           detachUser();
           if (user) {
             set({
@@ -180,8 +190,11 @@ export function cloudSyncSlice({
           }
           return;
         }
-        if (get().cloudUserId === user.id) return;
-        if (get().cloudUserId) detachUser();
+        // Token refresh retains this listener. A remount needs a new subscription.
+        const previous = get().cloudUserId;
+        if (attached && previous === user.id) return;
+        const current = ++revision;
+        if (previous && previous !== user.id) detachUser();
         void Promise.all([
           AsyncStorage.getItem(onboardingKey(user.id)).catch(() => null),
           AsyncStorage.getItem(navigationTourKey(user.id)).catch(() => null),
@@ -199,6 +212,8 @@ export function cloudSyncSlice({
       });
 
       return () => {
+        if (disposed) return;
+        disposed = true;
         revision++;
         authSub.subscription.unsubscribe();
         lifecycle.unsubscribeRealtime?.();
@@ -223,7 +238,9 @@ export function cloudSyncSlice({
         return 'confirm';
       }
       if (error) {
-        set({ cloudStatus: 'offline_demo', cloudError: error.message });
+        const key = error.status === 429 ? 'auth.wait'
+          : error.code === 'invalid_credentials' || error.status === 400 ? 'auth.denied' : 'auth.retry';
+        set({ cloudStatus: 'offline_demo', cloudError: t(get().locale, key) });
       } else {
         set({ lastToastMessage: 'Signed in — Supabase Cloud Sync & Realtime active.' });
       }
@@ -249,7 +266,9 @@ export function cloudSyncSlice({
         },
       });
       if (error) {
-        set({ cloudStatus: 'offline_demo', cloudError: error.message });
+        const key = error.status === 429 ? 'auth.wait'
+          : error.code === 'weak_password' ? 'auth.weakPassword' : 'auth.signupFailed';
+        set({ cloudStatus: 'offline_demo', cloudError: t(get().locale, key) });
       } else if (!data.session) {
         set({
           cloudStatus: 'offline_demo',
@@ -263,20 +282,36 @@ export function cloudSyncSlice({
     signOutCloud: async () => {
       const client = getSupabaseClient();
       if (get().guestMode || !client) {
+        revision++;
         resetAccount();
         return;
       }
-      const previous = get().cloudUserId;
-      const { error } = await client.auth.signOut({ scope: 'local' });
-      if (error) set({ cloudError: error.message });
-      else if (get().cloudUserId === previous) resetAccount();
+      const current = accountGuard(get().cloudUserId);
+      try {
+        const { error } = await client.auth.signOut({ scope: 'local' });
+        if (error) throw error;
+      } catch {
+        if (current()) {
+          set({
+            cloudError: get().locale === 'fil'
+              ? 'Hindi ka nakapag-sign out. Subukan ulit.'
+              : 'Could not sign out. Please try again.',
+          });
+        }
+        return;
+      }
+      if (current()) {
+        revision++;
+        resetAccount();
+      }
     },
 
     refreshCloudSnapshot: async () => {
       const uid = get().cloudUserId;
       if (!uid) return;
+      const current = accountGuard(uid);
       const snap = await fetchCloudSnapshot(uid);
-      if (get().cloudUserId !== uid) return;
+      if (!current()) return;
       set((s) => ({
         profileName: snap.profile?.displayName ?? s.profileName,
         studentCourse: snap.profile?.studentCourse ?? s.studentCourse,
@@ -293,14 +328,33 @@ export function cloudSyncSlice({
     },
 
     revokeCliHost: async (tokenId) => {
-      await revokeCliHostToken(tokenId);
+      const uid = get().cloudUserId;
+      if (!uid) return;
+      const current = accountGuard(uid);
+      set({ cloudError: null, lastToastMessage: null });
+      try {
+        await revokeCliHostToken(tokenId);
+      } catch {
+        if (!current()) return;
+        set({
+          cloudError: get().locale === 'fil'
+            ? 'Hindi makumpirma ang pag-alis ng access ng laptop. Suriin ang koneksyon at subukan ulit.'
+            : 'Could not confirm that laptop access was revoked. Check your connection and try again.',
+        });
+        return;
+      }
+      if (!current()) return;
       set((s) => ({
         pairedCliHosts: s.pairedCliHosts.filter((h) => h.id !== tokenId),
-        lastToastMessage: 'CLI host token revoked.',
+        lastToastMessage: s.locale === 'fil' ? 'Inalis ang access ng laptop.' : 'Laptop access revoked.',
       }));
     },
 
     testCloudJobRoundtrip: async () => {
+      const uid = get().cloudUserId;
+      if (!uid) return;
+      const current = accountGuard(uid);
+      set({ cloudError: null, lastToastMessage: null });
       try {
         await sendCloudTestJobEvent({
           jobId: `cloud-test-${Date.now()}`,
@@ -313,12 +367,18 @@ export function cloudSyncSlice({
           errorSummary: 'Live cloud roundtrip verified via job events + Realtime',
           laptopBatteryPct: 54,
         });
+        if (!current()) return;
         set({
-          lastToastMessage: 'Cloud webhook sent -> awaiting Supabase Realtime push!',
+          lastToastMessage: get().locale === 'fil'
+            ? 'Naipadala ang test event. Tingnan ang Activity Log.'
+            : 'Test event sent. Check the Activity Log for delivery.',
         });
-      } catch (err) {
+      } catch {
+        if (!current()) return;
         set({
-          cloudError: err instanceof Error ? err.message : 'Cloud webhook test failed',
+          cloudError: get().locale === 'fil'
+            ? 'Hindi naipadala ang test event. Suriin ang koneksyon at subukan ulit.'
+            : 'Could not send the test event. Check your connection and try again.',
         });
       }
     },
@@ -354,9 +414,9 @@ export function cloudSyncSlice({
               get().locale === 'fil' ? 'Handa na ang bagong code.' : 'New pairing code ready.',
           }),
         });
-      } catch (err) {
+      } catch {
         if (!current()) return;
-        pairingError = err instanceof Error ? err.message : 'Failed to mint pairing code';
+        pairingError = t(get().locale, 'auth.pairingFailed');
         set({
           cloudError: pairingError,
           loadingPairingCode: false,

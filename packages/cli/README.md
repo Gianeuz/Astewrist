@@ -10,11 +10,11 @@ Install Node.js 22 or newer and open a terminal at the Astewrist project root, w
 | macOS | Terminal (zsh) | `ls packages/cli/astewrist.mjs` |
 | Linux | Terminal (bash) | `ls packages/cli/astewrist.mjs` |
 
-Run each line separately. Replace `CODE` with a fresh six-digit Live code from Settings → Connect Laptop CLI. Pair once, then use status and run as needed.
+In **Settings → Connect Laptop CLI**, get a fresh six-digit Live code. Use the full command shown in the app. In this example, replace `CODE` and the example server address with the values from your app. Check that the server belongs to your deployment. Keep the command private and avoid sharing shell history. Pair once, then use status and run as needed.
 
 ```text
 node -v
-node packages/cli/astewrist.mjs pair CODE
+node packages/cli/astewrist.mjs pair CODE --api-url https://example.org/functions/v1
 node packages/cli/astewrist.mjs status
 node packages/cli/astewrist.mjs run node --version
 ```
@@ -25,4 +25,6 @@ The wrapper runs one executable directly and forwards its exit code. Start requi
 
 The old `pabantay` command remains an alias. Both commands use the same pairing in `~/.pabantay/config.json`.
 
-Set ASTEWRIST_API_URL to the functions base URL (including /functions/v1) to override pairing and reporting. Otherwise reporting uses the paired eventsEndpoint or the default for older configs. Terminal events retry after 1, 2 and 4 seconds.
+The CLI accepts HTTPS servers and HTTP on localhost or 127.0.0.1 for local testing. You can set `ASTEWRIST_API_URL` to the functions base URL, including `/functions/v1`, instead of passing `--api-url` when pairing. An explicit pairing address takes precedence. Reporting stays with the saved events endpoint. Older configurations without a saved endpoint require that environment variable or a fresh pairing.
+
+In **Settings → Connect Laptop CLI**, choose **Revoke** for the laptop you want to disconnect. Wait for confirmation. Removing a local config file alone does not revoke the server credential. Keep the config file private.

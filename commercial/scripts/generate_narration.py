@@ -7,7 +7,6 @@ import asyncio
 import json
 import os
 import subprocess
-import tempfile
 import wave
 import numpy as np
 import edge_tts

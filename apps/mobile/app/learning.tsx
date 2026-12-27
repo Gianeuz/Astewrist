@@ -56,7 +56,7 @@ const titles: Record<string, string> = {
 };
 export default function Learning() {
   const {
-    page = 'tools',
+    page: requestedPage = 'tools',
     size,
     examSubject,
     examLesson,
@@ -64,6 +64,7 @@ export default function Learning() {
     deck,
     topic,
   } = useLocalSearchParams<Record<string, string>>();
+  const page = Object.hasOwn(titles, requestedPage) ? requestedPage : 'tools';
   const router = useRouter();
   const { colors: c, mode } = useAppTheme();
   const tr = useT();
@@ -72,6 +73,7 @@ export default function Learning() {
   const fil = useAstewristStore((s) => s.locale === 'fil');
   const logs = useAstewristStore((s) => s.activityLogs);
   const topAlert = useAstewristStore(selectTopAlert);
+  const configured = useAstewristStore((s) => s.cloudConfigured);
   const signed = useAstewristStore((s) => !!s.cloudUserId);
   const profile = useAstewristStore((s) => s.profileName);
   const course = useAstewristStore((s) => s.studentCourse);
@@ -136,7 +138,10 @@ export default function Learning() {
         placeholder={label}
         maxLength={multi ? 50000 : 80}
         multiline={multi}
-        onChangeText={change}
+        onChangeText={(value) => {
+          setError('');
+          change(value);
+        }}
         placeholderTextColor={c.textMuted}
         style={{
           fontSize: 16,
@@ -167,6 +172,11 @@ export default function Learning() {
       <ActionButton label="Browse lessons" onPress={() => router.navigate('/(tabs)/study')} />
     </Card>
   );
+  const formError = error ? (
+    <Text accessibilityRole="alert" style={[TYPE.bodyS, { color: c.dangerText }]}>
+      {error}
+    </Text>
+  ) : null;
   const addDate = () => {
     if (
       !name.trim() ||
@@ -268,18 +278,15 @@ export default function Learning() {
         />
       ) : (
         <ScreenScrollView bottomSafeArea contentContainerStyle={{ gap: 14, padding: 16 }}>
-          {!!error && (
-            <Text accessibilityRole="alert" style={{ color: c.dangerText }}>
-              {error}
-            </Text>
-          )}
           {items && !exam &&
             empty(
               page === 'misses'
                 ? 'No missed questions yet.'
                 : page === 'stars'
                   ? 'Tap Save on a question to keep it here.'
-                  : 'Nothing due right now.',
+                  : page === 'custom'
+                    ? 'This reviewer is no longer available on this device.'
+                    : 'Nothing due right now.',
             )}
           {page === 'brief' && <DailyBrief fil={fil} go={go} />}
           {page === 'bookmarks' && (
@@ -314,7 +321,9 @@ export default function Learning() {
                 <Text style={[TYPE.h3, { color: c.text }]}>
                   Level {s.level} · {s.xp} XP
                 </Text>
-                {signed ? <StudySyncStatus compact /> : (
+                {signed ? <StudySyncStatus compact /> : !configured ? (
+                  <Text style={sub}>{tr('auth.guestNote')}</Text>
+                ) : (
                   <Text style={sub}>{fil
                     ? 'Pansamantala ang aktibidad ng bisita. Mag-sign in para ma-save ang progreso.'
                     : 'Guest activity is temporary. Sign in to save progress.'}</Text>
@@ -615,6 +624,7 @@ export default function Learning() {
                   />
                 ))}
               </View>
+              {formError}
               <ActionButton label="Add deadline" onPress={addDate} />
             </>
           )}
@@ -637,6 +647,9 @@ export default function Learning() {
               />
               {field('Reviewer title', name, setName)}
               {field('Question | Answer | Explanation', text, setText, true)}
+              {formError || ((!name.trim() || !text.trim()) && (
+                <Text style={sub}>Enter a title and at least one question and answer to save.</Text>
+              ))}
               <ActionButton
                 disabled={!name.trim() || !text.trim()}
                 label="Save reviewer"
@@ -693,6 +706,12 @@ export default function Learning() {
             </>
           )}
           {page === 'tutor' && <Tutor topic={topic || ''} items={pool} />}
+          {page === 'profile' && !signed && (
+            <Card style={{ gap: 10 }}>
+              <Text style={tx}>{tr(configured ? 'auth.description' : 'auth.unavailable')}</Text>
+              {configured && <ActionButton label={tr('auth.login')} onPress={() => router.push('/login')} />}
+            </Card>
+          )}
           {page === 'profile' && signed && (
             <>
               <Text style={sub}>Your photo and profile edits are saved on this device.</Text>
@@ -710,8 +729,10 @@ export default function Learning() {
               {!!photo && (
                 <ActionButton label="Remove photo" variant="ghost" onPress={() => setPhoto('')} />
               )}
+              {formError}
               {field('Display name', name, setName)}
               {field('Program and year', text, setText)}
+              {!name.trim() && <Text style={sub}>Enter a display name to save your profile.</Text>}
               <ActionButton
                 label="Save profile"
                 disabled={!name.trim()}

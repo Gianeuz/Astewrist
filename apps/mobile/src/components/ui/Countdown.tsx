@@ -1,5 +1,4 @@
-import React from 'react';
-import { Text, type PressableProps } from 'react-native';
+import { Text } from 'react-native';
 import { TYPE } from '../../theme/tokens';
 import { useResponsiveLayout } from '../../theme/responsive';
 
@@ -41,5 +40,3 @@ export function formatDuration(seconds: number): string {
   }
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
-
-export type FocusPressableProps = PressableProps;

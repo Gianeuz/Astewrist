@@ -1,4 +1,3 @@
-import React from 'react';
 import Animated, { Easing, Keyframe, useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 import type { Subject } from './decks';
