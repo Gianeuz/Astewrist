@@ -2,6 +2,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSessionNotifications } from '../src/services/sessionNotifications';
 import { screenLayout, useStackAnimation } from '../src/components/PageMotion';
 import { Ambience } from '../src/learning/Ambience';
+import { ReviewerProvider } from '../src/reviewer/ReviewerAccess';
 import { StudySyncPrompts } from '../src/learning/StudySyncUI';
 import { JournalProvider } from '../src/learning/Journal';
 import '../src/theme/controls.css';
@@ -185,6 +186,7 @@ export default function RootLayout() {
             <MobileFrame>
               <JournalProvider key={userId ?? 'local'} uid={userId}>
                 {userId && <StudySyncPrompts />}
+                <ReviewerProvider uid={userId}>
                 <Stack
                   screenLayout={screenLayout}
                   screenOptions={{
@@ -217,6 +219,7 @@ export default function RootLayout() {
                     <Stack.Screen name="design-system" />
                   </Stack.Protected>
                 </Stack>
+                </ReviewerProvider>
                 {canUseApp && (
                   <>
                     <Ambience />

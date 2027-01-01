@@ -13,14 +13,14 @@ npm ci
 npm run dev:web
 ```
 
-Open the address printed by Expo and choose **Skip for now**. Guest mode needs no account, backend configuration or wristband. Guest study progress clears when you reload, close the app or sign in. Some device preferences persist.
+Open the address printed by Expo and choose **Skip for now**. Guest mode needs no account, backend configuration or wristband. Guest activity clears when you reload, close the app or sign in. Some device preferences persist.
 
 For mobile development, run `npm run dev:mobile`. See the [Android build and update guide](docs/app-updates-and-sync.md) for standalone test installs.
 
 ## Try a session
 
 1. On **Home**, choose **Quick focus** or open **Session**, select **Deep Work**, enter a name and start the timer. Try **Pause** and **Resume**.
-2. In **Reviewer**, search for “Big O” and choose **Practice**. Open **Practice & Tools** to build an exam, review mistakes, plan deadlines or import study cards.
+2. Once approved for **Reviewer**, search for “Big O” and choose **Practice**. Open **Practice & Tools** to build an exam, review mistakes, plan deadlines or import study cards.
 3. Under **Settings → Alert Output & Wristband**, choose a phone, earbuds or the simulated band. Preview a pattern and check **Activity** for session events.
 
 For a guided tour, open **Settings → Help & Guides → How to use Astewrist**.
@@ -38,7 +38,7 @@ Web alerts depend on browser capabilities and tab visibility. Keep the tab open 
 
 For local guest development, leave `apps/mobile/.env` absent. For accounts, start with a separate Supabase test project. Copy [the environment template](apps/mobile/.env.example) to `apps/mobile/.env` if it does not exist, supply your project URL and **publishable** key, then restart Expo. Values prefixed with `EXPO_PUBLIC_` are visible in the built app. Keep server credentials, signing keys and personal data out of this file and Git.
 
-Review [backend setup](docs/README.md#backend-setup) before enabling login. The app uses verified CvSU student accounts. Private lecture files stay in restricted storage and require separate approval. A guest can practice the built-in lessons without those files.
+Review [backend setup](docs/README.md#backend-setup) before enabling login. The app uses verified CvSU student accounts. Open **Reviewer** and choose **Request access**. An admin must approve the request under **Reviewer access** before lessons, study tools, exams or private PDFs open. An internet connection is required.
 
 Signed-in study progress saves locally. [Cross-device study sync](docs/cross-device-sync-proposal.md) defaults to off. Enabling it requires a configured backend and matching client builds. Imported notes, saved exam templates and planner entries stay local.
 

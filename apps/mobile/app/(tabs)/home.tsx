@@ -1,3 +1,4 @@
+import { useReviewerAccess } from '../../src/reviewer/ReviewerAccess';
 import { InstallPrompt } from '../../src/components/InstallPrompt';
 import { SessionReplaceModal } from '../../src/components/SessionReplaceModal';
 import { Dashboard, Resume, useBriefClock, useResumeSummary } from '../../src/learning/Dashboard';
@@ -381,6 +382,7 @@ function RecommendedNextCard() {
 
 export default function HomeScreen() {
   useTabReady();
+  const { status } = useReviewerAccess();
   const theme = useAppTheme();
   const tr = useT();
   const router = useRouter();
@@ -467,9 +469,12 @@ export default function HomeScreen() {
 
         {hasActiveSession ? <ActiveSessionHero /> : <QuickFocusCard />}
 
-        <Resume />
-
-        <RecommendedNextCard />
+        {status === 'approved' && (
+          <>
+            <Resume />
+            <RecommendedNextCard />
+          </>
+        )}
 
         {hasActiveSession ? <QuickFocusCard /> : null}
 

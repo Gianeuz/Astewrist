@@ -1,3 +1,4 @@
+import { ReviewerGate } from '../src/reviewer/ReviewerAccess';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -11,6 +12,10 @@ import { Player, Results } from '../src/exam/Player';
 import { Chip, Copy, styles as s } from '../src/exam/Widgets';
 
 export default function Exam() {
+  return <ReviewerGate><ExamContent /></ReviewerGate>;
+}
+
+function ExamContent() {
   const { course, lesson } = useLocalSearchParams<{ course?: string; lesson?: string }>();
   const update = useJournalUpdate();
   const { colors } = useAppTheme();

@@ -1,3 +1,4 @@
+import '../reviewer/libraryFixture';
 import { describe, it, expect } from 'vitest';
 import { cards, lectures, subjects, shuffled, lessons, matches, matchGroups } from './decks';
 

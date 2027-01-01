@@ -1,7 +1,7 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import { useState } from 'react';
+import { useReviewerAccess } from './ReviewerAccess';
 import { Platform, Text, View } from 'react-native';
 import { File, Paths } from 'expo-file-system';
-import { useFocusEffect, useRouter } from 'expo-router';
 import { ActionButton, useAppTheme, useT } from '../components/ui';
 import { useAstewristStore } from '../store/useAstewristStore';
 import { getSupabaseClient } from '../services/supabase';
@@ -30,23 +30,18 @@ function showPageSkeleton(tab: Window, colors: AstewristTheme['colors'], label: 
   }
 }
 
-const PdfContext = createContext<{
-  approved: boolean;
-  request?: (file: string) => void;
-  refresh: () => void;
-} | null>(null);
-
 export function LectureLink({ lecture }: { lecture: Lecture }) {
   const tr = useT();
   const { colors } = useAppTheme();
   const uid = useAstewristStore((s) => s.cloudUserId);
-  const access = useContext(PdfContext);
+  const { status, check } = useReviewerAccess();
+  const approved = status === 'approved';
   const [opening, setOpening] = useState('');
   const [failed, setFailed] = useState(false);
 
   const open = async (file: string) => {
     const client = getSupabaseClient();
-    if (!access?.approved || !uid || !client || opening) return;
+    if (!approved || !uid || !client || opening) return;
     setOpening(file);
     setFailed(false);
     // Reserve the tab during the click so mobile browsers don't block it after signing.
@@ -82,7 +77,7 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
     } catch {
       tab?.close();
       setFailed(true);
-      access.refresh();
+      check();
     } finally {
       setOpening('');
     }
@@ -96,22 +91,7 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
       </Text>
       {opening ? (
         <LoadingSkeleton shape="button" />
-      ) : uid && access?.request ? (
-        <View style={{ gap: 8 }}>
-          {lecture.files.map((file, i) => (
-            <ActionButton
-              key={file}
-              variant="secondary"
-              icon="send-outline"
-              label={
-                tr('pdf.request') +
-                (lecture.files.length > 1 ? ' · ' + tr('review.part') + ' ' + (i + 1) : '')
-              }
-              onPress={() => access.request?.(file)}
-            />
-          ))}
-        </View>
-      ) : uid && access?.approved ? (
+      ) : uid && approved ? (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {lecture.files.map((file, i) => (
             <ActionButton
@@ -128,83 +108,11 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
           ))}
         </View>
       ) : null}
-      {failed && access?.approved && (
+      {failed && approved && (
         <Text accessibilityRole="alert" style={[TYPE.bodyS, { color: colors.dangerText }]}>
           {tr('review.error')}
         </Text>
       )}
     </View>
-  );
-}
-
-export function LibraryAccess({ children }: React.PropsWithChildren) {
-  const uid = useAstewristStore((s) => s.cloudUserId);
-  return (
-    <AccessGate key={uid ?? 'guest'} uid={uid}>
-      {children}
-    </AccessGate>
-  );
-}
-
-function AccessGate({ uid, children }: React.PropsWithChildren<{ uid: string | null }>) {
-  const tr = useT();
-  const { colors } = useAppTheme();
-  const router = useRouter();
-  const configured = useAstewristStore((s) => s.cloudConfigured);
-  const [status, setStatus] = useState(uid ? 'loading' : 'guest');
-  const check = useCallback(
-    async (file?: string) => {
-      if (!uid || uid !== useAstewristStore.getState().cloudUserId) return;
-      setStatus('loading');
-      try {
-        const client = getSupabaseClient();
-        const result = file
-          ? await client?.rpc('pabantay_request_pdf', { filename: file })
-          : await client?.rpc('pabantay_pdf_status', { request_access: false });
-        setStatus(result?.data ?? 'error');
-      } catch {
-        setStatus('error');
-      }
-    },
-    [uid],
-  );
-  useFocusEffect(
-    useCallback(() => {
-      void check();
-    }, [check]),
-  );
-  const approved = status === 'approved';
-  return (
-    <PdfContext.Provider
-      value={{
-        approved,
-        request: status === 'none' ? check : undefined,
-        refresh: () => void check(),
-      }}
-    >
-      {status === 'loading' ? (
-        <LoadingSkeleton shape="button" />
-      ) : (
-        !approved && (
-          <View style={{ gap: 10 }}>
-            <Text
-              accessibilityLiveRegion="polite"
-              style={[TYPE.bodyM, { color: colors.textSecondary }]}
-            >
-              {tr(configured ? 'pdf.' + status : 'auth.unavailable')}
-            </Text>
-            {configured && status !== 'none' && (
-              <ActionButton
-                icon={uid ? 'refresh' : 'lock-closed-outline'}
-                variant="secondary"
-                label={tr(uid ? 'pdf.check' : 'auth.login')}
-                onPress={() => (uid ? void check() : router.push('/login'))}
-              />
-            )}
-          </View>
-        )
-      )}
-      {children}
-    </PdfContext.Provider>
   );
 }
