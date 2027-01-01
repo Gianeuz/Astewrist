@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ActionButton, useAppTheme, useT } from '../components/ui';
+import { ActionButton, Card, useAppTheme, useT } from '../components/ui';
 import { useAstewristStore } from '../store/useAstewristStore';
 import { getSupabaseClient } from '../services/supabase';
 import { LoadingSkeleton } from '../components/LoadingSkeleton';
@@ -61,9 +61,8 @@ export function LectureLink({ lecture }: { lecture: Lecture }) {
         throw new Error('Lecture unavailable');
       }
       if (Platform.OS === 'web') {
-        const pdf = data instanceof Blob
-          ? data
-          : new Blob([data as BlobPart], { type: 'application/pdf' });
+        const pdf =
+          data instanceof Blob ? data : new Blob([data as BlobPart], { type: 'application/pdf' });
         const pdfUrl = URL.createObjectURL(pdf);
         if (tab) {
           tab.addEventListener('pagehide', () => URL.revokeObjectURL(pdfUrl), { once: true });
@@ -146,21 +145,34 @@ export function PdfAccess({ children }: React.PropsWithChildren) {
   );
 }
 
-function AccessGate({ uid, children }: React.PropsWithChildren<{ uid: string | null }>) {
+export function LibraryPdfRequest() {
+  const uid = useAstewristStore((s) => s.cloudUserId);
+  return <AccessGate key={uid} uid={uid} library />;
+}
+
+function AccessGate({
+  uid,
+  children,
+  library,
+}: React.PropsWithChildren<{
+  uid: string | null;
+  library?: boolean;
+}>) {
   const tr = useT();
   const { colors } = useAppTheme();
   const router = useRouter();
   const configured = useAstewristStore((s) => s.cloudConfigured);
   const [status, setStatus] = useState(uid ? 'loading' : 'guest');
   const check = useCallback(
-    async (file?: string) => {
+    async (file?: string | true) => {
       if (!uid || uid !== useAstewristStore.getState().cloudUserId) return;
       setStatus('loading');
       try {
         const client = getSupabaseClient();
-        const result = file
-          ? await client?.rpc('pabantay_request_pdf', { filename: file })
-          : await client?.rpc('pabantay_pdf_status', { request_access: false });
+        const result =
+          typeof file === 'string'
+            ? await client?.rpc('pabantay_request_pdf', { filename: file })
+            : await client?.rpc('pabantay_pdf_status', { request_access: file === true });
         setStatus(result?.data ?? 'error');
       } catch {
         setStatus('error');
@@ -174,6 +186,34 @@ function AccessGate({ uid, children }: React.PropsWithChildren<{ uid: string | n
     }, [check]),
   );
   const approved = status === 'approved';
+  if (library) {
+    if (approved || !uid) return null;
+    const request = status === 'none';
+    return (
+      <Card style={{ gap: 8 }}>
+        <Text style={[TYPE.h4, { color: colors.text }]}>{tr('review.pdf')}</Text>
+        {status === 'loading' ? (
+          <LoadingSkeleton shape="button" />
+        ) : (
+          <>
+            <Text
+              accessibilityLiveRegion="polite"
+              style={[TYPE.bodyS, { color: colors.textSecondary }]}
+            >
+              {tr('pdf.' + status)}
+            </Text>
+            <ActionButton
+              compact
+              variant="secondary"
+              icon={request ? 'send-outline' : 'refresh'}
+              label={tr(request ? 'pdf.request' : 'pdf.check')}
+              onPress={() => void check(request ? true : undefined)}
+            />
+          </>
+        )}
+      </Card>
+    );
+  }
   return (
     <PdfContext.Provider
       value={{

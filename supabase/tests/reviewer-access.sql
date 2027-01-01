@@ -45,11 +45,20 @@ delete from public.pabantay_pdf_access where user_id = :'alice';
 set role authenticated;
 do $$ begin
   assert public.pabantay_pdf_reader() is null;
+  assert public.pabantay_pdf_status(false) = 'none';
+  assert public.pabantay_pdf_status(true) = 'pending';
+  assert public.pabantay_pdf_status(true) = 'pending';
   assert public.pabantay_request_pdf('test.pdf') = 'pending';
   assert public.pabantay_reviewer_reader() = auth.uid();
   assert public.pabantay_pdf_reader() is null;
 end $$;
 set request.jwt.claims = :'admin';
+do $$ declare dashboard jsonb := public.pabantay_admin_dashboard();
+begin
+  assert dashboard #>> '{reviewerRequests,0,status}' = 'approved';
+  assert dashboard #>> '{pdfRequests,0,status}' = 'pending';
+  assert jsonb_array_length(dashboard->'pdfRequests') = 1;
+end $$;
 select public.pabantay_pdf_decide(:'alice','approved','pending');
 select public.pabantay_pdf_decide(:'alice','revoked','approved');
 set request.jwt.claims = :'student';
