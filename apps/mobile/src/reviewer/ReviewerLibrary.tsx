@@ -22,6 +22,7 @@ import { day, key, lessonProgress } from '../learning/model';
 import { MOTION_DURATION, MOTION_EASING } from '../theme/motion';
 import { nativePressStyle, webDataSet } from '../theme/responsive';
 import { MIN_TOUCH_TARGET, RADII, TYPE } from '../theme/tokens';
+import { LibraryPdfRequest } from './LectureLink';
 import { GameLink } from './Arcade';
 import { cards, cardsBySubject, lectures, lessons, subjects } from './decks';
 import { searchStudyLibrary, type LessonSearchHit } from './search';
@@ -142,6 +143,7 @@ export function ReviewerLibrary() {
           </View>
 
           <Resume />
+          <LibraryPdfRequest />
 
           <View
             style={[

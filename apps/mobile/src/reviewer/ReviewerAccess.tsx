@@ -9,7 +9,7 @@ import { useAstewristStore } from '../store/useAstewristStore';
 import { TYPE } from '../theme/tokens';
 import { setLibrary } from './decks';
 
-type Status = 'guest' | 'loading' | 'none' | 'pending' | 'approved' | 'denied' | 'revoked' | 'error';
+type Status = 'guest' | 'loading' | 'none' | 'pending' | 'approved' | 'denied' | 'revoked' | 'unavailable' | 'error';
 const Access = createContext<{ status: Status; check: (request?: boolean) => void }>({
   status: 'error', check: () => {},
 });
@@ -28,10 +28,12 @@ export function ReviewerProvider({ uid, children }: React.PropsWithChildren<{ ui
     active.current = controller;
     const current = () => !controller.signal.aborted && useAstewristStore.getState().cloudUserId === uid;
     if (!loaded.current) setStatus('loading');
+    let failure: Status = 'error';
     try {
       const result = await client?.rpc('pabantay_reviewer_status', { request_access: request })
         .abortSignal(controller.signal);
       if (!current()) return;
+      if (result?.status === 404 || result?.error?.code === 'PGRST202') failure = 'unavailable';
       if (!client || !result || result.error) throw new Error();
       const next = result.data;
       if (next === 'approved') {
@@ -40,6 +42,7 @@ export function ReviewerProvider({ uid, children }: React.PropsWithChildren<{ ui
             body: {}, signal: controller.signal,
           });
           if (!current()) return;
+          if (error?.context?.status === 404) failure = 'unavailable';
           if (error || data?.reader !== uid || !data.library?.lessonData?.length) throw new Error();
           setLibrary(data.library);
           loaded.current = true;
@@ -54,7 +57,7 @@ export function ReviewerProvider({ uid, children }: React.PropsWithChildren<{ ui
       if (current()) {
         setLibrary(null);
         loaded.current = false;
-        setStatus('error');
+        setStatus(failure);
       }
     } finally {
       if (active.current === controller) active.current = null;

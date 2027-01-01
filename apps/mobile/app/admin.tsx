@@ -32,6 +32,10 @@ import {
   ActionButton,
   AppHeader,
   BrandMark,
+  ListRow,
+  HairlineDivider,
+  StatusPill,
+  SegmentedControl,
   Card,
   ScreenScrollView,
   useAppTheme,
@@ -157,12 +161,7 @@ interface AdminDrawerFrameProps {
   children: React.ReactNode;
 }
 
-function WebAdminDrawerFrame({
-  phase,
-  dismiss,
-  drawerStyle,
-  children,
-}: AdminDrawerFrameProps) {
+function WebAdminDrawerFrame({ phase, dismiss, drawerStyle, children }: AdminDrawerFrameProps) {
   const closing = phase === 'closing';
   const overlayState = closing ? 'closing' : 'open';
 
@@ -192,12 +191,7 @@ function WebAdminDrawerFrame({
   );
 }
 
-function NativeAdminDrawerFrame({
-  phase,
-  dismiss,
-  drawerStyle,
-  children,
-}: AdminDrawerFrameProps) {
+function NativeAdminDrawerFrame({ phase, dismiss, drawerStyle, children }: AdminDrawerFrameProps) {
   const reduced = Boolean(useReducedMotion());
   const closing = phase === 'closing';
   const backdropOpacity = useSharedValue(reduced ? (closing ? 0 : 1) : 0);
@@ -258,12 +252,14 @@ function AdminDrawer({
   open,
   phase,
   active,
+  pending,
   select,
   dismiss,
 }: {
   open: boolean;
   phase: OverlayPhase;
   active: Section;
+  pending: Record<'reviewer' | 'pdf', number>;
   select: (section: Section) => void;
   dismiss: () => void;
 }) {
@@ -357,12 +353,17 @@ function AdminDrawer({
                     ? 'grid-outline'
                     : section === 'pdf'
                       ? 'document-text-outline'
-                      : section === 'reviewer' ? 'book-outline' : 'people-outline'
+                      : section === 'reviewer'
+                        ? 'book-outline'
+                        : 'people-outline'
                 }
                 size={21}
                 color={color}
               />
               <Text style={[TYPE.h4, { color, flex: 1 }]}>{tr('admin.' + section)}</Text>
+              {(section === 'reviewer' || section === 'pdf') && pending[section] > 0 && (
+                <StatusPill variant="warning" label={String(pending[section])} />
+              )}
               {selected && <Ionicons name="checkmark" color={color} size={18} />}
             </Pressable>
           );
@@ -436,7 +437,14 @@ export default function AdminScreen() {
   const { summary } = session;
   const account =
     section === 'accounts' ? summary.accounts.find((a) => a.email === selected) : undefined;
-  const requests: (ReviewerRequest | PdfRequest)[] = section === 'reviewer' ? summary.reviewerRequests : summary.pdfRequests;
+  const queues = ['reviewer', 'pdf'] as const;
+  const pending = {
+    reviewer: summary.reviewerRequests?.filter((r) => r.status === 'pending').length ?? 0,
+    pdf: summary.pdfRequests?.filter((r) => r.status === 'pending').length ?? 0,
+  };
+  const access = section === 'reviewer' || section === 'pdf';
+  const requests: (ReviewerRequest | PdfRequest)[] =
+    section === 'reviewer' ? summary.reviewerRequests : summary.pdfRequests;
   const decide = async (
     request: ReviewerRequest,
     decision: Exclude<ReviewerRequest['status'], 'pending'>,
@@ -452,10 +460,10 @@ export default function AdminScreen() {
         decision,
         expected: request.status,
       });
-      if (error) setDecisionError(request.id);
+      if (error) setDecisionError(section + request.id);
       await refreshAdminSession(session);
     } catch {
-      setDecisionError(request.id);
+      setDecisionError(section + request.id);
     } finally {
       setBusy(false);
     }
@@ -472,6 +480,13 @@ export default function AdminScreen() {
     } finally {
       setBusy(false);
     }
+  };
+  const navigate = (next: Section) => {
+    select(null);
+    setSection(next);
+    setDecisionError(null);
+    if (next === 'pdf' || next === 'reviewer') void load();
+    dismiss();
   };
   const label = [TYPE.h4, { color: colors.text }];
   return (
@@ -523,116 +538,172 @@ export default function AdminScreen() {
                 <Ionicons name="shield-checkmark" size={36} color={colors.primary} />
               )}
               <Text style={[TYPE.h1, { color: colors.text }]}>
-                {tr(account ? 'account.title' : 'admin.title')}
+                {tr(account ? 'account.title' : access ? 'admin.' + section : 'admin.title')}
               </Text>
               <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
                 {tr('admin.updated')} {new Date(summary.updated).toLocaleString()}
               </Text>
-              {section === 'pdf' || section === 'reviewer' ? (
+              {section === 'overview' && (
+                <Card style={{ gap: 8 }}>
+                  <Text style={label}>{tr('admin.requests')}</Text>
+                  {queues.map((kind) => (
+                    <React.Fragment key={kind}>
+                      <HairlineDivider />
+                      <ListRow
+                        title={tr('admin.' + kind)}
+                        leading={
+                          <Ionicons
+                            name={kind === 'pdf' ? 'document-text-outline' : 'book-outline'}
+                            size={21}
+                            color={colors.primary}
+                          />
+                        }
+                        trailing={
+                          <StatusPill
+                            variant={pending[kind] ? 'warning' : 'neutral'}
+                            label={pending[kind] + ' ' + tr('admin.waiting')}
+                          />
+                        }
+                        showChevron
+                        onPress={() => navigate(kind)}
+                      />
+                    </React.Fragment>
+                  ))}
+                </Card>
+              )}
+              {access ? (
                 <>
-                  <Text style={[TYPE.h2, { color: colors.text }]}>{tr('admin.' + section)}</Text>
+                  <SegmentedControl<'reviewer' | 'pdf'>
+                    value={section}
+                    options={queues.map((kind) => ({
+                      value: kind,
+                      label: (kind === 'pdf' ? 'PDF' : 'Reviewer') + ' · ' + pending[kind],
+                    }))}
+                    onChange={navigate}
+                  />
                   <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
                     {tr(section + '.scope')}
                   </Text>
+                  <View style={styles.row}>
+                    <Text style={label}>
+                      {tr('pdf.state.pending')} · {pending[section]}
+                    </Text>
+                    <ActionButton
+                      compact
+                      variant="secondary"
+                      icon="refresh"
+                      disabled={busy}
+                      label={tr('admin.refresh')}
+                      onPress={load}
+                    />
+                  </View>
                   {!requests?.length && (
                     <Card>
-                      <Text style={label}>{tr(section + '.empty')}</Text>
+                      <Text style={label}>{tr(requests ? section + '.empty' : 'auth.retry')}</Text>
                     </Card>
                   )}
-                  {requests?.map((request) => (
-                    <Card key={request.id} style={{ gap: 10 }}>
-                      <Text style={label}>{request.email}</Text>
-                      <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-                        {tr('pdf.requested')} · {new Date(request.requested).toLocaleString()}
-                      </Text>
-                      <Text
-                        style={[
-                          TYPE.h4,
-                          {
-                            color:
-                              request.status === 'approved'
-                                ? colors.successText
-                                : request.status === 'pending'
-                                  ? colors.warningText
-                                  : colors.dangerText,
-                          },
-                        ]}
-                      >
-                        {tr('pdf.state.' + request.status)}
-                      </Text>
-                      {'requestedFile' in request && request.requestedFile && (
-                        <View style={{ gap: 4 }}>
-                          <Text style={[TYPE.h5, { color: colors.textSecondary }]}>
-                            {tr('pdf.from')}
-                          </Text>
-                          <AdminPdfFile file={request.requestedFile} />
-                        </View>
+                  {requests?.map((request, index) => (
+                    <React.Fragment key={request.id}>
+                      {index === pending[section] && (
+                        <Text style={label}>{tr('admin.decisions')}</Text>
                       )}
-                      {'links' in request && (
-                        <View
-                          style={{
-                            gap: 8,
-                            borderTopWidth: 1,
-                            borderTopColor: colors.border,
-                            paddingTop: 10,
-                          }}
-                        >
-                          <Text style={label}>{tr('pdf.recent')}</Text>
-                          {!request.links.length && (
-                            <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-                              {tr('pdf.noLinks')}
-                            </Text>
-                          )}
-                          {request.links.map(({ file, at }, index) => (
-                            <View
-                              key={at + index}
-                              style={{
-                                gap: 4,
-                                backgroundColor: colors.canvas,
-                                padding: 12,
-                                borderRadius: RADII.sm,
-                              }}
-                            >
-                              <AdminPdfFile file={file} />
-                              <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-                                {new Date(at).toLocaleString()}
-                              </Text>
-                            </View>
-                          ))}
-                        </View>
-                      )}
-                      {decisionError === request.id && (
-                        <Text accessibilityRole="alert" style={[TYPE.bodyM, { color: colors.dangerText }]}>
-                          {tr('pdf.failed')}
+                      <Card style={{ gap: 10 }}>
+                        <Text style={label}>{request.email}</Text>
+                        <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                          {tr('pdf.requested')} · {new Date(request.requested).toLocaleString()}
                         </Text>
-                      )}
-                      {request.status === 'approved' ? (
-                        <ActionButton
-                          disabled={busy}
-                          variant="outline"
-                          label={tr('pdf.revoke')}
-                          onPress={() => decide(request, 'revoked')}
-                        />
-                      ) : (
-                        <View style={{ flexDirection: 'row', gap: 10 }}>
+                        <Text
+                          style={[
+                            TYPE.h4,
+                            {
+                              color:
+                                request.status === 'approved'
+                                  ? colors.successText
+                                  : request.status === 'pending'
+                                    ? colors.warningText
+                                    : colors.dangerText,
+                            },
+                          ]}
+                        >
+                          {tr('pdf.state.' + request.status)}
+                        </Text>
+                        {'requestedFile' in request && request.requestedFile && (
+                          <View style={{ gap: 4 }}>
+                            <Text style={[TYPE.h5, { color: colors.textSecondary }]}>
+                              {tr('pdf.from')}
+                            </Text>
+                            <AdminPdfFile file={request.requestedFile} />
+                          </View>
+                        )}
+                        {decisionError === section + request.id && (
+                          <Text
+                            accessibilityRole="alert"
+                            style={[TYPE.bodyM, { color: colors.dangerText }]}
+                          >
+                            {tr('pdf.failed')}
+                          </Text>
+                        )}
+                        {request.status === 'approved' ? (
                           <ActionButton
                             disabled={busy}
-                            style={{ flex: 1 }}
-                            label={tr('pdf.approve')}
-                            onPress={() => decide(request, 'approved')}
+                            variant="outline"
+                            label={tr('pdf.revoke')}
+                            onPress={() => decide(request, 'revoked')}
                           />
-                          {request.status === 'pending' && (
+                        ) : (
+                          <View style={{ flexDirection: 'row', gap: 10 }}>
                             <ActionButton
                               disabled={busy}
                               style={{ flex: 1 }}
-                              variant="outline"
-                              label={tr('pdf.deny')}
-                              onPress={() => decide(request, 'denied')}
+                              label={tr('pdf.approve')}
+                              onPress={() => decide(request, 'approved')}
                             />
-                          )}
-                        </View>
-                      )}
-                    </Card>
+                            {request.status === 'pending' && (
+                              <ActionButton
+                                disabled={busy}
+                                style={{ flex: 1 }}
+                                variant="outline"
+                                label={tr('pdf.deny')}
+                                onPress={() => decide(request, 'denied')}
+                              />
+                            )}
+                          </View>
+                        )}
+                        {'links' in request && (
+                          <View
+                            style={{
+                              gap: 8,
+                              borderTopWidth: 1,
+                              borderTopColor: colors.border,
+                              paddingTop: 10,
+                            }}
+                          >
+                            <Text style={label}>{tr('pdf.recent')}</Text>
+                            {!request.links.length && (
+                              <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                                {tr('pdf.noLinks')}
+                              </Text>
+                            )}
+                            {request.links.map(({ file, at }, index) => (
+                              <View
+                                key={at + index}
+                                style={{
+                                  gap: 4,
+                                  backgroundColor: colors.canvas,
+                                  padding: 12,
+                                  borderRadius: RADII.sm,
+                                }}
+                              >
+                                <AdminPdfFile file={file} />
+                                <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                                  {new Date(at).toLocaleString()}
+                                </Text>
+                              </View>
+                            ))}
+                          </View>
+                        )}
+                      </Card>
+                    </React.Fragment>
                   ))}
                 </>
               ) : section === 'accounts' ? (
@@ -666,12 +737,14 @@ export default function AdminScreen() {
                   {tr('auth.retry')}
                 </Text>
               )}
-              <ActionButton
-                icon="refresh"
-                label={tr(busy ? 'auth.pending' : 'admin.refresh')}
-                disabled={busy}
-                onPress={load}
-              />
+              {!access && (
+                <ActionButton
+                  icon="refresh"
+                  label={tr(busy ? 'auth.pending' : 'admin.refresh')}
+                  disabled={busy}
+                  onPress={load}
+                />
+              )}
             </View>
           </ScreenScrollView>
         </View>
@@ -682,12 +755,8 @@ export default function AdminScreen() {
           phase={drawerPhase}
           active={section}
           dismiss={dismiss}
-          select={(next) => {
-            select(null);
-            setSection(next);
-            if ((next === 'pdf' || next === 'reviewer') && !busy) void load();
-            dismiss();
-          }}
+          pending={pending}
+          select={navigate}
         />
       )}
     </View>
