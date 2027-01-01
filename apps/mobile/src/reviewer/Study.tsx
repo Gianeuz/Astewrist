@@ -42,7 +42,7 @@ import { MIN_TOUCH_TARGET, TYPE } from '../theme/tokens';
 import { matches, shuffled, type ReviewCard, type Lesson, type Activity } from './decks';
 import { Matching } from './Matching';
 import { useCountdown } from '../exam/useCountdown';
-import { LectureLink, LibraryAccess } from './LectureLink';
+import { LectureLink } from './LectureLink';
 
 // True/false prompts transform the question, but progress always uses its source card.
 type StudyCard = ReviewCard & { original?: ReviewCard };
@@ -660,9 +660,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
                 {card.lecture.files.length > 0 && (
                   <>
                     <SectionHeader title={tr('review.source')} />
-                    <LibraryAccess>
-                      <LectureLink lecture={card.lecture} />
-                    </LibraryAccess>
+                    <LectureLink lecture={card.lecture} />
                   </>
                 )}
               </>

@@ -1,3 +1,4 @@
+import { ReviewerGate } from '../src/reviewer/ReviewerAccess';
 import React, { useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Image, Platform, Pressable, Text, TextInput, View } from 'react-native';
@@ -37,6 +38,7 @@ import { Tutor } from '../src/learning/Tutor';
 import { stats, summaryStats, key, day, dailyCards, percent, imported, coverage } from '../src/learning/model';
 
 const titles: Record<string, string> = {
+  brief: 'Daily Insight',
   tools: 'Study tools',
   exam: 'Mock exam',
   timed: 'Mock exam',
@@ -55,6 +57,14 @@ const titles: Record<string, string> = {
   tour: 'App guide',
 };
 export default function Learning() {
+  const { page } = useLocalSearchParams<{ page?: string }>();
+  if (page && ['brief', 'profile', 'news', 'tour'].includes(page)) {
+    return <LearningContent key={page} />;
+  }
+  return <ReviewerGate><LearningContent /></ReviewerGate>;
+}
+
+function LearningContent() {
   const {
     page: requestedPage = 'tools',
     size,
@@ -109,6 +119,7 @@ export default function Learning() {
     [page, examSubject, examLesson],
   );
   const { saved, items } = useInitialJournal(({ saved }) => {
+    if (['brief', 'profile', 'news', 'tour'].includes(page)) return { items: null };
     if (resume && saved?.params.page === page &&
         (page !== 'timed' ||
           (saved.params.examSubject === examSubject && saved.params.examLesson === examLesson))) {

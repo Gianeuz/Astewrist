@@ -11,3 +11,6 @@ verify_jwt = true
 
 [functions.pabantay-reviewer-pdf]
 verify_jwt = false
+
+[functions.pabantay-reviewer-library]
+verify_jwt = false

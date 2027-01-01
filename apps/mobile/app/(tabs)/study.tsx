@@ -1,3 +1,4 @@
+import { ReviewerGate } from '../../src/reviewer/ReviewerAccess';
 import { StyleSheet, View } from 'react-native';
 import { useTabReady } from '../../src/components/TabLoading';
 import { AppHeader, ScreenScrollView, useAppTheme, useT } from '../../src/components/ui';
@@ -6,6 +7,10 @@ import { ReviewerLibrary } from '../../src/reviewer/ReviewerLibrary';
 
 export default function ReviewerTab() {
   useTabReady();
+  return <ReviewerGate tab><ReviewerTabContent /></ReviewerGate>;
+}
+
+function ReviewerTabContent() {
   const { colors } = useAppTheme();
   const tr = useT();
   return (

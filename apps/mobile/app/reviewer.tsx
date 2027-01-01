@@ -1,3 +1,4 @@
+import { ReviewerGate } from '../src/reviewer/ReviewerAccess';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -30,7 +31,7 @@ import {
   type Subject,
 } from '../src/reviewer/decks';
 import { games } from '../src/reviewer/games';
-import { LectureLink, LibraryAccess } from '../src/reviewer/LectureLink';
+import { LectureLink } from '../src/reviewer/LectureLink';
 import { ReviewerLibrary } from '../src/reviewer/ReviewerLibrary';
 import { searchStudyLibrary } from '../src/reviewer/search';
 import { Study } from '../src/reviewer/Study';
@@ -38,6 +39,10 @@ import { nativePressStyle, webDataSet } from '../src/theme/responsive';
 import { MIN_TOUCH_TARGET, RADII, TYPE } from '../src/theme/tokens';
 
 export default function ReviewerScreen() {
+  return <ReviewerGate><ReviewerScreenContent /></ReviewerGate>;
+}
+
+function ReviewerScreenContent() {
   const { course, mode, lesson, resume, game, retryMissed } = useLocalSearchParams<{
     game?: string;
     resume?: string;
@@ -625,13 +630,11 @@ function Activities({
       </Card>
 
       <SectionHeader title={tr('review.pdf') + ' · ' + files.length} />
-      <LibraryAccess>
-        {files.map((lecture) => (
-          <Card key={lecture.id}>
-            <LectureLink lecture={lecture} />
-          </Card>
-        ))}
-      </LibraryAccess>
+      {files.map((lecture) => (
+        <Card key={lecture.id}>
+          <LectureLink lecture={lecture} />
+        </Card>
+      ))}
     </>
   );
 }

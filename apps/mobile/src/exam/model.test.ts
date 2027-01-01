@@ -1,3 +1,4 @@
+import '../reviewer/libraryFixture';
 import { makePuzzle } from './visual';
 import { describe, it, expect } from 'vitest';
 import { cards } from '../reviewer/decks';

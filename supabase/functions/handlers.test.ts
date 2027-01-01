@@ -21,6 +21,7 @@ vi.mock("npm:pdf-lib@1.17.1", () => ({}));
 import { handler as pair } from "./pabantay-cli-pair/index";
 import { handler as jobs } from "./pabantay-job-events/index";
 import { handler as pdf } from "./pabantay-reviewer-pdf/index";
+import { handler as library } from "./pabantay-reviewer-library/index";
 import { handler as sweep } from "./pabantay-heartbeat-sweep/index";
 const user = {
   id: "me",
@@ -63,7 +64,7 @@ function request(
     body: JSON.stringify(body),
   });
 }
-for (const [name, fn] of Object.entries({ pair, jobs, pdf, sweep })) {
+for (const [name, fn] of Object.entries({ pair, jobs, pdf, library, sweep })) {
   it(name + " restricts origins and accepts configured preflight", async () => {
     expect((await fn(request("", {}, "https://evil.example"))).status).toBe(
       403,
@@ -93,7 +94,7 @@ for (const [name, fn] of Object.entries({ pair, jobs, pdf, sweep })) {
     ).toBe(401);
     db.rpc.mockResolvedValue({ error: {} });
     db.auth.getUser.mockResolvedValue({ data: { user: null }, error: {} });
-    expect((await fn(request())).status).toBe(fn === pdf ? 403 : 401);
+    expect((await fn(request())).status).toBe(fn === pdf || fn === library ? 403 : 401);
     expect(db.from).not.toHaveBeenCalled();
   });
 }
@@ -227,4 +228,18 @@ it("denies a mismatched PDF identity before watermarking", async () => {
   db.rpc.mockResolvedValue({ data: "someone else" });
   expect((await pdf(request())).status).toBe(403);
   expect(db.rpc).toHaveBeenCalledOnce();
+});
+
+it("withholds the library until the current student is approved", async () => {
+  db.rpc.mockResolvedValueOnce({ data: null });
+  const locked = await library(request());
+  expect(locked.status).toBe(403);
+  expect(await locked.json()).not.toHaveProperty("library");
+  db.rpc.mockResolvedValueOnce({ data: user.id });
+  const res = await library(request());
+  expect(db.rpc).toHaveBeenCalledWith("pabantay_pdf_reader");
+  expect(res.headers.get("Cache-Control")).toContain("no-store");
+  const data = await res.json();
+  expect(data.reader).toBe(user.id);
+  expect(data.library.lessonData).toHaveLength(56);
 });

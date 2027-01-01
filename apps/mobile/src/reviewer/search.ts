@@ -110,10 +110,11 @@ function indexCard(card: ReviewCard): IndexedCard {
   return { card, questionNorm, questionWords, terms };
 }
 
-let cachedIndex: SearchIndex | null = null;
+const indexes = new WeakMap<typeof lessons, SearchIndex>();
 const customCardCache = new WeakMap<ReviewCard[], Map<number, IndexedCard[]>>();
 
 function getSearchIndex(): SearchIndex {
+  const cachedIndex = indexes.get(lessons);
   if (cachedIndex) return cachedIndex;
 
   const subjectByCode = new Map<Subject, string>();
@@ -181,11 +182,12 @@ function getSearchIndex(): SearchIndex {
     };
   });
 
-  cachedIndex = {
+  const index = {
     subjects: indexedSubjects,
     lessons: indexedLessons,
   };
-  return cachedIndex;
+  indexes.set(lessons, index);
+  return index;
 }
 
 function getIndexedCustomCards(

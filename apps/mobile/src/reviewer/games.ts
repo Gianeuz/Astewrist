@@ -1,5 +1,5 @@
 import { shuffled, type Lesson, type ReviewCard } from './decks';
-import { scenarios } from './scenarios';
+import { scenarios } from './decks';
 import { percent, type Journal } from '../learning/model';
 
 export const games = [

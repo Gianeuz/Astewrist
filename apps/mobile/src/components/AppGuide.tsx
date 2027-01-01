@@ -71,9 +71,9 @@ const topics = [
     title: 'Save work and open PDFs',
     icon: 'person-circle-outline',
     steps: [
-      'Guest progress is temporary. To save future study progress on this device, log in from Settings before practicing.',
+      'Reviewer requires a verified CvSU account and admin approval.',
       'For a new account, use your @cvsu.edu.ph email, follow the confirmation link and log in.',
-      'With a verified CvSU account, open a lesson in Reviewer and tap Request PDF access. Once the admin approves, tap Check status to open PDFs online.',
+      'Open Reviewer and tap Request access. After admin approval, tap Check status to open lessons, practice tools and PDFs.',
     ],
     action: 'Open Settings',
     route: '/(tabs)/settings',
