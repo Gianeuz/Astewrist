@@ -10,14 +10,15 @@ const allowed = [
   /^apps\/mobile\/(?:\.gitignore|\.env\.example|(?:app|eas|package|tsconfig)\.json|metro\.config\.js|scripts\/offline\.mjs)$/,
   /^apps\/mobile\/(?:app|src)\/[\w./()\[\]-]+\.(?:tsx?|css|mjs|json)$/,
   /^apps\/mobile\/(?:assets|public)\/[\w./-]+\.(?:png|wav|mp3|webmanifest|html)$/,
-  /^packages\/(?:ble|cli|core)\/(?:[\w./-]+\.(?:ts|mjs)|(?:tsconfig|package)\.json|README\.md)$/,
-  /^supabase\/(?:config\.toml|functions\/[\w./-]+\.ts|migrations\/\d+_pabantay_\w+\.sql|tests\/study-sync\.(?:sql|sh))$/,
-  /^scripts\/(?:check-controls\.mjs|build-android-test\.sh|create-feedback-form\.gs|generate-earbud-tones\.mjs)$/,
-  /^docs\/(?:README|app-updates-and-sync|cross-device-sync-proposal|feedback-form|release-checks)\.md$/,
+  /^packages\/(?:ble|cli|core)\/(?:[\w./-]+\.(?:ts|mjs)|(?:tsconfig|package)\.json)$/,
+  /^supabase\/(?:config\.toml|functions\/(?!pabantay-reviewer-library\/(?:lessons|practice|scenarios)\.ts$)[\w./-]+\.ts|migrations\/\d+_pabantay_\w+\.sql|tests\/(?:study-sync\.(?:sql|sh)|reviewer-access\.sql))$/,
+  /^scripts\/(?:check-controls\.mjs|build-android-test\.sh|prepare-reviewer\.mjs|generate-earbud-tones\.mjs)$/,
   /^logos\/(?:exports\/)?[\w.-]+\.(?:png|svg|gif)$/,
 ];
+const ignored = new Set(execFileSync('git', ['ls-files', '--cached', '--ignored', '--exclude-standard', '-z'],
+  { encoding: 'utf8' }).split('\0'));
 const files = execFileSync('git', ['ls-files', '--cached', '-z'], { encoding: 'utf8' })
-  .split('\0').filter(path => allowed.some(rule => rule.test(path)));
+  .split('\0').filter(path => !ignored.has(path) && allowed.some(rule => rule.test(path)));
 if (!files.includes('package.json') || !files.includes('apps/mobile/.env.example'))
   throw Error('Run from the Astewrist repository root.');
 

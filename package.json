@@ -2,12 +2,13 @@
   "name": "astewrist-monorepo",
   "private": true,
   "version": "0.1.0",
-  "description": "Astewrist — Digital seatmate for CS students (Mobile App + BLE Haptic Band + CLI)",
+  "description": "Focus timers, study tools and laptop build alerts for computer science students",
   "workspaces": [
     "packages/*",
     "apps/*"
   ],
   "scripts": {
+    "prepare": "node scripts/prepare-reviewer.mjs",
     "dev:mobile": "npm run start --workspace=@astewrist/mobile",
     "dev:web": "npm run web --workspace=@astewrist/mobile",
     "build:web": "npm run export:web --workspace=@astewrist/mobile",

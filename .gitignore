@@ -31,7 +31,8 @@ output/
 # Environment & Secrets
 .env
 .env.*
-!.env.example
+*.env.*
+!/apps/mobile/.env.example
 
 # Supabase
 supabase/.temp/
@@ -47,9 +48,6 @@ npm-debug.log*
 /[[]3.2] Third Year - Second Sem/
 
 # Local workspace notes, coursework, embedded screenshots and private exports
-/docs/memory/
-/docs/archive/
-/docs/se1-papers/
 *.pdf
 *.docx
 *.patch
@@ -75,6 +73,7 @@ npm-debug.log*
 .envrc
 .envrc.*
 *.env
+*.envrc
 *.pem
 *.pfx
 *.keystore
@@ -93,3 +92,51 @@ GoogleService-Info.plist
 secrets/
 id_rsa
 id_ed25519
+
+# Local instructions, assistant state, documentation and demo recordings
+*.[mM][dD]
+!/README.md
+*.mdx
+*.markdown
+.agents/
+.agent/
+.codex/
+.claude/
+.cursor/
+.gemini/
+.vscode/
+.idea/
+/docs/
+/commercial/
+/scripts/create-feedback-form.gs
+
+# Approved-only Reviewer content. Fresh installs use synthetic examples.
+/supabase/functions/pabantay-reviewer-library/lessons.ts
+/supabase/functions/pabantay-reviewer-library/practice.ts
+/supabase/functions/pabantay-reviewer-library/scenarios.ts
+
+# Local configuration, account exports, signing material and database backups
+private/
+.local/
+*.local
+*.secrets.*
+secrets.*
+*.secret
+*.token
+*.private.*
+*.local.*
+*.session
+*.db-*
+*.keychain*
+*.cer
+*.crt
+*.ovpn
+*.tfstate*
+*.backup
+*.7z
+*.rar
+*.tar
+*.csv
+*.xlsx
+*.apk.sha256
+*.aab.sha256
