@@ -38,7 +38,7 @@ Web alerts depend on browser capabilities and tab visibility. Keep the tab open 
 
 For local guest development, leave `apps/mobile/.env` absent. For accounts, start with a separate Supabase test project. Copy [the environment template](apps/mobile/.env.example) to `apps/mobile/.env` if it does not exist, supply your project URL and **publishable** key, then restart Expo. Values prefixed with `EXPO_PUBLIC_` are visible in the built app. Keep server credentials, signing keys and personal data out of this file and Git.
 
-Review [backend setup](docs/README.md#backend-setup) before enabling login. The app uses verified CvSU student accounts. Open **Reviewer** and choose **Request access**. An admin must approve the request under **Reviewer access** before lessons, study tools, exams or private PDFs open. An internet connection is required.
+Review [backend setup](docs/README.md#backend-setup) before enabling login. The app uses verified CvSU student accounts. Open **Reviewer** and choose **Request Reviewer access**. After an admin approves lessons, study tools and exams, open a lesson and choose **Request PDF access**. Admins review these requests separately under **Reviewer access** and **PDF access**. An internet connection is required.
 
 Signed-in study progress saves locally. [Cross-device study sync](docs/cross-device-sync-proposal.md) defaults to off. Enabling it requires a configured backend and matching client builds. Imported notes, saved exam templates and planner entries stay local.
 

@@ -44,5 +44,5 @@ Rerun the same timings after each change and compare a throttled mobile connecti
 | Home and Session | Timer preview, blank names, session replacement, pause and resume, quiet exam alerts and an overnight wake-up across midnight |
 | Reviewer | Search, import malformed and valid cards, remove a deck, enter an impossible deadline, create an exam, resume it and retry missed questions |
 | Settings | Language and theme changes, tutorial, guide, legal links, disconnected band, sound preview and unsupported vibration |
-| Restricted actions | Verify guest and pending locks on /study, /reviewer, /exam and /learning?page=daily, approve and revoke Reviewer access, revoke a laptop, retry after a failed admin refresh and verify the correct account after re-entry |
+| Restricted actions | Verify guest and pending locks on /study, /reviewer, /exam and /learning?page=daily, approve Reviewer and verify PDFs stay locked, approve and revoke PDF access while lessons remain available, revoke Reviewer and check both locks, revoke a laptop, retry after a failed admin refresh and verify the correct account after re-entry |
 | Physical devices | Check keyboard overlap, screen readers, notifications, vibration, audio routing and Bluetooth disconnect and reconnect |

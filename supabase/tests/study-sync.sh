@@ -22,6 +22,7 @@ run_study_sql() {
   "$bin/psql" -X -qAt -v ON_ERROR_STOP=1 -h "$work" -U postgres -d postgres "$@"
 }
 run_study_sql -f study-sync.sql
+run_study_sql -f reviewer-access.sql
 
 # Race two offline clients with the same starting revision. Hold the transaction
 # open briefly to exercise the advisory lock even on a fast local database.

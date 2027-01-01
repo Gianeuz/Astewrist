@@ -73,7 +73,7 @@ const topics = [
     steps: [
       'Reviewer requires a verified CvSU account and admin approval.',
       'For a new account, use your @cvsu.edu.ph email, follow the confirmation link and log in.',
-      'Open Reviewer and tap Request access. After admin approval, tap Check status to open lessons, practice tools and PDFs.',
+      'Tap Request Reviewer access in Reviewer. Once approved, open a lesson and tap Request PDF access for separate admin approval.',
     ],
     action: 'Open Settings',
     route: '/(tabs)/settings',

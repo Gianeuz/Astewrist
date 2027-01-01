@@ -21,7 +21,7 @@ export const handler = edge(async (req: Request) => {
       auth: { persistSession: false },
     },
   );
-  const { data: reader, error } = await caller.rpc("pabantay_pdf_reader");
+  const { data: reader, error } = await caller.rpc("pabantay_reviewer_reader");
   if (error || !reader) return fail(403);
   return Response.json({
     reader,

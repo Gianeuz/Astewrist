@@ -31,7 +31,7 @@ import {
   type Subject,
 } from '../src/reviewer/decks';
 import { games } from '../src/reviewer/games';
-import { LectureLink } from '../src/reviewer/LectureLink';
+import { LectureLink, PdfAccess } from '../src/reviewer/LectureLink';
 import { ReviewerLibrary } from '../src/reviewer/ReviewerLibrary';
 import { searchStudyLibrary } from '../src/reviewer/search';
 import { Study } from '../src/reviewer/Study';
@@ -630,11 +630,13 @@ function Activities({
       </Card>
 
       <SectionHeader title={tr('review.pdf') + ' · ' + files.length} />
-      {files.map((lecture) => (
-        <Card key={lecture.id}>
-          <LectureLink lecture={lecture} />
-        </Card>
-      ))}
+      <PdfAccess>
+        {files.map((lecture) => (
+          <Card key={lecture.id}>
+            <LectureLink lecture={lecture} />
+          </Card>
+        ))}
+      </PdfAccess>
     </>
   );
 }
