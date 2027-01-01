@@ -195,8 +195,6 @@ export default function SettingsTab() {
           )}
         </View>
 
-        {signedIn && <StudySyncStatus />}
-
         {/* Preferences Section */}
         <View style={{ gap: 8 }}>
           <SectionHeader title={tr('settings.preferences')} />
@@ -481,6 +479,8 @@ export default function SettingsTab() {
             </View>
           </DisclosurePanel>
         </Card>
+
+        {signedIn && <StudySyncStatus />}
 
         {signedIn && (
           <View style={{ marginTop: SPACING.sm }}>
