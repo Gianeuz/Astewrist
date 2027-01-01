@@ -22,6 +22,7 @@ import { Redirect, useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   type Account,
+  type ReviewerRequest,
   type PdfRequest,
   closeAdminSession,
   refreshAdminSession,
@@ -147,7 +148,7 @@ function AccountDirectory({
   );
 }
 
-type Section = 'overview' | 'accounts' | 'pdf';
+type Section = 'overview' | 'accounts' | 'reviewer' | 'pdf';
 
 interface AdminDrawerFrameProps {
   phase: OverlayPhase;
@@ -328,7 +329,7 @@ function AdminDrawer({
         <Text style={[TYPE.h5, { color: colors.textSecondary, margin: 10 }]}>
           {tr('admin.title')}
         </Text>
-        {(['overview', 'accounts', 'pdf'] as const).map((section) => {
+        {(['overview', 'accounts', 'reviewer', 'pdf'] as const).map((section) => {
           const selected = active === section;
           const color = selected ? colors.primary : colors.text;
           return (
@@ -356,7 +357,7 @@ function AdminDrawer({
                     ? 'grid-outline'
                     : section === 'pdf'
                       ? 'document-text-outline'
-                      : 'people-outline'
+                      : section === 'reviewer' ? 'book-outline' : 'people-outline'
                 }
                 size={21}
                 color={color}
@@ -435,16 +436,18 @@ export default function AdminScreen() {
   const { summary } = session;
   const account =
     section === 'accounts' ? summary.accounts.find((a) => a.email === selected) : undefined;
+  const requests: (ReviewerRequest | PdfRequest)[] = section === 'reviewer' ? summary.reviewerRequests : summary.pdfRequests;
   const decide = async (
-    request: PdfRequest,
-    decision: Exclude<PdfRequest['status'], 'pending'>,
+    request: ReviewerRequest,
+    decision: Exclude<ReviewerRequest['status'], 'pending'>,
   ) => {
     if (busy) return;
     setBusy(true);
     setDecisionError(null);
     setRefreshFailed(false);
     try {
-      const { error } = await session.client.rpc('pabantay_pdf_decide', {
+      const rpc = section === 'reviewer' ? 'pabantay_reviewer_decide' : 'pabantay_pdf_decide';
+      const { error } = await session.client.rpc(rpc, {
         student: request.id,
         decision,
         expected: request.status,
@@ -525,18 +528,18 @@ export default function AdminScreen() {
               <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
                 {tr('admin.updated')} {new Date(summary.updated).toLocaleString()}
               </Text>
-              {section === 'pdf' ? (
+              {section === 'pdf' || section === 'reviewer' ? (
                 <>
-                  <Text style={[TYPE.h2, { color: colors.text }]}>{tr('admin.pdf')}</Text>
+                  <Text style={[TYPE.h2, { color: colors.text }]}>{tr('admin.' + section)}</Text>
                   <Text style={[TYPE.bodyM, { color: colors.textSecondary }]}>
-                    {tr('pdf.scope')}
+                    {tr(section + '.scope')}
                   </Text>
-                  {!summary.pdfRequests.length && (
+                  {!requests?.length && (
                     <Card>
-                      <Text style={label}>{tr('pdf.empty')}</Text>
+                      <Text style={label}>{tr(section + '.empty')}</Text>
                     </Card>
                   )}
-                  {summary.pdfRequests.map((request) => (
+                  {requests?.map((request) => (
                     <Card key={request.id} style={{ gap: 10 }}>
                       <Text style={label}>{request.email}</Text>
                       <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
@@ -557,7 +560,7 @@ export default function AdminScreen() {
                       >
                         {tr('pdf.state.' + request.status)}
                       </Text>
-                      {request.requestedFile && (
+                      {'requestedFile' in request && request.requestedFile && (
                         <View style={{ gap: 4 }}>
                           <Text style={[TYPE.h5, { color: colors.textSecondary }]}>
                             {tr('pdf.from')}
@@ -565,37 +568,39 @@ export default function AdminScreen() {
                           <AdminPdfFile file={request.requestedFile} />
                         </View>
                       )}
-                      <View
-                        style={{
-                          gap: 8,
-                          borderTopWidth: 1,
-                          borderTopColor: colors.border,
-                          paddingTop: 10,
-                        }}
-                      >
-                        <Text style={label}>{tr('pdf.recent')}</Text>
-                        {!request.links.length && (
-                          <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-                            {tr('pdf.noLinks')}
-                          </Text>
-                        )}
-                        {request.links.map(({ file, at }, index) => (
-                          <View
-                            key={at + index}
-                            style={{
-                              gap: 4,
-                              backgroundColor: colors.canvas,
-                              padding: 12,
-                              borderRadius: RADII.sm,
-                            }}
-                          >
-                            <AdminPdfFile file={file} />
+                      {'links' in request && (
+                        <View
+                          style={{
+                            gap: 8,
+                            borderTopWidth: 1,
+                            borderTopColor: colors.border,
+                            paddingTop: 10,
+                          }}
+                        >
+                          <Text style={label}>{tr('pdf.recent')}</Text>
+                          {!request.links.length && (
                             <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
-                              {new Date(at).toLocaleString()}
+                              {tr('pdf.noLinks')}
                             </Text>
-                          </View>
-                        ))}
-                      </View>
+                          )}
+                          {request.links.map(({ file, at }, index) => (
+                            <View
+                              key={at + index}
+                              style={{
+                                gap: 4,
+                                backgroundColor: colors.canvas,
+                                padding: 12,
+                                borderRadius: RADII.sm,
+                              }}
+                            >
+                              <AdminPdfFile file={file} />
+                              <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
+                                {new Date(at).toLocaleString()}
+                              </Text>
+                            </View>
+                          ))}
+                        </View>
+                      )}
                       {decisionError === request.id && (
                         <Text accessibilityRole="alert" style={[TYPE.bodyM, { color: colors.dangerText }]}>
                           {tr('pdf.failed')}
@@ -680,7 +685,7 @@ export default function AdminScreen() {
           select={(next) => {
             select(null);
             setSection(next);
-            if (next === 'pdf' && !busy) void load();
+            if ((next === 'pdf' || next === 'reviewer') && !busy) void load();
             dismiss();
           }}
         />

@@ -10,13 +10,16 @@ export type Account = {
   status: 'verified' | 'pending' | 'suspended' | 'restricted';
 };
 
-export type PdfRequest = {
+export type ReviewerRequest = {
   id: string;
   email: string;
   requested: string;
+  status: 'pending' | 'approved' | 'denied' | 'revoked';
+};
+
+export type PdfRequest = ReviewerRequest & {
   requestedFile: string | null;
   links: { file: string; at: string }[];
-  status: 'pending' | 'approved' | 'denied' | 'revoked';
 };
 
 type Summary = Record<
@@ -26,6 +29,7 @@ type Summary = Record<
   updated: string;
   accounts: Account[];
   pdfRequests: PdfRequest[];
+  reviewerRequests: ReviewerRequest[];
 };
 
 // A privileged session must never enter student storage or cloud sync.

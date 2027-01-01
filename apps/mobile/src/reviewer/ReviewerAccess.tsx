@@ -29,7 +29,7 @@ export function ReviewerProvider({ uid, children }: React.PropsWithChildren<{ ui
     const current = () => !controller.signal.aborted && useAstewristStore.getState().cloudUserId === uid;
     if (!loaded.current) setStatus('loading');
     try {
-      const result = await client?.rpc('pabantay_pdf_status', { request_access: request })
+      const result = await client?.rpc('pabantay_reviewer_status', { request_access: request })
         .abortSignal(controller.signal);
       if (!current()) return;
       if (!client || !result || result.error) throw new Error();
@@ -110,7 +110,7 @@ export function ReviewerGate({ children, tab = false }: React.PropsWithChildren<
                 {tr(pending ? 'pdf.state.pending' : 'review.locked')}
               </Text>
               <Text accessibilityLiveRegion="polite" style={[TYPE.bodyM, { textAlign: 'center', color: colors.textSecondary }]}>
-                {tr(configured ? 'pdf.' + status : 'auth.unavailable')}
+                {tr(configured ? 'reviewer.' + status : 'auth.unavailable')}
               </Text>
               {configured && (status === 'guest' ? (
                 <View style={{ gap: 10 }}>
@@ -120,7 +120,7 @@ export function ReviewerGate({ children, tab = false }: React.PropsWithChildren<
                 </View>
               ) : (
                 <ActionButton icon={request ? 'send-outline' : 'refresh'}
-                  label={tr(request ? 'pdf.request' : 'pdf.check')} onPress={() => check(request)} />
+                  label={tr(request ? 'reviewer.request' : 'pdf.check')} onPress={() => check(request)} />
               ))}
             </>
           )}

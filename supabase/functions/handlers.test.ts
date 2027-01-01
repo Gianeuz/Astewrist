@@ -237,7 +237,7 @@ it("withholds the library until the current student is approved", async () => {
   expect(await locked.json()).not.toHaveProperty("library");
   db.rpc.mockResolvedValueOnce({ data: user.id });
   const res = await library(request());
-  expect(db.rpc).toHaveBeenCalledWith("pabantay_pdf_reader");
+  expect(db.rpc).toHaveBeenCalledWith("pabantay_reviewer_reader");
   expect(res.headers.get("Cache-Control")).toContain("no-store");
   const data = await res.json();
   expect(data.reader).toBe(user.id);

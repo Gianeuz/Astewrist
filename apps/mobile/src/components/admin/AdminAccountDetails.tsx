@@ -75,6 +75,7 @@ export function AdminAccountDetails({ account }: { account: Account }) {
     );
   if (!details) return <LoadingSkeleton shape="profile" />;
 
+  const reviewer = session?.summary.reviewerRequests?.find((r) => r.email === account.email);
   const fields: [string, string | null | false][] = [
     ['name', !account.name?.trim() && tr('account.missing')],
     ['role', tr('account.' + details.role)],
@@ -85,6 +86,11 @@ export function AdminAccountDetails({ account }: { account: Account }) {
       account.lastSignIn ? new Date(account.lastSignIn).toLocaleString() : tr('admin.never'),
     ],
     ['course', details.role === 'student' && (details.course?.trim() || tr('account.missing'))],
+    [
+      'reviewer',
+      details.role === 'student' &&
+        (reviewer ? tr('pdf.state.' + reviewer.status) : tr('account.noRequest')),
+    ],
     [
       'pdf',
       details.role === 'student' &&
