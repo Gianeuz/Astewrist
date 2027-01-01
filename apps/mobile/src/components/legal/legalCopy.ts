@@ -1,6 +1,8 @@
 export const legalCopy = {
   en: {
-    copyright: '© 2026 Asterwrist. All rights reserved.',
+    get copyright() {
+      return `© ${new Date().getFullYear()} Asterwrist. All rights reserved.`;
+    },
     credit: 'Developed by Gianeuz',
     date: 'Updated December 26, 2026',
     agreement: 'By creating an account, you agree to the Terms and Conditions and acknowledge the Privacy Policy.',
@@ -30,7 +32,9 @@ export const legalCopy = {
     },
   },
   fil: {
-    copyright: '© 2026 Asterwrist. Nakalaan ang lahat ng karapatan.',
+    get copyright() {
+      return `© ${new Date().getFullYear()} Asterwrist. Nakalaan ang lahat ng karapatan.`;
+    },
     credit: 'Binuo ni Gianeuz',
     date: 'Na-update noong Disyembre 26, 2026',
     agreement: 'Sa paggawa ng account, sumasang-ayon ka sa mga tuntunin at kinikilala mo ang patakaran sa privacy.',
