@@ -1,6 +1,6 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../components/icons';
 import { useRouter } from 'expo-router';
 import { ActionButton, AppHeader, Card, ScreenScrollView, useAppTheme, useT } from '../components/ui';
 import { LoadingSkeleton } from '../components/LoadingSkeleton';
@@ -86,7 +86,9 @@ export function ReviewerProvider({ uid, children }: React.PropsWithChildren<{ ui
     return () => clearInterval(timer);
   }, [check, status]);
 
-  return <Access.Provider value={{ status, check }}>{children}</Access.Provider>;
+  const value = useMemo(() => ({ status, check }), [status, check]);
+
+  return <Access.Provider value={value}>{children}</Access.Provider>;
 }
 
 export function ReviewerGate({ children, tab = false }: React.PropsWithChildren<{ tab?: boolean }>) {
@@ -105,7 +107,7 @@ export function ReviewerGate({ children, tab = false }: React.PropsWithChildren<
       <ScreenScrollView tabScreen={tab} contentContainerStyle={{ padding: 16 }}>
         <Card style={{ gap: 16, padding: 22 }}>
           <View style={{ alignSelf: 'center', padding: 16, borderRadius: 32, backgroundColor: colors.primarySoft }}>
-            <Ionicons name={pending ? 'time-outline' : 'lock-closed-outline'} size={30} color={colors.accent} />
+            <AppIcon name={pending ? 'time-outline' : 'lock-closed-outline'} size={30} color={colors.accent} />
           </View>
           {status === 'loading' ? <LoadingSkeleton shape="button" /> : (
             <>

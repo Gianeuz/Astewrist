@@ -3,10 +3,10 @@ import React, { useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Image, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Picker from 'expo-document-picker';
 import * as Photos from 'expo-image-picker';
 import { File } from 'expo-file-system';
+import { AppIcon, type AppIconName } from '../src/components/icons';
 import {
   ActionButton,
   AppHeader,
@@ -36,6 +36,93 @@ import { MiniTimer } from '../src/learning/MiniTimer';
 import { Resume, FocusGoalOptions } from '../src/learning/Dashboard';
 import { Tutor } from '../src/learning/Tutor';
 import { stats, summaryStats, key, day, dailyCards, percent, imported, coverage } from '../src/learning/model';
+
+const MAX_AVATAR_DIM = 512;
+const MAX_AVATAR_BASE64 = 650_000;
+const ALLOWED_AVATAR_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+function inferAvatarMime(asset: Photos.ImagePickerAsset): string | null {
+  if (asset.mimeType && ALLOWED_AVATAR_MIMES.has(asset.mimeType)) {
+    return asset.mimeType;
+  }
+  const uri = asset.uri?.toLowerCase().split('?')[0] ?? '';
+  if (uri.endsWith('.png')) return 'image/png';
+  if (uri.endsWith('.webp')) return 'image/webp';
+  if (uri.endsWith('.jpg') || uri.endsWith('.jpeg')) return 'image/jpeg';
+  return Platform.OS === 'web' ? null : 'image/jpeg';
+}
+
+async function resizeWebAvatar(dataUri: string, preferredMime: string): Promise<string | null> {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return null;
+  return new Promise((resolve) => {
+    const img = new window.Image();
+    img.onload = () => {
+      const srcW = img.naturalWidth || img.width;
+      const srcH = img.naturalHeight || img.height;
+      if (!srcW || !srcH) {
+        resolve(null);
+        return;
+      }
+      const scale = Math.min(1, MAX_AVATAR_DIM / Math.max(srcW, srcH));
+      const rawBase64 = dataUri.slice(dataUri.indexOf(',') + 1);
+      // Preserve untouched lossless bytes when already <= 512px and under the storage cap.
+      if (scale === 1 && rawBase64.length <= MAX_AVATAR_BASE64) {
+        resolve(dataUri);
+        return;
+      }
+      const targetW = Math.max(1, Math.round(srcW * scale));
+      const targetH = Math.max(1, Math.round(srcH * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(rawBase64.length <= MAX_AVATAR_BASE64 ? dataUri : null);
+        return;
+      }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      const candidates: Array<[string, number | undefined]> =
+        preferredMime === 'image/png'
+          ? [
+              ['image/png', undefined],
+              ['image/webp', 0.92],
+              ['image/jpeg', 0.92],
+              ['image/jpeg', 0.84],
+            ]
+          : preferredMime === 'image/webp'
+            ? [
+                ['image/webp', 0.92],
+                ['image/jpeg', 0.92],
+                ['image/jpeg', 0.84],
+              ]
+            : [
+                ['image/jpeg', 0.92],
+                ['image/jpeg', 0.84],
+                ['image/jpeg', 0.75],
+              ];
+
+      for (const [mime, quality] of candidates) {
+        const encoded =
+          quality === undefined ? canvas.toDataURL(mime) : canvas.toDataURL(mime, quality);
+        const comma = encoded.indexOf(',');
+        if (comma < 0) continue;
+        const header = encoded.slice(0, comma);
+        if (!/^data:(image\/(?:jpeg|png|webp));base64$/i.test(header)) continue;
+        const payload = encoded.slice(comma + 1);
+        if (payload.length <= MAX_AVATAR_BASE64) {
+          resolve(encoded);
+          return;
+        }
+      }
+      resolve(null);
+    };
+    img.onerror = () => resolve(null);
+    img.src = dataUri;
+  });
+}
 
 const titles: Record<string, string> = {
   brief: 'Daily Insight',
@@ -166,19 +253,19 @@ function LearningContent() {
       />
     </View>
   );
-  const link = (id: string, icon: keyof typeof Ionicons.glyphMap, caption: string) => (
+  const link = (id: string, icon: AppIconName, caption: string) => (
     <ListRow
       key={id}
       title={titles[id]}
       subtitle={caption}
-      leading={<Ionicons name={icon} size={21} color={c.focusRing} />}
+      leading={<AppIcon name={icon} size={21} color={c.focusRing} />}
       showChevron
       onPress={() => go(id)}
     />
   );
   const empty = (msg: string) => (
     <Card style={{ alignItems: 'center', padding: 26, gap: 12 }}>
-      <Ionicons name="book-outline" size={46} color={c.focusRing} />
+      <AppIcon name="book-outline" size={46} color={c.focusRing} />
       <Text style={tx}>{msg}</Text>
       <ActionButton label="Browse lessons" onPress={() => router.navigate('/(tabs)/study')} />
     </Card>
@@ -229,15 +316,22 @@ function LearningContent() {
         base64: true,
         allowsEditing: true,
         aspect: [1, 1],
-        quality: 0.5,
+        quality: 0.92,
         mediaTypes: ['images'],
       });
       if (r.canceled) return;
       const a = r.assets[0];
-      if (!a.base64 || a.base64.length > 650000) throw Error();
-      const mime = Platform.OS === 'web' ? a.mimeType : 'image/jpeg';
-      if (!mime || !['image/jpeg', 'image/png', 'image/webp'].includes(mime)) throw Error();
-      setPhoto('data:' + mime + ';base64,' + a.base64);
+      const mime = inferAvatarMime(a);
+      if (!a.base64 || !mime || !ALLOWED_AVATAR_MIMES.has(mime)) throw Error();
+      const rawUri = 'data:' + mime + ';base64,' + a.base64;
+      if (Platform.OS === 'web') {
+        const optimized = await resizeWebAvatar(rawUri, mime);
+        if (!optimized) throw Error();
+        setPhoto(optimized);
+      } else {
+        if (a.base64.length > MAX_AVATAR_BASE64) throw Error();
+        setPhoto(rawUri);
+      }
       setError('');
     } catch {
       setError('Select a smaller JPEG, PNG or WebP photo under 450 KB.');
@@ -436,7 +530,7 @@ function LearningContent() {
                             justifyContent: 'center',
                           }}
                         >
-                          <Ionicons
+                          <AppIcon
                             name={ok ? 'star' : 'star-outline'}
                             size={18}
                             color={ok ? c.successText : c.textMuted}
@@ -483,7 +577,7 @@ function LearningContent() {
                               {value}% mastered · {seenPct}% seen
                             </Text>
                           </View>
-                          <Ionicons name="chevron-forward" size={16} color={c.textMuted} />
+                          <AppIcon name="chevron-forward" size={16} color={c.textMuted} />
                         </View>
                         <ProgressBar value={value} />
                       </Pressable>
@@ -781,7 +875,7 @@ function LearningContent() {
                     style={{ gap: 6 }}
                   >
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                      <Ionicons
+                      <AppIcon
                         name={
                           topAlert.sourceType === 'safety_net'
                             ? 'shield-outline'
@@ -838,7 +932,7 @@ function LearningContent() {
                                 justifyContent: 'center',
                               }}
                             >
-                              <Ionicons name="calendar-outline" size={18} color={c.primary} />
+                              <AppIcon name="calendar-outline" size={18} color={c.primary} />
                             </View>
                           }
                           trailing={
@@ -870,7 +964,7 @@ function LearningContent() {
                           justifyContent: 'center',
                         }}
                       >
-                        <Ionicons name="book-outline" size={18} color={c.primary} />
+                        <AppIcon name="book-outline" size={18} color={c.primary} />
                       </View>
                     }
                     trailing={<StatusPill label={String(due.length)} variant="primary" />}
@@ -914,7 +1008,7 @@ function LearningContent() {
               )}
               {!topAlert && !s.deadlines.length && !due.length && !alertLogs.length && (
                 <Card style={{ alignItems: 'center', padding: 24, gap: 8 }}>
-                  <Ionicons name="checkmark-circle-outline" size={40} color={c.successText} />
+                  <AppIcon name="checkmark-circle-outline" size={40} color={c.successText} />
                   <Text style={[TYPE.h3, { color: c.text }]}>You’re all caught up.</Text>
                   <Text style={[sub, { textAlign: 'center' }]}>{tr('news.inboxSub')}</Text>
                 </Card>

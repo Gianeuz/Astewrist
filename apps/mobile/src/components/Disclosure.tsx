@@ -7,7 +7,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from './icons';
 import {
   MOTION_DURATION,
   MOTION_EASING,
@@ -36,7 +36,7 @@ function WebDisclosureArrow({ expanded, size, color }: DisclosureArrowProps) {
         transform: [{ rotate: expanded ? '180deg' : '0deg' }],
       }}
     >
-      <Ionicons name="chevron-down" size={size} color={color} />
+      <AppIcon name="chevron-down" size={size} color={color} />
     </Animated.View>
   );
 }
@@ -49,19 +49,20 @@ function NativeDisclosureArrow({ expanded, size, color }: DisclosureArrowProps) 
 
   useEffect(() => {
     const target = expanded ? 180 : 0;
-    rotation.value =
+    rotation.set(
       duration === 0
         ? target
-        : withTiming(target, { duration, easing: MOTION_EASING.out });
+        : withTiming(target, { duration, easing: MOTION_EASING.out }),
+    );
   }, [expanded, duration, rotation]);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${rotation.value}deg` }],
+    transform: [{ rotate: `${rotation.get()}deg` }],
   }));
 
   return (
     <Animated.View style={animatedStyle}>
-      <Ionicons name="chevron-down" size={size} color={color} />
+      <AppIcon name="chevron-down" size={size} color={color} />
     </Animated.View>
   );
 }
@@ -104,20 +105,24 @@ function NativeDisclosurePanel({
 
   useEffect(() => {
     const target = expanded ? 1 : 0;
-    progress.value =
+    progress.set(
       duration === 0
         ? target
-        : withTiming(target, { duration, easing: MOTION_EASING.out });
+        : withTiming(target, { duration, easing: MOTION_EASING.out }),
+    );
   }, [expanded, duration, progress]);
 
-  const containerStyle = useAnimatedStyle(() => ({
-    height: progress.value * measuredHeight.value,
-    opacity: progress.value,
-  }));
+  const containerStyle = useAnimatedStyle(() => {
+    const p = progress.get();
+    return {
+      height: p * measuredHeight.get(),
+      opacity: p,
+    };
+  });
 
   const contentStyle = useAnimatedStyle(
     () => ({
-      transform: [{ translateY: reduced ? 0 : (1 - progress.value) * -4 }],
+      transform: [{ translateY: reduced ? 0 : (1 - progress.get()) * -4 }],
     }),
     [reduced],
   );
@@ -134,8 +139,8 @@ function NativeDisclosurePanel({
       <Animated.View
         onLayout={({ nativeEvent }) => {
           const nextHeight = nativeEvent.layout.height;
-          if (nextHeight >= 0 && nextHeight !== measuredHeight.value) {
-            measuredHeight.value = nextHeight;
+          if (nextHeight >= 0 && nextHeight !== measuredHeight.get()) {
+            measuredHeight.set(nextHeight);
           }
         }}
         style={[{ position: 'absolute', top: 0, left: 0, right: 0 }, contentStyle]}

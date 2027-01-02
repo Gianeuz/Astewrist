@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon, type AppIconName } from '../icons';
 import { useAppTheme } from './hooks';
 import { styles } from './styles';
 
@@ -12,7 +12,7 @@ export function StatusPill({
 }: {
   label: string;
   variant: PillVariant;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: AppIconName;
 }) {
   const theme = useAppTheme();
   const map: Record<PillVariant, { bg: string; fg: string }> = {
@@ -45,7 +45,7 @@ export function StatusPill({
       accessibilityLabel={label}
       style={[styles.pill, { backgroundColor: colors.bg }]}
     >
-      {icon ? <Ionicons name={icon} size={11} color={colors.fg} /> : null}
+      {icon ? <AppIcon name={icon} size={11} color={colors.fg} /> : null}
       <Text numberOfLines={1} style={[styles.pillText, { color: colors.fg }]}>
         {label}
       </Text>

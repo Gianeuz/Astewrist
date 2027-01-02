@@ -1,8 +1,9 @@
-import { Pressable, Text, type StyleProp, type ViewStyle } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { nativePressStyle, webDataSet } from '../../theme/responsive';
+import { Text, type StyleProp, type ViewStyle } from 'react-native';
+import { AppIcon, type AppIconName } from '../icons';
+import { webDataSet } from '../../theme/responsive';
 import { useAppTheme } from './hooks';
 import { styles } from './styles';
+import { TactilePressable } from './TactilePressable';
 
 export function ChipButton({
   label,
@@ -15,35 +16,28 @@ export function ChipButton({
   label: string;
   active: boolean;
   onPress: () => void;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: AppIconName;
   uppercase?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const theme = useAppTheme();
   return (
-    <Pressable
+    <TactilePressable
       {...webDataSet({ glass: 'control', ...(active ? { motion: 'selected' } : {}) })}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       hitSlop={4}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         styles.chip,
         style,
         {
-          backgroundColor: active
-            ? pressed
-              ? theme.colors.primaryPressed
-              : theme.colors.primary
-            : pressed
-              ? theme.colors.surfaceMuted
-              : theme.colors.primarySoft,
+          backgroundColor: active ? theme.colors.primary : theme.colors.primarySoft,
         },
-        nativePressStyle(pressed),
       ]}
     >
       {icon ? (
-        <Ionicons
+        <AppIcon
           name={icon}
           size={13}
           color={active ? theme.colors.primaryTextOn : theme.colors.actionText}
@@ -58,6 +52,6 @@ export function ChipButton({
       >
         {label}
       </Text>
-    </Pressable>
+    </TactilePressable>
   );
 }

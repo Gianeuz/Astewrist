@@ -48,14 +48,15 @@ function NativeSkeletonOverlay({
   useEffect(() => {
     const target = exiting ? 0 : 1;
     const duration = resolveDuration(MOTION_DURATION.fast, reduced);
-    opacity.value =
+    opacity.set(
       duration === 0
         ? target
-        : withTiming(target, { duration, easing: MOTION_EASING.out });
+        : withTiming(target, { duration, easing: MOTION_EASING.out }),
+    );
   }, [exiting, reduced, opacity]);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
+    opacity: opacity.get(),
   }));
 
   return (
@@ -86,7 +87,10 @@ export function TabLoading({
   const focused = useIsFocused();
   const [ready, setReady] = useState(false);
   const { colors } = useAppTheme();
-  const { mounted, phase } = useDelayedUnmount(!ready, MOTION_DURATION.fast);
+  // With `<Tabs activityEnabled>`, React 19 `<Activity mode="hidden">` defers
+  // `useTabReady()` on pre-warmed unvisited tabs until focused. Gate the
+  // skeleton overlay on `focused` so hidden tabs never leak pulsing skeletons.
+  const { mounted, phase } = useDelayedUnmount(focused && !ready, MOTION_DURATION.fast);
   useEffect(() => {
     if (ready && focused) React.startTransition(() => onReady(true));
   }, [ready, focused, onReady]);

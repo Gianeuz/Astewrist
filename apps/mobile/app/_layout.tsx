@@ -3,10 +3,11 @@ import { useSessionNotifications } from '../src/services/sessionNotifications';
 import { screenLayout, useStackAnimation } from '../src/components/PageMotion';
 import { Ambience } from '../src/learning/Ambience';
 import { ReviewerProvider } from '../src/reviewer/ReviewerAccess';
+import { SeatmateProvider } from '../src/learning/SeatmateProvider';
 import { StudySyncPrompts } from '../src/learning/StudySyncUI';
 import { JournalProvider } from '../src/learning/Journal';
 import '../src/theme/controls.css';
-import React, { useEffect, useLayoutEffect } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -35,6 +36,79 @@ function DemoControlDeckGate() {
   return mounted ? <DemoControlDeck phase={phase} /> : null;
 }
 
+// Isolated leaf subscriber so pathname/viewport updates never re-render the root provider tree.
+function WebThemeChromeSync() {
+  const themeMode = useAstewristStore((s) => s.themeMode);
+  const { width, height } = useWindowDimensions();
+  const isIntro = usePathname() === '/intro';
+  const theme = getTheme(themeMode);
+  const isDesktop = isDesktopChassisViewport(width, height);
+  const browserColor = isDesktop ? theme.colors.webBackdrop : theme.colors.canvas;
+  const statusColor = isIntro && !isDesktop ? theme.colors.primarySoft : browserColor;
+
+  // Paint the live page immediately. The browser bar follows the visible crossfade.
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    document.documentElement.style.colorScheme = themeMode;
+    document.documentElement.dataset.theme = themeMode;
+    const faviconSvg = document.querySelector<HTMLLinkElement>('#app-favicon-svg');
+    if (faviconSvg) {
+      faviconSvg.href =
+        themeMode === 'light' ? '/astewrist-braces-light.svg' : '/astewrist-braces.svg';
+    }
+    const favicon = document.querySelector<HTMLLinkElement>('#app-favicon');
+    if (favicon) {
+      favicon.href =
+        themeMode === 'light' ? '/astewrist-braces-light-192.png' : '/astewrist-braces-192.png';
+    }
+    document.documentElement.style.backgroundColor = browserColor;
+    document.body.style.backgroundColor = browserColor;
+
+    const appleStatus = document.querySelector<HTMLMetaElement>(
+      'meta[name="apple-mobile-web-app-status-bar-style"]',
+    );
+    if (appleStatus) {
+      appleStatus.setAttribute('content', themeMode === 'dark' ? 'black-translucent' : 'default');
+    }
+
+    // Collapse initial media-scoped theme-color meta tags once JS takes over theme state
+    // so syncBrowserThemeColor updates a single active tag across both OS schemes.
+    const themeMetas = Array.from(
+      document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'),
+    );
+    if (themeMetas.length > 1 || themeMetas[0]?.media) {
+      const matched =
+        typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+          ? themeMetas.find((m) => !m.media || window.matchMedia(m.media).matches)
+          : undefined;
+      const primary = themeMetas[0];
+      if (primary) {
+        primary.content = matched?.content || statusColor;
+        primary.removeAttribute('media');
+        for (const extra of themeMetas.slice(1)) extra.remove();
+      }
+    }
+    return syncBrowserThemeColor(statusColor);
+  }, [themeMode, browserColor, statusColor]);
+
+  return null;
+}
+
+function LaunchIntroGate({
+  ready,
+  launchTarget,
+  onFinish,
+}: {
+  ready: boolean;
+  launchTarget: React.RefObject<LogoView | null>;
+  onFinish: () => void;
+}) {
+  const isIntro = usePathname() === '/intro';
+  return (
+    <LaunchIntro ready={ready} target={isIntro ? null : launchTarget} onFinish={onFinish} />
+  );
+}
+
 export default function RootLayout() {
   const launchTarget = React.useRef<LogoView>(null);
   const [launching, setLaunching] = React.useState(true);
@@ -48,13 +122,17 @@ export default function RootLayout() {
   const initCloudAuth = useAstewristStore((s) => s.initCloudAuth);
   useSessionNotifications();
   const tick = useAstewristStore((s) => s.tick);
-  const { width, height } = useWindowDimensions();
   const animation = useStackAnimation();
   const theme = getTheme(themeMode);
-  const isIntro = usePathname() === '/intro';
-  const isDesktop = isDesktopChassisViewport(width, height);
-  const browserColor = isDesktop ? theme.colors.webBackdrop : theme.colors.canvas;
-  const statusColor = isIntro && !isDesktop ? theme.colors.primarySoft : browserColor;
+
+  const stackScreenOptions = useMemo(
+    () => ({
+      animation: launching ? ('none' as const) : animation,
+      headerShown: false,
+      contentStyle: { backgroundColor: theme.colors.canvas },
+    }),
+    [launching, animation, theme.colors.canvas],
+  );
 
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
@@ -136,49 +214,10 @@ export default function RootLayout() {
     };
   }, []);
 
-  // Paint the live page immediately. The browser bar follows the visible crossfade.
-  useLayoutEffect(() => {
-    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-    document.documentElement.style.colorScheme = themeMode;
-    document.documentElement.dataset.theme = themeMode;
-    const favicon = document.querySelector<HTMLLinkElement>('#app-favicon');
-    if (favicon) {
-      favicon.href =
-        themeMode === 'light' ? '/astewrist-braces-light-192.png' : '/astewrist-braces-192.png';
-    }
-    document.documentElement.style.backgroundColor = browserColor;
-    document.body.style.backgroundColor = browserColor;
-
-    const appleStatus = document.querySelector<HTMLMetaElement>(
-      'meta[name="apple-mobile-web-app-status-bar-style"]',
-    );
-    if (appleStatus) {
-      appleStatus.setAttribute('content', themeMode === 'dark' ? 'black-translucent' : 'default');
-    }
-
-    // Collapse initial media-scoped theme-color meta tags once JS takes over theme state
-    // so syncBrowserThemeColor updates a single active tag across both OS schemes.
-    const themeMetas = Array.from(
-      document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'),
-    );
-    if (themeMetas.length > 1 || themeMetas[0]?.media) {
-      const matched =
-        typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-          ? themeMetas.find((m) => !m.media || window.matchMedia(m.media).matches)
-          : undefined;
-      const primary = themeMetas[0];
-      if (primary) {
-        primary.content = matched?.content || statusColor;
-        primary.removeAttribute('media');
-        for (const extra of themeMetas.slice(1)) extra.remove();
-      }
-    }
-    return syncBrowserThemeColor(statusColor);
-  }, [themeMode, browserColor, statusColor]);
-
   const ready = authReady && (fontsLoaded || !!fontError);
   return (
     <LaunchTarget.Provider value={launching ? launchTarget : null}>
+      <WebThemeChromeSync />
       {ready ? (
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
           <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
@@ -187,13 +226,11 @@ export default function RootLayout() {
               <JournalProvider key={userId ?? 'local'} uid={userId}>
                 {userId && <StudySyncPrompts />}
                 <ReviewerProvider uid={userId}>
+                <SeatmateProvider key={userId ?? 'guest'} uid={userId} guestMode={guest}>
                 <Stack
+                  activityEnabled
                   screenLayout={screenLayout}
-                  screenOptions={{
-                    animation: launching ? 'none' : animation,
-                    headerShown: false,
-                    contentStyle: { backgroundColor: theme.colors.canvas },
-                  }}
+                  screenOptions={stackScreenOptions}
                 >
                   <Stack.Screen name="index" />
                   <Stack.Screen name="terms" />
@@ -216,9 +253,11 @@ export default function RootLayout() {
                     <Stack.Screen name="reviewer" />
                     <Stack.Screen name="exam" />
                     <Stack.Screen name="learning" />
+                    <Stack.Screen name="ai-seatmate" />
                     <Stack.Screen name="design-system" />
                   </Stack.Protected>
                 </Stack>
+                </SeatmateProvider>
                 </ReviewerProvider>
                 {canUseApp && (
                   <>
@@ -232,7 +271,7 @@ export default function RootLayout() {
         </SafeAreaProvider>
       ) : null}
       {launching && (
-        <LaunchIntro ready={ready} target={isIntro ? null : launchTarget} onFinish={finishLaunch} />
+        <LaunchIntroGate ready={ready} launchTarget={launchTarget} onFinish={finishLaunch} />
       )}
     </LaunchTarget.Provider>
   );

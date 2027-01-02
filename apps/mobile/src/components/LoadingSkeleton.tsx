@@ -23,16 +23,16 @@ function NativeSkeletonContainer({
 
   useEffect(() => {
     cancelAnimation(opacity);
-    opacity.value = 1;
+    opacity.set(1);
     if (reduced) return;
-    opacity.value = withRepeat(withTiming(0.5, { duration: 750 }), -1, true);
+    opacity.set(withRepeat(withTiming(0.5, { duration: 750 }), -1, true));
     return () => {
       cancelAnimation(opacity);
     };
   }, [opacity, reduced]);
 
   const pulseStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
+    opacity: opacity.get(),
   }));
 
   return (

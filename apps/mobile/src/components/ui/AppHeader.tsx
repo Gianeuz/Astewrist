@@ -1,7 +1,7 @@
 import React from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { LaunchTarget } from '../launch/launchMotion';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../icons';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { nativePressStyle, webDataSet } from '../../theme/responsive';
@@ -86,7 +86,7 @@ export function AppHeader({
                 nativePressStyle(pressed),
               ]}
             >
-              <Ionicons name="chevron-back" size={22} color={theme.colors.primary} />
+              <AppIcon name="chevron-back" size={22} color={theme.colors.primary} />
             </Pressable>
           ))}
         <View

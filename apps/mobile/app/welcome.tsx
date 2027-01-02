@@ -2,7 +2,7 @@ import { LegalLinks } from '../src/components/legal/Legal';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useIsFocused, useRouter } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../src/components/icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ActionButton, AppHeader, Card, Countdown, ScreenScrollView, SegmentedControl, useAppTheme, useT,
@@ -57,7 +57,7 @@ function TimerPreview() {
   return (
     <Card style={styles.preview}>
       <View style={styles.row}>
-        <Ionicons name="timer-outline" size={18} color={colors.accent} />
+        <AppIcon name="timer-outline" size={18} color={colors.accent} />
         <Text style={[TYPE.h4, { color: colors.text }]}>{tr('landing.preview')}</Text>
       </View>
       <View key={minutes} {...webDataSet({ motion: 'step' })}>

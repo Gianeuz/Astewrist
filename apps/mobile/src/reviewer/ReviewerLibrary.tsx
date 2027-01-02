@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon, type AppIconName } from '../components/icons';
 import { useRouter } from 'expo-router';
 import {
   ActionButton,
@@ -105,9 +105,9 @@ export function ReviewerLibrary() {
   const goLearning = (page: string) =>
     router.push({ pathname: '/learning', params: { page } });
 
-  const renderIconTile = (name: keyof typeof Ionicons.glyphMap) => (
+  const renderIconTile = (name: AppIconName) => (
     <View style={[styles.rowIcon, { backgroundColor: colors.primarySoft }]}>
-      <Ionicons name={name} size={18} color={colors.primary} />
+      <AppIcon name={name} size={18} color={colors.primary} />
     </View>
   );
 
@@ -154,7 +154,7 @@ export function ReviewerLibrary() {
               },
             ]}
           >
-            <Ionicons
+            <AppIcon
               name="search-outline"
               size={18}
               color={colors.textMuted}
@@ -176,7 +176,7 @@ export function ReviewerLibrary() {
                 onPress={() => setQuery('')}
                 style={({ pressed }) => [styles.clearBtn, nativePressStyle(pressed)]}
               >
-                <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+                <AppIcon name="close-circle" size={18} color={colors.textMuted} />
               </Pressable>
             )}
           </View>
@@ -296,7 +296,7 @@ export function ReviewerLibrary() {
                   <View
                     style={[styles.subjectIcon, { backgroundColor: colors.primarySoft }]}
                   >
-                    <Ionicons name={icon} size={22} color={colors.primary} />
+                    <AppIcon name={icon} size={22} color={colors.primary} />
                   </View>
                   <View style={styles.subjectBody}>
                     <Text style={[TYPE.h3, { color: colors.text }]}>{code}</Text>
@@ -306,7 +306,7 @@ export function ReviewerLibrary() {
                     </Text>
                     <ProgressBar value={prog.masteryPct} />
                   </View>
-                  <Ionicons name="chevron-forward" size={17} color={colors.textMuted} />
+                  <AppIcon name="chevron-forward" size={17} color={colors.textMuted} />
                 </Card>
               </Pressable>
             );

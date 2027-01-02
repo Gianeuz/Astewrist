@@ -1,15 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   FadeInLeft,
   FadeInRight,
   cubicBezier,
+  useAnimatedStyle,
   useReducedMotion,
+  useSharedValue,
+  withSpring,
 } from 'react-native-reanimated';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MOTION_DURATION, MOTION_EASING, resolveDuration } from '../../src/theme/motion';
+import { AppIcon } from '../../src/components/icons';
+import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING, resolveDuration } from '../../src/theme/motion';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, useResponsiveLayout, webDataSet } from '../../src/theme/responsive';
 import { ActionButton, BrandMark, ScreenScrollView, ThemeToggleIcon, useAppTheme, useT } from '../../src/components/ui';
@@ -17,6 +20,58 @@ import { SlideTrack } from '../../src/components/SlideTrack';
 import { useAstewristStore } from '../../src/store/useAstewristStore';
 
 const LANGUAGES = ['en', 'fil'] as const;
+
+function NativeLangIndicator({
+  index,
+  count,
+  color,
+}: {
+  index: number;
+  count: number;
+  color: string;
+}) {
+  const reduced = Boolean(useReducedMotion());
+  const trackWidth = useSharedValue(0);
+  const translateX = useSharedValue(0);
+
+  useEffect(() => {
+    const width = trackWidth.get();
+    if (count <= 0 || width <= 0) return;
+    const target = index * (width / count);
+    translateX.set(reduced ? target : withSpring(target, MOTION_SPRING.segment));
+  }, [index, count, reduced, trackWidth, translateX]);
+
+  const indicatorStyle = useAnimatedStyle(() => {
+    const slotWidth = count > 0 ? trackWidth.get() / count : 0;
+    return {
+      width: slotWidth,
+      opacity: slotWidth > 0 ? 1 : 0,
+      transform: [{ translateX: translateX.get() }],
+    };
+  }, [count]);
+
+  return (
+    <View
+      pointerEvents="none"
+      onLayout={({ nativeEvent }) => {
+        const nextWidth = nativeEvent.layout.width;
+        if (nextWidth > 0 && nextWidth !== trackWidth.get()) {
+          trackWidth.set(nextWidth);
+          const slotWidth = count > 0 ? nextWidth / count : 0;
+          translateX.set(index * slotWidth);
+        }
+      }}
+      style={{ position: 'absolute', top: 3, right: 3, bottom: 3, left: 3 }}
+    >
+      <Animated.View
+        style={[
+          { height: '100%', borderRadius: RADII.pill, backgroundColor: color },
+          indicatorStyle,
+        ]}
+      />
+    </View>
+  );
+}
 const DOT_EASE_OUT = cubicBezier(0.22, 1, 0.36, 1);
 const SLIDE_NEXT_ENTER = FadeInRight.duration(200)
   .easing(MOTION_EASING.out)
@@ -133,18 +188,26 @@ export default function OnboardingIntroScreen() {
                   { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
                 ]}
               >
-                <View pointerEvents="none" style={{ position: 'absolute', inset: 3 }}>
-                  <View
-                    {...webDataSet({ segmentIndicator: 'true' })}
-                    style={{
-                      width: '50%',
-                      height: '100%',
-                      borderRadius: RADII.pill,
-                      backgroundColor: theme.colors.primary,
-                      transform: [{ translateX: locale === 'en' ? '0%' : '100%' }],
-                    }}
+                {Platform.OS === 'web' ? (
+                  <View pointerEvents="none" style={{ position: 'absolute', inset: 3 }}>
+                    <View
+                      {...webDataSet({ segmentIndicator: 'true' })}
+                      style={{
+                        width: '50%',
+                        height: '100%',
+                        borderRadius: RADII.pill,
+                        backgroundColor: theme.colors.primary,
+                        transform: [{ translateX: locale === 'en' ? '0%' : '100%' }],
+                      }}
+                    />
+                  </View>
+                ) : (
+                  <NativeLangIndicator
+                    index={LANGUAGES.indexOf(locale)}
+                    count={LANGUAGES.length}
+                    color={theme.colors.primary}
                   />
-                </View>
+                )}
                 {LANGUAGES.map((code) => (
                   <Pressable
                     key={code}
@@ -224,7 +287,7 @@ export default function OnboardingIntroScreen() {
               ]}
             >
               <View style={[styles.featureIconDot, { backgroundColor: theme.colors.primary }]}>
-                <Ionicons name={slide.icon} size={14} color="#FFFFFF" />
+                <AppIcon name={slide.icon} size={14} color="#FFFFFF" />
               </View>
               <Text style={[styles.featurePillText, { color: theme.colors.text }]}>
                 {slide.badge}

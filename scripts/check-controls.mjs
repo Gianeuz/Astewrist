@@ -16,7 +16,8 @@ for (const file of files) {
   routes.add(path.replace(/\/\([^)]+\)/g, ''));
 }
 const required = {
-  ActionButton: 'onPress', Pressable: 'onPress', ChipButton: 'onPress', Chip: 'onPress',
+  ActionButton: 'onPress', Pressable: 'onPress', TactilePressable: 'onPress',
+  ChipButton: 'onPress', Chip: 'onPress',
   TextInput: 'onChangeText', Field: 'onChange', SegmentedControl: 'onChange',
   Switch: 'onValueChange', Redirect: 'href',
 };
@@ -52,7 +53,11 @@ for (const file of files) {
     // /retry is a study state key suffix. The other exceptions are web assets/API paths.
     if (ts.isStringLiteralLike(node) && /^\/(?:[a-z(]|$)/.test(node.text)) {
       const path = node.text.split(/[?#]/)[0];
-      if (!['/retry', '/functions/v1', '/sw.js'].includes(path) && !path.endsWith('.png')) {
+      if (
+        !['/retry', '/functions/v1', '/sw.js'].includes(path) &&
+        !path.endsWith('.png') &&
+        !path.endsWith('.svg')
+      ) {
         checkedLinks.add(path);
         if (!routes.has(path)) report('Unknown route ' + path);
       }

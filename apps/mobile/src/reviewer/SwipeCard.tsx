@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon, type AppIconName } from '../components/icons';
 import { useAppTheme } from '../components/ui';
 import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../theme/motion';
 import { webDataSet } from '../theme/responsive';
@@ -156,12 +156,12 @@ function PracticeCard({
     };
   });
 
-  const leftIcon: keyof typeof Ionicons.glyphMap = sorting
+  const leftIcon: AppIconName = sorting
     ? 'arrow-back-circle'
     : !revealed
       ? 'eye-outline'
       : 'refresh';
-  const rightIcon: keyof typeof Ionicons.glyphMap = sorting
+  const rightIcon: AppIconName = sorting
     ? 'arrow-forward-circle'
     : !revealed
       ? 'eye-outline'
@@ -185,7 +185,7 @@ function PracticeCard({
             importantForAccessibility="no-hide-descendants"
             style={[styles.cueBadge, styles.cueLeftSwipe, leftCueStyle]}
           >
-            <Ionicons name={leftIcon} size={28} color={leftColor} />
+            <AppIcon name={leftIcon} size={28} color={leftColor} />
           </Animated.View>
           <Animated.View
             pointerEvents="none"
@@ -194,7 +194,7 @@ function PracticeCard({
             importantForAccessibility="no-hide-descendants"
             style={[styles.cueBadge, styles.cueRightSwipe, rightCueStyle]}
           >
-            <Ionicons name={rightIcon} size={28} color={rightColor} />
+            <AppIcon name={rightIcon} size={28} color={rightColor} />
           </Animated.View>
           <GestureDetector gesture={pan} touchAction="pan-y" userSelect="none">
             <Animated.View {...webDataSet({ swipeCard: 'true' })} style={cardStyle}>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from './icons';
 import { create } from 'zustand';
 import { DisclosureArrow, DisclosurePanel } from './Disclosure';
 import { ActionButton, BrandMark, Card, HairlineDivider, ListRow, useAppTheme } from './ui';
@@ -143,7 +143,7 @@ export function InstallPrompt({ settings = false }: { settings?: boolean }) {
           style={{ alignSelf: 'flex-start', padding: 6 }}
           hitSlop={6}
         >
-          <Ionicons name="close" size={20} color={colors.textSecondary} />
+          <AppIcon name="close" size={20} color={colors.textSecondary} />
         </Pressable>
       </View>
       <DisclosurePanel expanded={expanded}>

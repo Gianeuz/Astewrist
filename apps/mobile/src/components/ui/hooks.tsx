@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { t } from '@astewrist/core';
 import { getTheme } from '../../theme/tokens';
 import { useAstewristStore } from '../../store/useAstewristStore';
@@ -10,7 +10,7 @@ export function useAppTheme() {
 
 export function useT() {
   const locale = useAstewristStore((s) => s.locale);
-  return (key: string) => t(locale, key);
+  return useCallback((key: string) => t(locale, key), [locale]);
 }
 
 // Keep device failures beside the control that requested the operation. An older

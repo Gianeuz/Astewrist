@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../icons';
 import { type Account, type PdfRequest, useAdminSession } from '../../services/adminSession';
 import { TYPE } from '../../theme/tokens';
 import { ActionButton, Card, useAppTheme, useT } from '../ui';
@@ -103,7 +103,7 @@ export function AdminAccountDetails({ account }: { account: Account }) {
     <>
       <Card style={{ gap: 8 }}>
         <View style={styles.line}>
-          <Ionicons name="person-circle-outline" size={32} color={colors.primary} />
+          <AppIcon name="person-circle-outline" size={32} color={colors.primary} />
           <View style={{ flex: 1 }}>
             <Text style={[TYPE.h3, { color: colors.text }]}>
               {account.name?.trim() || account.email}
@@ -130,7 +130,7 @@ export function AdminAccountDetails({ account }: { account: Account }) {
           {(['sessions', 'jobs', 'alerts'] as const).map((key) => (
             <Card key={key} style={styles.stat}>
               <View style={styles.line}>
-                <Ionicons name={icons[key]} size={19} color={colors.primary} />
+                <AppIcon name={icons[key]} size={19} color={colors.primary} />
                 <Text style={[TYPE.h2, { color: colors.text }]}>{details[key]}</Text>
               </View>
               <Text style={muted}>{tr('account.' + key)}</Text>
@@ -147,7 +147,7 @@ export function AdminAccountDetails({ account }: { account: Account }) {
             style={[styles.event, { borderTopColor: colors.border, borderTopWidth: i ? 1 : 0 }]}
           >
             <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}>
-              <Ionicons name={icons[kind]} size={18} color={colors.primary} />
+              <AppIcon name={icons[kind]} size={18} color={colors.primary} />
             </View>
             <View style={{ flex: 1, gap: 3 }}>
               <Text style={label}>{tr('account.' + kind)}</Text>

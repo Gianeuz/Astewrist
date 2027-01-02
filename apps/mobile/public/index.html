@@ -15,6 +15,7 @@
     <meta name="apple-mobile-web-app-title" content="Astewrist" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link id="app-favicon" rel="icon" type="image/png" sizes="192x192" href="/astewrist-braces-192.png" />
+    <link id="app-favicon-svg" rel="icon" type="image/svg+xml" href="/astewrist-braces.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/astewrist-braces-180.png" />
     <script>
       // Chrome can offer installation before the user reaches Home.
@@ -164,6 +165,8 @@
 
       /* Keep the moving mark separate from the fading launch background. */
       #launch {
+        --launch-tile: #102653;
+        --launch-band: #4195FF;
         position: fixed;
         inset: 0;
         z-index: 10000;
@@ -185,11 +188,37 @@
         display: grid;
         animation: arrive 300ms var(--ease-out) both;
       }
-      #launch img { grid-area: 1 / 1; width: 128px; height: 128px; }
-      html[data-theme="light"] #launch { color: #102653; }
-      html[data-theme="light"] #launch .backdrop { background: #fff; }
-      html[data-theme="light"] #launch .watch { content: url('/launch-braces-light.png'); }
-      #launch .asterisk { animation: asterisk-in 1360ms 140ms both; }
+      #launch .mark svg {
+        grid-area: 1 / 1;
+        width: 128px;
+        height: 128px;
+        display: block;
+      }
+      #launch .watch-tile { fill: var(--launch-tile); }
+      #launch .watch-band { fill: var(--launch-band); }
+      #launch .watch-case { stroke: var(--launch-band); }
+      html[data-theme="light"] #launch,
+      #launch[data-theme="light"] {
+        --launch-tile: #DFE8F7;
+        --launch-band: #356DC2;
+        color: #102653;
+      }
+      html[data-theme="light"] #launch .backdrop,
+      #launch[data-theme="light"] .backdrop {
+        background: #fff;
+      }
+      #launch[data-theme="dark"] {
+        --launch-tile: #102653;
+        --launch-band: #4195FF;
+        color: #fff;
+      }
+      #launch[data-theme="dark"] .backdrop {
+        background: #0A1224;
+      }
+      #launch .asterisk {
+        transform-origin: center;
+        animation: asterisk-in 1360ms 140ms both;
+      }
       #launch span { animation: arrive 250ms var(--ease-out) 140ms both; }
       @keyframes asterisk-in {
         from {
@@ -208,7 +237,7 @@
         from { opacity: 0; transform: translateY(8px) scale(0.95); }
       }
       @media (prefers-reduced-motion: reduce) {
-        #launch .mark, #launch .mark img, #launch span { animation: none; }
+        #launch .mark, #launch .mark svg, #launch span { animation: none; }
       }
     </style>
   </head>
@@ -218,8 +247,14 @@
     <div id="launch" aria-hidden="true">
       <div class="backdrop"></div>
       <div class="mark">
-        <img class="watch" src="/launch-braces.png" alt="" fetchpriority="high" />
-        <img class="asterisk" src="/launch-asterisk.png" alt="" fetchpriority="high" />
+        <svg class="watch" viewBox="-10 -10 120 120" width="128" height="128" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false">
+          <rect class="watch-tile" x="-10" y="-10" width="120" height="120" rx="27" fill="#102653" />
+          <path class="watch-band" fill="#4195FF" d="M32 23 33.2 13Q33.8 8 38.6 8H61.4Q66.2 8 66.8 13L68 23ZM32 77 33.2 87Q33.8 92 38.6 92H61.4Q66.2 92 66.8 87L68 77Z" />
+          <path class="watch-case" fill="#102653" stroke="#4195FF" stroke-width="7" stroke-linejoin="round" d="M36 22H64Q77 22 77 35V38Q77 45 87 50 77 55 77 62V65Q77 78 64 78H36Q23 78 23 65V62Q23 55 13 50 23 45 23 38V35Q23 22 36 22Z" />
+        </svg>
+        <svg class="asterisk" viewBox="-10 -10 120 120" width="128" height="128" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false">
+          <path d="M50 36V64M37.88 43 62.12 57M37.88 57 62.12 43" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" />
+        </svg>
       </div>
       <span>ASTEWRIST</span>
     </div>

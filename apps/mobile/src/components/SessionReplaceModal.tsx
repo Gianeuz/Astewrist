@@ -12,12 +12,14 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from './icons';
 import {
   MOTION_DURATION,
   MOTION_EASING,
+  MOTION_SPRING,
   resolveDuration,
   useDelayedUnmount,
   type OverlayPhase,
@@ -104,29 +106,37 @@ function NativeReplaceModalFrame({
     const targetY = isClosing ? (reduced ? 0 : 4) : 0;
 
     if (duration === 0) {
-      backdropOpacity.value = targetOpacity;
-      dialogOpacity.value = targetOpacity;
-      dialogScale.value = targetScale;
-      dialogTranslateY.value = targetY;
+      backdropOpacity.set(targetOpacity);
+      dialogOpacity.set(targetOpacity);
+      dialogScale.set(targetScale);
+      dialogTranslateY.set(targetY);
       return;
     }
 
-    const config = { duration, easing: MOTION_EASING.out };
-    backdropOpacity.value = withTiming(targetOpacity, config);
-    dialogOpacity.value = withTiming(targetOpacity, config);
-    dialogScale.value = withTiming(targetScale, config);
-    dialogTranslateY.value = withTiming(targetY, config);
+    const timingConfig = { duration, easing: MOTION_EASING.out };
+    backdropOpacity.set(withTiming(targetOpacity, timingConfig));
+    dialogOpacity.set(withTiming(targetOpacity, timingConfig));
+    dialogScale.set(
+      isClosing
+        ? withTiming(targetScale, timingConfig)
+        : withSpring(1, MOTION_SPRING.tactile),
+    );
+    dialogTranslateY.set(
+      isClosing
+        ? withTiming(targetY, timingConfig)
+        : withSpring(0, MOTION_SPRING.tactile),
+    );
   }, [phase, reduced, backdropOpacity, dialogOpacity, dialogScale, dialogTranslateY]);
 
   const backdropAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: backdropOpacity.value,
+    opacity: backdropOpacity.get(),
   }));
 
   const dialogAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: dialogOpacity.value,
+    opacity: dialogOpacity.get(),
     transform: [
-      { scale: dialogScale.value },
-      { translateY: dialogTranslateY.value },
+      { scale: dialogScale.get() },
+      { translateY: dialogTranslateY.get() },
     ],
   }));
 
@@ -200,7 +210,7 @@ function SessionReplaceModalContent({
             { backgroundColor: theme.colors.warmSurface },
           ]}
         >
-          <Ionicons name="timer-outline" size={20} color={theme.colors.amber} />
+          <AppIcon name="timer-outline" size={20} color={theme.colors.amber} />
         </View>
         <StatusPill
           label={statusLabel}

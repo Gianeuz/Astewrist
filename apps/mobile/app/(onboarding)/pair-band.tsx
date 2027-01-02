@@ -1,9 +1,10 @@
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { testWebVibration } from '../../src/services/webVibration';
 import { LinearGradient } from 'expo-linear-gradient';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import type { AlertOutputMode } from '@astewrist/core';
+import { AppIcon, type AppIconName } from '../../src/components/icons';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, useResponsiveLayout } from '../../src/theme/responsive';
 import {
@@ -40,7 +41,7 @@ export default function PairBandScreen() {
   const isScanning = band.connectionState === 'scanning';
   const isConnecting = band.connectionState === 'connecting';
 
-  const heroIcon: keyof typeof Ionicons.glyphMap =
+  const heroIcon: AppIconName =
     alertOutputMode === 'phone_vibrate'
       ? 'phone-portrait-outline'
       : alertOutputMode === 'earbuds_tone' || alertOutputMode === 'phone_and_earbuds'
@@ -114,9 +115,50 @@ export default function PairBandScreen() {
           end={{ x: 1, y: 1 }}
           style={[styles.heroCard, isShortHeight && styles.heroCardShort]}
         >
-          <View style={styles.heroRing} />
+          <Svg
+            width={132}
+            height={88}
+            viewBox="0 0 132 88"
+            style={styles.heroArtwork}
+            pointerEvents="none"
+          >
+            <Circle cx="102" cy="44" r="56" fill="#FFFFFF" opacity={0.07} />
+            <Circle
+              cx="102"
+              cy="44"
+              r="42"
+              stroke="#B8CAFF"
+              strokeWidth={1.25}
+              strokeDasharray="3 6"
+              fill="none"
+              opacity={0.75}
+            />
+            <Path
+              d="M78 24 A28 28 0 0 0 78 64"
+              stroke="#8FFFE6"
+              strokeWidth={2}
+              strokeLinecap="round"
+              fill="none"
+              opacity={0.55}
+            />
+            <Path
+              d="M88 31 A18 18 0 0 0 88 57"
+              stroke="#FFFFFF"
+              strokeWidth={2}
+              strokeLinecap="round"
+              fill="none"
+              opacity={0.42}
+            />
+            <Circle cx="102" cy="44" r="7" fill="#FFFFFF" opacity={0.18} />
+            <Circle cx="102" cy="44" r="3.2" fill="#8FFFE6" opacity={0.85} />
+            <Path
+              d="M52 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM116 14l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5Z"
+              fill="#FFE889"
+              opacity={0.9}
+            />
+          </Svg>
           <View style={styles.watchBadge}>
-            <Ionicons name={heroIcon} size={26} color="#FFFFFF" />
+            <AppIcon name={heroIcon} size={26} color="#FFFFFF" />
           </View>
           <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
             <Text style={styles.heroTitle} numberOfLines={1}>
@@ -268,15 +310,10 @@ const styles = StyleSheet.create({
   heroCardShort: {
     minHeight: 74,
   },
-  heroRing: {
+  heroArtwork: {
     position: 'absolute',
-    top: -40,
-    right: -30,
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    borderWidth: 14,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    right: 0,
+    top: 0,
   },
   watchBadge: {
     width: 48,

@@ -27,17 +27,18 @@ function NativeSegmentIndicator({
   const translateX = useSharedValue(0);
 
   useEffect(() => {
-    if (count <= 0 || trackWidth.value <= 0) return;
-    const target = index * (trackWidth.value / count);
-    translateX.value = reduced ? target : withSpring(target, MOTION_SPRING.segment);
+    const width = trackWidth.get();
+    if (count <= 0 || width <= 0) return;
+    const target = index * (width / count);
+    translateX.set(reduced ? target : withSpring(target, MOTION_SPRING.segment));
   }, [index, count, reduced, trackWidth, translateX]);
 
   const indicatorStyle = useAnimatedStyle(() => {
-    const slotWidth = count > 0 ? trackWidth.value / count : 0;
+    const slotWidth = count > 0 ? trackWidth.get() / count : 0;
     return {
       width: slotWidth,
       opacity: slotWidth > 0 ? 1 : 0,
-      transform: [{ translateX: translateX.value }],
+      transform: [{ translateX: translateX.get() }],
     };
   }, [count]);
 
@@ -46,10 +47,10 @@ function NativeSegmentIndicator({
       pointerEvents="none"
       onLayout={({ nativeEvent }) => {
         const nextWidth = nativeEvent.layout.width;
-        if (nextWidth > 0 && nextWidth !== trackWidth.value) {
-          trackWidth.value = nextWidth;
+        if (nextWidth > 0 && nextWidth !== trackWidth.get()) {
+          trackWidth.set(nextWidth);
           const slotWidth = count > 0 ? nextWidth / count : 0;
-          translateX.value = index * slotWidth;
+          translateX.set(index * slotWidth);
         }
       }}
       style={{ position: 'absolute', top: 4, right: 4, bottom: 4, left: 4 }}

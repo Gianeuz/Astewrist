@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
+import { AppIcon, type AppIconName } from '../../src/components/icons';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, useResponsiveLayout } from '../../src/theme/responsive';
 import {
@@ -9,6 +9,7 @@ import {
   AppHeader,
   Card,
   HairlineDivider,
+  ProgressBar,
   ScreenScrollView,
   useAppTheme,
   useT,
@@ -17,7 +18,7 @@ import { useAstewristStore, type PermissionsState } from '../../src/store/useAst
 
 const PERM_ITEMS: Array<{
   key: keyof PermissionsState;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: AppIconName;
   titleKey: string;
   bodyKey: string;
 }> = [
@@ -51,14 +52,13 @@ export default function OnboardingPermissionsScreen() {
       <AppHeader title="Step 1 of 3" showBack hideBell />
 
       {/* Figma Thin Step Progress Bar */}
-      <View style={[styles.stepTrack, { backgroundColor: theme.colors.surfaceMuted }]}>
-        <View
-          style={[
-            styles.stepFill,
-            { width: `${progressPct}%`, backgroundColor: theme.colors.primary },
-          ]}
-        />
-      </View>
+      <ProgressBar
+        value={progressPct}
+        color={theme.colors.primary}
+        trackColor={theme.colors.surfaceMuted}
+        height={4}
+        borderRadius={0}
+      />
 
       <ScreenScrollView
         bottomSafeArea
@@ -93,7 +93,7 @@ export default function OnboardingPermissionsScreen() {
                       },
                     ]}
                   >
-                    <Ionicons
+                    <AppIcon
                       name={item.icon}
                       size={19}
                       color={granted ? theme.colors.success : theme.colors.primary}
@@ -112,7 +112,7 @@ export default function OnboardingPermissionsScreen() {
                       accessibilityLabel={`${tr(item.titleKey)} allowed`}
                       style={[styles.checkBox, { backgroundColor: theme.colors.successBg }]}
                     >
-                      <Ionicons name="checkmark" size={18} color={theme.colors.success} />
+                      <AppIcon name="checkmark" size={18} color={theme.colors.success} />
                     </View>
                   ) : (
                     <Pressable
@@ -159,14 +159,6 @@ export default function OnboardingPermissionsScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  stepTrack: {
-    height: 4,
-    width: '100%',
-  },
-  stepFill: {
-    height: '100%',
-    borderRadius: 2,
-  },
   content: {
     padding: SPACING.lg,
     gap: 22,

@@ -12,3 +12,5 @@ export * from './ui/HapticPulseBanner';
 export * from './ui/ToastBanner';
 export * from './ui/ChipButton';
 export * from './ui/Countdown';
+export * from './ui/TactilePressable';
+export * from './ui/HapticWaveformSvg';

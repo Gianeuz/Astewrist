@@ -24,7 +24,7 @@ import {
   View,
 } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../components/icons';
 import {
   ActionButton,
   Card,
@@ -37,6 +37,7 @@ import {
   useT,
 } from '../components/ui';
 import { SwipeCard } from './SwipeCard';
+import { SeatmateReactionCard } from '../components/seatmate/SeatmateReactionCard';
 import { MOTION_DURATION, MOTION_EASING } from '../theme/motion';
 import { MIN_TOUCH_TARGET, TYPE } from '../theme/tokens';
 import { matches, shuffled, type ReviewCard, type Lesson, type Activity } from './decks';
@@ -148,6 +149,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
     const ids = new Set(saved?.missed);
     return ids.size ? deck.filter((c) => ids.has(key(original(c)))) : [];
   });
+  const [completedAt, setCompletedAt] = useState<number>(0);
   const card = deck[index];
   const correct = card && (typed ? matches(answer, card.answer) : answer === card.answer);
   const current = scope.find((l) => l.id === card?.lecture.id);
@@ -181,6 +183,8 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
     [card, deck, missed, scope],
   );
   const finish = (wrong: ReviewCard[]) => {
+    const finishedAt = Date.now();
+    setCompletedAt(finishedAt);
     setMissed(wrong);
     setIndex(deck.length);
     update((j) => ({
@@ -188,7 +192,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
       daily: daily ? day() : j.daily,
       results: [
         {
-          at: Date.now(),
+          at: finishedAt,
           label: title,
           right: deck.length - wrong.length,
           total: deck.length,
@@ -288,7 +292,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
             {graded && (outcome.strengths.length > 0 || outcome.singleItemTopics.length > 0) && (
               <Card style={{ gap: 10 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Ionicons name="checkmark-circle-outline" size={18} color={colors.successText} />
+                  <AppIcon name="checkmark-circle-outline" size={18} color={colors.successText} />
                   <Text style={[TYPE.h3, { color: colors.text, flex: 1 }]}>
                     {tr('quiz.strengths')}
                   </Text>
@@ -335,7 +339,7 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
                   }}
                 >
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Ionicons name="refresh-outline" size={18} color={colors.warningText} />
+                    <AppIcon name="refresh-outline" size={18} color={colors.warningText} />
                     <Text style={[TYPE.h3, { color: colors.text }]}>{tr('quiz.missedTopics')}</Text>
                   </View>
                   {outcome.estimatedPracticeMin > 0 && (
@@ -372,6 +376,20 @@ function Questions({ scope, mode, onBack, items, label, minutes, daily, saved }:
                 ))}
               </Card>
             )}
+
+            <SeatmateReactionCard
+              cacheKey={`quiz:${title}:${completedAt || outcome.total}:${outcome.right}/${outcome.total}`}
+              kind="quiz_reaction"
+              event={{
+                id: `quiz-${completedAt || outcome.total}`,
+                label: title,
+                right: outcome.right,
+                total: outcome.total,
+                accuracyPct: outcome.accuracyPct,
+                missedTopics: outcome.missedTopics.map((t) => `${t.course} · ${t.title}`),
+                strengths: outcome.strengths.map((t) => `${t.course} · ${t.title}`),
+              }}
+            />
 
             {missed.length > 0 && (
               <ActionButton

@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { DisclosureArrow, DisclosurePanel } from '../components/Disclosure';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon, type AppIconName } from '../components/icons';
 import { useRouter } from 'expo-router';
 import { Card, HairlineDivider, ListRow, useAppTheme, useT } from '../components/ui';
+import { SeatmateCheckInCard } from '../components/seatmate/SeatmateCheckInCard';
 import { useAstewristStore } from '../store/useAstewristStore';
 import { TYPE } from '../theme/tokens';
 import { FocusGoalOptions, Ring, useStudySummary } from './Dashboard';
@@ -38,7 +39,7 @@ function Checklist({ tasks, fil }: { tasks: BriefTask[]; fil: boolean }) {
             }))}
             style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}
           >
-            <Ionicons name={task.completedOn ? 'checkmark-circle' : 'ellipse-outline'} color={c.accent} size={21} />
+            <AppIcon name={task.completedOn ? 'checkmark-circle' : 'ellipse-outline'} color={c.accent} size={21} />
             <Text style={[TYPE.bodyM, { flex: 1, color: c.text, textDecorationLine: task.completedOn ? 'line-through' : 'none' }]}>
               {task.title}
             </Text>
@@ -49,7 +50,7 @@ function Checklist({ tasks, fil }: { tasks: BriefTask[]; fil: boolean }) {
             onPress={() => update(() => ({ tasks: tasks.filter((item) => item !== task) }))}
             style={{ padding: 12 }}
           >
-            <Ionicons name="close" color={c.textSecondary} size={20} />
+            <AppIcon name="close" color={c.textSecondary} size={20} />
           </Pressable>
         </View>
       ))}
@@ -68,7 +69,7 @@ function Checklist({ tasks, fil }: { tasks: BriefTask[]; fil: boolean }) {
         <Pressable accessibilityRole="button" accessibilityLabel={fil ? 'Idagdag' : 'Add'}
           disabled={!draft.trim()} onPress={add}
           style={{ padding: 10, backgroundColor: c.primarySoft, borderRadius: 12, opacity: draft.trim() ? 1 : 0.55 }}>
-          <Ionicons name="add" size={24} color={c.focusRing} />
+          <AppIcon name="add" size={24} color={c.focusRing} />
         </Pressable>
       </View>
     </Card>
@@ -106,9 +107,9 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
   const date = new Date(now);
   const hour = date.getHours();
   const period = hour < 12 ? (fil ? 'umaga' : 'morning') : hour < 18 ? (fil ? 'hapon' : 'afternoon') : (fil ? 'gabi' : 'evening');
-  const row = (icon: keyof typeof Ionicons.glyphMap, title: string, subtitle: string, onPress: () => void) => (
+  const row = (icon: AppIconName, title: string, subtitle: string, onPress: () => void) => (
     <ListRow title={title} subtitle={subtitle} showChevron onPress={onPress}
-      leading={<Ionicons name={icon} size={21} color={c.focusRing} />} />
+      leading={<AppIcon name={icon} size={21} color={c.focusRing} />} />
   );
   return (
     <>
@@ -126,6 +127,7 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
           </Text>
         )}
       </View>
+      <SeatmateCheckInCard variant="brief" />
       <Card tone="tinted" style={{ gap: 10 }}>
         <View>
           <Pressable accessibilityRole="button"
@@ -194,9 +196,9 @@ export function DailyBrief({ fil, go }: { fil: boolean; go: (page: string) => vo
         accessibilityHint={fil ? 'Tingnan ang buong istatistika' : 'View detailed study statistics'}>
         <Card style={{ gap: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Ionicons name="stats-chart-outline" size={19} color={c.focusRing} />
+            <AppIcon name="stats-chart-outline" size={19} color={c.focusRing} />
             <Text style={[TYPE.h3, { flex: 1, color: c.text }]}>{fil ? 'Istatistika' : 'Study statistics'}</Text>
-            <Ionicons name="chevron-forward" size={18} color={c.textMuted} />
+            <AppIcon name="chevron-forward" size={18} color={c.textMuted} />
           </View>
           <View style={{ flexDirection: 'row' }}>
             {metrics.map(({ label, value }, i) => (

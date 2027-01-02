@@ -1,5 +1,6 @@
 import { useReviewerAccess } from '../../src/reviewer/ReviewerAccess';
 import { InstallPrompt } from '../../src/components/InstallPrompt';
+import { SeatmateFloatingWidget } from '../../src/components/seatmate/SeatmateFloatingWidget';
 import { SessionReplaceModal } from '../../src/components/SessionReplaceModal';
 import { Dashboard, Resume, useBriefClock, useResumeSummary } from '../../src/learning/Dashboard';
 import { useJournalSelector } from '../../src/learning/Journal';
@@ -7,9 +8,9 @@ import { recommendNextActivity, type AvailableMinutes } from '../../src/learning
 import { useTabReady } from '../../src/components/TabLoading';
 import { useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import type { SessionConfig, SessionMode } from '@astewrist/core';
+import { AppIcon } from '../../src/components/icons';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, webDataSet } from '../../src/theme/responsive';
 import {
@@ -18,6 +19,7 @@ import {
   Card,
   ChipButton,
   HapticPulseBanner,
+  ProgressBar,
   ScreenScrollView,
   SectionHeader,
   StatusPill,
@@ -71,7 +73,7 @@ function ActiveSessionHero() {
       <View style={styles.activeHeroTop}>
         <Text style={styles.activeHeroKicker}>{tr('home.activeSession')}</Text>
         <View style={styles.activeModeBadge}>
-          <Ionicons name={getModeIconName(config.mode)} size={12} color="#FFFFFF" />
+          <AppIcon name={getModeIconName(config.mode)} size={12} color="#FFFFFF" />
           <Text numberOfLines={1} style={styles.activeModeBadgeText}>
             {tr(`mode.${config.mode}`)}
             {status === 'paused'
@@ -110,22 +112,11 @@ function ActiveSessionHero() {
         </View>
       )}
 
-      <View
-        accessibilityRole="progressbar"
-        accessibilityValue={{ min: 0, max: 100, now: sessionProgressPct }}
-        style={styles.activeProgressTrack}
-      >
-        <View
-          {...webDataSet({ motion: 'progress' })}
-          style={[
-            styles.activeProgressFill,
-            {
-              backgroundColor: activeJob?.status === 'crashed' ? '#FFA3AC' : '#8FFFE6',
-              transform: [{ translateX: `${sessionProgressPct - 100}%` }],
-            },
-          ]}
-        />
-      </View>
+      <ProgressBar
+        value={sessionProgressPct}
+        color={activeJob?.status === 'crashed' ? '#FFA3AC' : '#8FFFE6'}
+        trackColor="rgba(255, 255, 255, 0.22)"
+      />
 
       {status === 'alerting' ? (
         <ActionButton
@@ -146,7 +137,7 @@ function ActiveSessionHero() {
             nativePressStyle(pressed),
           ]}
         >
-          <Ionicons name="timer-outline" size={16} color="#075CD5" />
+          <AppIcon name="timer-outline" size={16} color="#075CD5" />
           <Text style={styles.activeHeroBtnText}>{tr('home.openActiveSession')}</Text>
         </Pressable>
       )}
@@ -222,7 +213,7 @@ function QuickFocusCard() {
             <View
               style={[styles.quickIconBadge, { backgroundColor: theme.colors.primarySoft }]}
             >
-              <Ionicons name="flash-outline" size={17} color={theme.colors.primary} />
+              <AppIcon name="flash-outline" size={17} color={theme.colors.primary} />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[TYPE.h3, { color: theme.colors.text }]}>
@@ -243,7 +234,7 @@ function QuickFocusCard() {
             <Text style={[TYPE.h5, { color: theme.colors.actionText }]}>
               {tr('home.customize')}
             </Text>
-            <Ionicons name="chevron-forward" size={14} color={theme.colors.actionText} />
+            <AppIcon name="chevron-forward" size={14} color={theme.colors.actionText} />
           </Pressable>
         </View>
 
@@ -423,7 +414,7 @@ export default function HomeScreen() {
         {(isOff || isLapse) && (
           <Card tone={isLapse ? 'danger' : 'warm'} style={{ gap: SPACING.sm }}>
             <View style={styles.protectionRow}>
-              <Ionicons
+              <AppIcon
                 name={isLapse ? 'warning-outline' : 'shield-outline'}
                 size={22}
                 color={isLapse ? theme.colors.dangerText : theme.colors.warningText}
@@ -508,7 +499,7 @@ export default function HomeScreen() {
                   ]}
                 >
                   <View style={[styles.modeTileIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                    <Ionicons name={getModeIconName(mode)} size={18} color={theme.colors.primary} />
+                    <AppIcon name={getModeIconName(mode)} size={18} color={theme.colors.primary} />
                   </View>
                   <Text
                     numberOfLines={1}
@@ -530,6 +521,8 @@ export default function HomeScreen() {
 
         {!hasActiveSession && !isLapse && <InstallPrompt />}
       </ScreenScrollView>
+
+      <SeatmateFloatingWidget />
     </View>
   );
 }
@@ -539,7 +532,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: SPACING.md,
     paddingTop: 18,
-    paddingBottom: 28,
+    paddingBottom: 88,
     gap: 18,
   },
   protectionRow: {
@@ -618,16 +611,6 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.88)',
     fontFamily: FONTS.medium,
     fontSize: 12,
-  },
-  activeProgressTrack: {
-    height: 7,
-    borderRadius: 4,
-    overflow: 'hidden',
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
-  },
-  activeProgressFill: {
-    height: '100%',
-    borderRadius: 4,
   },
   activeHeroBtn: {
     minHeight: MIN_TOUCH_TARGET + 4,

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../components/icons';
 import Animated, { Easing, FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { ActionButton, Card, useAppTheme } from '../components/ui';
 import { nativePressStyle } from '../theme/responsive';
@@ -31,7 +31,7 @@ export function Stars({ right, total }: { right: number; total: number }) {
     >
       {stars.map((animation, i) => (
         <Animated.View key={i} entering={reduced ? undefined : animation}>
-          <Ionicons
+          <AppIcon
             name={i < count ? 'star' : 'star-outline'}
             size={i === 1 ? 42 : 32}
             color={i < count ? colors.amber : colors.textMuted}
@@ -275,7 +275,7 @@ function Rescue({ card, finish }: { card: ReviewCard; finish: Finish }) {
           style={{ flexDirection: 'row', gap: 6 }}
         >
           {[0, 1, 2, 3].map((i) => (
-            <Ionicons
+            <AppIcon
               key={i}
               name={i < lives ? 'heart' : 'heart-outline'}
               size={23}
@@ -358,7 +358,7 @@ function Swap({ group, finish }: { group: ReviewCard[]; finish: Finish }) {
               </Text>
               <Text style={[TYPE.h3, { color: colors.focusRing }]}>{answer}</Text>
             </View>
-            <Ionicons
+            <AppIcon
               name={
                 active
                   ? selected.length === 2

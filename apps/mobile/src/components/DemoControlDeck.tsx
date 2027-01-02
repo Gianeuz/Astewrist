@@ -3,6 +3,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import {
@@ -15,13 +16,14 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from './icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AlertOutputMode } from '@astewrist/core';
 import {
   MOTION_DURATION,
   MOTION_EASING,
+  MOTION_SPRING,
   resolveDuration,
   type OverlayPhase,
 } from '../theme/motion';
@@ -96,25 +98,34 @@ function NativeDemoDeckFrame({
     const targetY = isClosing ? (reduced ? 0 : 24) : 0;
 
     if (duration === 0) {
-      backdropOpacity.value = targetOpacity;
-      sheetOpacity.value = targetOpacity;
-      sheetTranslateY.value = targetY;
+      backdropOpacity.set(targetOpacity);
+      sheetOpacity.set(targetOpacity);
+      sheetTranslateY.set(targetY);
       return;
     }
 
-    const config = { duration, easing: MOTION_EASING.out };
-    backdropOpacity.value = withTiming(targetOpacity, config);
-    sheetOpacity.value = withTiming(targetOpacity, config);
-    sheetTranslateY.value = withTiming(targetY, config);
+    const timingConfig = { duration, easing: MOTION_EASING.out };
+    backdropOpacity.set(
+      withTiming(targetOpacity, {
+        duration: resolveDuration(isClosing ? MOTION_DURATION.sheetClose : 200, reduced),
+        easing: MOTION_EASING.out,
+      }),
+    );
+    sheetOpacity.set(withTiming(targetOpacity, timingConfig));
+    sheetTranslateY.set(
+      isClosing
+        ? withTiming(targetY, timingConfig)
+        : withSpring(0, MOTION_SPRING.tactile),
+    );
   }, [phase, reduced, backdropOpacity, sheetOpacity, sheetTranslateY]);
 
   const backdropAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: backdropOpacity.value,
+    opacity: backdropOpacity.get(),
   }));
 
   const sheetAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: sheetOpacity.value,
-    transform: [{ translateY: sheetTranslateY.value }],
+    opacity: sheetOpacity.get(),
+    transform: [{ translateY: sheetTranslateY.get() }],
   }));
 
   return (
@@ -205,7 +216,7 @@ export function DemoControlDeck({ phase = 'open' }: DemoControlDeckProps = {}) {
             nativePressStyle(pressed),
           ]}
         >
-          <Ionicons name="close" size={19} color={theme.colors.text} />
+          <AppIcon name="close" size={19} color={theme.colors.text} />
         </Pressable>
       </View>
 

@@ -1,14 +1,33 @@
 import { useEffect, useLayoutEffect } from 'react';
+import { useAppTheme } from '../ui/hooks';
 import {
   INTRO_MS, REVEAL_MS, SLIDE_MS, logoTransform, waitForHeader, type LaunchProps, type LogoView,
 } from './launchMotion';
 
 export function LaunchIntro({ ready, target, onFinish }: LaunchProps) {
+  const theme = useAppTheme();
+
   useEffect(() => {
     if (!__DEV__ && 'serviceWorker' in navigator) {
       void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
     }
   }, []);
+
+  // Keep the inline SVG launch mark and backdrop synced with the active theme
+  // without raster asset swaps or flicker.
+  useLayoutEffect(() => {
+    const launch = document.getElementById('launch');
+    if (!launch) return;
+    const dark = theme.mode === 'dark';
+    const tile = dark ? '#102653' : '#DFE8F7';
+    const band = dark ? '#4195FF' : '#356DC2';
+    launch.dataset.theme = theme.mode;
+    launch.style.setProperty('--launch-tile', tile);
+    launch.style.setProperty('--launch-band', band);
+    launch.querySelector<SVGElement>('.watch-tile')?.setAttribute('fill', tile);
+    launch.querySelector<SVGElement>('.watch-band')?.setAttribute('fill', band);
+    launch.querySelector<SVGElement>('.watch-case')?.setAttribute('stroke', band);
+  }, [theme.mode]);
 
   useLayoutEffect(() => {
     if (!ready) return;

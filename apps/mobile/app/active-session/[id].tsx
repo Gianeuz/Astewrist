@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon, type AppIconName } from '../../src/components/icons';
 import { useJournalSelector } from '../../src/learning/Journal';
 import { CompletionMark, useEndAlert } from '../../src/learning/SessionCompletion';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { getNextScheduledAlert, type ScheduledAlertInfo } from '@astewrist/core';
 import { DisclosureArrow, DisclosurePanel } from '../../src/components/Disclosure';
+import { SeatmateReactionCard } from '../../src/components/seatmate/SeatmateReactionCard';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle } from '../../src/theme/responsive';
 import {
@@ -104,14 +105,14 @@ function ActiveSessionHero({ alertOut }: { alertOut: AlertOutputCopy }) {
         <View style={{ gap: 12 }}>
           <View style={styles.cliBadgeRow}>
             <View style={styles.cliBadge}>
-              <Ionicons name="terminal" size={13} color="#FFFFFF" />
+              <AppIcon name="terminal" size={13} color="#FFFFFF" />
               <Text numberOfLines={1} style={styles.cliBadgeText}>
                 {activeJob.hostName}
               </Text>
             </View>
             {activeJob.laptopBatteryPct != null && (
               <View style={styles.cliBadge}>
-                <Ionicons name="battery-half-outline" size={13} color="#FFFFFF" />
+                <AppIcon name="battery-half-outline" size={13} color="#FFFFFF" />
                 <Text style={styles.cliBadgeText}>Laptop {activeJob.laptopBatteryPct}%</Text>
               </View>
             )}
@@ -137,7 +138,7 @@ function ActiveSessionHero({ alertOut }: { alertOut: AlertOutputCopy }) {
           <Text style={styles.heroSubStat}>{alertOut.activeStatus}</Text>
           {nextAlertText ? (
             <View style={styles.nextAlertPill}>
-              <Ionicons name="notifications-outline" size={13} color="#8FFFE6" />
+              <AppIcon name="notifications-outline" size={13} color="#8FFFE6" />
               <Text style={styles.nextAlertText}>
                 {tr('overnight.nextAlert')}: {nextAlertText}
               </Text>
@@ -160,7 +161,7 @@ function ActiveSessionHero({ alertOut }: { alertOut: AlertOutputCopy }) {
           <Text style={[styles.heroSubStat, { textAlign: 'center' }]}>{alertOut.activeStatus}</Text>
           {nextAlertText ? (
             <View style={styles.nextAlertPill}>
-              <Ionicons name="alarm-outline" size={13} color="#8FFFE6" />
+              <AppIcon name="alarm-outline" size={13} color="#8FFFE6" />
               <Text style={styles.nextAlertText}>
                 {tr('overnight.nextAlert')}: {nextAlertText}
               </Text>
@@ -370,7 +371,7 @@ function ActiveSessionEscalationCard({ alertOut }: { alertOut: AlertOutputCopy }
           ]}
         >
           <View style={styles.napWakeTitleRow}>
-            <Ionicons name="alarm-outline" size={16} color={theme.colors.primary} />
+            <AppIcon name="alarm-outline" size={16} color={theme.colors.primary} />
             <Text style={[TYPE.h4, { color: theme.colors.text, flex: 1 }]}>
               {projectedWakeAtMs !== null
                 ? `${tr('overnight.wakeAt')} ${formatClockTime(projectedWakeAtMs)}${
@@ -472,7 +473,7 @@ function ActiveSessionSimulatorCard({ alertOut }: { alertOut: AlertOutputCopy })
   if (!demoModeEnabled) return null;
 
   const activeStage = topAlert?.stage ?? currentEscalationStage ?? 1;
-  const replayIcon: keyof typeof Ionicons.glyphMap =
+  const replayIcon: AppIconName =
     alertOut.resolved.effectiveChannel === 'phone_vibrate'
       ? 'phone-portrait-outline'
       : alertOut.resolved.effectiveChannel === 'wristband'
@@ -496,7 +497,7 @@ function ActiveSessionSimulatorCard({ alertOut }: { alertOut: AlertOutputCopy })
         ]}
       >
         <View style={[styles.simulatorIconWrap, { backgroundColor: theme.colors.surfaceMuted }]}>
-          <Ionicons name="flask-outline" size={17} color={theme.colors.actionText} />
+          <AppIcon name="flask-outline" size={17} color={theme.colors.actionText} />
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <Text style={[TYPE.h4, { color: theme.colors.text }]}>
@@ -593,7 +594,7 @@ function SessionSummary({
             {completed ? (
               <CompletionMark animate={animate} size={46} color="#8FFFE6" announcement={heading} />
             ) : (
-              <Ionicons name="stop-circle-outline" size={42} color="#FFFFFF" />
+              <AppIcon name="stop-circle-outline" size={42} color="#FFFFFF" />
             )}
             <Text style={[TYPE.h4, { color: '#FFFFFF' }]}>{heading}</Text>
             <Text style={[TYPE.h1, { color: '#FFFFFF', textAlign: 'center' }]}>{title}</Text>
@@ -608,6 +609,19 @@ function SessionSummary({
           </View>
         ) : (
           <Text style={[TYPE.h3, { color: colors.text }]}>{tr('session.unavailable')}</Text>
+        )}
+        {seconds !== undefined && (
+          <SeatmateReactionCard
+            cacheKey={`session:${id}`}
+            kind="session_reaction"
+            event={{
+              id,
+              title: title ?? 'Focus session',
+              mode: current?.config?.mode,
+              minutes: Math.max(0, Math.round(seconds / 60)),
+              completed,
+            }}
+          />
         )}
         {acknowledge && (
           <ActionButton label={tr('session.done')} icon="checkmark-outline" onPress={acknowledge} />

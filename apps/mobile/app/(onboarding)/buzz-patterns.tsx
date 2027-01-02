@@ -6,7 +6,7 @@ import {
   type AlertOutputMode,
   type HapticPatternId,
 } from '@astewrist/core';
-import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
+import { SPACING, TYPE } from '../../src/theme/tokens';
 import { useResponsiveLayout } from '../../src/theme/responsive';
 import {
   ActionButton,
@@ -14,6 +14,7 @@ import {
   Card,
   HairlineDivider,
   HapticPulseBanner,
+  HapticWaveformSvg,
   ScreenScrollView,
   SegmentedControl,
   ToastBanner,
@@ -32,6 +33,9 @@ export default function BuzzPatternsScreen() {
   const setAlertOutputMode = useAstewristStore((s) => s.setAlertOutputMode);
   const previewPattern = useAstewristStore((s) => s.previewPattern);
   const completeOnboarding = useAstewristStore((s) => s.completeOnboarding);
+  const activePatternId = useAstewristStore(
+    (s) => s.activeHaptic?.patternId ?? s.localPlayback?.patternId ?? null,
+  );
   const feedback = useDeviceFeedback();
 
   const handlePreview = async (id: HapticPatternId, toastKey: string) => {
@@ -91,9 +95,14 @@ export default function BuzzPatternsScreen() {
                   <Text style={[TYPE.h4, { color: theme.colors.text }]}>
                     {tr(pattern.titleKey)}
                   </Text>
-                  <Text style={[styles.glyph, { color: theme.colors.amber }]}>
-                    {pattern.glyph}
-                  </Text>
+                  <HapticWaveformSvg
+                    patternId={pattern.id}
+                    stage={2}
+                    color={theme.colors.amber}
+                    width={104}
+                    height={20}
+                    active={activePatternId === pattern.id}
+                  />
                   <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
                     {tr(pattern.descriptionKey)}
                   </Text>
@@ -148,10 +157,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingVertical: 13,
-  },
-  glyph: {
-    fontFamily: FONTS.mono,
-    fontSize: 12.5,
-    letterSpacing: 1.4,
   },
 });

@@ -3,6 +3,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,7 +20,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Redirect, useFocusEffect } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../src/components/icons';
 import {
   type Account,
   type ReviewerRequest,
@@ -46,6 +47,7 @@ import { AdminAccountDetails } from '../src/components/admin/AdminAccountDetails
 import {
   MOTION_DURATION,
   MOTION_EASING,
+  MOTION_SPRING,
   resolveDuration,
   useDelayedUnmount,
   type OverlayPhase,
@@ -135,7 +137,7 @@ function AccountDirectory({
               </Text>
               <View style={[styles.row, { marginTop: 6 }]}>
                 <Text style={[TYPE.h4, { color: colors.primary }]}>{tr('account.view')}</Text>
-                <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+                <AppIcon name="chevron-forward" size={18} color={colors.primary} />
               </View>
             </Card>
           </Pressable>
@@ -207,22 +209,24 @@ function NativeAdminDrawerFrame({ phase, dismiss, drawerStyle, children }: Admin
     const targetX = isClosing ? (reduced ? 0 : -310) : 0;
 
     if (duration === 0) {
-      backdropOpacity.value = targetOpacity;
-      drawerTranslateX.value = targetX;
+      backdropOpacity.set(targetOpacity);
+      drawerTranslateX.set(targetX);
       return;
     }
 
     const config = { duration, easing: MOTION_EASING.out };
-    backdropOpacity.value = withTiming(targetOpacity, config);
-    drawerTranslateX.value = withTiming(targetX, config);
+    backdropOpacity.set(withTiming(targetOpacity, config));
+    drawerTranslateX.set(
+      isClosing ? withTiming(targetX, config) : withSpring(0, MOTION_SPRING.tactile),
+    );
   }, [phase, reduced, backdropOpacity, drawerTranslateX]);
 
   const backdropAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: backdropOpacity.value,
+    opacity: backdropOpacity.get(),
   }));
 
   const drawerAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: drawerTranslateX.value }],
+    transform: [{ translateX: drawerTranslateX.get() }],
   }));
 
   return (
@@ -318,7 +322,7 @@ function AdminDrawer({
           }}
           style={styles.iconButton}
         >
-          <Ionicons name="close" size={24} color={colors.text} />
+          <AppIcon name="close" size={24} color={colors.text} />
         </Pressable>
       </View>
       <ScreenScrollView bottomSafeArea contentContainerStyle={styles.drawerBody}>
@@ -347,7 +351,7 @@ function AdminDrawer({
                 },
               ]}
             >
-              <Ionicons
+              <AppIcon
                 name={
                   section === 'overview'
                     ? 'grid-outline'
@@ -364,7 +368,7 @@ function AdminDrawer({
               {(section === 'reviewer' || section === 'pdf') && pending[section] > 0 && (
                 <StatusPill variant="warning" label={String(pending[section])} />
               )}
-              {selected && <Ionicons name="checkmark" color={color} size={18} />}
+              {selected && <AppIcon name="checkmark" color={color} size={18} />}
             </Pressable>
           );
         })}
@@ -514,7 +518,7 @@ export default function AdminScreen() {
                   setOpen(true);
                 }}
               >
-                <Ionicons name="menu" size={26} color={colors.primary} />
+                <AppIcon name="menu" size={26} color={colors.primary} />
               </Pressable>
             }
           />
@@ -535,7 +539,7 @@ export default function AdminScreen() {
           >
             <View style={styles.panel}>
               {section === 'overview' && (
-                <Ionicons name="shield-checkmark" size={36} color={colors.primary} />
+                <AppIcon name="shield-checkmark" size={36} color={colors.primary} />
               )}
               <Text style={[TYPE.h1, { color: colors.text }]}>
                 {tr(account ? 'account.title' : access ? 'admin.' + section : 'admin.title')}
@@ -552,7 +556,7 @@ export default function AdminScreen() {
                       <ListRow
                         title={tr('admin.' + kind)}
                         leading={
-                          <Ionicons
+                          <AppIcon
                             name={kind === 'pdf' ? 'document-text-outline' : 'book-outline'}
                             size={21}
                             color={colors.primary}
@@ -725,7 +729,7 @@ export default function AdminScreen() {
                       style={styles.tile}
                       tone={key === 'alerts' && summary.alerts ? 'warm' : 'default'}
                     >
-                      <Ionicons name={icon} size={22} color={colors.primary} />
+                      <AppIcon name={icon} size={22} color={colors.primary} />
                       <Text style={[TYPE.h1, { color: colors.text }]}>{summary[key]}</Text>
                       <Text style={label}>{tr('admin.' + key)}</Text>
                     </Card>

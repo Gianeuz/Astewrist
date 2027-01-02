@@ -1,18 +1,26 @@
 import { it, vi, expect, beforeEach } from "vitest";
-const db = vi.hoisted(() => {
+const { db, envOverrides } = vi.hoisted(() => {
+  const envOverrides: Record<string, string | undefined> = {};
   vi.stubGlobal("Deno", {
     serve: vi.fn(),
     env: {
-      get: (k: string) =>
-        k === "PABANTAY_ALLOWED_ORIGINS"
+      get: (k: string) => {
+        if (Object.prototype.hasOwnProperty.call(envOverrides, k)) {
+          return envOverrides[k];
+        }
+        return k === "PABANTAY_ALLOWED_ORIGINS"
           ? "http://localhost:8081"
-          : "test-secret",
+          : "test-secret";
+      },
     },
   });
   return {
-    auth: { getUser: vi.fn(), admin: { getUserById: vi.fn() } },
-    rpc: vi.fn(),
-    from: vi.fn(),
+    envOverrides,
+    db: {
+      auth: { getUser: vi.fn(), admin: { getUserById: vi.fn() } },
+      rpc: vi.fn(),
+      from: vi.fn(),
+    },
   };
 });
 vi.mock("jsr:@supabase/functions-js/edge-runtime.d.ts", () => ({}));
@@ -23,6 +31,7 @@ import { handler as jobs } from "./pabantay-job-events/index";
 import { handler as pdf } from "./pabantay-reviewer-pdf/index";
 import { handler as library } from "./pabantay-reviewer-library/index";
 import { handler as sweep } from "./pabantay-heartbeat-sweep/index";
+import { handler as aiCoach } from "./pabantay-ai-coach/index";
 const user = {
   id: "me",
   email: "student@cvsu.edu.ph",
@@ -46,6 +55,7 @@ const query = {
 };
 beforeEach(() => {
   vi.resetAllMocks();
+  for (const key of Object.keys(envOverrides)) delete envOverrides[key];
   vi.stubGlobal("fetch", vi.fn());
   for (const fn of Object.values(query)) fn.mockReturnValue(query);
   db.from.mockReturnValue(query);
@@ -64,7 +74,7 @@ function request(
     body: JSON.stringify(body),
   });
 }
-for (const [name, fn] of Object.entries({ pair, jobs, pdf, library, sweep })) {
+for (const [name, fn] of Object.entries({ pair, jobs, pdf, library, sweep, aiCoach })) {
   it(name + " restricts origins and accepts configured preflight", async () => {
     expect((await fn(request("", {}, "https://evil.example"))).status).toBe(
       403,
@@ -94,7 +104,9 @@ for (const [name, fn] of Object.entries({ pair, jobs, pdf, library, sweep })) {
     ).toBe(401);
     db.rpc.mockResolvedValue({ error: {} });
     db.auth.getUser.mockResolvedValue({ data: { user: null }, error: {} });
-    expect((await fn(request())).status).toBe(fn === pdf || fn === library ? 403 : 401);
+    expect((await fn(request())).status).toBe(
+      fn === pdf || fn === library || fn === aiCoach ? 403 : 401,
+    );
     expect(db.from).not.toHaveBeenCalled();
   });
 }
@@ -242,4 +254,191 @@ it("withholds the library until the current student is approved", async () => {
   const data = await res.json();
   expect(data.reader).toBe(user.id);
   expect(data.library.lessonData).toHaveLength(56);
+});
+
+const validAiBody = {
+  kind: "checkin",
+  tone: "friendly",
+  locale: "en",
+  nickname: "Gia",
+  studyGoal: "Pass OS midterms",
+  model: "gemini-helium", // Client attempt should be ignored and pinned server-side
+  snapshot: {
+    dateKey: "2027-01-02",
+    timeOfDay: "morning",
+    focusMinutesToday: 30,
+    focusGoalMinutes: 60,
+    focusMinutesYesterday: 45,
+    focusMinutes7d: 180,
+    streakDays: 3,
+    sessionsCompletedToday: 1,
+    sessionsCompleted7d: 6,
+    recentSessions: [{ title: "OS review", minutes: 30, completed: true }],
+    studyAvailable: false,
+  },
+};
+
+it("aiCoach rejects unverified users with 403 before quota", async () => {
+  db.rpc.mockResolvedValueOnce({ data: false });
+  const res = await aiCoach(request("Bearer student", validAiBody));
+  expect(res.status).toBe(403);
+  expect(res.headers.get("Cache-Control")).toContain("no-store");
+  expect(db.rpc).toHaveBeenCalledTimes(1);
+  expect(db.rpc).toHaveBeenCalledWith("pabantay_verified_student");
+});
+
+it("aiCoach returns 503 before consuming quota when GEMINI_API_KEY is missing", async () => {
+  envOverrides.GEMINI_API_KEY = "";
+  const res = await aiCoach(request("Bearer student", validAiBody));
+  expect(res.status).toBe(503);
+  expect(await res.json()).toEqual({ error: "ai_not_configured" });
+  expect(db.rpc).toHaveBeenCalledTimes(1); // Only pabantay_verified_student, no quota burned
+});
+
+it("aiCoach enforces burst limit first without burning daily quota, and enforces daily cap", async () => {
+  db.rpc
+    .mockResolvedValueOnce({ data: true }) // verified
+    .mockResolvedValueOnce({ data: false }); // burst 5/min exceeded
+  const burstRes = await aiCoach(request("Bearer student", validAiBody));
+  expect(burstRes.status).toBe(429);
+  expect(await burstRes.json()).toEqual({
+    error: "quota_exceeded",
+    quotaWindow: "minute",
+  });
+  expect(db.rpc).toHaveBeenCalledTimes(2);
+  expect(db.rpc).toHaveBeenLastCalledWith("pabantay_take_request", {
+    bucket: "ai:min:me",
+    ceiling: 5,
+    window_seconds: 60,
+  });
+
+  db.rpc.mockReset();
+  db.rpc
+    .mockResolvedValueOnce({ data: true }) // verified
+    .mockResolvedValueOnce({ data: true }) // burst ok
+    .mockResolvedValueOnce({ data: false }); // daily 25/day exceeded
+  const dailyRes = await aiCoach(request("Bearer student", validAiBody));
+  expect(dailyRes.status).toBe(429);
+  expect(await dailyRes.json()).toEqual({
+    error: "quota_exceeded",
+    quotaWindow: "day",
+  });
+  expect(db.rpc).toHaveBeenCalledTimes(3);
+  expect(db.rpc).toHaveBeenLastCalledWith(
+    "pabantay_take_request",
+    expect.objectContaining({
+      bucket: expect.stringMatching(/^ai:day:me:\d{4}-\d{2}-\d{2}$/),
+      ceiling: 25,
+      window_seconds: 86400,
+    }),
+  );
+});
+
+it("aiCoach rejects oversized payloads with 413 including chunked streams without content-length", async () => {
+  const huge = { ...validAiBody, studyGoal: "x".repeat(20_000) };
+  const res = await aiCoach(request("Bearer student", huge));
+  expect(res.status).toBe(413);
+  expect(res.headers.get("Cache-Control")).toContain("no-store");
+
+  // Chunked stream without Content-Length header
+  const encoder = new TextEncoder();
+  let chunksEmitted = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      chunksEmitted += 1;
+      if (chunksEmitted <= 20) {
+        controller.enqueue(encoder.encode("a".repeat(4096)));
+      } else {
+        controller.close();
+      }
+    },
+  });
+  const chunkedReq = new Request("http://localhost/fn", {
+    method: "POST",
+    headers: {
+      Origin: "http://localhost:8081",
+      Authorization: "Bearer student",
+      "Content-Type": "application/json",
+    },
+    body: stream,
+    // @ts-expect-error Node/Undici duplex streaming request init
+    duplex: "half",
+  });
+  const streamRes = await aiCoach(chunkedReq);
+  expect(streamRes.status).toBe(413);
+  expect(chunksEmitted).toBeLessThan(20); // Cancelled early without buffering whole stream
+});
+
+it("aiCoach server-pins gemini-3.5-flash-lite and returns structured cards & chat replies", async () => {
+  const mockFetch = vi.mocked(fetch);
+  mockFetch.mockResolvedValueOnce(
+    new Response(
+      JSON.stringify({
+        candidates: [
+          {
+            finishReason: "STOP",
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    headline: "Strong morning start",
+                    message: "You logged 30 min of focus today, halfway to your 60 min goal.",
+                    highlight: "30/60 min · 3-day streak",
+                    suggestedAction: "Run one 25-min Deep Work block next.",
+                    memoryNote: "Prefers morning OS review blocks.",
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    ),
+  );
+
+  const cardRes = await aiCoach(request("Bearer student", validAiBody));
+  expect(cardRes.status).toBe(200);
+  expect(cardRes.headers.get("Cache-Control")).toBe("private, no-store");
+  const cardJson = await cardRes.json();
+  expect(cardJson.ok).toBe(true);
+  expect(cardJson.model).toBe("gemini-3.5-flash-lite");
+  expect(cardJson.kind).toBe("checkin");
+  expect(cardJson.result.headline).toBe("Strong morning start");
+  expect(mockFetch).toHaveBeenCalledTimes(1);
+  const [calledUrl, calledInit] = mockFetch.mock.calls[0];
+  expect(String(calledUrl)).toContain("/models/gemini-3.5-flash-lite:generateContent");
+  expect(String(calledUrl)).not.toContain("key=");
+  expect((calledInit?.headers as Record<string, string>)["x-goog-api-key"]).toBe("test-secret");
+  const upstreamBody = JSON.parse(String(calledInit?.body));
+  expect(upstreamBody.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "MINIMAL" });
+
+  // Chat request
+  mockFetch.mockResolvedValueOnce(
+    new Response(
+      JSON.stringify({
+        candidates: [
+          {
+            finishReason: "STOP",
+            content: {
+              parts: [{ text: "Let us tackle a quick 25-minute OS block next!" }],
+            },
+          },
+        ],
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    ),
+  );
+  const chatRes = await aiCoach(
+    request("Bearer student", {
+      ...validAiBody,
+      kind: "chat",
+      userMessage: "What should I study next?",
+    }),
+  );
+  expect(chatRes.status).toBe(200);
+  const chatJson = await chatRes.json();
+  expect(chatJson.ok).toBe(true);
+  expect(chatJson.kind).toBe("chat");
+  expect(chatJson.result.reply).toContain("25-minute OS block");
 });

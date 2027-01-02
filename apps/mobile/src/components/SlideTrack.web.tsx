@@ -18,6 +18,9 @@ type Drag = {
 export function SlideTrack({ children, selected, count, onSelect, tabs = false }: SlideTrackProps) {
   const drag = useRef<Drag | null>(null);
   const settling = useRef<HTMLElement | null>(null);
+  const rafId = useRef<number | null>(null);
+  const pendingDragX = useRef<string | null>(null);
+  const lastWrittenDragX = useRef<string | null>(null);
 
   // Don't animate back toward the old selection while the router commits.
   useLayoutEffect(() => {
@@ -25,7 +28,32 @@ export function SlideTrack({ children, selected, count, onSelect, tabs = false }
     settling.current = null;
   }, [selected]);
 
+  function cancelPendingFrame() {
+    if (rafId.current !== null) {
+      cancelAnimationFrame(rafId.current);
+      rafId.current = null;
+    }
+    pendingDragX.current = null;
+  }
+
+  function flushDrag() {
+    rafId.current = null;
+    const track = drag.current;
+    const next = pendingDragX.current;
+    pendingDragX.current = null;
+    if (!track || !track.dragging || next === null) return;
+    if (track.bar.dataset.sliding !== 'true') {
+      track.bar.dataset.sliding = 'true';
+    }
+    if (lastWrittenDragX.current !== next) {
+      lastWrittenDragX.current = next;
+      track.bar.style.setProperty('--drag-x', next);
+    }
+  }
+
   function clear() {
+    cancelPendingFrame();
+    lastWrittenDragX.current = null;
     const track = drag.current;
     if (!track) return;
     drag.current = null;
@@ -47,6 +75,7 @@ export function SlideTrack({ children, selected, count, onSelect, tabs = false }
   function start(e: PointerEvent<HTMLDivElement>) {
     if (!e.isPrimary) return clear();
     if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    cancelPendingFrame();
     const bar = (e.target as Element).closest<HTMLElement>(
       tabs ? '[role="tablist"]' : '[data-segments]',
     );
@@ -91,10 +120,12 @@ export function SlideTrack({ children, selected, count, onSelect, tabs = false }
       if (dy > dx) return clear();
       track.dragging = true;
       track.bar.setPointerCapture(e.pointerId);
-      track.bar.dataset.sliding = 'true';
     }
     const x = position(e, track);
-    track.bar.style.setProperty('--drag-x', (track.reduced ? Math.round(x) : x) * 100 + '%');
+    pendingDragX.current = (track.reduced ? Math.round(x) : x) * 100 + '%';
+    if (rafId.current === null) {
+      rafId.current = requestAnimationFrame(flushDrag);
+    }
   }
 
   function finish(e: PointerEvent<HTMLDivElement>) {

@@ -1,5 +1,6 @@
 import { useNavigationTour } from '../../src/components/tour/NavigationTourProvider';
 import { InstallPrompt } from '../../src/components/InstallPrompt';
+import { SeatmateSettingsSection } from '../../src/components/seatmate/SeatmateSettingsSection';
 import { DisclosureArrow, DisclosurePanel } from '../../src/components/Disclosure';
 import { useJournalSelector } from '../../src/learning/Journal';
 import { StudySyncStatus } from '../../src/learning/StudySyncUI';
@@ -8,7 +9,7 @@ import { useTabReady } from '../../src/components/TabLoading';
 import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../../src/components/icons';
 import { legalCopy } from '../../src/components/legal/legalCopy';
 import { useRouter } from 'expo-router';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
@@ -123,7 +124,7 @@ export default function SettingsTab() {
                     {profileName.slice(0, 2).toUpperCase()}
                   </Text>
                 ) : (
-                  <Ionicons name="person-outline" size={40} color={theme.colors.primary} />
+                  <AppIcon name="person-outline" size={40} color={theme.colors.primary} />
                 )}
               </View>
               <View style={styles.profileDetails}>
@@ -172,7 +173,7 @@ export default function SettingsTab() {
           ) : (
             <>
               <View style={[styles.guestIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                <Ionicons name="person-add-outline" size={28} color={theme.colors.primary} />
+                <AppIcon name="person-add-outline" size={28} color={theme.colors.primary} />
               </View>
               <Text style={[TYPE.h2, { color: theme.colors.text }]}>{tr('auth.noProfile')}</Text>
               <Text style={[TYPE.bodyM, styles.guestCopy, { color: theme.colors.textSecondary }]}>
@@ -204,7 +205,7 @@ export default function SettingsTab() {
               subtitle={tr('settings.darkModeDesc')}
               leading={
                 <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name="moon-outline" size={17} color={theme.colors.primary} />
+                  <AppIcon name="moon-outline" size={17} color={theme.colors.primary} />
                 </View>
               }
               trailing={
@@ -223,7 +224,7 @@ export default function SettingsTab() {
               subtitle={locale === 'en' ? 'English' : 'Filipino'}
               leading={
                 <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name="language-outline" size={17} color={theme.colors.primary} />
+                  <AppIcon name="language-outline" size={17} color={theme.colors.primary} />
                 </View>
               }
               trailing={
@@ -242,6 +243,8 @@ export default function SettingsTab() {
           </Card>
         </View>
 
+        <SeatmateSettingsSection />
+
         {/* Alerts & Devices Section */}
         <View style={{ gap: 8 }}>
           <SectionHeader title={tr('settings.alertsDevices')} />
@@ -253,7 +256,7 @@ export default function SettingsTab() {
               showChevron
               leading={
                 <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons
+                  <AppIcon
                     name={
                       alertOutputMode === 'phone_vibrate'
                         ? 'phone-portrait-outline'
@@ -292,7 +295,7 @@ export default function SettingsTab() {
               subtitle={tr('settings.alertPrefSub')}
               leading={
                 <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name="notifications-outline" size={17} color={theme.colors.primary} />
+                  <AppIcon name="notifications-outline" size={17} color={theme.colors.primary} />
                 </View>
               }
               trailing={
@@ -313,7 +316,7 @@ export default function SettingsTab() {
               showChevron
               leading={
                 <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name="terminal-outline" size={17} color={theme.colors.primary} />
+                  <AppIcon name="terminal-outline" size={17} color={theme.colors.primary} />
                 </View>
               }
             />
@@ -331,7 +334,7 @@ export default function SettingsTab() {
               showChevron={!!replay}
               leading={
                 <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name="navigate-outline" size={17} color={theme.colors.primary} />
+                  <AppIcon name="navigate-outline" size={17} color={theme.colors.primary} />
                 </View>
               }
             />
@@ -347,7 +350,7 @@ export default function SettingsTab() {
               showChevron
               leading={
                 <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name="compass-outline" size={17} color={theme.colors.primary} />
+                  <AppIcon name="compass-outline" size={17} color={theme.colors.primary} />
                 </View>
               }
             />
@@ -368,7 +371,7 @@ export default function SettingsTab() {
               showChevron
               leading={
                 <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name="sparkles-outline" size={17} color={theme.colors.primary} />
+                  <AppIcon name="sparkles-outline" size={17} color={theme.colors.primary} />
                 </View>
               }
             />
@@ -381,7 +384,7 @@ export default function SettingsTab() {
                   showChevron
                   leading={
                     <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                      <Ionicons
+                      <AppIcon
                         name={page === 'terms' ? 'document-text-outline' : 'shield-checkmark-outline'}
                         size={17}
                         color={theme.colors.primary}
@@ -410,7 +413,7 @@ export default function SettingsTab() {
             ]}
           >
             <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-              <Ionicons name="construct-outline" size={17} color={theme.colors.primary} />
+              <AppIcon name="construct-outline" size={17} color={theme.colors.primary} />
             </View>
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={[styles.disclosureTitle, { color: theme.colors.text }]}>
@@ -441,7 +444,7 @@ export default function SettingsTab() {
                 showChevron
                 leading={
                   <View style={[styles.rowIcon, { backgroundColor: theme.colors.primarySoft }]}>
-                    <Ionicons name="color-palette-outline" size={17} color={theme.colors.primary} />
+                    <AppIcon name="color-palette-outline" size={17} color={theme.colors.primary} />
                   </View>
                 }
               />
