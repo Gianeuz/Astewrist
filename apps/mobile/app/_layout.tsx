@@ -142,6 +142,13 @@ export default function RootLayout() {
     Inter_800ExtraBold,
     JetBrainsMono_500Medium,
   });
+  const [fontTimedOut, setFontTimedOut] = React.useState(false);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || fontsLoaded || fontError) return;
+    const timer = setTimeout(() => setFontTimedOut(true), 1800);
+    return () => clearTimeout(timer);
+  }, [fontsLoaded, fontError]);
 
   useEffect(() => initCloudAuth(), [initCloudAuth]);
 
@@ -214,7 +221,7 @@ export default function RootLayout() {
     };
   }, []);
 
-  const ready = authReady && (fontsLoaded || !!fontError);
+  const ready = authReady && (fontsLoaded || !!fontError || fontTimedOut);
   return (
     <LaunchTarget.Provider value={launching ? launchTarget : null}>
       <WebThemeChromeSync />
@@ -233,6 +240,7 @@ export default function RootLayout() {
                   screenOptions={stackScreenOptions}
                 >
                   <Stack.Screen name="index" />
+                  <Stack.Screen name="+not-found" />
                   <Stack.Screen name="terms" />
                   <Stack.Screen name="privacy" />
                   <Stack.Protected guard={!canUseApp}>
