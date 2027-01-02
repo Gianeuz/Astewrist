@@ -82,6 +82,7 @@ for (const [name, fn] of Object.entries({ pair, jobs, pdf, library, sweep, aiCoa
     for (const origin of [
       "http://localhost:8081",
       "https://pabantay.vercel.app",
+      "https://astewrist.vercel.app",
     ]) {
       const res = await fn(
         new Request("http://test", { method: "OPTIONS", headers: { origin } }),

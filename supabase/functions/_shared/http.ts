@@ -12,6 +12,7 @@ export function edge(
     const origin = req.headers.get("origin");
     const allowed = [
       "https://pabantay.vercel.app",
+      "https://astewrist.vercel.app",
       ...(Deno.env.get("PABANTAY_ALLOWED_ORIGINS") ?? "")
         .split(",")
         .map((s) => s.trim()),
