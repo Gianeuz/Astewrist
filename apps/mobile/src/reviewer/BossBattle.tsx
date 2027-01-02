@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../components/icons';
 import { ActionButton, Card, ScreenScrollView, useAppTheme } from '../components/ui';
 import { useJournalSelector, useJournalUpdate } from '../learning/Journal';
 import { record } from '../learning/model';
@@ -205,7 +205,7 @@ export function BossBattle({
             style={{ flexDirection: 'row', gap: 3, marginRight: 'auto' }}
           >
             {[1, 2, 3].map((n) => (
-              <Ionicons
+              <AppIcon
                 key={n}
                 name={n <= lives ? 'heart' : 'heart-outline'}
                 color={n <= lives ? '#FF829D' : '#9AAFD1'}
@@ -213,7 +213,7 @@ export function BossBattle({
               />
             ))}
           </View>
-          <Ionicons name="flash" size={17} color="#FFD06C" />
+          <AppIcon name="flash" size={17} color="#FFD06C" />
           <Text style={[TYPE.bodyS, { color: '#FFE4A3' }]}>Energy {energy}/3</Text>
         </View>
       </View>

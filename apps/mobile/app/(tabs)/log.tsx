@@ -3,7 +3,7 @@ import { LoadingSkeleton } from '../../src/components/LoadingSkeleton';
 import React, { useMemo, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon, type AppIconName } from '../../src/components/icons';
 import type { ActivityLogCategory, Locale } from '@astewrist/core';
 import { MOTION_DURATION, MOTION_EASING } from '../../src/theme/motion';
 import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
@@ -94,7 +94,7 @@ export default function ActivityLogTab() {
 
   const severityMeta = (
     severity: 'info' | 'success' | 'warning' | 'critical',
-  ): { bg: string; fg: string; icon: keyof typeof Ionicons.glyphMap } => {
+  ): { bg: string; fg: string; icon: AppIconName } => {
     switch (severity) {
       case 'success':
         return {
@@ -176,7 +176,7 @@ export default function ActivityLogTab() {
             {filtered.length === 0 ? (
               <View style={styles.emptyWrap}>
                 <View style={[styles.emptyIconTile, { backgroundColor: theme.colors.primarySoft }]}>
-                  <Ionicons name="albums-outline" size={30} color={theme.colors.primary} />
+                  <AppIcon name="albums-outline" size={30} color={theme.colors.primary} />
                 </View>
                 <Text style={[TYPE.h3, { color: theme.colors.text, textAlign: 'center' }]}>
                   {locale === 'fil' ? 'Wala pang aktibidad' : 'No activity yet'}
@@ -208,7 +208,7 @@ export default function ActivityLogTab() {
                           {idx > 0 ? <HairlineDivider inset={46} /> : null}
                           <View style={styles.entryRow}>
                             <View style={[styles.entryIconTile, { backgroundColor: meta.bg }]}>
-                              <Ionicons name={meta.icon} size={17} color={meta.fg} />
+                              <AppIcon name={meta.icon} size={17} color={meta.fg} />
                             </View>
                             <View style={styles.entryBody}>
                               <View style={styles.entryTopRow}>

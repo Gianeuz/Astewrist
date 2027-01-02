@@ -1,7 +1,7 @@
 import { supportsBrowserBand } from '../src/services/browserBand';
 import React, { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import type { AppIconName } from '../src/components/icons';
 import {
   ORDERED_HAPTIC_PATTERNS,
   buildToneSchedule,
@@ -35,7 +35,7 @@ const OUTPUT_OPTIONS: Array<{
   mode: AlertOutputMode;
   titleKey: string;
   subKey: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: AppIconName;
 }> = [
   {
     mode: 'wristband',

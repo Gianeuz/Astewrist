@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon, type AppIconName } from '../components/icons';
 import Svg, { Path, Rect, G, Circle } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { ProgressBar, useAppTheme } from '../components/ui';
@@ -65,7 +65,7 @@ export function Chip({
   label: string;
   active?: boolean;
   onPress: () => void;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: AppIconName;
   wide?: boolean;
   disabled?: boolean;
 }) {
@@ -95,7 +95,7 @@ export function Chip({
         !disabled && nativePressStyle(pressed),
       ]}
     >
-      {icon && <Ionicons name={icon} color={active ? fg : c.primary} size={17} />}
+      {icon && <AppIcon name={icon} color={active ? fg : c.primary} size={17} />}
       <Copy kind="h4" color={fg}>
         {label}
       </Copy>
@@ -225,7 +225,7 @@ export function ExamBanner() {
             <Copy kind="h4" color="#173EA7">
               {paper ? 'Continue' : 'Customize'}
             </Copy>
-            <Ionicons name="arrow-forward" size={16} color="#173EA7" />
+            <AppIcon name="arrow-forward" size={16} color="#173EA7" />
           </View>
         </View>
       </View>

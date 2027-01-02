@@ -1,10 +1,52 @@
-import React from 'react';
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import React, { useEffect } from 'react';
+import { Platform, Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { AppIcon, type AppIconName } from '../icons';
+import { MOTION_DURATION, MOTION_EASING } from '../../theme/motion';
 import { TYPE } from '../../theme/tokens';
-import { nativePressStyle, webDataSet } from '../../theme/responsive';
+import { webDataSet } from '../../theme/responsive';
 import { useAppTheme } from './hooks';
 import { styles } from './styles';
+import { TactilePressable } from './TactilePressable';
+
+function NativeAnimatedCard({
+  style,
+  children,
+}: {
+  style: StyleProp<ViewStyle>;
+  children: React.ReactNode;
+}) {
+  const reduced = Boolean(useReducedMotion());
+  const progress = useSharedValue(reduced ? 1 : 0);
+
+  useEffect(() => {
+    if (reduced) {
+      progress.set(1);
+      return;
+    }
+    progress.set(
+      withTiming(1, {
+        duration: MOTION_DURATION.fast,
+        easing: MOTION_EASING.out,
+      }),
+    );
+  }, [reduced, progress]);
+
+  const enterStyle = useAnimatedStyle(() => {
+    const p = progress.get();
+    return {
+      opacity: 0.65 + 0.35 * p,
+      transform: [{ translateY: 5 * (1 - p) }],
+    };
+  });
+
+  return <Animated.View style={[style, enterStyle]}>{children}</Animated.View>;
+}
 
 export function HairlineDivider({ inset = 0 }: { inset?: number }) {
   const theme = useAppTheme();
@@ -63,19 +105,25 @@ export function Card({
                 ? theme.colors.border
                 : 'transparent';
 
+  const cardStyle: StyleProp<ViewStyle> = [
+    styles.card,
+    {
+      backgroundColor: bg,
+      borderColor,
+      // Reserve the same space when the light theme uses a transparent border.
+      borderWidth: 1,
+    },
+    style,
+  ];
+
+  if (animateIn && Platform.OS !== 'web') {
+    return <NativeAnimatedCard style={cardStyle}>{children}</NativeAnimatedCard>;
+  }
+
   return (
     <View
       {...webDataSet({ surface: 'card', ...(animateIn ? { motion: 'panel' } : {}) })}
-      style={[
-        styles.card,
-        {
-          backgroundColor: bg,
-          borderColor,
-          // Reserve the same space when the light theme uses a transparent border.
-          borderWidth: 1,
-        },
-        style,
-      ]}
+      style={cardStyle}
     >
       {children}
     </View>
@@ -147,7 +195,7 @@ export function ListRow({
       </View>
       {trailing ? <View style={styles.listRowTrailing}>{trailing}</View> : null}
       {showChevron ? (
-        <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+        <AppIcon name="chevron-forward" size={16} color={theme.colors.textMuted} />
       ) : null}
     </View>
   );
@@ -157,17 +205,20 @@ export function ListRow({
   }
 
   return (
-    <Pressable
+    <TactilePressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.listRowWrap,
-        pressed && { backgroundColor: theme.colors.surfaceMuted },
-        nativePressStyle(pressed),
-      ]}
+      style={
+        Platform.OS === 'web'
+          ? ({ pressed }) => [
+              styles.listRowWrap,
+              pressed && { backgroundColor: theme.colors.surfaceMuted },
+            ]
+          : styles.listRowWrap
+      }
     >
       {content}
-    </Pressable>
+    </TactilePressable>
   );
 }
 
@@ -184,15 +235,15 @@ export function OptionCard({
   selected: boolean;
   onPress: () => void;
   trailing?: React.ReactNode;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: AppIconName;
 }) {
   const theme = useAppTheme();
   return (
-    <Pressable
+    <TactilePressable
       accessibilityRole="radio"
       aria-checked={selected}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         styles.optionCard,
         {
           backgroundColor: selected
@@ -203,11 +254,10 @@ export function OptionCard({
           borderColor: selected ? theme.colors.primary : theme.colors.borderStrong,
           borderWidth: selected ? 1.5 : 1,
         },
-        nativePressStyle(pressed),
       ]}
     >
       {icon ? (
-        <Ionicons
+        <AppIcon
           name={icon}
           size={18}
           color={selected ? theme.colors.actionText : theme.colors.textSecondary}
@@ -229,9 +279,9 @@ export function OptionCard({
       {trailing}
       {selected ? (
         <View style={[styles.optionCheck, { backgroundColor: theme.colors.primary }]}>
-          <Ionicons name="checkmark" size={12} color="#FFFFFF" />
+          <AppIcon name="checkmark" size={12} color="#FFFFFF" />
         </View>
       ) : null}
-    </Pressable>
+    </TactilePressable>
   );
 }

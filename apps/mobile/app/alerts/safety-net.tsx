@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../../src/components/icons';
 import { useRouter } from 'expo-router';
 import { FONTS, SPACING, TYPE } from '../../src/theme/tokens';
 import {
@@ -56,7 +56,7 @@ export default function SafetyNetScreen() {
                 },
               ]}
             >
-              <Ionicons
+              <AppIcon
                 name={allHealthy ? 'shield-checkmark-outline' : 'bluetooth-outline'}
                 size={22}
                 color={allHealthy ? theme.colors.success : theme.colors.danger}
@@ -97,7 +97,7 @@ export default function SafetyNetScreen() {
               'Phone vibration & earbud chime fallback stay armed automatically.',
             ].map((line) => (
               <View key={line} style={styles.checkLineRow}>
-                <Ionicons
+                <AppIcon
                   name="checkmark-outline"
                   size={15}
                   color={theme.colors.primary}

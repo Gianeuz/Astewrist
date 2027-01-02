@@ -1,7 +1,7 @@
-import type Ionicons from '@expo/vector-icons/Ionicons';
+import type { AppIconName } from './icons';
 import type { SessionMode } from '@astewrist/core';
 
-export function getModeIconName(mode: SessionMode): keyof typeof Ionicons.glyphMap {
+export function getModeIconName(mode: SessionMode): AppIconName {
   switch (mode) {
     case 'deep_work':
       return 'code-slash-outline';

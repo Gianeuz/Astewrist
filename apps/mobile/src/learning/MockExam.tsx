@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Text } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../components/icons';
 import { useRouter } from 'expo-router';
 import {
   ActionButton,
@@ -101,9 +101,9 @@ export function MockExam() {
                 key={id}
                 title={id}
                 subtitle={title}
-                leading={<Ionicons name={icon} size={20} color={colors.focusRing} />}
+                leading={<AppIcon name={icon} size={20} color={colors.focusRing} />}
                 trailing={
-                  <Ionicons
+                  <AppIcon
                     name={subject ? 'chevron-down' : 'chevron-forward'}
                     size={16}
                     color={colors.textMuted}
@@ -127,7 +127,7 @@ export function MockExam() {
                     title={l.number + ' · ' + l.title}
                     subtitle={l.cards.length + ' questions'}
                     trailing={
-                      <Ionicons
+                      <AppIcon
                         name={lesson ? 'chevron-down' : 'chevron-forward'}
                         size={16}
                         color={colors.textMuted}

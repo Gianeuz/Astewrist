@@ -1,7 +1,7 @@
 import { LoadingSkeleton } from './LoadingSkeleton';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from './icons';
 import { emailRedirectTo, isCvsuEmail, isVerifiedCvsuUser } from '../services/account';
 import { getSupabaseClient, recoveryPage } from '../services/supabase';
 import { FONTS, RADII, SPACING, TYPE } from '../theme/tokens';
@@ -148,7 +148,7 @@ export function PasswordRecovery({
         }}
       >
         <View style={{ width: '100%', maxWidth: 440, gap: 14 }}>
-          <Ionicons
+          <AppIcon
             name={step === 'done' ? 'checkmark-circle-outline' : 'lock-closed-outline'}
             size={40}
             color={colors.primary}

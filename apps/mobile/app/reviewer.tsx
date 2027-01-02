@@ -1,7 +1,7 @@
 import { ReviewerGate } from '../src/reviewer/ReviewerAccess';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon, type AppIconName } from '../src/components/icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ActionButton,
@@ -154,7 +154,7 @@ function Course({ code, title }: { code: Subject; title: string }) {
   const quickActions: Array<{
     key: string;
     label: string;
-    icon: keyof typeof Ionicons.glyphMap;
+    icon: AppIconName;
     primary?: boolean;
     onPress: () => void;
   }> = [
@@ -227,7 +227,7 @@ function Course({ code, title }: { code: Subject; title: string }) {
               nativePressStyle(pressed),
             ]}
           >
-            <Ionicons
+            <AppIcon
               name={action.icon}
               size={18}
               color={action.primary ? colors.primaryTextOn : colors.actionText}
@@ -254,7 +254,7 @@ function Course({ code, title }: { code: Subject; title: string }) {
           { borderColor: colors.borderStrong, backgroundColor: colors.surface },
         ]}
       >
-        <Ionicons
+        <AppIcon
           name="search-outline"
           size={18}
           color={colors.textMuted}
@@ -276,7 +276,7 @@ function Course({ code, title }: { code: Subject; title: string }) {
             onPress={() => setQuery('')}
             style={({ pressed }) => [styles.clearBtn, nativePressStyle(pressed)]}
           >
-            <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+            <AppIcon name="close-circle" size={18} color={colors.textMuted} />
           </Pressable>
         )}
       </View>
@@ -325,7 +325,7 @@ function Course({ code, title }: { code: Subject; title: string }) {
                       </Text>
                     ) : null}
                   </View>
-                  <Ionicons name="chevron-forward" size={17} color={colors.textMuted} />
+                  <AppIcon name="chevron-forward" size={17} color={colors.textMuted} />
                 </Pressable>
                 <View style={styles.lessonActionRow}>
                   <ActionButton
@@ -398,7 +398,7 @@ function Row({
   title: string;
   detail: string;
   badge?: string;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: AppIconName;
   action?: React.ReactNode;
   onPress: () => void;
 }) {
@@ -418,7 +418,7 @@ function Row({
           ]}
         >
           {icon ? (
-            <Ionicons name={icon} size={22} color={colors.primary} />
+            <AppIcon name={icon} size={22} color={colors.primary} />
           ) : (
             <Text style={[TYPE.h3, { color: colors.focusRing }]}>{badge}</Text>
           )}
@@ -427,7 +427,7 @@ function Row({
           <Text style={[TYPE.h3, { color: colors.text }]}>{title}</Text>
           <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>{detail}</Text>
         </View>
-        <Ionicons name="chevron-forward" size={17} color={colors.textMuted} />
+        <AppIcon name="chevron-forward" size={17} color={colors.textMuted} />
       </Pressable>
       {action ? <View style={styles.lessonActionRow}>{action}</View> : null}
     </Card>
@@ -469,7 +469,7 @@ function Activities({
     key: string;
     title: string;
     desc: string;
-    icon: keyof typeof Ionicons.glyphMap;
+    icon: AppIconName;
     badge: string;
     tinted?: boolean;
     onPress: () => void;
@@ -509,7 +509,7 @@ function Activities({
     },
   ];
 
-  const secondaryModes: Array<{ mode: Activity; icon: keyof typeof Ionicons.glyphMap }> = [
+  const secondaryModes: Array<{ mode: Activity; icon: AppIconName }> = [
     { mode: 'recall', icon: 'create-outline' },
     { mode: 'truth', icon: 'swap-horizontal-outline' },
     { mode: 'match', icon: 'grid-outline' },
@@ -548,7 +548,7 @@ function Activities({
               nativePressStyle(pressed),
             ]}
           >
-            <Ionicons
+            <AppIcon
               name={isBookmarked ? 'bookmark' : 'bookmark-outline'}
               size={20}
               color={isBookmarked ? colors.primary : colors.textSecondary}
@@ -579,7 +579,7 @@ function Activities({
                         },
                       ]}
                     >
-                      <Ionicons name={tile.icon} size={20} color={colors.primary} />
+                      <AppIcon name={tile.icon} size={20} color={colors.primary} />
                     </View>
                     <Text style={[TYPE.h5, { color: colors.actionText }]}>{tile.badge}</Text>
                   </View>
@@ -602,7 +602,7 @@ function Activities({
               subtitle={tr(`review.${mode}Desc`)}
               leading={
                 <View style={[styles.rowIcon, { backgroundColor: colors.primarySoft }]}>
-                  <Ionicons name={icon} size={18} color={colors.primary} />
+                  <AppIcon name={icon} size={18} color={colors.primary} />
                 </View>
               }
               showChevron
@@ -616,7 +616,7 @@ function Activities({
           subtitle="Choose formats, question counts and pace"
           leading={
             <View style={[styles.rowIcon, { backgroundColor: colors.primarySoft }]}>
-              <Ionicons name="options-outline" size={18} color={colors.primary} />
+              <AppIcon name="options-outline" size={18} color={colors.primary} />
             </View>
           }
           showChevron

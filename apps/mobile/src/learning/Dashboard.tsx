@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, Text, View, Platform } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon, type AppIconName } from '../components/icons';
 import { useRouter, useIsFocused } from 'expo-router';
 import { useShallow } from 'zustand/react/shallow';
 import Reanimated, {
@@ -56,14 +56,15 @@ function NativeRingArc({ value, stroke }: { value: number; stroke: string }) {
 
   useEffect(() => {
     const duration = resolveDuration(MOTION_DURATION.normal, reduced);
-    strokeDashoffset.value =
+    strokeDashoffset.set(
       duration === 0
         ? targetOffset
-        : withTiming(targetOffset, { duration, easing: MOTION_EASING.out });
+        : withTiming(targetOffset, { duration, easing: MOTION_EASING.out }),
+    );
   }, [targetOffset, reduced, strokeDashoffset]);
 
   const animatedProps = useAnimatedProps(() => ({
-    strokeDashoffset: strokeDashoffset.value,
+    strokeDashoffset: strokeDashoffset.get(),
   }));
 
   return (
@@ -89,7 +90,7 @@ export function Ring({ value }: { value: number }) {
       {...webDataSet({ goalRing: 'true' })}
       style={{ width: 76, height: 76, justifyContent: 'center', alignItems: 'center' }}
     >
-      <Svg width={76} height={76} style={{ position: 'absolute' }}>
+      <Svg width={76} height={76} viewBox="0 0 76 76" style={{ position: 'absolute' }}>
         <Circle cx={38} cy={38} r={32} fill="none" stroke={colors.borderStrong} strokeWidth={6} />
         {Platform.OS === 'web' ? (
           <Circle
@@ -169,7 +170,7 @@ export function Resume() {
               flexShrink: 0,
             }}
           >
-            <Ionicons name="document-text-outline" size={18} color={colors.primary} />
+            <AppIcon name="document-text-outline" size={18} color={colors.primary} />
           </View>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <Text style={[TYPE.caption, { color: colors.focusRing }]}>{tr('home.resumeExam')}</Text>
@@ -184,7 +185,7 @@ export function Resume() {
                 : `${fil ? 'Tanong' : 'Question'} ${examAttempt.index + 1} ${fil ? 'sa' : 'of'} ${examAttempt.paper.items.length}`}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+          <AppIcon name="chevron-forward" size={16} color={colors.textMuted} />
         </Pressable>
       )}
       {examAttempt && saved ? <HairlineDivider inset={48} /> : null}
@@ -223,7 +224,7 @@ export function Resume() {
               flexShrink: 0,
             }}
           >
-            <Ionicons name="play-circle-outline" size={18} color={colors.primary} />
+            <AppIcon name="play-circle-outline" size={18} color={colors.primary} />
           </View>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <Text style={[TYPE.caption, { color: colors.focusRing }]}>
@@ -237,7 +238,7 @@ export function Resume() {
               {fil ? 'sa' : 'of'} {saved.groups?.length ?? saved.ids.length}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+          <AppIcon name="chevron-forward" size={16} color={colors.textMuted} />
         </Pressable>
       )}
     </Card>
@@ -317,7 +318,7 @@ export function Dashboard() {
   const outputPillLabel = needsBand
     ? tr('home.setupAlerts')
     : tr(`output.${alertOutputMode}Short`);
-  const outputIcon: keyof typeof Ionicons.glyphMap =
+  const outputIcon: AppIconName =
     alertOutputMode === 'phone_vibrate'
       ? 'phone-portrait-outline'
       : alertOutputMode === 'earbuds_tone' || alertOutputMode === 'phone_and_earbuds'
@@ -394,7 +395,7 @@ export function Dashboard() {
                 borderColor: pillBorder,
               }}
             >
-              <Ionicons name={outputIcon} size={13} color={pillFg} />
+              <AppIcon name={outputIcon} size={13} color={pillFg} />
               <Text
                 numberOfLines={1}
                 style={{ fontFamily: FONTS.semibold, fontSize: 11.5, color: pillFg }}
@@ -464,12 +465,12 @@ export function Dashboard() {
               ]}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="stats-chart-outline" size={16} color={colors.actionText} />
+                <AppIcon name="stats-chart-outline" size={16} color={colors.actionText} />
                 <Text style={[TYPE.h4, { color: colors.actionText }]}>
                   {fil ? 'Tingnan ang istatistika' : 'View full study stats'}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.actionText} />
+              <AppIcon name="chevron-forward" size={16} color={colors.actionText} />
             </Pressable>
           </View>
         </DisclosurePanel>
@@ -494,7 +495,7 @@ export function Dashboard() {
                   position: 'relative',
                 }}
               >
-                <Ionicons name="sparkles" size={18} color={colors.primary} />
+                <AppIcon name="sparkles" size={18} color={colors.primary} />
                 {hasBriefItems ? (
                   <View
                     style={{
@@ -539,7 +540,7 @@ export function Dashboard() {
                   nativePressStyle(pressed),
                 ]}
               >
-                <Ionicons name="refresh-outline" size={16} color={colors.warningText} />
+                <AppIcon name="refresh-outline" size={16} color={colors.warningText} />
                 <Text
                   numberOfLines={1}
                   style={[TYPE.h4, { color: colors.warningText, flex: 1 }]}
@@ -554,7 +555,7 @@ export function Dashboard() {
                 >
                   {tr('progress.retry')} {brief.missedCount}
                 </Text>
-                <Ionicons name="chevron-forward" size={15} color={colors.warningText} />
+                <AppIcon name="chevron-forward" size={15} color={colors.warningText} />
               </Pressable>
             </View>
           </>
@@ -579,11 +580,11 @@ export function Dashboard() {
                 nativePressStyle(pressed),
               ]}
             >
-              <Ionicons name="time-outline" size={15} color={colors.textMuted} />
+              <AppIcon name="time-outline" size={15} color={colors.textMuted} />
               <Text numberOfLines={1} style={[TYPE.bodyS, { color: colors.textSecondary, flex: 1 }]}>
                 {tr('home.lastSession')} · {last.title} · {formatDuration(last.seconds)}
               </Text>
-              <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+              <AppIcon name="chevron-forward" size={14} color={colors.textMuted} />
             </Pressable>
           )}
           {d && (
@@ -602,14 +603,14 @@ export function Dashboard() {
                 nativePressStyle(pressed),
               ]}
             >
-              <Ionicons name="calendar-outline" size={15} color={colors.focusRing} />
+              <AppIcon name="calendar-outline" size={15} color={colors.focusRing} />
               <Text
                 numberOfLines={1}
                 style={[TYPE.bodyS, { color: colors.focusRing, fontFamily: FONTS.semibold, flex: 1 }]}
               >
                 {d.date} · {d.title}
               </Text>
-              <Ionicons name="chevron-forward" size={14} color={colors.focusRing} />
+              <AppIcon name="chevron-forward" size={14} color={colors.focusRing} />
             </Pressable>
           )}
         </View>

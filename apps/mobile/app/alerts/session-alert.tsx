@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { HAPTIC_PATTERNS } from '@astewrist/core';
+import { AppIcon } from '../../src/components/icons';
 import { FONTS, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import {
   ActionButton,
   AppHeader,
   Card,
   HapticPulseBanner,
+  HapticWaveformSvg,
   ScreenScrollView,
   StatusPill,
   ToastBanner,
@@ -29,6 +30,7 @@ export default function SessionAlertScreen() {
   const feedback = useDeviceFeedback();
   const demoAdvanceEscalation = useAstewristStore((s) => s.demoAdvanceEscalation);
   const demoTriggerJobScenario = useAstewristStore((s) => s.demoTriggerJobScenario);
+  const isPulsing = useAstewristStore((s) => Boolean(s.activeHaptic || s.localPlayback));
   const [confirmBanner, setConfirmBanner] = useState<string | null>(null);
 
   const alertOut = useEffectiveAlertOutput(sessionConfig?.mode, sessionConfig?.silentOnly);
@@ -92,7 +94,7 @@ export default function SessionAlertScreen() {
                 },
               ]}
             >
-              <Ionicons
+              <AppIcon
                 name={isCrash ? 'warning-outline' : 'notifications-outline'}
                 size={24}
                 color={isCrash ? theme.colors.danger : theme.colors.amber}
@@ -121,8 +123,21 @@ export default function SessionAlertScreen() {
               },
             ]}
           >
-            <Text style={[styles.glyph, { color: isCrash ? theme.colors.danger : theme.colors.amber }]}>
-              {pattern.glyph} · {tr(pattern.descriptionKey)}
+            <HapticWaveformSvg
+              patternId={pattern.id}
+              stage={stage}
+              color={isCrash ? theme.colors.danger : theme.colors.amber}
+              width={72}
+              height={18}
+              active={isPulsing}
+            />
+            <Text
+              style={[
+                styles.glyph,
+                { color: isCrash ? theme.colors.danger : theme.colors.amber, flex: 1 },
+              ]}
+            >
+              {tr(pattern.descriptionKey)}
             </Text>
           </View>
 
@@ -229,6 +244,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   glyphPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
     borderRadius: RADII.button,
     paddingHorizontal: 12,
     paddingVertical: 8,

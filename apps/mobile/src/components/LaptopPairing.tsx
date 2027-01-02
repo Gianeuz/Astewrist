@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from './icons';
 import { SUPABASE_URL } from '../services/supabase';
 import { validPairingCode } from '../store/cloudSyncSlice';
 import { useAstewristStore } from '../store/useAstewristStore';
@@ -90,7 +90,7 @@ export function LaptopPairing() {
             onPress={() => void refresh()}
             style={({ pressed }) => [styles.refresh, { backgroundColor: colors.primarySoft, opacity: pressed ? 0.65 : 1 }]}
           >
-            <Ionicons name="refresh" size={18} color={colors.primary} />
+            <AppIcon name="refresh" size={18} color={colors.primary} />
           </Pressable>
         )}
       </View>
@@ -114,9 +114,9 @@ export function LaptopPairing() {
         onPress={() => setOpen((value) => !value)}
         style={({ pressed }) => [styles.row, { minHeight: 44, opacity: pressed ? 0.65 : 1 }]}
       >
-        <Ionicons name="laptop-outline" size={20} color={colors.focusRing} />
+        <AppIcon name="laptop-outline" size={20} color={colors.focusRing} />
         <Text style={[...heading, { flex: 1 }]}>{guide}</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textSecondary} />
+        <AppIcon name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textSecondary} />
       </Pressable>
       {open && (
         <View style={{ gap: 10 }}>

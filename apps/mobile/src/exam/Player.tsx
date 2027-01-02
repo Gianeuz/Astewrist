@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, Pressable, Text } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../components/icons';
 import { ActionButton, Card, formatDuration, useAppTheme } from '../components/ui';
 import { Diagram } from './Diagram';
 import { Ring } from '../learning/Dashboard';
@@ -179,7 +179,7 @@ function Response({
               }}
             >
               {on ? (
-                <Ionicons name="checkmark" color={c.primaryTextOn} size={20} />
+                <AppIcon name="checkmark" color={c.primaryTextOn} size={20} />
               ) : (
                 <Copy kind="h4">{String.fromCharCode(65 + n)}</Copy>
               )}

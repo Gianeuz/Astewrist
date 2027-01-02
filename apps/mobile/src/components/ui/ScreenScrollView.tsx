@@ -20,7 +20,7 @@ export function ScreenScrollView({
   const insets = useSafeAreaInsets();
   const nativeExtraBottom = bottomSafeArea && Platform.OS !== 'web' ? insets.bottom : 0;
 
-  return (
+  const scrollView = (
     <ScrollView
       ref={ref}
       {...webDataSet({
@@ -42,4 +42,19 @@ export function ScreenScrollView({
       ) : null}
     </ScrollView>
   );
+
+  if (tabScreen && Platform.OS === 'web') {
+    return (
+      <>
+        {scrollView}
+        <View
+          pointerEvents="none"
+          aria-hidden
+          {...webDataSet({ tabDockFade: 'true' })}
+        />
+      </>
+    );
+  }
+
+  return scrollView;
 }

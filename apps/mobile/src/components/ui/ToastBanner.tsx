@@ -6,7 +6,7 @@ import Reanimated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../icons';
 import { useIsFocused } from 'expo-router';
 import {
   MOTION_DURATION,
@@ -32,19 +32,23 @@ function NativeToastView({
   useEffect(() => {
     const target = phase === 'open' ? 1 : 0;
     const duration = resolveDuration(MOTION_DURATION.fast, reduced);
-    progress.value =
-      duration === 0 ? target : withTiming(target, { duration, easing: MOTION_EASING.out });
+    progress.set(
+      duration === 0 ? target : withTiming(target, { duration, easing: MOTION_EASING.out }),
+    );
   }, [phase, reduced, progress]);
 
   const animatedStyle = useAnimatedStyle(
-    () => ({
-      opacity: progress.value,
-      transform: [
-        {
-          translateY: reduced ? 0 : (1 - progress.value) * (phase === 'closing' ? -4 : 5),
-        },
-      ],
-    }),
+    () => {
+      const value = progress.get();
+      return {
+        opacity: value,
+        transform: [
+          {
+            translateY: reduced ? 0 : (1 - value) * (phase === 'closing' ? -4 : 5),
+          },
+        ],
+      };
+    },
     [reduced, phase],
   );
 
@@ -98,7 +102,7 @@ export function ToastBanner({
 
   const content = (
     <>
-      <Ionicons
+      <AppIcon
         name={active.tone === 'warning' ? 'alert-circle-outline' : 'checkmark-circle-outline'}
         size={16}
         color={fg}

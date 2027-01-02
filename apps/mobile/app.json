@@ -10,7 +10,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.pabantay.app"
+      "bundleIdentifier": "com.pabantay.app",
+      "infoPlist": {
+        "CADisableMinimumFrameDurationOnPhone": true
+      }
     },
     "android": {
       "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
@@ -40,7 +43,9 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 128
         }
-      ]
+      ],
+      "./plugins/withHighRefreshRate",
+      "./plugins/withVectorAdaptiveIcons"
     ]
   }
 }

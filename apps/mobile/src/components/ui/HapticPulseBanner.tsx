@@ -9,11 +9,12 @@ import Reanimated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { HAPTIC_PATTERNS, buildToneSchedule } from '@astewrist/core';
+import { AppIcon, type AppIconName } from '../icons';
 import { MOTION_DURATION, MOTION_EASING } from '../../theme/motion';
 import { nativePressStyle, webDataSet } from '../../theme/responsive';
 import { selectTopAlert, useAstewristStore } from '../../store/useAstewristStore';
+import { HapticWaveformSvg } from './HapticWaveformSvg';
 import { useAppTheme, useT } from './hooks';
 import { styles } from './styles';
 
@@ -22,7 +23,7 @@ function NativePulseIcon({
   color,
   reduced,
 }: {
-  iconName: keyof typeof Ionicons.glyphMap;
+  iconName: AppIconName;
   color: string;
   reduced: boolean;
 }) {
@@ -30,21 +31,21 @@ function NativePulseIcon({
 
   useEffect(() => {
     cancelAnimation(pulse);
-    pulse.value = 1;
+    pulse.set(1);
     if (reduced) return;
-    pulse.value = withRepeat(withTiming(0.45, { duration: 280 }), -1, true);
+    pulse.set(withRepeat(withTiming(0.45, { duration: 280 }), -1, true));
     return () => {
       cancelAnimation(pulse);
     };
   }, [reduced, pulse]);
 
   const pulseStyle = useAnimatedStyle(() => ({
-    opacity: pulse.value,
+    opacity: pulse.get(),
   }));
 
   return (
     <Reanimated.View style={pulseStyle}>
-      <Ionicons name={iconName} size={18} color={color} />
+      <AppIcon name={iconName} size={18} color={color} />
     </Reanimated.View>
   );
 }
@@ -69,7 +70,7 @@ export function HapticPulseBanner() {
   const intensityPct = activeHaptic?.intensityPct ?? localPlayback!.intensityPct;
   const spec = HAPTIC_PATTERNS[patternId];
 
-  let iconName: keyof typeof Ionicons.glyphMap = 'pulse';
+  let iconName: AppIconName = 'pulse';
   let titlePrefix = 'Band buzzing';
   let detailSuffix = '';
 
@@ -143,15 +144,28 @@ export function HapticPulseBanner() {
     <>
       {Platform.OS === 'web' ? (
         <View {...webDataSet({ motion: 'alert-icon' })}>
-          <Ionicons name={iconName} size={18} color={theme.colors.amber} />
+          <AppIcon name={iconName} size={18} color={theme.colors.amber} />
         </View>
       ) : (
         <NativePulseIcon iconName={iconName} color={theme.colors.amber} reduced={reduced} />
       )}
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[styles.hapticTitle, { color: theme.colors.text }]} numberOfLines={1}>
-          {titlePrefix} · {spec.glyph} · {intensityPct}% (Stage {stage})
-        </Text>
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Text
+            style={[styles.hapticTitle, { color: theme.colors.text, flexShrink: 1 }]}
+            numberOfLines={1}
+          >
+            {titlePrefix} · {intensityPct}% (Stage {stage})
+          </Text>
+          <HapticWaveformSvg
+            patternId={patternId}
+            stage={stage}
+            color={theme.colors.amber}
+            width={48}
+            height={14}
+            active
+          />
+        </View>
         <Text style={[styles.hapticMeta, { color: theme.colors.textSecondary }]} numberOfLines={1}>
           {topAlert ? topAlert.title : patternId} · {detailSuffix}
         </Text>

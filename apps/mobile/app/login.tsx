@@ -2,7 +2,7 @@ import { LegalLinks } from '../src/components/legal/Legal';
 import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../src/components/icons';
 import {
   ActionButton,
   AppHeader,
@@ -152,7 +152,7 @@ export default function LoginScreen() {
       <ScreenScrollView bottomSafeArea contentContainerStyle={styles.content}>
         <View style={styles.panel}>
           <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}>
-            <Ionicons name="person-circle-outline" size={36} color={colors.primary} />
+            <AppIcon name="person-circle-outline" size={36} color={colors.primary} />
           </View>
           <Text
             key={mode}

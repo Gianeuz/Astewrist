@@ -10,10 +10,15 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
-import { MOTION_DURATION, MOTION_EASING, useMotionDuration } from '../../theme/motion';
+import { MOTION_SPRING } from '../../theme/motion';
 import { nativePressStyle } from '../../theme/responsive';
 import { MIN_TOUCH_TARGET, RADII, TYPE } from '../../theme/tokens';
 import { useAppTheme, useT } from '../ui';
@@ -28,42 +33,116 @@ type Props = {
   onFailure: () => void;
 };
 
-// Move the cutout and pointer together. Overscan keeps the whole frame dimmed
-// even on the long trip from Settings back to Home.
+const SCRIM_COLOR = 'rgba(2, 8, 24, 0.72)';
+const STROKE_BLEED = 2;
+
+// Four GPU-composited scrim rects surround a compact target-sized cutout SVG
+// (~0.2 MB vs 25–40 MB full-screen SVG bitmap) and glide together at 120Hz.
 function Spotlight({ target, frame }: { target: Box; frame: Box }) {
   const { colors } = useAppTheme();
-  const duration = useMotionDuration(MOTION_DURATION.normal);
+  const reduced = Boolean(useReducedMotion());
   const offset = useSharedValue(target.x);
+
   useEffect(() => {
-    offset.value = withTiming(target.x, { duration, easing: MOTION_EASING.inOut });
-  }, [target.x, offset, duration]);
-  const motion = useAnimatedStyle(() => ({ transform: [{ translateX: offset.value }] }));
-  const { width: w, height: h, y } = target;
-  const x = frame.width;
-  const span = 2 * x + w;
+    offset.set(reduced ? target.x : withSpring(target.x, MOTION_SPRING.segment));
+  }, [target.x, offset, reduced]);
+
+  const motion = useAnimatedStyle(() => ({
+    transform: [{ translateX: offset.get() }],
+  }));
+
+  const frameW = Math.ceil(frame.width);
+  const topY = Math.round(target.y);
+  const w = Math.round(target.width);
+  const h = Math.round(target.height);
+  const bottomY = topY + h;
+  const span = 2 * frameW + w;
   const r = Math.min(16, w / 2, h / 2);
-  const cutout = `M${x + r} ${y}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - 2 * r}q0 ${r} ${-r} ${r}h${2 * r - w}q${-r} 0 ${-r} ${-r}v${2 * r - h}q0 ${-r} ${r} ${-r}Z`;
+  const pad = STROKE_BLEED;
+  const svgW = w + pad * 2;
+  const svgH = h + pad * 2;
+  const cutout = `M${pad + r} ${pad}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - 2 * r}q0 ${r} ${-r} ${r}h${2 * r - w}q${-r} 0 ${-r} ${-r}v${2 * r - h}q0 ${-r} ${r} ${-r}Z`;
+
   return (
-    <Animated.View pointerEvents="none" style={[styles.mask, { left: -x, width: span }, motion]}>
-      <Svg width={span} height={frame.height}>
-        <Path
-          d={`M0 0H${span}V${frame.height}H0Z ${cutout}`}
-          fillRule="evenodd"
-          fill="rgba(2, 8, 24, 0.72)"
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Animated.View style={[styles.scrimRect, { top: 0, left: 0, right: 0, height: topY }]} />
+      <Animated.View style={[styles.scrimRect, { top: bottomY, left: 0, right: 0, bottom: 0 }]} />
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.mask, { left: -frameW, width: span }, motion]}
+      >
+        <Animated.View
+          style={[styles.scrimRect, { top: topY, left: 0, width: frameW, height: h }]}
         />
-        <Rect
-          x={x}
-          y={y}
-          width={w}
-          height={h}
-          rx={r}
-          stroke={colors.secondary}
-          strokeWidth={3}
-          fill="none"
+        <Animated.View
+          style={[styles.scrimRect, { top: topY, left: frameW + w, width: frameW, height: h }]}
         />
-        <Path d={`M${x + w / 2 - 10} ${y - 21}l10 11 10 -11Z`} fill={colors.surfaceElevated} />
-      </Svg>
-    </Animated.View>
+        <Svg
+          width={svgW}
+          height={svgH}
+          viewBox={`0 0 ${svgW} ${svgH}`}
+          style={{ position: 'absolute', top: topY - pad, left: frameW - pad }}
+        >
+          <Path
+            d={`M${pad} ${pad}H${pad + w}V${pad + h}H${pad}Z ${cutout}`}
+            fillRule="evenodd"
+            fill={SCRIM_COLOR}
+          />
+          <Rect
+            x={pad}
+            y={pad}
+            width={w}
+            height={h}
+            rx={r}
+            stroke={colors.secondary}
+            strokeWidth={3}
+            fill="none"
+          />
+        </Svg>
+        <Svg
+          width={20}
+          height={12}
+          viewBox="0 0 20 12"
+          style={{ position: 'absolute', top: topY - 21, left: frameW + w / 2 - 10 }}
+        >
+          <Path d="M0 0l10 11 10 -11Z" fill={colors.surfaceElevated} />
+        </Svg>
+      </Animated.View>
+    </View>
+  );
+}
+
+function TourProgressDot({
+  active,
+  reached,
+  activeColor,
+  inactiveColor,
+}: {
+  active: boolean;
+  reached: boolean;
+  activeColor: string;
+  inactiveColor: string;
+}) {
+  const reduced = Boolean(useReducedMotion());
+  const dotWidth = useSharedValue(active ? 16 : 6);
+
+  useEffect(() => {
+    const target = active ? 16 : 6;
+    dotWidth.set(reduced ? target : withSpring(target, MOTION_SPRING.segment));
+  }, [active, reduced, dotWidth]);
+
+  const animStyle = useAnimatedStyle(() => ({
+    width: dotWidth.get(),
+  }));
+
+  return (
+    <Animated.View
+      style={[
+        styles.dot,
+        { backgroundColor: reached ? activeColor : inactiveColor },
+        animStyle,
+      ]}
+    />
   );
 }
 
@@ -186,15 +265,12 @@ export function NavigationTourOverlay({ state, anchors, onSkip, onAdvance, onFai
                 <Text style={[TYPE.h5, { color: colors.textSecondary }]}>{count}</Text>
                 <View style={styles.dots}>
                   {TOUR_STEPS.map((step, i) => (
-                    <View
+                    <TourProgressDot
                       key={step.tab}
-                      style={[
-                        styles.dot,
-                        {
-                          width: i === index ? 16 : 6,
-                          backgroundColor: i <= index ? colors.primary : colors.borderStrong,
-                        },
-                      ]}
+                      active={i === index}
+                      reached={i <= index}
+                      activeColor={colors.primary}
+                      inactiveColor={colors.borderStrong}
                     />
                   ))}
                 </View>
@@ -241,6 +317,7 @@ export function NavigationTourOverlay({ state, anchors, onSkip, onAdvance, onFai
 
 const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFill, overflow: 'hidden', zIndex: 10 },
+  scrimRect: { position: 'absolute', backgroundColor: SCRIM_COLOR },
   mask: { position: 'absolute', top: 0, bottom: 0 },
   card: {
     position: 'absolute',

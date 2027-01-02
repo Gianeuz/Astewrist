@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../src/components/icons';
 import { LaptopPairing } from '../src/components/LaptopPairing';
 import { FONTS, MIN_TOUCH_TARGET, SPACING, TYPE } from '../src/theme/tokens';
 import { nativePressStyle } from '../src/theme/responsive';
@@ -139,7 +139,7 @@ export default function LaptopCliScreen() {
 
         <Card style={styles.privacyCard}>
           <View style={[styles.privacyIcon, { backgroundColor: theme.colors.surfaceMuted }]}>
-            <Ionicons
+            <AppIcon
               name="lock-closed-outline"
               size={18}
               color={theme.colors.textSecondary}

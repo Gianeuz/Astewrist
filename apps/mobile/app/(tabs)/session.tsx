@@ -10,7 +10,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import {
   BackgroundSoundSchema,
@@ -18,6 +17,7 @@ import {
   type OvernightPreset,
   type SessionConfig,
 } from '@astewrist/core';
+import { AppIcon, type AppIconName } from '../../src/components/icons';
 import { FONTS, MIN_TOUCH_TARGET, RADII, SPACING, TYPE } from '../../src/theme/tokens';
 import { nativePressStyle, webDataSet } from '../../src/theme/responsive';
 import { DURATION_OPTIONS, SESSION_MODES, type SelectableMode } from '../../src/store/sessionModes';
@@ -28,6 +28,7 @@ import {
   ChipButton,
   HairlineDivider,
   HapticPulseBanner,
+  ProgressBar,
   ScreenScrollView,
   SegmentedControl,
   formatDuration,
@@ -118,7 +119,7 @@ function PowerNapWakeCard({ durationMinutes }: { durationMinutes: number }) {
   return (
     <Card tone="tinted" style={styles.wakeCard}>
       <View style={styles.wakeHeaderRow}>
-        <Ionicons name="alarm-outline" size={18} color={theme.colors.primary} />
+        <AppIcon name="alarm-outline" size={18} color={theme.colors.primary} />
         <Text style={[TYPE.h4, { color: theme.colors.text, flex: 1 }]}>{wakeLabel}</Text>
       </View>
       <Text style={[TYPE.bodyS, { color: theme.colors.textSecondary }]}>
@@ -152,7 +153,7 @@ function ActiveSessionSummaryCard() {
     <View style={styles.activeHeroCard}>
       <View style={styles.activeHeroHeader}>
         <View style={styles.activeHeroLabelRow}>
-          <Ionicons name="timer-outline" size={14} color="rgba(255, 255, 255, 0.9)" />
+          <AppIcon name="timer-outline" size={14} color="rgba(255, 255, 255, 0.9)" />
           <Text style={styles.activeHeroKicker}>{tr('session.activeNow')}</Text>
         </View>
         <View
@@ -203,22 +204,13 @@ function ActiveSessionSummaryCard() {
         )}
       </View>
 
-      <View
-        accessibilityRole="progressbar"
-        accessibilityValue={{ min: 0, max: 100, now: activeProgressPct }}
-        style={styles.activeProgressTrack}
-      >
-        <View
-          {...webDataSet({ motion: 'progress' })}
-          style={[
-            styles.activeProgressFill,
-            {
-              backgroundColor: session.activeJob?.status === 'crashed' ? '#FFA3AC' : '#8FFFE6',
-              transform: [{ translateX: `${activeProgressPct - 100}%` }],
-            },
-          ]}
-        />
-      </View>
+      <ProgressBar
+        value={activeProgressPct}
+        color={session.activeJob?.status === 'crashed' ? '#FFA3AC' : '#8FFFE6'}
+        trackColor="rgba(255, 255, 255, 0.24)"
+        height={5}
+        borderRadius={3}
+      />
 
       <View style={styles.activeActionsRow}>
         <Pressable
@@ -232,7 +224,7 @@ function ActiveSessionSummaryCard() {
             nativePressStyle(pressed),
           ]}
         >
-          <Ionicons name="open-outline" size={16} color="#102653" />
+          <AppIcon name="open-outline" size={16} color="#102653" />
           <Text numberOfLines={1} style={styles.activePrimaryBtnText}>
             {tr('home.openActiveSession')}
           </Text>
@@ -261,7 +253,7 @@ function ActiveSessionSummaryCard() {
             nativePressStyle(pressed),
           ]}
         >
-          <Ionicons
+          <AppIcon
             name={
               session.status === 'paused'
                 ? 'play'
@@ -542,7 +534,7 @@ function SessionForm({ preset }: { preset: AstewristStoreState['sessionPreset'] 
       .catch(() => setVibTestMessage(tr('patterns.failed')));
   };
 
-  const alertChannelIcon: keyof typeof Ionicons.glyphMap =
+  const alertChannelIcon: AppIconName =
     alertOut.resolved.effectiveChannel === 'wristband'
       ? 'watch-outline'
       : alertOut.resolved.effectiveChannel === 'phone_vibrate'
@@ -648,7 +640,7 @@ function SessionForm({ preset }: { preset: AstewristStoreState['sessionPreset'] 
                         },
                       ]}
                     >
-                      <Ionicons
+                      <AppIcon
                         name={getModeIconName(m)}
                         size={17}
                         color={active ? '#FFFFFF' : theme.colors.primary}
@@ -658,7 +650,7 @@ function SessionForm({ preset }: { preset: AstewristStoreState['sessionPreset'] 
                       <View
                         style={[styles.selectedCheck, { backgroundColor: theme.colors.primary }]}
                       >
-                        <Ionicons name="checkmark" size={12} color="#FFFFFF" />
+                        <AppIcon name="checkmark" size={12} color="#FFFFFF" />
                       </View>
                     ) : null}
                   </View>
@@ -769,7 +761,7 @@ function SessionForm({ preset }: { preset: AstewristStoreState['sessionPreset'] 
             ]}
           >
             <View style={[styles.optionsIconWrap, { backgroundColor: theme.colors.primarySoft }]}>
-              <Ionicons name="options-outline" size={18} color={theme.colors.primary} />
+              <AppIcon name="options-outline" size={18} color={theme.colors.primary} />
             </View>
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <Text style={[TYPE.h4, { color: theme.colors.text }]}>{tr('session.options')}</Text>
@@ -864,13 +856,13 @@ function SessionForm({ preset }: { preset: AstewristStoreState['sessionPreset'] 
         <View style={{ gap: 10 }}>
           <Card tone="tinted" style={styles.summaryCard}>
             <View style={styles.summaryRow}>
-              <Ionicons name={getModeIconName(mode)} size={18} color={theme.colors.primary} />
+              <AppIcon name={getModeIconName(mode)} size={18} color={theme.colors.primary} />
               <Text numberOfLines={2} style={[styles.summaryText, { color: theme.colors.text }]}>
                 {sessionName || tr(`mode.${mode}`)} · {durationMinutes} min · {optionsSummary}
               </Text>
             </View>
             <View style={styles.summaryRow}>
-              <Ionicons
+              <AppIcon
                 name={alertChannelIcon}
                 size={16}
                 color={
@@ -1020,16 +1012,6 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.medium,
     fontSize: 12.5,
     flexShrink: 1,
-  },
-  activeProgressTrack: {
-    height: 5,
-    borderRadius: 3,
-    overflow: 'hidden',
-    backgroundColor: 'rgba(255, 255, 255, 0.24)',
-  },
-  activeProgressFill: {
-    height: '100%',
-    borderRadius: 3,
   },
   activeActionsRow: {
     flexDirection: 'row',

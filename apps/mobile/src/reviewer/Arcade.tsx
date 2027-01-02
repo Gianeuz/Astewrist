@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../components/icons';
 import { useRouter } from 'expo-router';
 import { ActionButton, Card, ListRow, ScreenScrollView, useAppTheme } from '../components/ui';
 import { Bar } from '../exam/Widgets';
@@ -30,14 +30,14 @@ export function GameLink({ course, lesson }: { course?: string; lesson?: string 
       style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
     >
       <Card tone="tinted" style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-        <Ionicons name="game-controller" size={28} color={colors.focusRing} />
+        <AppIcon name="game-controller" size={28} color={colors.focusRing} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={[TYPE.h3, { color: colors.text }]}>Lesson games</Text>
           <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
             Take on a boss, play a puzzle or start Lesson Quest.
           </Text>
         </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.focusRing} />
+        <AppIcon name="chevron-forward" size={18} color={colors.focusRing} />
       </Card>
     </Pressable>
   );
@@ -81,11 +81,11 @@ export function Arcade({
                 subtitle={title}
                 leading={
                   <View style={{ width: 24, marginLeft: 12, alignItems: 'center' }}>
-                    <Ionicons name={icon} size={20} color={colors.focusRing} />
+                    <AppIcon name={icon} size={20} color={colors.focusRing} />
                   </View>
                 }
                 trailing={
-                  <Ionicons
+                  <AppIcon
                     name="chevron-forward"
                     size={16}
                     color={colors.textMuted}
@@ -174,7 +174,7 @@ export function Arcade({
                 {status || 'Start battle'}
               </Text>
             </View>
-            <Ionicons name="play-circle" size={26} color={bosses[code].color} />
+            <AppIcon name="play-circle" size={26} color={bosses[code].color} />
           </View>
         ) : (
           <Card tone={featured ? 'tinted' : 'default'} style={{ flex: 1, gap: 8, padding: 14 }}>
@@ -185,7 +185,7 @@ export function Arcade({
                 justifyContent: 'space-between',
               }}
             >
-              <Ionicons
+              <AppIcon
                 name={g.icon}
                 size={24}
                 color={
@@ -196,7 +196,7 @@ export function Arcade({
                       : colors.successText
                 }
               />
-              <Ionicons name="play-circle" size={22} color={colors.focusRing} />
+              <AppIcon name="play-circle" size={22} color={colors.focusRing} />
             </View>
             <Text style={[TYPE.h3, { color: colors.text }]}>{g.title}</Text>
             <Text style={[TYPE.bodyS, { color: colors.textSecondary, flexGrow: 1 }]}>{g.info}</Text>
@@ -224,7 +224,7 @@ export function Arcade({
         <Text style={[TYPE.bodyM, { color: colors.textSecondary, flexGrow: 1 }]}>
           {single ? 'Lesson ' + scope[0].number : scope.length + ' lessons'}
         </Text>
-        <Ionicons name="star" size={16} color={colors.amber} />
+        <AppIcon name="star" size={16} color={colors.amber} />
         <Text style={[TYPE.bodyM, { color: colors.text }]}>
           {scope.reduce((n, l) => n + collected(l), 0)} / {available * scope.length} stars
         </Text>
@@ -254,11 +254,11 @@ export function Arcade({
               <Text style={[TYPE.bodyM, { color: colors.text, flex: 1 }]}>
                 {l.number} · {l.title}
               </Text>
-              <Ionicons name="star" size={15} color={colors.amber} />
+              <AppIcon name="star" size={15} color={colors.amber} />
               <Text style={[TYPE.bodyS, { color: colors.textSecondary }]}>
                 {collected(l)} / {available}
               </Text>
-              <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+              <AppIcon name="chevron-forward" size={16} color={colors.textMuted} />
             </Card>
           </Pressable>
         ))
@@ -396,7 +396,7 @@ function Play({
         <Text style={[TYPE.bodyS, { color: colors.focusRing, flexGrow: 1 }]}>
           {games.find((g) => g.id === turn.kind)?.title} · {position + 1}/{turns.length}
         </Text>
-        <Ionicons name="flame" size={16} color={colors.warningText} />
+        <AppIcon name="flame" size={16} color={colors.warningText} />
         <Text style={[TYPE.bodyS, { color: colors.text }]}>
           {streak} streak · {right} correct
         </Text>

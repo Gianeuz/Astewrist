@@ -1,9 +1,17 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from './icons';
 import { useRouter } from 'expo-router';
-import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
-import { MOTION_DURATION, MOTION_EASING, resolveDuration } from '../theme/motion';
+import Animated, {
+  LinearTransition,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { MOTION_DURATION, MOTION_EASING, MOTION_SPRING } from '../theme/motion';
+import { webDataSet } from '../theme/responsive';
 import { DisclosureArrow, DisclosurePanel } from './Disclosure';
 import { ActionButton, Card, useAppTheme } from './ui';
 import { TYPE } from '../theme/tokens';
@@ -93,32 +101,54 @@ function GuideTopic({ topic, setup }: { topic: (typeof topics)[number]; setup: b
   const { colors } = useAppTheme();
   const router = useRouter();
   const reduced = Boolean(useReducedMotion());
-  const [pressed, setPressed] = useState(false);
-  const pressDuration = resolveDuration(
-    pressed ? MOTION_DURATION.pressIn : MOTION_DURATION.pressOut,
-    reduced,
-  );
+  const pressScale = useSharedValue(1);
+  const pressOpacity = useSharedValue(1);
+
+  useEffect(() => {
+    if (reduced) {
+      pressScale.set(1);
+    }
+  }, [reduced, pressScale]);
+
+  const handlePressIn = useCallback(() => {
+    if (reduced) {
+      pressOpacity.set(0.75);
+      return;
+    }
+    pressScale.set(
+      withTiming(0.98, {
+        duration: MOTION_DURATION.pressIn,
+        easing: MOTION_EASING.out,
+      }),
+    );
+  }, [reduced, pressOpacity, pressScale]);
+
+  const handlePressOut = useCallback(() => {
+    pressOpacity.set(1);
+    pressScale.set(reduced ? 1 : withSpring(1, MOTION_SPRING.tactile));
+  }, [reduced, pressOpacity, pressScale]);
+
+  const pressStyle = useAnimatedStyle(() => ({
+    opacity: pressOpacity.get(),
+    transform: [{ scale: pressScale.get() }],
+  }));
+
   return (
     <Card style={{ padding: 0 }}>
-      <Animated.View
-        style={{
-          transitionProperty: 'transform',
-          transitionDuration: pressDuration,
-          transform: [{ scale: pressed && !reduced ? 0.98 : 1 }],
-        }}
-      >
+      <Animated.View style={pressStyle}>
         <Pressable
+          {...webDataSet({ noScale: 'true' })}
           accessibilityRole="button"
           accessibilityLabel={topic.title}
           accessibilityState={{ expanded }}
           aria-expanded={expanded}
-          onPressIn={() => setPressed(true)}
-          onPressOut={() => setPressed(false)}
+          onPressIn={handlePressIn}
+          onPressOut={handlePressOut}
           onPress={() => setExpanded((open) => !open)}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}
         >
           <View style={{ padding: 9, borderRadius: 12, backgroundColor: colors.primarySoft }}>
-            <Ionicons name={topic.icon} size={20} color={colors.focusRing} />
+            <AppIcon name={topic.icon} size={20} color={colors.focusRing} />
           </View>
           <Text style={[TYPE.h4, { color: colors.text, flex: 1 }]}>{topic.title}</Text>
           <DisclosureArrow expanded={expanded} size={18} color={colors.textSecondary} />

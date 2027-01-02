@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Modal, Platform, ScrollView, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../components/icons';
 import { usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ActionButton, Card, SectionHeader, useAppTheme } from '../components/ui';
@@ -59,7 +59,7 @@ export function StudySyncStatus({ compact = false }: { compact?: boolean }) {
         : colors.textSecondary;
   const line = (
     <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-      <Ionicons
+      <AppIcon
         name={
           attention
             ? 'alert-circle-outline'

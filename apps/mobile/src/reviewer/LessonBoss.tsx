@@ -1,5 +1,16 @@
-import Animated, { Easing, Keyframe, useReducedMotion } from 'react-native-reanimated';
+import { useEffect } from 'react';
+import Animated, {
+  Easing,
+  cancelAnimation,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
+import { MOTION_SPRING } from '../theme/motion';
 import type { Subject } from './decks';
 
 // The same little study bot wears a different helmet in each subject.
@@ -37,17 +48,8 @@ export const bosses = {
   'MATH 4': { name: 'Outlier', color: '#B2E770', crest: 'M37 24V14H48V24H54V3H66V24H72V9H83V24Z' },
 } satisfies Record<Subject, { name: string; color: string; crest: string }>;
 
-const ease = Easing.bezier(0.23, 1, 0.32, 1);
-const recoil = new Keyframe({
-  0: { transform: [{ translateX: 0 }, { rotate: '0deg' }] },
-  30: { transform: [{ translateX: 6 }, { rotate: '9deg' }], easing: ease },
-  100: { transform: [{ translateX: 0 }, { rotate: '0deg' }], easing: ease },
-}).duration(250);
-const lunge = new Keyframe({
-  0: { transform: [{ scale: 1 }] },
-  40: { transform: [{ scale: 1.12 }], easing: ease },
-  100: { transform: [{ scale: 1 }], easing: ease },
-}).duration(200);
+const IMPACT_EASE = Easing.bezier(0.23, 1, 0.32, 1);
+const RECOIL_SPRING = { stiffness: 380, damping: 20, mass: 0.8 } as const;
 
 export function LessonBoss({
   course,
@@ -59,14 +61,80 @@ export function LessonBoss({
   state?: 'ready' | 'hit' | 'attack' | 'defeated';
 }) {
   const { color, crest } = bosses[course];
-  const reduced = useReducedMotion();
+  const reduced = Boolean(useReducedMotion());
   const hit = state === 'hit' || state === 'defeated';
+
+  const translateX = useSharedValue(0);
+  const rotateDeg = useSharedValue(0);
+  const scale = useSharedValue(1);
+
+  useEffect(() => {
+    cancelAnimation(translateX);
+    cancelAnimation(rotateDeg);
+    cancelAnimation(scale);
+
+    if (reduced) {
+      translateX.set(0);
+      rotateDeg.set(0);
+      scale.set(1);
+      return;
+    }
+
+    if (state === 'ready') {
+      translateX.set(withSpring(0, MOTION_SPRING.tactile));
+      rotateDeg.set(withSpring(0, MOTION_SPRING.tactile));
+      scale.set(withSpring(1, MOTION_SPRING.tactile));
+      return;
+    }
+
+    if (state === 'hit' || state === 'defeated') {
+      const kickX = state === 'defeated' ? 8 : 6;
+      const kickDeg = state === 'defeated' ? 12 : 9;
+      scale.set(1);
+      translateX.set(
+        withSequence(
+          withTiming(kickX, { duration: 75, easing: IMPACT_EASE }),
+          withSpring(0, RECOIL_SPRING),
+        ),
+      );
+      rotateDeg.set(
+        withSequence(
+          withTiming(kickDeg, { duration: 75, easing: IMPACT_EASE }),
+          withSpring(0, RECOIL_SPRING),
+        ),
+      );
+      return;
+    }
+
+    // Boss lunge on player miss.
+    translateX.set(0);
+    rotateDeg.set(0);
+    scale.set(
+      withSequence(
+        withTiming(1.13, { duration: 80, easing: IMPACT_EASE }),
+        withSpring(1, MOTION_SPRING.tactile),
+      ),
+    );
+  }, [state, reduced, translateX, rotateDeg, scale]);
+
+  useEffect(() => {
+    return () => {
+      cancelAnimation(translateX);
+      cancelAnimation(rotateDeg);
+      cancelAnimation(scale);
+    };
+  }, [translateX, rotateDeg, scale]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: translateX.get() },
+      { rotate: `${rotateDeg.get()}deg` },
+      { scale: scale.get() },
+    ],
+  }));
+
   return (
-    <Animated.View
-      key={state}
-      accessible={false}
-      entering={reduced || state === 'ready' ? undefined : hit ? recoil : lunge}
-    >
+    <Animated.View accessible={false} style={animatedStyle}>
       <Svg width={size} height={size} viewBox="0 0 120 120" aria-hidden>
         <Ellipse cx={60} cy={109} rx={30} ry={5} fill={color} opacity={0.21} />
         <G stroke="#081732" strokeWidth={3} strokeLinejoin="round">

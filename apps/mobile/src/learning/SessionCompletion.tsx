@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { AccessibilityInfo, Platform, Text } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../components/icons';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { pendingSessionEnd, useAstewristStore } from '../store/useAstewristStore';
 import { MOTION_DURATION, MOTION_EASING, useMotionDuration } from '../theme/motion';
@@ -42,7 +42,7 @@ export function CompletionMark({
   }));
   return (
     <Animated.View style={style}>
-      <Ionicons name="checkmark-circle" size={size} color={color} />
+      <AppIcon name="checkmark-circle" size={size} color={color} />
       {Platform.OS === 'web' && (
         <Text
           aria-live="polite"

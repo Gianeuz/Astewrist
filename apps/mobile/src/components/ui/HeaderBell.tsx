@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform, Pressable, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppIcon } from '../icons';
 import { nativePressStyle } from '../../theme/responsive';
 import { selectTopAlert } from '../../store/useAstewristStore';
 import { useJournalSelector } from '../../learning/Journal';
@@ -45,7 +45,7 @@ export function HeaderBellPressable({
         nativePressStyle(pressed),
       ]}
     >
-      <Ionicons
+      <AppIcon
         name={topAlert ? 'notifications' : 'notifications-outline'}
         size={18}
         color={topAlert ? theme.colors.amber : theme.colors.text}
