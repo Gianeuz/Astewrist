@@ -194,3 +194,14 @@ it('shows actionable account errors without rendering raw provider messages', as
   expect(get().cloudError).toContain('wait a minute');
   expect(get().cloudStatus).toBe('offline_demo');
 });
+
+it('unblocks authReady after 2500ms if initial session refresh stalls, and still attaches late sign-in', async () => {
+  expect(get().authReady).toBe(false);
+  await vi.advanceTimersByTimeAsync(2500);
+  expect(get().authReady).toBe(true);
+  expect(get().cloudStatus).toBe('offline_demo');
+
+  await enter('late');
+  expect(get().cloudUserId).toBe('late');
+  expect(get().cloudStatus).toBe('connected');
+});

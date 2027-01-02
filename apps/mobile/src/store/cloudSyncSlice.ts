@@ -98,6 +98,13 @@ export function cloudSyncSlice({
 
       let disposed = false;
       let attached = false;
+      // Never trap users on the launch splash if a stored expired token stalls
+      // refreshing over slow/offline mobile data before INITIAL_SESSION fires.
+      const authReadyFallback = setTimeout(() => {
+        if (!disposed && !get().authReady) {
+          set({ authReady: true, cloudStatus: 'offline_demo' });
+        }
+      }, 2500);
       const attachUser = async (
         userId: string,
         email: string | null,
@@ -179,6 +186,7 @@ export function cloudSyncSlice({
 
       const { data: authSub } = client.auth.onAuthStateChange((_event, session) => {
         if (disposed) return;
+        clearTimeout(authReadyFallback);
         const user = session?.user;
         if (!user || accountRole(user) !== 'student') {
           revision++;
@@ -214,6 +222,7 @@ export function cloudSyncSlice({
       return () => {
         if (disposed) return;
         disposed = true;
+        clearTimeout(authReadyFallback);
         revision++;
         authSub.subscription.unsubscribe();
         lifecycle.unsubscribeRealtime?.();
